@@ -35,6 +35,36 @@ def candidates(works,ignore_seen=False):
         if not doi(key) or '|' in key or ',' in key or ':' in key:continue
         yield key
 
+def plan(works,known,state,revisits):
+    """Share one <=80-DOI lookup. Return the checkpoint, do not advance on failure."""
+    from bisect import bisect_right
+    today=now().date().isoformat()
+    cooldown=state.get('cooldown',{})
+    def eligible(p):
+        return cooldown.get(p['id'],'')<=today
+    fresh=sorted(candidates(p for k,p in works.items() if k not in known),
+                 key=lambda k:(works[k]['kind']not in ('article','preprint'),k))
+    remaining=[p for k,p in works.items()if k in known and eligible(p)]
+    older=sorted(candidates(remaining))
+    start=int(state.get('backfill',0))%max(1,len(older))
+    missing=(older[start:]+older[:start])[:16]
+    # A public work may say an abstract was available in a prior run. Its
+    # text is deliberately absent in the next checkout. Fetch it again only
+    # if the guide is still missing, using a stable, circular DOI cursor.
+    recover=sorted(candidates((p for p in remaining if p.get('abstractAvailable')),ignore_seen=True))
+    offset=bisect_right(recover,state.get('readingAfter',''))
+    recover=(recover[offset:]+recover[:offset])[:16]
+    pending=[k for k in state.get('pending',{}) if k in works and k in known
+             and eligible(works[k]) and doi(k) and not any(c in k for c in '|:,')
+             and not works[k].get('zh') and not works[k].get('_abstract')
+             and works[k].get('model')!='整理']
+    # Spare capacity returns to fresh records, then to the existing queue.
+    batch=list(dict.fromkeys(fresh[:20]+revisits[:20]+missing+recover+
+                             pending[:8]+fresh[20:]+pending[8:]))[:80]
+    checkpoint={'backfill':start+len(missing)}
+    if recover:checkpoint['readingAfter']=recover[-1]
+    return batch,checkpoint
+
 def bulk():
     output=CACHE/'harvest'/'oa';output.mkdir(parents=True,exist_ok=True)
     ids=sorted(candidates(jsonlines(CACHE/'candidates.jsonl')))

@@ -548,18 +548,11 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         if more:works=pinned(collect(more,fresh,works,held),fresh)
         checks['cr']=tasks['cr'].status()
     # Fill missing abstracts by exact DOI. Keep the time and number of lookups bounded.
-    queue=old.get('pending',{})
     previous_leads=list(jsonlines(leads.PATH)) if leads.PATH.is_file()else []
     lead_checks={}
     if tasks['oa'].calls and not tasks['oa'].problems and not any('HTTP 429'in tasks[k].problems for k in ('oa','core','domestic','thematic')):
-        needed=[k for k in queue if k in works and doi(k) and not works[k].get('_abstract') and not works[k].get('zh')
-                and not any(c in k for c in '|:,')]
-        latest=list(supplement.candidates(p for k,p in works.items() if k not in known))
-        older=sorted(supplement.candidates(works.values()))
-        start=int(old.get('backfill',0))%max(1,len(older))
-        sample=(older[start:]+older[:start])[:16]
         revisits=leads.due(previous_leads,works)
-        batch=list(dict.fromkeys(latest+needed[:32]+revisits+sample+needed[32:]))[:80]
+        batch,checkpoint=supplement.plan(works,known,old,revisits)
         if batch:
             try:
                 additional=supplement.lookup(batch)
@@ -569,7 +562,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
                 for a in additional:tasks['oa'].notices.update(oa_alerts(a))
                 metadata=[openalex(v)for v in additional]
                 if any(metadata):works=pinned(collect(metadata,fresh,works,held),fresh)
-                old['backfill']=start+len([v for v in sample if v in batch])
+                old.update(checkpoint)
             except Exception as exc:tasks['oa'].issue(exc)
             checks['oa']=tasks['oa'].status()
     lead_ids={r['id'] for r in previous_leads}|set(fresh.leads)
@@ -616,6 +609,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+advance,
         added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
     state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))
+    if old.get('readingAfter'):state['readingAfter']=old['readingAfter']
     state['openNext']=oa_run.result()
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn
