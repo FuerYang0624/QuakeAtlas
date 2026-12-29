@@ -63,6 +63,13 @@ def check():
     assert count==len(works)
     index=read(OUT/'catalog.json')
     meta=index['meta']; entries=index['events']
+    import ruptures
+    if {ruptures.ARTICLE,ruptures.DATASET}<=works.keys():
+        arrays={x['i'] for x in entries if x.get('imaging')}
+        assert len(arrays)==56 and arrays==set(works[ruptures.ARTICLE]['events'])==set(works[ruptures.DATASET]['events'])
+        curves=[read(OUT/'e'/str(i)/'info.json')['imaging'] for i in arrays]
+        ruptures.validate(curves)
+        assert sum(len(x['points'])for x in curves)==3190
     assert {e['i']for e in entries}==set(keys)
     assert meta['events']==len(keys) and meta['identifiers']==len(works)
     manifest=read(OUT/'manifest.json')
@@ -83,6 +90,8 @@ def check():
             assert ident not in identifiers
             identifiers.add(ident)
     assert identifiers==set(works)
+    from build import dated_science,sort_key
+    through=read(OUT/'weekly/dates.json')['through']
     for x in entries:
         folder=OUT/'e'/str(x['i'])
         assert (folder/'index.html').is_file() and (folder/'feed.xml').is_file() and (folder/'papers.xml').is_file()
@@ -90,9 +99,16 @@ def check():
         assert info['display']==x
         assert info.get('leads',[])==unconfirmed.get(x['i'],[])
         rows=read(folder/'papers.json',[])
+        xml=xmlparse(folder/'recent.xml')
+        ordered=sorted(dated_science(rows,through),key=sort_key,reverse=True)[:50]
+        expected_links=['quakeatlas:'+p['id'] for p in ordered]
+        assert [item.findtext('guid')for item in xml.findall('./channel/item')]==expected_links,x['i']
         assert len(rows)==x['n']==sum(x['k'].values()) and by[x['i']]=={p['id']for p in rows}
         for p in rows:
             assert x['i'] in p['events']
+    for old,target in meta['redirects'].items():
+        for name in ('feed.xml','papers.xml','recent.xml'):
+            assert (OUT/'e'/old/name).read_bytes()==(OUT/'e'/str(target)/name).read_bytes()
     feed_count=0
     for f in OUT.rglob('*.xml'):
         root=xmlparse(f).getroot()
@@ -101,7 +117,7 @@ def check():
         feed_count+=1
         ids=set()
         for item in root.findall('./channel/item'):
-            if f.name=='papers.xml':assert item.findtext('title','').startswith(('【期刊论文】','【预印本】'))
+            if f.name in ('papers.xml','recent.xml'):assert item.findtext('title','').startswith(('【期刊论文】','【预印本】'))
             if f.name=='conferences.xml':assert item.findtext('title','').startswith('【会议资料】')
             gu=item.findtext('guid')
             assert gu and gu not in ids
@@ -110,6 +126,8 @@ def check():
             assert link.startswith(SITE+'e/'),link
             path=urlsplit(link[len(SITE):]);i=int(path.path.split('/')[1])
             assert i in keys
+            if f.parent.parent==OUT/'e':
+                assert i==int(meta['redirects'].get(f.parent.name,f.parent.name)),f
             if 'paper='in path.query:assert parse_qs(path.query)['paper'][0] in by[i]
     dates=read(OUT/'weekly/dates.json')
     expected={p['id'] for p in search if p['kind'] in ('article','preprint') and p['basis'] not in ('seen','registered')
@@ -123,7 +141,7 @@ def check():
             found.add(p['id'])
     assert expected==found
     assert 'data-root="../"' in (OUT/'weekly/index.html').read_text()
-    for path in ['weekly/index.html','index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
+    for path in ['weekly/index.html','index.html','style.css','app.js','imaging.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
     assert totalsize<900_000_000

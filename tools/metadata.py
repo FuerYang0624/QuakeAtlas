@@ -217,7 +217,7 @@ def merge(a,b):
     r={**b,**a}
     if revision and a.get('revision',0)>1:
         # Never carry over a superseded abstract or machine interpretation.
-        for k in ('_abstract','translation','zh','en','model','abstractAvailable','terms'):
+        for k in ('_abstract','translation','zh','en','model','abstractAvailable','textKey','terms'):
             if k not in a:r.pop(k,None)
     for key in ['_abstract','authors']:
         if revision and ((key=='_abstract' and a.get('revision',0)>1)or a.get(key)):continue
@@ -252,7 +252,7 @@ class Families:
         for k,p in works.items():
             self.union(k,family(k))
             inferred=p.get('inferred')
-            if inferred in works and p['kind']=='preprint' and works[inferred]['kind']=='article':
+            if inferred in works and p['kind']=='preprint' and works[inferred]['kind']in ('article','preprint'):
                 self.union(k,inferred)
             for d in p.get('related',[]):
                 if d in works and (works[d]['kind']=='data')!=(p['kind']=='data'):continue

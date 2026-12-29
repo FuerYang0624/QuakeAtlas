@@ -58,10 +58,12 @@ def clean_output(raw,p,model):
     if result:result['model']=model
     return reusable(result,p)
 
-def typeset(v):
+def typeset(v,title=''):
     """Repair typography after identifier-safe NFKC. Avoid editing Latin identifiers."""
     if not v or not chinese(v):return v
     v=re.sub(r'萨(?:迦因|甘英|迦灵|甘廷|甘因|加因)(?=大?断(?:层|裂)|走滑断层)','实皆',v)
+    if re.search(r'\bSouth Sandwich\b',title,re.I) and not re.search(r'\b(Spratly|Nansha)\b',title,re.I):
+        v=re.sub(r'南沙(?:群岛|岛|洲)|南三明治群岛','南桑威奇群岛',v)
     v=v.replace('坎察加半岛','堪察加半岛')
     v=re.sub(r'(土耳其|印度尼西亚|堪察加|尼泊尔|南美洲|地震震源|断层破裂|震源反演)\s*\1',r'\1',v)
     v=re.sub(r'(?<=[\u3400-\u9fff])[,，]\s*|,\s*(?=[\u3400-\u9fff])','，',v)
@@ -162,10 +164,10 @@ def audit_public_note(p):
     title=p['title']
     if not p.get('publisherTitle') and p.get('translation'):
         if not translated_title(p['translation'],title):p.pop('translation',None)
-        else:p['translation']=typeset(p['translation'])
+        else:p['translation']=typeset(p['translation'],title)
     if p.get('zh') and not consistent_subject(title,p.get('zh','')+' '+p.get('en',''),p.get('_abstract')):
         for field in ('zh','en'):p.pop(field,None)
-    if p.get('zh'):p['zh']=typeset(p['zh'])
+    if p.get('zh'):p['zh']=typeset(p['zh'],title)
     if not p.get('zh') and (not p.get('translation') or p.get('publisherTitle')):p.pop('model',None)
 
 def reusable(v,p):
@@ -174,13 +176,13 @@ def reusable(v,p):
     x={'model':v.get('model','Qwen3-4B')}
     title=p['title'];ab=p.get('_abstract','')
     if translated_title(v.get('translation'),title):
-        x['translation']=typeset(v['translation'])
+        x['translation']=typeset(v['translation'],title)
     if v.get('zh') and v.get('en') and len(ab)>=100 and fold(ab)!=fold(title):
         src=title+' '+ab;both=v['zh']+' '+v['en']
         if numbers_supported(both,src) and grounded(both,src) and consistent_subject(title,both,ab):
             words=v['en'].lower().split()
             if not any(' '.join(words[i:i+15])in ab.lower()for i in range(len(words)-14)):
-                x.update(zh=typeset(v['zh']),en=v['en'])
+                x.update(zh=typeset(v['zh'],title),en=v['en'])
     return x if len(x)>1 else {}
 
 def note_key(p):return hashlib.sha256((p['id']+'\n'+p['title']).encode()).hexdigest()[:24]

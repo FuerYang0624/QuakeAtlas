@@ -10,7 +10,7 @@ def files(folder=DATA):
 def public(p):
     """Keep a reviewed allow-list. The raw abstract never leaves the job."""
     whitelist=('id','kind','title','authors','authorCount','organizations','journal','date','basis','registered','updated','url','revision','revisedAt',
-               'sources','events','proof','tags','related','translation','model','zh','en','added','indexedAt','publisherTitle','abstractAvailable','mirror','terms','inferred')
+               'sources','events','proof','tags','related','translation','model','zh','en','added','indexedAt','publisherTitle','abstractAvailable','mirror','terms','inferred','textKey')
     p=byline(p)
     return {k:p[k]for k in whitelist if k in p}
 def commit_works(items,day=None,folder=DATA):
@@ -33,9 +33,13 @@ def commit_works(items,day=None,folder=DATA):
         buckets[hashlib.sha256(key.encode()).hexdigest()[:1]].append(public(p))
     for name,rows in buckets.items():save(folder/'works'/(name+'.jsonl'),rows)
 def pinned(items,ix):
-    for x in read(CONFIG/'selected.json',[]):
+    import ruptures
+    samples=list(jsonlines(ruptures.FILE))
+    for x in [*read(CONFIG/'selected.json',[]),*ruptures.publications(samples)]:
         x=x.copy();x['events']=[ix.bykey[k]for k in x.pop('attach')]
-        x['proof']=['震例核对']*len(x['events'])
+        if x['id'] in (ruptures.ARTICLE,ruptures.DATASET):
+            x['proof']=['补充表 S2 · 样本 '+str(v['sample']) for v in samples]
+        else:x['proof']=['震例核对']*len(x['events'])
         x['_pinned']=True
         old=items.get(x['id'],{})
         q={**old,**x}
@@ -77,7 +81,9 @@ def journal_rows():
         for p in rows:
             if p.get('date'):yield p
 def rebuild():
-    index=Index(Pool(jsonlines(DATA/'events.jsonl')).finish(cases()))
+    from discover import RESERVE
+    pool=Pool([*jsonlines(DATA/'events.jsonl'),*(jsonlines(RESERVE) if RESERVE.exists() else [])])
+    index=Index(pool.finish(cases()))
     def rows():
         yield from read_raw(CACHE/'harvest')
         yield from journal_rows()
@@ -92,13 +98,14 @@ def rebuild():
     for row in works.values():
         counts.update(row['sources'])
     print('IDs',len(works),'sources',dict(counts))
+    save(CACHE/'review.jsonl',sorted(index.leads.values(),key=lambda p:p['id']))
     save(CACHE/'candidates.jsonl',sorted(works.values(),key=lambda p:p['id']))
     return works
 def grouped(works):
     """Preferred record per family; preserve all original names and direct access to versions."""
     combined=[]
     for g in Families(works).groups():
-        x=public(g[0]);x['sources']=sorted({s for p in g for s in p['sources']})
+        x=public(g[0]);x.pop('textKey',None);x['sources']=sorted({s for p in g for s in p['sources']})
         x['terms']=list(dict.fromkeys(t for p in g for t in p.get('terms',[])))
         lookup={}
         for p in g:

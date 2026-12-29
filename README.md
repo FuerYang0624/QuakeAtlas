@@ -26,7 +26,7 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 - 查看多场地震的交集。可在「研究概览」选择另一场地震，也可以在「共同震例」中筛选。比如[土耳其双震共同收录的大地测量研究](https://fueryang0624.github.io/QuakeAtlas/e/2609/?shared=2612&kind=research&method=geodesy#catalog)和[委内瑞拉双震共同收录的论文](https://fueryang0624.github.io/QuakeAtlas/e/3309/?shared=3310&kind=research#catalog)。共同收录含序列研究和背景比较，详情会说明关联依据。可复制筛选链接，或导出当前全部命中的 RIS，不限于第一页。
 - [印度尼西亚弗洛勒斯地震与海啸](https://fueryang0624.github.io/QuakeAtlas/e/3344/#compare)联合阅读远震台阵反投影、BMKG 波形反演、淹没范围模拟和沿岸实测波高。
 - [新增震例](https://fueryang0624.github.io/QuakeAtlas/events.xml) 和 [论文与预印本](https://fueryang0624.github.io/QuakeAtlas/feed.xml) 分开订阅。也可在站内复制某次地震或某个研究方向的 RSS，粘贴到 NetNewsWire 等阅读器。
-- 每个震例有两种订阅，可以选[巴青的论文与预印本](https://fueryang0624.github.io/QuakeAtlas/e/3387/papers.xml)或[巴青的全部资料](https://fueryang0624.github.io/QuakeAtlas/e/3387/feed.xml)。在「我的关注」中可分别导出两个范围的 OPML。全站另有[会议资料](https://fueryang0624.github.io/QuakeAtlas/conferences.xml)，包括 EGU 会议摘要。
+- 每个震例有三种订阅，可以选[巴青最近 30 天发表的论文和预印本](https://fueryang0624.github.io/QuakeAtlas/e/3387/recent.xml)、[巴青的论文与预印本，含补录和版本更新](https://fueryang0624.github.io/QuakeAtlas/e/3387/papers.xml)或[巴青的全部资料](https://fueryang0624.github.io/QuakeAtlas/e/3387/feed.xml)。在「我的关注」中可分别导出三种范围的 OPML。「近 30 天」排除日期不完整及只有登记或发现日期的条目。没有新文献时订阅源会留空。全站另有[会议资料](https://fueryang0624.github.io/QuakeAtlas/conferences.xml)，包括 EGU 会议摘要。
 - 按文献类型分别订阅[期刊论文](https://fueryang0624.github.io/QuakeAtlas/journals.xml)或[独立预印本](https://fueryang0624.github.io/QuakeAtlas/preprints.xml)。入库日期与出版日期分开，RSS 中会出现补录和版本更新。
 - 查看[堪察加海啸观测](https://fueryang0624.github.io/QuakeAtlas/e/3145/#compare)、[巴青地表破裂](https://fueryang0624.github.io/QuakeAtlas/e/3387/#compare)和[会宁候选断层面](https://fueryang0624.github.io/QuakeAtlas/e/3417/#compare)的对照阅读，点击任一条进入该研究的双语说明。
 - 书签只存在本机当前浏览器。可在「我的关注」查看关注震例的新收录与已收藏文章，或导出 JSON 带到另一台设备。关注后，期刊论文和预印本的条目或版本有变化时会出现更新标记，点开震例可查看前后数量并「标为已看」。翻译修订和数据集更新不会触发该标记。关注的震例也可以一次性导出为 OPML，在 NetNewsWire 等阅读器中导入。
@@ -36,9 +36,15 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 - 对照阅读还包括[缅甸实皆断层](https://fueryang0624.github.io/QuakeAtlas/e/3086/#compare)、[土耳其首震](https://fueryang0624.github.io/QuakeAtlas/e/2609/#compare)、[土耳其第二震](https://fueryang0624.github.io/QuakeAtlas/e/2612/#compare)、[委内瑞拉双震与海啸](https://fueryang0624.github.io/QuakeAtlas/e/3309/#compare)及[形变对双震滑动的约束](https://fueryang0624.github.io/QuakeAtlas/e/3310/#compare)。
 - 系统也从论文反查中小震。题名与机构记录在地名、年份和震级等方面有唯一对应时，才给门槛以下的震例分配新编号，并标注可点击的依据文献。
 
+## 逐秒看反投影
+
+[56 场反投影图解](https://fueryang0624.github.io/QuakeAtlas/?scope=all&method=bp-figure)可以按年份、地区和震级筛选。打开[日本东北近海地震](https://fueryang0624.github.io/QuakeAtlas/e/277/#imaging)，拖动滑块或点击能量曲线，观察同一秒内有哪些辐射峰。在[对照阅读](https://fueryang0624.github.io/QuakeAtlas/e/277/#compare)里，可进一步比较海底位移、海啸反演和钻孔测温。
+
+图解使用 Vera、Tilmann 和 Saul 发表的多台阵反投影资料。样本清单来自 [Zenodo S2](https://doi.org/10.5281/zenodo.10495468)，有逐震证据的文章和配套数据各归入对应震例。全站只计一篇论文和一个数据集。图解可以直接分享，导出 CSV 后可复核峰值与曲线。参见[数据授权和处理说明](docs/methods.md#反投影图解)。
+
 ## 自动更新
 
-[站点工作流](.github/workflows/site.yml) 计划每 2 小时更新一次，对应北京时间偶数小时的第 17 分钟。第 47 分钟再核对一次进度。近期数据已经上线就跳过，数据已写入但网站还没发布时仅重发网站，缺少有效刷新时重新检索。它并行检查多家地震和书目来源，合并版本，生成有依据的导读，验证每份页面与订阅，再发布到 GitHub Pages。每日追加 NOAA 与历史元数据检查，每轮另轮换一批震例回查。调度可能排队，数据库也有索引延迟。
+[站点工作流](.github/workflows/site.yml) 计划在每小时第 11 分钟开始检查。近期数据已经上线就跳过，数据已写入但网站还没发布时仅重发网站，缺少有效刷新时重新检索。它并行检查多家地震和书目来源，合并版本，生成有依据的导读，验证每份页面与订阅，再发布到 GitHub Pages。每日追加 NOAA 与历史元数据检查，每轮另轮换一批震例回查。调度可能排队，数据库也有索引延迟。
 
 数据、编号与最后成功时间都随仓库保存，电脑休眠不影响任务。单一来源故障保留已有资料，完整校验失败时不发布新站点。任务无须个人 AI 密钥。模型不可用时先发布可核对的题录，未完成的导读进入有上限的候选列表。长时间打开页面时，浏览器会检查是否已有新版，保留当前检索和阅读位置。没有配置微信、邮件或其他站外消息。
 
@@ -53,6 +59,10 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 3. 点击绿色 **Run workflow**。核实后已有事件沿用原编号，符合要求的新事件分配下一个编号。系统尝试立即检索一次，再将地名加入重点轮查。可在网站按最新编号或名称查找，展开「自动检索记录」查看。遇到外部限流时以实际成功记录为准。
 
 每次只处理一场。重复提交同一地名不增加轮查次数，增加不同语言的地名会保留原词。地名仅用于检索，归属仍须独立匹配。若要调整名称或移除额外回查词，见[方法与边界](docs/methods.md#手动补录与质量控制)。读者可[建议补录震例](https://github.com/FuerYang0624/QuakeAtlas/issues/new?template=event.yml)或[提交文献与纠错](https://github.com/FuerYang0624/QuakeAtlas/issues/new?template=paper.yml)，均需维护者核对。
+
+## 补查一篇文献
+
+如果在期刊网站看到一篇尚未收录的论文，读者可以从震例页打开「跨库核查 → 补充文献与纠错」。维护者可在 [Run workflow](https://github.com/FuerYang0624/QuakeAtlas/actions/workflows/site.yml) 的 `doi` 栏输入单篇 DOI 或 doi.org 链接，其他输入可留空。程序按准确标识向 Crossref、DataCite 查询，缺摘要时尝试 OpenAlex。任务摘要列出可用题录数、收录结果与震例编号。即使同时填写震例编号，也会分别核对文献和震例，避免把无关内容强制挂接。
 
 ## 收录与证据
 

@@ -90,7 +90,7 @@ def feed(path,rows,name,events,pathMore='',published=False):
         link=SITE+(pathMore or 'e/'+str(e['i'])+'/')+'?paper='+url.quote(p['id'],safe='')
         info=[p['title'],p.get('translation'),', '.join(p.get('authors',[])),p['journal']+' · '+p['date'],p.get('zh'),p.get('en')]
         text=''.join('<p>'+safe(z)+'</p>'for z in info if z)+'<p><a href="'+safe(href(p))+'">访问原文</a></p>'
-        items.append(('【'+NAMES[p['kind']]+'】'+(e['z']+' · ' if not pathMore else '')+cn,link,'quakeatlas:'+(p['id'] if published else revision_key(p)),p['date'] if published else p.get('changedAt',p['changed']),text))
+        items.append(('【'+NAMES[p['kind']]+'】'+(('多震例 · ' if len(p['events'])>10 else e['z']+' · ') if not pathMore else '')+cn,link,'quakeatlas:'+(p['id'] if published else revision_key(p)),p['date'] if published else p.get('changedAt',p['changed']),text))
     rss(name+' · QuakeAtlas','近 30 天公开的期刊论文与独立预印本，按发表日期排序。' if published else '按入库与版本更新排序，发表日期见条目正文。',pathMore,path,items)
 def page(frame,title,desc,path,version,preview=''):
     root='../'*path.count('/') if path else ''
@@ -122,6 +122,9 @@ def build():
         for i in p['events']:by[i].append(p)
     events.sort(key=lambda e:(e['t'],e['id']),reverse=True)
     atlas={e['id']:summary_event(e,ix,by[e['id']])for e in events}
+    import ruptures
+    examples=ruptures.load(ix) if {ruptures.ARTICLE,ruptures.DATASET}<=works.keys() else {}
+    for ident in examples:atlas[ident]['imaging']=1
     for key,clue in read(CONFIG/'watch.json',[]):
         if key in ix.bykey:
             e=atlas[ix.bykey[key]]
@@ -130,7 +133,7 @@ def build():
     state=read(DATA/'status.json',{})
     totals=Counter(p['kind']for p in papers)
     frame=(ROOT/'site'/'index.html').read_text()
-    code=''.join((ROOT/'site'/f).read_text()for f in ('style.css','app.js','index.html'))
+    code=''.join((ROOT/'site'/f).read_text()for f in ('style.css','app.js','imaging.js','index.html'))
     version=hashlib.sha256(code.encode()).hexdigest()[:10]
     source_info={k:dict(name=v[0],url=v[1],**state.get('checks',{}).get(k,{}))for k,v in SOURCES.items()}
     meta=dict(version=version,events=len(events),counts=dict(totals),records=len(papers),identifiers=len(works),
@@ -199,6 +202,7 @@ def build():
         summary=f"{ev['d']}（北京时间）{ev['e']} · 已收录期刊论文 {ev['k'].get('article',0)} 篇、预印本 {ev['k'].get('preprint',0)} 篇。查看研究方法、双语导读与原始来源。"
         write_site(path+'index.html',page(detail_template,title,summary,path,version,preview(title,rows)))
         info=dict(event=e,display=ev,searchNames=label_list(e,ix.special)[:5])
+        if i in examples:info['imaging']=examples[i]
         if unconfirmed.get(i):info['leads']=unconfirmed[i]
         if lookup:=state.get('lookups',{}).get(str(i)):info['lookup']=lookup
         if route:=routes.get(str(i)):
@@ -210,6 +214,7 @@ def build():
         write_site(path+'info.json',info)
         if rows:write_site(path+'papers.json',rows)
         feed(path+'feed.xml',rows,year+' '+ev['z']+'地震',atlas,path)
+        feed(path+'recent.xml',dated_science(rows,through),year+' '+ev['z']+' · 近 30 天新发表',atlas,path,published=True)
         feed(path+'papers.xml',[p for p in rows if p['kind']in ('article','preprint')],year+' '+ev['z']+' · 论文与预印本',atlas,path)
     feed('recent.xml',dated_science(papers,through),'最近 30 天发表',atlas,published=True)
     feed('sources.xml',dated_science(recent,through),'震源与观测专题 · 最近 30 天',atlas,published=True)
@@ -223,8 +228,8 @@ def build():
         assert int(old) not in atlas and current in atlas
         target=f'../{current}/'
         write_site(f'e/{old}/index.html',f'<!doctype html><meta charset="utf-8"><title>震例已合并</title><meta http-equiv="refresh" content="0;URL={target}"><a href="{target}">查看合并后的震例</a>')
-        write_site(f'e/{old}/feed.xml',(OUT/f'e/{current}/feed.xml').read_text())
-        write_site(f'e/{old}/papers.xml',(OUT/f'e/{current}/papers.xml').read_text())
+        for name in ('feed','papers','recent'):
+            write_site(f'e/{old}/{name}.xml',(OUT/f'e/{current}/{name}.xml').read_text())
     rss('震例文库 · 新增震例','订阅新加入追踪的震例。','','events.xml',[
         (ev['z']+' · '+ev['mt']+' '+str(ev['m']),SITE+'e/'+str(i)+'/',f'quakeatlas:event:{i}',ev.get('indexedAt',ev['d']),'发震日期（北京时间） '+ev['d']+' · '+ev['e'])for i,ev in sorted(atlas.items(),reverse=True)[:50]])
     write_site('404.html','<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>未找到震例</title><p>未找到这个地址，请回到<a href="'+safe(SITE)+'">震例文库</a>按日期或地名查找。</p></html>')

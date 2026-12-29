@@ -254,5 +254,191 @@
         "The Maurole record reached 0.94 m. The 2 min 16 s interval is the delay to the first bulletin."
       ]
     ]
+  },
+  "2282": {
+    "title": [
+      "相隔 145 秒的台网记录，对应几个破裂阶段？",
+      "Two catalogue origins, 145 seconds apart"
+    ],
+    "intro": [
+      "台网识别的起震次数和反演中的子事件数取决于不同观测。这里先看两场共同收录的震源研究。",
+      "The catalogue counts origins. Source models resolve stages at different frequencies. These works cover the joint sequence."
+    ],
+    "items": [
+      [
+        "10.1029/2021gl097104",
+        "子事件分解",
+        "Subevents",
+        "从长周期信号辨认快破裂之间的慢阶段，区分序列总震级与分次震级。",
+        "Distinguish the total moment of the sequence from individual event estimates."
+      ],
+      [
+        "10.1029/2022jb024646",
+        "分频对照",
+        "Frequency bands",
+        "对照高频反投影和宽频带反演，检查不同频带看到的破裂阶段。",
+        "Compare high-frequency back-projection with broadband inversions."
+      ],
+      [
+        "10.1038/s41598-025-02043-6",
+        "弯曲震源面",
+        "Curved source",
+        "滑动方向是否沿海沟转动？这篇摘要的日期有冲突，归属依据见导读。",
+        "Does slip rotate with the trench? See the note on conflicting event dates."
+      ]
+    ]
+  },
+  "2283": {
+    "title": [
+      "一场长历时破裂为什么会激发跨洋海啸？",
+      "How did a long rupture generate a transoceanic tsunami?"
+    ],
+    "intro": [
+      "先看慢破裂在不同频段是否可见，再用远场海平面记录检验传播。两次目录时刻为 18:32:52 和 18:35:17 UTC。",
+      "Follow the slow phase across frequency bands and then examine far-field sea-level records. Catalogue times are 18:32:52 and 18:35:17 UTC."
+    ],
+    "items": [
+      [
+        "10.1029/2021gl097104",
+        "子事件分解",
+        "Subevents",
+        "从长周期信号辨认快破裂之间的慢阶段，区分序列总震级与分次震级。",
+        "Distinguish the total moment of the sequence from individual event estimates."
+      ],
+      [
+        "10.1029/2022jb024646",
+        "分频对照",
+        "Frequency bands",
+        "对照高频反投影和宽频带反演，检查不同频带看到的破裂阶段。",
+        "Compare high-frequency back-projection with broadband inversions."
+      ],
+      [
+        "10.1038/s41598-025-02043-6",
+        "弯曲震源面",
+        "Curved source",
+        "滑动方向是否沿海沟转动？这篇摘要的日期有冲突，归属依据见导读。",
+        "Does slip rotate with the trench? See the note on conflicting event dates."
+      ],
+      [
+        "10.1029/2024jc021433",
+        "跨洋观测",
+        "Across oceans",
+        "验潮站和深水记录能验证到时与传播路径，不能单独确定滑动位置。",
+        "Sea-level records constrain propagation and arrival times."
+      ]
+    ]
+  },
+  "2667": {
+    "title": [
+      "SWOT 扫过海啸波场时，应该怎样和模型对齐？",
+      "Matching a SWOT pass to a moving tsunami"
+    ],
+    "intro": [
+      "先分清海沟两侧不同的地震机制，再按卫星过境时间比较海面高度，最后看台阵能提前提供什么震源信息。",
+      "Compare the fault mechanisms on either side of the trench, sample the moving wavefield along the satellite pass and examine rapid source constraints."
+    ],
+    "items": [
+      [
+        "10.1029/2024jc021880",
+        "震源对照",
+        "Source comparison",
+        "两场 Mw 7.7 地震对应不同机制，北向海啸辐射差异还受海山和小岛影响。",
+        "Compare the effects of source geometry and seafloor relief."
+      ],
+      [
+        "10.5194/nhess-26-943-2026",
+        "卫星过境",
+        "Satellite pass",
+        "宽幅影像各处采样时间不同。按轨迹取值后，相位较吻合，振幅仍偏小。",
+        "Track sampling helps match phase. Simulated amplitudes remain low."
+      ],
+      [
+        "10.1007/s11069-025-07902-z",
+        "台阵与预警",
+        "Array data",
+        "回放地震台阵与 W 相资料，检查早期震源估计能否改善近岸预测。",
+        "A replay tests the value of early source constraints for coastal forecasts."
+      ]
+    ]
+  },
+  "277": {
+    "title": [
+      "海底移动了几十米，断层到底滑了多少？",
+      "From seafloor motion to slip and friction"
+    ],
+    "intro": [
+      "先看测站实际移动了多少，再看海啸波形如何约束浅部滑动。最后用钻孔、温度和岩芯试验追问浅部断层为什么能滑这么远。",
+      "Start with site displacements and compare them with a tsunami slip inversion. Then examine the fault material, heat and laboratory evidence for weakening."
+    ],
+    "items": [
+      [
+        "10.1126/science.1207401",
+        "海底位移",
+        "Seafloor motion",
+        "震源上方既有水平位移也有抬升，先分清分量。",
+        "Separate the horizontal and vertical components above the hypocentre."
+      ],
+      [
+        "10.1029/2011gl050057",
+        "海沟剖面",
+        "Trench profile",
+        "两个站点离海沟的距离不同，位移也随之变化。",
+        "Use the gradient between sites to test trenchward slip."
+      ],
+      [
+        "10.1785/0120120122",
+        "海啸反演",
+        "Tsunami inversion",
+        "波形初升和波峰分别约束破裂的哪些阶段？",
+        "Which phases of rupture explain the first rise and the crest?"
+      ],
+      [
+        "10.1126/science.1243719",
+        "岩芯结构",
+        "Fault structure",
+        "变形集中在多厚的黏土层内？",
+        "Locate the deforming clay layer in the drilled section."
+      ],
+      [
+        "10.1126/science.1243641",
+        "钻孔测温",
+        "Borehole heat",
+        "从温度异常估算摩擦生热，需要哪些假设？",
+        "Trace the assumptions between heat and friction."
+      ],
+      [
+        "10.1126/science.1243485",
+        "高速剪切",
+        "Slip tests",
+        "把实验中的弱化机制与原位耗散能对照。",
+        "Compare laboratory weakening with the field energy budget."
+      ]
+    ]
+  },
+  "1534": {
+    "title": [
+      "浦项地震的两条证据链",
+      "Two approaches to the Pohang earthquake"
+    ],
+    "intro": [
+      "两篇标题的震级分别为 Mw 5.5 和 5.4，讨论的是同一次地震。对照两文怎样从空间邻近推进到触发机制。",
+      "Different magnitude estimates describe the same event. Compare spatial constraints with interpretations of the possible trigger."
+    ],
+    "items": [
+      [
+        "10.1126/science.aat2010",
+        "几何约束",
+        "Geometry",
+        "主震、余震和工程区的相对位置支持什么判断？",
+        "Consider the location of the sequence relative to stimulation."
+      ],
+      [
+        "10.1126/science.aat6081",
+        "触发假说",
+        "Trigger hypothesis",
+        "流体可能进入的断层是否已接近失稳？",
+        "Examine the proposed connection to a critically stressed fault."
+      ]
+    ]
   }
 }

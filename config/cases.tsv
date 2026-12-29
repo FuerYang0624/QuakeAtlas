@@ -16,7 +16,7 @@ usp000hyfx	缅甸大其力	Tarlay, Myanmar	Tarlay|Tachileik|大其力|缅甸东�
 usp000hzq8	日本福岛滨通	Fukushima Hamadori, Japan	Iwaki|Fukushima Hamadori|滨通|磐城	tohoku
 se609212	美国弗吉尼亚州米纳勒尔	Mineral, Virginia	Mineral Virginia|Virginia earthquake|Mineral earthquake|弗吉尼亚
 usp000j88b	印度锡金	Sikkim, India	Sikkim|锡金
-usp000j9rr	土耳其凡城	Van, Türkiye	Van earthquake|Van Turkey|Lake Van|凡城|凡湖
+usp000j9rr	土耳其凡城	Van, Türkiye	Van earthquake|Van Turkey|Lake Van|Erciş|Van Erciş|凡城|凡湖	van2011
 usp000jghj	墨西哥奥梅特佩克	Ometepec, Mexico	Ometepec|Guerrero|奥梅特佩克
 official20120411083836720_20	东印度洋双震Ⅰ	Wharton Basin I	Indian Ocean|Wharton Basin|Sumatra|Aceh|东印度洋|苏门答腊	wharton
 usp000jkn8	意大利艾米利亚	Emilia, Italy	Emilia|Emilia Romagna|Po Plain|艾米利亚
@@ -287,3 +287,11 @@ us7000mxr8	巴拿马奇里基省	Chiriquí, Panama	Chiriquí|Sioguí Abajo|奇�
 us7000qcif	西班牙阿尔沃兰海东北部	Northeastern Alboran Sea, Spain	Alboran Sea|Cabo de Gata|阿尔沃兰海
 us6000tx9u	土耳其尚勒乌尔法	Şanlıurfa, Türkiye	Şanlıurfa|Karaköprü|Hilvan|尚勒乌尔法
 us70005tpj	广西玉林北流	Beiliu, Guangxi	Beiliu|Beiliu earthquake|北流|广西北流
+usp000h7dn	中俄边境深震（2010）	China–Russia border deep earthquake (2010)	Kraskino|克拉斯基诺|中俄边界深震|中俄边境深震	northborder
+usp000j1c2	中俄边境深震（2011）	China–Russia border deep earthquake (2011)	Barabash|巴拉巴什|中俄边界深震|中俄边境深震	northborder
+us6000a4yi	智利卡拉马（2020）	Calama, Chile (2020)	Calama earthquake|Calama|卡拉马
+usc000tp1s	阿根廷胡胡伊省	Jujuy, Argentina	Jujuy|El Aguilar|胡胡伊
+usp000jamz	土耳其埃德雷米特	Edremit, Van, Türkiye	Edremit earthquake|Van Edremit|埃德雷米特	van2011
+us7000l9ef	新疆阿图什（11 月）	Artux, Xinjiang (November)	Artux|Atushi|Artush|阿图什	artux2023
+us7000ljyw	新疆阿图什（12 月）	Artux, Xinjiang (December)	Artux|Atushi|Artush|阿图什	artux2023
+us60007anp	新疆喀什伽师	Jiashi, Xinjiang	Jiashi|Payzawat|伽师

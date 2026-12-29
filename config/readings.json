@@ -423,5 +423,95 @@
     "translation": "SeismicX-Cont｜面向业务地震监测、标明台站时段覆盖的连续波形数据产品",
     "zh": "这个预印本把连续波形、台站有效时段、仪器响应和人工到时标记关联起来。两段各七天的数据分别涵盖 2019 年里奇克雷斯特序列开始阶段与 2021 年较平静时段。数据保留实际缺测，便于检验震相拾取和事件检出算法在信号重叠、背景噪声及台站缺测时的表现。文中的里奇克雷斯特地震主要作为监测算法的测试样本。",
     "en": "Two week-long windows capture the onset of the Ridgecrest sequence and a quieter period. The product preserves gaps and connects continuous records with station availability, response information and reference arrivals for evaluating monitoring pipelines."
+  },
+  "10.1029/2021gl097104": {
+    "translation": "2021 年南桑威奇群岛 Mw 8.2 地震｜常规破裂阶段之间的慢事件",
+    "zh": "作者对远震资料分频并分解子事件，给出一个约 260 秒的破裂模型。早期快速破裂后，较浅处出现向南延展约 200 千米的慢破裂，末段又出现较快的子事件。长周期信号有助于解释海啸震源。文中 Mw 8.2 为对整个序列的估计，不能直接替换台网分别列出的两个震级。",
+    "en": "The authors resolve a roughly 260 s sequence with a shallow, southward slow component between faster subevents. Their Mw 8.2 estimate describes the combined rupture. Catalogue magnitudes refer to individual entries."
+  },
+  "10.1029/2022jb024646": {
+    "translation": "快慢破裂交替的地震与海啸激发特征｜2021 年 8 月 12 日南桑威奇群岛地震",
+    "zh": "研究把宽频带远震资料分为不同频段，结合点源与有限断层反演、高频反投影和余震矩张量解交叉核对。各阶段的破裂速度与辐射频率有明显差异。只看高频亮点可能漏掉长周期矩释放，比较台网解时也要先核对频带。",
+    "en": "The study combines broadband point-source and finite-fault inversions, high-frequency back-projection and aftershock moment tensors. Changing rupture speeds and radiation spectra help explain why different frequency bands yield different source estimates."
+  },
+  "10.1038/s41598-025-02043-6": {
+    "translation": "2021 年南桑威奇群岛长历时慢破裂海啸地震的复杂演化",
+    "zh": "作者在弯曲震源面上反演远震 P 波，估计破裂向南扩展时滑动方向随海沟弯曲而转动。破裂前缘一度停滞，随后力矩释放增强，继而出现新的快破裂阶段。摘要首句写作 8 月 21 日，正文和图 1 给出 8 月 12 日两次起震的时刻，本页据后者归类。",
+    "en": "Teleseismic P waves inverted on a curved source surface suggest changing slip direction and a stalled rupture front followed by renewed growth. The abstract lists 21 August. The main text and figure 1 identify the 12 August sequence used here."
+  },
+  "10.1029/2024jc021433": {
+    "translation": "2021 年 8 月 12 日南桑威奇群岛海啸｜跨洋传播与低估的风险",
+    "zh": "研究汇集沿岸验潮及深水海平面记录，辨认海啸在不同洋盆的到时和传播路径。南乔治亚岛 King Edward Point 在震后约 1.5 小时记录到信号，远处也可辨认低振幅波列。观测支持主要海底地形对传播路径有引导作用，单个远场站振幅不足以确定断层滑动分布。",
+    "en": "Coastal and deep-ocean records trace the tsunami across four oceans. A tide gauge on South Georgia recorded the signal about 1.5 hours after origin. The observed paths indicate strong bathymetric guidance."
+  },
+  "10.5194/nhess-26-943-2026": {
+    "translation": "SWOT 卫星首次绘制海啸波场｜2023 年洛亚蒂群岛事件的观测与初步模拟",
+    "zh": "震后约一小时，SWOT 的 KaRIn 宽幅测高仪扫过海啸波场。作者按卫星沿轨经过每个位置的实际时刻对模拟采样。这样比较时波峰和波谷的相位符合较好，但模拟振幅偏小。先处理过境时间差，再讨论震源参数，有助于避免把传播过程误作震源结构。",
+    "en": "SWOT observed a two-dimensional tsunami signature about an hour after origin. Sampling the simulation along the satellite pass gives good phase agreement, although the model underestimates amplitudes."
+  },
+  "10.1029/2024jc021880": {
+    "translation": "洛亚蒂群岛东南两次 Mw 7.7 地震的海啸差异｜2021 年板间逆冲与 2023 年外隆起正断层事件",
+    "zh": "两次地震震级接近，发生在海沟两侧。作者用远震体波反演有限断层模型，再用验潮站与海底压力记录约束海啸正演。向北的能量分布对震源相对海山和小岛的位置较敏感，向南的辐射图样则更接近。震级相同并不保证各方向的海啸幅度相同。",
+    "en": "Finite-fault inversions and tsunami simulations constrained by tide gauges and bottom-pressure sensors compare a megathrust and an outer-rise event. Seamounts and islands modify northward radiation, while southward patterns are similar."
+  },
+  "10.1007/s11069-025-07902-z": {
+    "translation": "用地震台阵技术改进区域海啸预警",
+    "zh": "论文以 2023 年洛亚蒂群岛地震为例，结合地震台阵处理、W 相反演与海啸波分析，在模拟实时条件下估计破裂范围并检验沿岸波形。关注点是能否较早获得空间上有分辨率的震源，而非仅用震级经验关系给出长度。回放结果描述这一震例的表现，实际业务还会受台站和通信条件影响。",
+    "en": "A simulated real-time test combines seismic arrays, W-phase inversion and tsunami analysis to estimate rupture extent and predict coastal waveforms for the 2023 event. Performance depends on available observations."
+  },
+  "10.16256/j.issn.1001-8956.2025.03.003": {
+    "translation": "Spectral amplitude correlations for two moderate earthquakes in Artux, Xinjiang, in 2023",
+    "zh": "作者计算阿图什两次地震余震序列的谱振幅相关系数。11 月 8 日事件的均值约为 0.51，12 月 19 日事件约为 0.74，两组随时间恢复的过程也不同。2020 年伽师地震作为比较案例。只有少数序列的回顾性比较，不能据此推断下一次地震的发生时间。",
+    "en": "Spectral-amplitude correlations average about 0.51 and 0.74 for the November and December Artux aftershock sequences. The 2020 Jiashi sequence provides a comparison. These retrospective observations do not determine future event timing."
+  },
+  "10.3390/rs14010188": {
+    "translation": "2019 年 7 月 4 日美国加州里奇克雷斯特地震后的电离层扰动",
+    "zh": "论文关注 7 月 4 日 Mw 6.4 地震。研究从卫星导航信号反演的总电子含量中辨识扰动，检查其传播特征及太阳和地磁活动背景。作者将部分信号解释为地震激发、向上传播的大气重力波。7 月 5 日当地时间的 Mw 7.1 地震是该序列的另一场事件。",
+    "en": "The study examines ionospheric total electron content after the 4 July Mw 6.4 earthquake. The authors interpret part of the disturbance as upward-propagating atmospheric gravity waves, considering solar and geomagnetic activity."
+  },
+  "10.1126/science.1207401": {
+    "translation": "2011 年日本东北近海地震震源正上方的位移",
+    "zh": "海底定位显示，震源正上方的观测点向东南偏东方向移动约 24 米，同时抬升近 3 米。它补上了陆上测站与震源之间的空白，反映的是海底运动，不能直接当成断层滑动量。",
+    "en": "At a site above the hypocentre the seabed moved about 24 m east-southeast and rose nearly 3 m. These are surface displacements, distinct from slip on the fault."
+  },
+  "10.1029/2011gl050057": {
+    "translation": "2011 年日本东北近海地震海底位移沿垂直海沟方向的变化",
+    "zh": "研究用 GPS 与水声联合定位比较两处海底测站。距海沟约 50 和 100 千米处的同震水平位移分别约 31 和 15 米。结合海底压力与海啸观测，作者推断破裂可能一直延伸至海沟。",
+    "en": "GPS-acoustic sites roughly 50 and 100 km from the trench recorded about 31 and 15 m of horizontal motion. Together with pressure and tsunami data, the gradient supports slip reaching the trench."
+  },
+  "10.1785/0120120122": {
+    "translation": "由海啸波形推断的 2011 年日本东北地震同震滑动时空分布",
+    "zh": "研究把 53 条海啸记录分成多个时间窗反演。模型用宫城外海较深处的滑动解释波形初始上升，用起破约 3 分钟后近海沟的大滑动解释主要波峰。浅部峰值约 69 米，是反演估计，不能与测站位移直接相减。",
+    "en": "A multi-window inversion of 53 tsunami records links the first rise to deeper slip off Miyagi. The later crest requires large shallow slip, peaking near 69 m in the model about three minutes after onset."
+  },
+  "10.1126/science.1243719": {
+    "translation": "2011 年日本东北近海地震板块边界滑动带的结构和组成",
+    "zh": "研究结合日本海沟快速钻探的岩芯和钻孔资料，发现浅部板块边界的变形集中在不足 5 米厚的远洋黏土层内。这一结构给出了可能的滑动位置和介质，地震时的摩擦强度仍需其他证据约束。",
+    "en": "Drilling and core observations place deformation in less than five metres of pelagic clay at the shallow plate boundary. The material and structure identify a possible slip zone but do not measure coseismic friction."
+  },
+  "10.1126/science.1243641": {
+    "translation": "温度观测揭示日本东北近海地震断层的低同震摩擦",
+    "zh": "钻孔温度计在板块边界附近记录到约 0.31 °C 的温度异常。作者根据震后热扩散估计单位面积耗散能约为 27 MJ/m²，进而推算表观摩擦系数约为 0.08。后两个量依赖热模型和滑动条件。",
+    "en": "A borehole anomaly of about 0.31 °C constrains heat dissipated at the plate boundary. Thermal modelling gives roughly 27 MJ/m², implying an apparent friction coefficient near 0.08 under the assumed slip conditions."
+  },
+  "10.1126/science.1243485": {
+    "translation": "实验室摩擦试验揭示日本东北近海巨型逆冲断层上的低同震剪应力",
+    "zh": "研究把钻探取得的板块边界样品以每秒 1.3 米的速度剪切，测得较低的峰值和稳态剪应力。作者提出，富含蒙脱石的材料和热增压有助于断层弱化。试验反映给定条件下的样品行为。",
+    "en": "Drill samples sheared at 1.3 m/s showed little resistance at peak and steady state. The authors propose smectite-rich material and thermal pressurisation as possible mechanisms of weakening."
+  },
+  "10.1126/science.1242032": {
+    "translation": "2013 年鄂霍次海 Mw 8.3 地震的能量释放与深部板片应力非均匀性",
+    "zh": "研究用地震记录估算辐射能，结合短周期 P 波反投影追踪破裂传播，得到约 4.0 至 4.5 千米每秒的破裂速度。作者借此讨论深部板片的应力差异，反投影本身追踪的是辐射源。",
+    "en": "The authors combine radiated-energy estimates with short-period P-wave back-projection. The inferred rupture speed is about 4.0–4.5 km/s. The radiation pattern provides indirect constraints on stress variations within the slab."
+  },
+  "10.1126/science.aat2010": {
+    "translation": "2017 年 11 月韩国浦项 Mw 5.5 地震可能与人为活动有关",
+    "zh": "研究联合地震学和大地测量分析，约束主震、较大余震及相关断层的几何关系，并与邻近地热工程的高压注水活动对照。作者认为工程活动可能影响了地震的发生，保留了因果判断的不确定性。",
+    "en": "Seismological and geodetic analyses constrain the mainshock and larger aftershocks relative to nearby geothermal operations. The authors consider an influence of hydraulic stimulation plausible."
+  },
+  "10.1126/science.aat6081": {
+    "translation": "评估韩国浦项 2017 年 Mw 5.4 地震是否属于诱发地震",
+    "zh": "研究将地质与地球物理资料同增强型地热系统的注水位置对照，提出流体可能进入已接近失稳的断层带并触发地震。标题中的震级沿用原文，同一地震的其他研究给出不同估值。",
+    "en": "Geological and geophysical evidence suggests geothermal injection reached a fault close to failure. The authors favour an induced origin for the event, reported here as Mw 5.4."
   }
 }

@@ -493,12 +493,6 @@
       "OpenAlex"
     ],
     "registered": "2026-11-27",
-    "events": [
-      3095
-    ],
-    "proof": [
-      "标题地名 · 年份 · 震级 · 日期"
-    ],
     "tags": [
       "tectonics",
       "rupture"
@@ -535,12 +529,6 @@
       "OpenAlex"
     ],
     "registered": "2026-11-17",
-    "events": [
-      3095
-    ],
-    "proof": [
-      "标题地名 · 年份 · 震级 · 日期"
-    ],
     "tags": [
       "rupture",
       "tectonics"
@@ -1023,5 +1011,45 @@
     ],
     "zh": "这份报告复盘印尼海啸预警系统从地震发生到发布首报的时间，并用沿岸观测核对预警等级。首报在震后 2 分 16 秒发布。Maurole 记录的最大波高为 0.94 米，处在当地预警等级对应的波高区间。首报耗时、海啸到岸时间和居民可用的撤离时间需要分别看待，站点波高也不能当作陆上淹没深度。",
     "en": "The Indonesian tsunami warning centre released its first bulletin 2 min 16 s after the earthquake. At Maurole the reported 0.94 m maximum wave height fell within the local alert range. Bulletin latency, coastal arrival time and time available to evacuate are different quantities."
+  },
+  {
+    "id": "10.6038/cjg20130910",
+    "kind": "article",
+    "title": "2011年5月中国东北 Mw 5.7 深震的非同寻常震源机制：区域波形反演与成因探讨",
+    "authors": [
+      "李圣强",
+      "陈棋福",
+      "赵里",
+      "朱露培",
+      "高金哲",
+      "李闽峰",
+      "刘桂平",
+      "王斌"
+    ],
+    "journal": "地球物理学报 · Chinese Journal of Geophysics",
+    "date": "2013-09",
+    "basis": "published",
+    "sources": [
+      "期刊官网"
+    ],
+    "url": "https://html.rhhz.net/dqwlxb/2013-9-2959.htm",
+    "related": [
+      "oa-w1210116609"
+    ],
+    "attach": [
+      "usp000h7dn",
+      "usp000j1c2",
+      "official20110311054624120_30"
+    ],
+    "translation": "Anomalous focal mechanism of the May 2011 Mw 5.7 deep earthquake in Northeastern China: regional waveform inversion and possible mechanism",
+    "publisherTitle": true,
+    "model": "整理",
+    "tags": [
+      "source",
+      "waveform",
+      "cycle"
+    ],
+    "zh": "作者使用区域宽频带波形，以 gCAP 方法分别反演 2010 年 2 月和 2011 年 5 月两次中俄边境深震的矩张量，并与全球解对照。后一次地震有显著的非双力偶分量。文中把日本东北大震后的板块应力调整列为一种可能解释。波形拟合约束的是矩张量，两次事件之间是否存在触发关系仍需其他证据。",
+    "en": "Regional gCAP waveform inversions compare two deep earthquakes near the China–Russia border. The May 2011 solution contains a substantial CLVD component. A connection with stress adjustment following Tohoku is proposed, with causal triggering still uncertain."
   }
 ]

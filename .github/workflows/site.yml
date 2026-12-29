@@ -3,8 +3,8 @@ on:
   push:
     branches: [main]
   schedule:
-    # Second check catches a dropped trigger or a failed deployment.
-    - cron: '17,47 */2 * * *'
+    # Avoid the start of the hour. Late jobs are coalesced by cloud_plan.py.
+    - cron: '11 * * * *'
   workflow_dispatch:
     inputs:
       refresh:
@@ -17,6 +17,10 @@ on:
         required: false
       place:
         description: "可选 · 上述震例的检索地名，如 Baqing 或 巴青。留空自动选择"
+        type: string
+        required: false
+      doi:
+        description: "可选 · 补查一个 DOI，或粘贴 doi.org 链接。不会跳过震例归属核验"
         type: string
         required: false
       deep:
@@ -50,6 +54,7 @@ jobs:
           DO_REFRESH: ${{ inputs.refresh }}
           TRACK_EVENT: ${{ inputs.track }}
           TRACK_PLACE: ${{ inputs.place }}
+          PRIORITY_DOI: ${{ inputs.doi }}
         run: python3 tools/cloud_plan.py
   build:
     needs: plan
@@ -73,14 +78,16 @@ jobs:
       - name: Test identity, matching, dates and publication versions
         run: |
           node --check site/app.js
+          node --check site/imaging.js
           python -m unittest discover -s tests -v
       - name: Refresh earthquake catalogue and publication metadata
         if: env.UPDATE == 'true'
         env:
           TRACK_EVENT: ${{ inputs.track }}
           TRACK_PLACE: ${{ inputs.place }}
+          PRIORITY_DOI: ${{ inputs.doi }}
         run: |
-          flags=(--track="$TRACK_EVENT" --place="$TRACK_PLACE")
+          flags=(--track="$TRACK_EVENT" --place="$TRACK_PLACE" --doi="$PRIORITY_DOI")
           if [ "$DEEP" = "true" ]; then flags+=(--deep); fi
           timeout --kill-after=15s 900s python -u tools/update.py --stage-notes 10 "${flags[@]}"
       - name: Restore the optional model

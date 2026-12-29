@@ -6,7 +6,7 @@ from contextlib import ExitStack
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from library import *
 import apply_notes
-from china import whu_details,publisher_details
+from china import whu_details,publisher_details,toc
 from versions import infer_links
 from notes import reusable
 
@@ -77,6 +77,21 @@ class Future(unittest.TestCase):
         self.assertIn('InSAR',terms('Coseismic motion from InSAR'))
         self.assertNotIn('InSAR',terms('Dynamics inferred from NISAR offsets'))
         self.assertNotIn('GPS',terms('CGPSLab'))
+    def test_inland_earthquake(self):
+        k='10.16256/j.issn.1001-8956.2025.03.003'
+        issue=f"""<li class="noselectrow"><div class="j-title-1"><a href="/CN/{k}">阿图什两次地震的震源机制</a></div>
+        <div class="j-author">甲, 乙</div><span class="j-volumn">内陆地震. 2025, 39(3)</span>
+        <a class="j-doi">https://doi.org/{k}</a><p class="j-abstract">{'震源机制'*35}</p></li>"""
+        item,=toc(issue,'nldz')
+        self.assertEqual((item['id'],item['date'],item['authors']),(k,'2025',['甲','乙']))
+        self.assertTrue(item['_abstract'])
+        detail=f"""<meta name="citation_doi" content="{k}"><meta name="citation_online_date" content="2025/09/15">
+        <p class="main_content_top_title">{item['title']}</p><p class="main_content_top_title">Two events in Artux</p>"""
+        publisher_details(item,detail)
+        self.assertEqual((item['date'],item['translation'],item['publisherTitle']),('2025-09-15','Two events in Artux',True))
+        for bad in [issue.replace('/CN/','https://example.org/'),issue.replace('org/'+k,'org/'+k+'4'),issue.replace('2025,','2023,')]:
+            with self.assertRaises(ValueError):toc(bad,'nldz')
+
     def test_journal_identifier(self):
         p={'id':'10.13203/example'}
         body='<meta name="dc.identifier" content="10.13203/EXAMPLE"><meta name="citation_online_date" content="2026-06-05"><meta name="citation_authors" content="甲名, 乙名，丙名，">'
@@ -133,6 +148,27 @@ class Versions(unittest.TestCase):
         b=fixture('10.8888/b','article',a['title'].replace('M8','M 8'),authors=('Example, A','M Prober'))
         c=fixture('10.8888/c','data',a['title'])
         self.assertEqual(len(grouped({x['id']:x for x in [a,b,c]})),2)
+    def test_cross_archive_name_variants(self):
+        title='Near-field characterization and stress transfer in the 2026 Sanliurfa earthquake'
+        a=fixture('10.8888/early','preprint',title,authors=['Pat Example'])
+        b=fixture('10.8888/later','preprint',title.replace('characterization','constraints'),authors=['Pat J. Example'])
+        b['date']='2026-02-17'
+        records={a['id']:a}
+        infer_links(records)
+        self.assertIn('textKey',a)
+        a.pop('_abstract')
+        for bad in (dict(b,authors=['Pam Example']),dict(b,events=[42]),dict(b,_abstract='Other. '+b['_abstract']),dict(b,kind='data')):
+            cases={a['id']:dict(a),bad['id']:bad}
+            infer_links(cases)
+            self.assertEqual(len(grouped(cases)),2)
+        records[b['id']]=b
+        infer_links(records)
+        self.assertEqual(a.get('inferred'),b['id'])
+        combined=grouped(records)
+        self.assertEqual(len(combined),1)
+        self.assertNotIn('textKey',combined[0])
+        self.assertEqual(combined[0]['versions'][0]['id'],a['id'])
+
     def test_unique_high_confidence_match(self):
         a=fixture('10.8888/a','preprint','A model of the 2026 earthquake from tsunami waveforms')
         b=fixture('10.8888/b','article','The 2026 earthquake model from tsunami waveforms')
@@ -190,6 +226,24 @@ class Recovery(unittest.TestCase):
         sweeps.stamp_success(history,{'same query':{2609,2612},'timed out':{277}},['same query'],now)
         self.assertEqual(set(history),{'2609','2612'})
         self.assertEqual(history['2612']['checked'],'2026-12-29T03:11:20Z')
+
+    def test_journal_browse_has_no_title_condition(self):
+        import update
+        p=update.Probe('venues')
+        live=list(update.journal_queries(p))
+        queries=list(update.journal_queries(p,True))
+        self.assertEqual((len(live),len(queries)),(3,6))
+        self.assertTrue(all('type:journal-article' in r['filters'] for r in queries))
+        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),3)
+        self.assertIn('issn:1001-8956',live[-1]['filters'])
+        self.assertIn('issn:0037-1106',live[0]['filters'])
+        self.assertIn('issn:0949-7714',live[-1]['filters'])
+        result={'message':{'total-results':0,'items':[]}}
+        with patch('update.get',return_value=result)as net,patch('time.sleep'):
+            for spec in live:update.cross(p,**spec)
+            for call in net.call_args_list:
+                self.assertNotIn('query.title',call.args[1])
+        self.assertEqual(p.status()['queries'],['ISSN 1–20','ISSN 21–40','ISSN 41–60'])
 
     def test_short_crossref_page(self):
         from update import Probe,cross
@@ -307,6 +361,8 @@ class Recovery(unittest.TestCase):
         self.assertTrue(consistent_subject(title,'The modeled slip was 8.2 m.'))
         self.assertFalse(consistent_subject('Ecuador earthquakes','Mw 7.8 event',p['_abstract']))
         self.assertFalse(consistent_subject(title,'2016 年的 8.2 级地震'))
+        self.assertEqual(typeset('南沙群岛地震','South Sandwich Islands earthquake'),'南桑威奇群岛地震')
+        self.assertEqual(typeset('南沙群岛','Spratly Islands earthquake'),'南沙群岛')
         self.assertEqual(typeset('厄瓜多尔16日4月2016年Mw7.8地震'),'厄瓜多尔 2016 年 4 月 16 日 Mw 7.8 地震')
     def test_unfounded(self):
         p={'title':'Slip from ground observations','_abstract':'The geodetic observations favor a shallow slip model. '*3}

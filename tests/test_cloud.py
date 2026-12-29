@@ -15,6 +15,8 @@ class CloudPlan(unittest.TestCase):
     def test_no_repetition_and_later_recovery(self):
         self.assertEqual(self.check(23),'skip')
         self.assertEqual(self.check(0),'skip')
+        self.assertEqual(self.check(44),'skip')
+        self.assertEqual(self.check(45),'refresh')
         self.assertEqual(self.check(88),'refresh')
         self.assertEqual(self.check(230),'refresh')
         self.assertEqual(self.check(20,lambda:'old'),'publish')

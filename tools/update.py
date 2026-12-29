@@ -8,6 +8,7 @@ import concurrent.futures as cf
 import fieldnotes
 import earth_archive
 import copernicus
+import priority_doi
 from dataclasses import dataclass,field
 import argparse
 import supplement,bulletin,discover,sweeps,focus,cloud_plan,topics as topic_feed
@@ -22,6 +23,7 @@ SOURCES={
     'nedc':('国家地震科学数据中心 · 境内速报',bulletin.PAGE+'?PAGEID=earthquake_subao'),
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
+    'venues':('Crossref · 60 刊目录','https://github.com/FuerYang0624/QuakeAtlas/blob/main/config/journals.tsv'),
     'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
     'egujournals':('EGUsphere · Copernicus 四刊',copernicus.LISTS['egusphere']),
     'eadirect':('EarthArXiv · 预印本原站',earth_archive.FEED),
@@ -102,12 +104,35 @@ def bulletin_cn(p):
 
 def ncei(p):
     p.accept(hazard(p.key,now().year-1))
-def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
+def journal_queries(p,deep=False):
+    """Browse journal deposits independently of words in the article title."""
+    groups=[]
+    for line in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines():
+        if not line or line.startswith('#'):continue
+        _,keys=line.split('\t')
+        if not keys.split():raise ValueError('Empty ISSN set')
+        for key in keys.split():
+            digits=key.replace('-','')
+            if (not re.fullmatch(r'[0-9]{4}-[0-9]{3}[0-9X]',key) or
+                sum((8-index)*(10 if x=='X'else int(x))for index,x in enumerate(digits))%11):
+                raise ValueError('Invalid ISSN in journals.tsv')
+        groups.append(keys.split())
+    for offset in range(0,len(groups),20):
+        keys=sorted({key for row in groups[offset:offset+20]for key in row})
+        base=','.join('issn:'+v for v in keys)+',type:journal-article,'
+        label=f'ISSN {offset+1}–{min(len(groups),offset+20)}'
+        yield dict(filters=base+'from-created-date:'+p.start(4),depth=4,rows=250,label=label)
+        if deep:
+            # Older deposits often first acquire an abstract or an online date later.
+            since=(now()-timedelta(days=2)).date().isoformat()
+            yield dict(filters=base+'from-update-date:'+since,depth=4,rows=250,label=label+' Δ')
+
+def cross(p,term='',filters='',depth=2,rows=260,cursor=True,label=''):
     params={'rows':rows,'select':FIELDS}
     if term:params['query.title']=term
     if filters:params['filter']=filters
     if cursor:params['cursor']='*'
-    p.queries.append(term or ('10.31223' if 'prefix:' in filters else 'retraction notices'))
+    p.queries.append(label or term or ('10.31223' if 'prefix:' in filters else 'retraction notices'))
     seen=set()
     for page in range(depth):
         time.sleep(1.7)
@@ -121,7 +146,7 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
         if previous==len(seen) or not a.get('next-cursor'):
             # A short, stalled cursor may reflect changing index counts. Confirm
             # once with a bounded first-page request for a small recent query.
-            if p.key=='cr' and filters and a['total-results']<=rows and page<depth-1:
+            if p.key in ('cr','venues') and filters and a['total-results']<=rows and page<depth-1:
                 confirmation={k:v for k,v in params.items()if k!='cursor'}
                 time.sleep(2.1)
                 verify=get(CR,confirmation,timeout=25,attempts=1)['message']
@@ -136,9 +161,9 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
     else:p.issue('page limit')
     if not cursor and term:p.completed.append(term)
 
-def cross_stream(probes,retros,deep):
-    stop=time.monotonic()+270
-    for key in ('earth','cr','rotate'):
+def cross_stream(probes,retros,deep,streams=('earth','cr','rotate'),budget=270):
+    stop=time.monotonic()+budget
+    for key in streams:
         p=probes[key]
         qs=[]
         if key=='cr':
@@ -148,6 +173,9 @@ def cross_stream(probes,retros,deep):
                 qs.extend(dict(term=q,filters='from-update-date:'+p.start(2),depth=4)for q in ('earthquake','tsunami'))
                 begin=(now()-timedelta(days=4)).date().isoformat()
                 qs.append(dict(filters='from-index-date:'+begin+',update-type:retraction',depth=3,rows=300))
+        if key=='venues':
+            qs=list(journal_queries(p,deep))
+            qs.sort(key=lambda q:'from-update-date:'in q['filters'])
         if key=='earth':qs=[dict(filters='prefix:10.31223,from-created-date:'+p.start(7))]
         if key=='rotate':qs=[dict(term=q,filters='from-pub-date:'+y,depth=1,rows=120,cursor=False)for q,y in retros]
         for params in qs:
@@ -160,7 +188,7 @@ def cross_stream(probes,retros,deep):
                 p.issue(exc)
                 if len(p.problems)>=2:break
         if 'HTTP 429'in p.problems:
-            for x in ('cr','earth','rotate'):
+            for x in ('cr','earth','rotate','venues'):
                 if not probes[x].calls and not probes[x].problems:probes[x].issue('HTTP 429')
             break
 def accept_oa(p,rows):
@@ -302,7 +330,7 @@ def retrospective(events,index,offset,targets=None):
         pair=(query,y+'-01-01')
         if pair not in jobs:jobs.append(pair)
         if targets is not None:targets.setdefault(query,set()).add(e['id'])
-    # One twelve-turn edition per day at the planned cadence, with two recent event searches.
+    # Cycle the priority list within twelve successful rounds, in addition to recent-event searches.
     priority=read(CONFIG/'watch.json',[])
     take=min(4,max(1,(len(priority)+11)//12))
     if priority:
@@ -331,7 +359,7 @@ def catch_up_events(events,tasks,prior,targets,at):
     probe=tasks['rotate']
     history=prior.get('lookups',{}).copy()
     sweeps.stamp_success(history,targets,probe.completed,at)
-    if any('HTTP 429'in tasks[k].problems for k in ('cr','earth','rotate')) or probe.problems:
+    if any('HTTP 429'in tasks[k].problems for k in ('cr','earth','rotate','venues') if k in tasks) or probe.problems:
         return history
     if not tasks['cr'].calls and not probe.calls:return history
     choices,recent=sweeps.planned(events,Index(events),history,at)
@@ -376,7 +404,8 @@ def screen_notices(works,probes,old,day,potential=()):
         if p.get('inferred') in notices:p.pop('inferred',None)
     return notices
 
-def run_jobs(events,known,old,deep,track='',place=''):
+def run_jobs(events,known,old,deep,track='',place='',citation=''):
+    urgent=priority_doi.parse(citation)
     if place and not track:raise ValueError('填写检索地名时请同时指定震例编号。')
     pool=Pool([*events,*jsonlines(discover.RESERVE)])
     ix=Index(events)
@@ -401,18 +430,13 @@ def run_jobs(events,known,old,deep,track='',place=''):
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
         futures=[executor.submit(cross_stream,tasks,retros,deep),executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)))]
         for k,p in tasks.items():
-            if k in ('cr','rotate','earth','oa','core','domestic','thematic'):continue
+            if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
                   {'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
             params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch,fieldnotes.monitor) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
-    checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
-    for k,p in tasks.items():
-        print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','egujournals','eadirect','geoatom','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
-        raise RuntimeError('All sources unavailable. Keep previous deployment.')
     for key in ('usgs','emsc','cenc'):
         pool.add(key,tasks[key].rows)
     pool.add('cenc',tasks['nedc'].rows)
@@ -420,14 +444,25 @@ def run_jobs(events,known,old,deep,track='',place=''):
         if key in tasks:pool.supplement(key,tasks[key].rows)
     updated=pool.finish(cases())
     lookups=catch_up_events(updated,tasks,old,targets,now())
-    checks['rotate']=tasks['rotate'].status()
-    rows=[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant') for p in t.rows]
+    priority_records=priority_doi.request(urgent,tasks)
+    # Use the provider's available requests on urgent event-specific searches
+    # before scanning full journals. Never retry a limited service within the run.
+    if any('HTTP 429' in tasks[k].problems for k in ('cr','earth','rotate')):
+        if not tasks['venues'].problems:tasks['venues'].issue('HTTP 429')
+    else:
+        cross_stream(tasks,[],deep,streams=('venues',),budget=115)
+    checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
+    for k,p in tasks.items():
+        print('Check',k,checks[k]['status'],p.total,flush=True)
+    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','arxiv','egujournals','eadirect','geoatom','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+        raise RuntimeError('All sources unavailable. Keep previous deployment.')
+    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant') for p in t.rows]
     waiting=discover.candidates(pool)
     promoted=discover.promote(updated,waiting,rows,known)
     reserve=discover.persist(waiting)
     fresh=Index(updated)
     works=pinned(collect(rows,fresh,known.copy()),fresh)
-    if deep and tasks['cr'].calls and not tasks['cr'].problems and 'HTTP 429'not in tasks['rotate'].problems:
+    if deep and tasks['cr'].calls and not tasks['cr'].problems and not any('HTTP 429'in tasks[k].problems for k in ('rotate','venues')):
         more=related_records(works,tasks['cr'],int(old.get('offset',0)))
         if more:works=pinned(collect(more,fresh,works),fresh)
         checks['cr']=tasks['cr'].status()
@@ -471,6 +506,7 @@ def run_jobs(events,known,old,deep,track='',place=''):
             event=fresh.e[i]
             updated.remove(event)
             reserve.append({'solutions':event['solutions']})
+    priority_doi.report(urgent,priority_records,known,works,withdrawn)
     added=sorted(set(works)-set(known))
     stamp=iso(now())
     day=asdate(stamp).astimezone(BJ).date().isoformat()
@@ -501,7 +537,7 @@ def update(args):
     events=list(jsonlines(DATA/'events.jsonl'));known=files()
     if len(events)<100 or len(known)<100:raise ValueError('Seed a checked historical snapshot before incremental updates')
     deep=args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)
-    updated,works,added,state,reserve=run_jobs(events,known,old,deep,args.track.strip(),args.place.strip())
+    updated,works,added,state,reserve=run_jobs(events,known,old,deep,args.track.strip(),args.place.strip(),args.doi)
     watch=state.pop('_watch',None)
     pointers=state.pop('_leads',[])
     if len(updated)<len(events) or (set(known)-set(works))-set(state['withdrawn'])-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
@@ -528,6 +564,7 @@ def update(args):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--track',default='',help='QA number, catalogue ID or USGS event URL')
+    parser.add_argument('--doi',default='',help='Optional single DOI to look up without forcing a match')
     parser.add_argument('--place',default='',help='Optional single place name for a targeted search')
     parser.add_argument('--deep',action='store_true')
     parser.add_argument('--dry',action='store_true')

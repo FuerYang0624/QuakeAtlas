@@ -22,7 +22,7 @@ def choose(event,refresh,tracked,state,at,live):
     age=at-parse(state['at'])
     previous=next(iter(state.get('runs',[])),{})
     auto=previous.get('event')=='schedule' and previous.get('at')==state['at']
-    if age<timedelta() or age>=timedelta(minutes=75 if auto else 25):return 'refresh'
+    if age<timedelta() or age>=timedelta(minutes=45 if auto else 25):return 'refresh'
     try:visible=live()
     except (OSError,ValueError,TimeoutError):visible=None
     return 'skip' if visible==state['at'] else 'publish'
@@ -47,7 +47,7 @@ def site_time():
 if __name__=='__main__':
     event=os.environ['GITHUB_EVENT_NAME']
     manual=os.getenv('DO_REFRESH')=='true'
-    target=bool(os.getenv('TRACK_EVENT') or os.getenv('TRACK_PLACE'))
+    target=bool(os.getenv('TRACK_EVENT') or os.getenv('TRACK_PLACE') or os.getenv('PRIORITY_DOI'))
     state=json.loads(Path('data/status.json').read_text())
     action=choose(event,manual,target,state,datetime.now(timezone.utc),site_time)
     print('Trigger',event,'Last data check',state.get('at'),'Plan',action,flush=True)

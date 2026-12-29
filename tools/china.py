@@ -4,6 +4,7 @@ from bs4 import BeautifulSoup
 from metadata import *
 
 ISSUES={'zg':('中国地震','https://zgdz.ijournals.cn/'),
+        'nldz':('内陆地震','https://nldz.magtechjournal.com/CN/current'),
         'whu':('武汉大学学报（信息科学版）','https://ch.whu.edu.cn/cn/article/latest'),
         'dd':('地震地质','https://www.dzdz.ac.cn/CN/0253-4967/current.shtml'),
         'dz':('地震','https://dizhen.ief.ac.cn/CN/1000-3274/current.shtml')}
@@ -63,7 +64,7 @@ def toc(body,key):
     if not rows:raise ValueError('No entries in journal response')
     found={}
     for r in rows:
-        x=r.select_one('.article-list-title a, a.txt_biaoti, a.biaoti')
+        x=r.select_one('.article-list-title a, a.txt_biaoti, a.biaoti, .j-title-1 a[href]')
         if not x:continue
         title=text(x.get_text('',strip=True))
         raw=text(r.get_text(' ',strip=True));ref=x.get('href','').strip()
@@ -71,13 +72,19 @@ def toc(body,key):
         if not match or len(title)<6:continue
         k=doi(match[0].strip(' .'))
         if not k:continue
-        meta=val(r,'.article-list-time, .kmnjq, .abs_njq, .txt_njq')
+        meta=val(r,'.article-list-time, .kmnjq, .abs_njq, .txt_njq, .j-volumn')
         year=re.search(r'\b(20[012]\d)\b',meta or raw[len(title):])
-        auth=val(r,'.article-list-author, .zuozhe, .abs_zuozhe, .authorList, .txt_zuozhe')
+        auth=val(r,'.article-list-author, .zuozhe, .abs_zuozhe, .authorList, .txt_zuozhe, .j-author')
         authors=[a.strip()for a in re.split('[,，、;；]',auth)if a.strip()]
         journal=ISSUES[key][0]
         item=dict(id=k,kind='article',title=title,journal=journal,authors=authors,
                   sources=['期刊官网'],date=year[1]if year else '',basis='published')
+        if key=='nldz':
+            if not re.fullmatch(r'10\.16256/j\.issn\.1001-8956\.20\d\d\.\d{2}\.\d{3}',k):continue
+            if url.urljoin(ISSUES[key][1],ref)!='https://nldz.magtechjournal.com/CN/'+k:continue
+            if doi(val(r,'.j-doi'))!=k or not year or k.split('.')[-3]!=year[1]:continue
+            ab=text(val(r,'.j-abstract'),5400)
+            if len(ab)>=100 and chinese(ab) and not re.search(r'@|https?://|关键词[:：]|参考文献',ab):item['_abstract']=ab
         if key=='dd':
             box=r.select_one('.white_content.zhaiyao')
             ab=text(box.get_text('',strip=True),5400) if box else ''
@@ -104,6 +111,10 @@ def publisher_details(p,body):
     if choices:p.update(date=choices[0][0],basis=choices[0][1])
     if chinese(p['title']):
         titles=[t for t in values('title')if not chinese(t) and len(re.findall('[A-Za-z]',t))>=10 and len(t)<510]
+        if p['id'].startswith('10.16256/j.issn.1001-8956.'):
+            pair=[text(n.get_text('',strip=False)) for n in b.select('p.main_content_top_title')]
+            if len(pair)==2 and fold(pair[0])==fold(p['title']) and not chinese(pair[1]) and 16<=len(pair[1])<=510 and not re.search('@|https?://',pair[1]):
+                titles.append(pair[1])
         if titles:p.update(translation=titles[0],publisherTitle=True)
     box=b.select_one('#collapseOne .panel-body > p')
     if box:
