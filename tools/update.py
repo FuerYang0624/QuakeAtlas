@@ -3,11 +3,11 @@ from __future__ import annotations
 from library import *
 from ocean import hazard
 from fetch import quakes as earthquake_query
-from china import ISSUES,IEF,whu_details,publisher_details,institute,institutional_list
+from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list
 import concurrent.futures as cf
 from dataclasses import dataclass,field
 import argparse
-import supplement,bulletin
+import supplement,bulletin,discover
 
 FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
 OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
@@ -66,7 +66,7 @@ class Probe:
 def seismic(probe):
     if probe.key=='cenc':
         rows=earthquake_query('cenc',None,None,0)
-        probe.accept([r for r in rows if float(r['magnitude'])>=4.5],len(rows));return
+        probe.accept([r for r in rows if float(r['magnitude'])>=4.0],len(rows));return
     for m,cn in [(5.5,False),(4.5,True)]:
         try:
             data=earthquake_query(probe.key,probe.start(10),now().strftime('%Y-%m-%dT%H:%M:%S'),m,cn)
@@ -81,7 +81,7 @@ def bulletin_cn(p):
         until=None
         for _ in range(3):
             if p.calls:time.sleep(3.5)
-            rows,n,_pages=bulletin.fetch_page(year,'china',4.5,until=until,attempts=1)
+            rows,n,_pages=bulletin.fetch_page(year,'china',4.0,until=until,attempts=1)
             p.accept(rows)
             if n<=20 or not rows:break
             earliest=min(r['time'][:10]for r in rows)
@@ -208,7 +208,7 @@ def journal(p,known,index=None):
         if previous and previous.get('abstractAvailable') and len(previous['date'])==10:return False
         return bool(previous or YEAR.search(title) or mags(title) or (index and (any(index.candidates(fold(title))) or
                   (row.get('_abstract') and row['date'] and index.assign(row)))))
-    detail=whu_details if p.key=='whu' else publisher_details
+    detail={'whu':whu_details,'zg':zg_details}.get(p.key,publisher_details)
     for r in [v for v in todo if v.get('url') and relevant(v)][:5]:
         try:
             time.sleep(4)
@@ -238,23 +238,41 @@ def safely(fn,probe,*args):
     except Exception as exc:probe.issue(exc)
     print(probe.key,probe.status()['status'],probe.total,flush=True)
 def retrospective(events,index,offset):
-    named=[e for e in events if e.get('key')in index.c]
-    named.sort(key=lambda e:e['id'])
-    if not named:return []
-    selected=[named[(offset+i)%len(named)]for i in range(3)]
-    for e in events[::-1]:
-        if len(selected)>=5:break
-        if e['id'] in index.special and e not in selected:selected.append(e)
-    jobs=[(index.special[e['id']]['aliases'][0]+' '+e['t'][:4]+' earthquake',e['t'][:4]+'-01-01')for e in selected]
-    # Rotate across uncurated events too. Include a new location without waiting for a human to add an alias.
-    auto=[e for e in events[::-1] if e['id'] not in index.special and (e['m']>=6.5 or e['cn']) and aliases(e)]
+    """Bounded case sweep distinct from the date and source streams."""
+    named=sorted((e for e in events if e.get('key')in index.c),key=lambda e:e['id'])
+    jobs=[];turn=offset//3
+    def add(e,clue=None):
+        if not clue:
+            manual=index.special.get(e['id'],{}).get('aliases',[])
+            clues=manual or sorted((x for x in aliases(e) if x.isascii()),key=lambda x:(len(x.split()),-len(x),x))
+            if not clues:return
+            clue=clues[0]
+        y=e['t'][:4]
+        query=(clue+' '+y+' 地震' if re.search('[\u3400-\u9fff]',clue) else clue+' '+y+' earthquake')
+        pair=(query,y+'-01-01')
+        if pair not in jobs:jobs.append(pair)
+    # One twelve-turn edition per day at the planned cadence, with two recent event searches.
+    priority=read(CONFIG/'watch.json',[])
+    if priority:
+        key,name=priority[turn%len(priority)]
+        if key in index.bykey:add(index.e[index.bykey[key]],name)
+    if named:
+        for n in range(3):add(named[(offset+n)%len(named)])
+    auto=[];china=[];world=[]
+    for e in sorted(events,key=lambda v:v['t'],reverse=True):
+        if not e['cn'] and e['m']<6.5:continue
+        if e['id']not in index.special:
+            if not aliases(e):continue
+            auto.append(e)
+        if e['cn'] and e['m']>=4.5:china.append(e)
+        if not e['cn']:world.append(e)
+    for group in (china,world):
+        if group:add(group[0])
     if auto:
-        for e in [auto[0],auto[(offset//3)%len(auto)],auto[(offset//3+len(auto)//2)%len(auto)]]:
-            clues=sorted((x for x in aliases(e) if x.isascii()),key=lambda x:(len(x.split()),-len(x),x))
-            if not clues:continue
-            pair=(clues[0]+' '+e['t'][:4]+' earthquake',e['t'][:4]+'-01-01')
-            if pair not in jobs:jobs.append(pair)
-    return jobs
+        for n in (turn,turn+len(auto)//2,turn+1,turn+2,turn+3):
+            if len(jobs)>=8:break
+            add(auto[n%len(auto)])
+    return jobs[:8]
 def related_records(works,probe,offset):
     """Hydrate explicit publication links in small batches, never arbitrary upstream URLs."""
     ids=sorted({v for p in works.values() if p['kind'] in ('article','preprint','conference')
@@ -289,16 +307,19 @@ def run_jobs(events,known,old,deep):
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','ief','pku','core','domestic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','zg','ief','pku','core','domestic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
-    pool=Pool(events)
+    pool=Pool([*events,*jsonlines(discover.RESERVE)])
     for key in ('usgs','emsc','cenc'):
         pool.add(key,tasks[key].rows)
     pool.add('cenc',tasks['nedc'].rows)
     for key in ('significant','waves'):
         if key in tasks:pool.supplement(key,tasks[key].rows)
     updated=pool.finish(cases())
-    rows=(p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant') for p in t.rows)
+    rows=[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant') for p in t.rows]
+    waiting=discover.candidates(pool)
+    promoted=discover.promote(updated,waiting,rows,known)
+    reserve=discover.persist(waiting)
     fresh=Index(updated)
     works=pinned(collect(rows,fresh,known.copy()),fresh)
     if deep and tasks['cr'].calls and not tasks['cr'].problems:
@@ -324,6 +345,14 @@ def run_jobs(events,known,old,deep):
                 old['backfill']=start+len([v for v in sample if v in batch])
             except Exception as exc:tasks['oa'].issue(exc)
             checks['oa']=tasks['oa'].status()
+    # Never publish an empty page caused by a rejected publication witness.
+    for i,ids in promoted.items():
+        key=next((k for k in ids if k in works and i in works[k]['events']),None)
+        if key:fresh.e[i]['discovered']=key
+        else:
+            event=fresh.e[i]
+            updated.remove(event)
+            reserve.append({'solutions':event['solutions']})
     added=sorted(set(works)-set(known))
     stamp=iso(now())
     day=asdate(stamp).astimezone(BJ).date().isoformat()
@@ -331,18 +360,19 @@ def run_jobs(events,known,old,deep):
     old_ids={e['id']for e in events}
     for event in updated:
         if event['id']not in old_ids:event['indexedAt']=stamp
-    state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+(3 if checks['rotate']['status']=='ok' else 0),
+    state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+(3 if checks['rotate']['calls'] else 0),
         added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
     state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
-    return updated,works,added,state
+    state['candidateEvents']=len(reserve)
+    return updated,works,added,state,reserve
 
 def update(args):
     old=read(DATA/'status.json',{})
     events=list(jsonlines(DATA/'events.jsonl'));known=files()
     if len(events)<100 or len(known)<100:raise ValueError('Seed a checked historical snapshot before incremental updates')
     deep=args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)
-    updated,works,added,state=run_jobs(events,known,old,deep)
+    updated,works,added,state,reserve=run_jobs(events,known,old,deep)
     if len(updated)<len(events) or (set(known)-set(works))-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
         raise RuntimeError('Unexpected deletion')
     if len(added)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
@@ -358,6 +388,7 @@ def update(args):
             state['ai']=dict(at=iso(now()),state='skipped',completed=0)
     if not args.dry:
         save(DATA/'events.jsonl',updated)
+        save(discover.RESERVE,reserve)
         commit_works(works)
         write(DATA/'status.json',json.dumps(state,ensure_ascii=False,indent=2))
     else:write(CACHE/'preview.json',state)

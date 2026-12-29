@@ -16,10 +16,21 @@ def check():
             marker=(k,s['id'])
             assert marker not in seen,marker
             seen.add(marker)
+    for pending in jsonlines(DATA/'reserve.jsonl'):
+        assert set(pending)=={'solutions'} and pending['solutions']
+        for src,v in pending['solutions'].items():
+            assert src in ('usgs','emsc','cenc') and (src,v['id']) not in seen
+            assert -90<=v['lat']<=90 and -180<=v['lon']<=180
+            assert set(v)<=set('id t lat lon z m type place sig cn products'.split())
+            seen.add((src,v['id']))
     for item in cases():
         assert any(item['id']==k[1]for k in seen),item['id']
     count=0;langs=0
     works=files()
+    for e in events:
+        if e.get('discovered'):
+            p=works[e['discovered']]
+            assert e['id'] in p['events'] and p['kind'] in ('article','preprint'),e['id']
     for fn in sorted((DATA/'works').glob('*.jsonl')):
         for p in jsonlines(fn):
             count+=1

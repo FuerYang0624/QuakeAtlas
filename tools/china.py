@@ -3,7 +3,8 @@ from __future__ import annotations
 from bs4 import BeautifulSoup
 from metadata import *
 
-ISSUES={'whu':('武汉大学学报（信息科学版）','https://ch.whu.edu.cn/cn/article/latest'),
+ISSUES={'zg':('中国地震','https://zgdz.ijournals.cn/'),
+        'whu':('武汉大学学报（信息科学版）','https://ch.whu.edu.cn/cn/article/latest'),
         'dd':('地震地质','https://www.dzdz.ac.cn/CN/0253-4967/current.shtml'),
         'dz':('地震','https://dizhen.ief.ac.cn/CN/1000-3274/current.shtml')}
 IEF='https://www.ief.ac.cn/kydts/index.html'
@@ -12,8 +13,52 @@ def soup(body):return BeautifulSoup(body,'html.parser')
 def val(node,sel):
     elem=node.select_one(sel)
     return text(elem.get_text(' ',strip=True)) if elem else ''
+def china_earthquakes(b):
+    """Public issued tables have Chinese abstracts and stable, publisher-issued article numbers."""
+    entries={}
+    for r in b.select('.article_line, .slideTxtBox_list_right'):
+        a=r.select_one('.article_title a, .slideTxtBox_list_title a')
+        if not a:continue
+        path=a.get('href','').strip()
+        match=re.fullmatch(r'/?zgdz/article/abstract/(20[1-3]\d\d{4,7}|zgdzzwb-\d{2}-\d-\d{1,4})',path)
+        if not match:continue  # omit the homepage's unrelated most-read/bibliography panel
+        ident=match[1]
+        namespace=val(r,'.article_position,.slideTxtBox_list_time')
+        year=re.match(r'^(20[1-3]\d)\b',namespace)
+        year=year[1] if year else ident[:4]
+        if not year.isdigit():continue
+        title=text(a.get_text('',strip=True))
+        authors=[x.strip() for x in re.split('[,，;；、]',val(r,'.article_author, .slideTxtBox_list_author')) if x.strip()]
+        if not authors or re.search(r'目录|会议通知|征稿|稿约|编者按|封[面底]|编委会|补正|更正|纪念|^前言|讣告|致读者|审稿专家|^序言',title):continue
+        src=r.select_one('.abstract_body, .bb_1')
+        body=text(src.get_text('',strip=True),6800) if src else ''
+        if not chinese(body) or re.search(r'@|https?://|参考文献',body):body=''
+        link=ISSUES['zg'][1]+path.lstrip('/')
+        p=record('期刊官网','zgdz-'+ident,'article',title,authors,ISSUES['zg'][0],year,'published',body,url=link)
+        if p:entries[p['id']]=p
+    if not entries:raise ValueError('No indexed articles on the issue page')
+    return list(entries.values())
+
+def zg_details(p,body):
+    b=soup(body)
+    def values(key):return [text(x.get('content')) for x in b.select('meta[name="citation_'+key+'"]') if x.get('content')]
+    names=values('title');refs=values('abstract_html_url')
+    if '中国地震' not in values('journal_title') or not p['id'].startswith('zgdz-') or not refs or url.urlsplit(refs[0]).path.rstrip('/').split('/')[-1]!=p['id'][5:]:
+        raise ValueError('Unmatched publisher ID')
+    if not any(fold(t)==fold(p['title']) for t in names):raise ValueError('Article title changed')
+    translations=[t for t in names if not chinese(t) and len(re.findall('[A-Za-z]',t))>=10 and len(t)<510]
+    if translations:p.update(translation=translations[0],publisherTitle=True)
+    when=val(b,'.his')
+    dates=[]
+    for label,t in re.findall(r'(在线发布日期|出版日期)\s*[:：]?\s*(20\d{2}-\d\d-\d\d)',when):
+        if valid_date(t) and '2010-01-01'<=t<=now().astimezone(BJ).date().isoformat():
+            dates.append((t,'online' if label=='在线发布日期' else 'published'))
+    if dates:p['date'],p['basis']=min(dates)
+    return p
+
 def toc(body,key):
     b=soup(body)
+    if key=='zg':return china_earthquakes(b)
     rows=b.select('.article-list' if key=='whu' else '.noselectrow')
     if not rows:raise ValueError('No entries in journal response')
     found={}

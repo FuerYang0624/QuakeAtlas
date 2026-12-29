@@ -27,6 +27,7 @@ BROAD={fold(i)for i in 'China|Taiwan|Haiti|Russia|Tibet|Turkey|Turkey earthquake
 EXACT_HIST={'tangshan':1976,'唐山':1976,'汶川':2008,'wenchuan':2008,'hualien':2018,'花莲':2018,'fukushima':2011,'福岛':2011}
 DOUBLETS={'wharton','venezuela','turkiye','ahar','liuzhou'}
 BROAD.update(map(fold,('Papua New Guinea','Marmara Sea','Sea of Marmara','Peru','蒙古国','New Caledonia','Mongolia','East Azerbaijan','Banda Sea','班达海','Aegean Sea','Taiwan','Puerto Rico','Marmara','Turkey-Syria','Çin','India','Taiwan earthquake','墨西哥','France','Croatia','Chile','Greece','Japan','Italy','California','Aegean','Kamchatka','Kuril Islands','Kamchatsky','China','Myanmar','Venezuela','Turkey','Türkiye','Alaska','阿拉斯加','蒙古','福岛','堪察加','勘察加','勘察加半岛','堪察加半岛','南太平洋','Pacific','Bougainville')))
+BROAD.update(map(fold,('Mizoram','米佐拉姆','Eastern Crete','Bay of Bengal','孟加拉湾','Devon Island','Petermann')))
 # Geography alone must not reassign a paper from one large earthquake to a later one.
 STRICT_DATE=set(map(fold,('Drake Passage','德雷克海峡','Banda Sea','班达海','Marmara Sea','Sea of Marmara','Taitung','East Azerbaijan')))
 def region_aliases(e):
@@ -93,7 +94,7 @@ def dayMatch(text,days):
     return any(_calendar_pattern(day).search(text) for day in days)
 def matchesmag(e,mags):
     return any(abs(a['m']-m)<=.205 for a in e['solutions'].values()for m in mags)
-def mags(s):return {float(re.sub(r'\s','',a or b))for a,b in MAG.findall(s)}
+def mags(s):return {float(re.sub(r'\s','',a or b).replace("．","."))for a,b in MAG.findall(s)}
 def near_year(s,key,year):
     # A later review date must not turn a 2004 Sumatra study into a 2012 one.
     if str(year) not in s:return False

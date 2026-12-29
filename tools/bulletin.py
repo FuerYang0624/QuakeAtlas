@@ -3,9 +3,9 @@ from fetch import *
 from html import unescape
 import re
 PAGE='https://data.earthquake.cn/datashare/report.shtml'
-def fetch_page(year,area,threshold,page=1,until=None,*,attempts=3):
+def fetch_page(year,area,threshold,page=1,until=None,*,attempts=3,maximum=10):
     p=dict(PAGEID='earthquake_subao',begtime=f'{year}-01-01',endtime=until or f'{year}-12-31',
-          minM=threshold,maxM=10,locationselect=area,catalog_PAGENO=page)
+          minM=threshold,maxM=maximum,locationselect=area,catalog_PAGENO=page)
     s=get(PAGE,p,text=True,timeout=35,attempts=attempts)
     match=re.search(r'共\s*(\d+)\s*条.*?当前第\s*(\d+)\s*页/共\s*(\d+)\s*页',' '.join(unescape(re.sub('<[^>]+>',' ',s)).split()))
     if not match:raise ValueError('unrecognized pagination')
@@ -21,10 +21,10 @@ def fetch_page(year,area,threshold,page=1,until=None,*,attempts=3):
             expanded=re.search(r"wx_tip\('([^']{1,128})'",row)
             if expanded:place=unescape(expanded[1])
         if kind!='天然地震':continue
-        if date[:4]!=str(year) or float(mag)<threshold:raise ValueError('date/magnitude mismatch')
+        if date[:4]!=str(year) or not threshold<=float(mag)<=maximum:raise ValueError('date/magnitude mismatch')
         date=datetime.strptime(date,'%Y-%m-%d %H:%M:%S').isoformat(sep=' ')
         results.append(dict(id='NE.'+re.sub('[^0-9]','',date),time=date,longitude=float(lon),latitude=float(lat),
-            depth=float(dep),magnitude=float(mag),location=place,domestic=area=='china'))
+            depth=None if dep in ('','—','--','-') else float(dep),magnitude=float(mag),location=place,domestic=area=='china'))
     if n>0 and not results:raise ValueError('empty results')
     return results,n,pages
 

@@ -258,6 +258,8 @@ p{color:var(--body);text-wrap:pretty}
 .p-tags{gap:7px;flex-wrap:wrap;margin-top:14px;font-size:13px}
 .tag,.p-tags>a{padding:3px 8px;background:#f0f4f5;color:#486171}
 .p-tags>a{background:#e7eff6;color:#1d5874;font-weight:560}
+.match-tag{font-size:12px;padding:3px 5px;line-height:1.55;color:#826029}
+.match-tag:hover{color:var(--teal);text-decoration:underline}
 .p-tags>a:hover{background:#cfe3eb;text-decoration:underline}
 .tag-source,.tag-multi,.tag-bp,.tag-rupture{background:#fbefe7;color:#93451c}
 .tag-tsunami,.tag-swot,.tag-geodesy{background:#e6f5f3;color:#0b6969}
@@ -291,6 +293,19 @@ p{color:var(--body);text-wrap:pretty}
 .prose h2{font-size:21px;margin:28px 0 12px}
 .prose p{margin:0 0 11px;font-size:16px;line-height:1.9;color:#384f5d}
 .prose .actions{margin-top:22px}
+.checks{scroll-margin-top:110px;min-width:0}
+.check-log{background:#f6f9fa;border:1px solid var(--thin);border-radius:10px;margin:0 0 18px;font-size:13px;line-height:1.75}
+.check-log summary{cursor:pointer;color:var(--teal);font-weight:590;list-style:none;display:flex;align-items:center;gap:7px;padding:13px 14px}
+.check-log summary::-webkit-details-marker{display:none}
+.check-log[open] summary svg:last-child{transform:rotate(180deg)}
+.check-log summary span{margin-left:auto;white-space:nowrap;color:var(--muted);font-weight:450;font-size:12px}
+.check-detail{padding:0 14px 15px;color:var(--muted)}
+.check-detail p:not(:first-child){margin-top:12px}
+.check-detail ul{padding-left:20px;margin-block:6px}
+.check-detail b{font-weight:550;color:var(--ink)}
+.check-terms{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+.check-terms code{font-size:12px;overflow-wrap:anywhere;padding:3px 6px;border:1px solid var(--thin);background:white;border-radius:4px;color:#38536a}
+@media(max-width:440px){.check-log summary{padding-inline:10px;font-size:12px;gap:4px}.check-log summary svg:first-child{display:none}}
 .checks .ttl{justify-content:space-between;margin-bottom:12px}
 .checks .caption{margin-bottom:20px}
 .check-row{display:grid;grid-template-columns:minmax(0,1fr) 98px repeat(2,140px);gap:10px;border-bottom:1px solid var(--thin);font-size:14px;padding:12px 11px;align-items:center}

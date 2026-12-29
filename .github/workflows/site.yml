@@ -72,7 +72,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- data/events.jsonl data/works/*.jsonl data/status.json
+          git add -- data/events.jsonl data/reserve.jsonl data/works/*.jsonl data/status.json
           if ! git diff --cached --quiet; then
             git commit -m "Update public earthquake and literature records $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push origin HEAD:main

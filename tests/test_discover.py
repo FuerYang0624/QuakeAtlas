@@ -1,0 +1,87 @@
+"""The literature-first path must be unique, conservative and replay-safe."""
+import sys
+import unittest
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+import discover
+from associate import Index, mags
+from catalogue import Pool, present
+
+def town(ident,stamp='2021-01-02T03:00:00Z',mag=5.7):
+    s={'usgs':dict(id=ident,t=stamp,m=mag,type='mww',lat=31.,lon=55.,z=12.,place='20 km SE of Northville, Exampleland')}
+    return dict(solutions=s,**present(s))
+
+def study(title='The 2021 Mw 5.7 Northville earthquake',**kw):
+    p=dict(id='10.12345/example-study',kind='article',date='2023-05-01',title=title)
+    return dict(p,**kw)
+
+class Discover(unittest.TestCase):
+    def test_stable_id_and_replay(self):
+        ev=[dict(town('registered','2013-04-01T00:01:00Z',6.9),id=59)]
+        waiting=[town('candidate'),town('later','2024-01-02T00:00:00Z')]
+        p=study(kind='preprint')
+        hits=discover.promote(ev,waiting,[p,p],{})
+        self.assertEqual(hits,{60:[p['id']]})
+        self.assertEqual(ev[-1]['discovered'],p['id'])
+        self.assertEqual(list(Index(ev).assign(p)),[60])
+        self.assertEqual(discover.promote(ev,waiting,[p],{}),{})
+        stash=discover.persist(waiting)
+        self.assertEqual(len(stash),1)
+        self.assertEqual(set(stash[0]),{'solutions'})
+        pool=Pool(ev+stash)
+        self.assertEqual([e['id'] for e in pool.finish([])],[59,60])
+        self.assertEqual(len(discover.candidates(pool)),1)
+    def test_reject_ambiguous_or_preexisting(self):
+        ev=[dict(town('other','2021-02-01T01:20:30Z'),id=24)]
+        other=town('candidate')
+        self.assertFalse(discover.promote(ev,[other],[study()],{}))
+        self.assertFalse(discover.promote([], [other],[study()],{study()['id']:study()}))
+        self.assertTrue(discover.promote(ev,[other],[study('The Mw 5.7 Northville earthquake of 2 January 2021')],{}))
+    def test_no_invented_doi_or_online_date(self):
+        from china import toc,zg_details
+        body="""<li class="article_line"><div class="article_title"><a href="zgdz/article/abstract/20250103">
+          北区地震与强震地面运动研究</a></div><p class="article_author">甲某，乙某</p>
+          <p class="article_position">2025, 41(1):1-12.</p></li>"""
+        p=toc(body,'zg')[0]
+        self.assertEqual((p['date'],p['id'],p['authors']),('2025','zgdz-20250103',['甲某','乙某']))
+        info="""<meta name="citation_title" content="北区地震与强震地面运动研究">
+          <meta name="citation_title" content="Earthquakes and strong motion in the northern district">
+          <meta name="citation_journal_title" content="中国地震">
+          <meta name="citation_abstract_html_url" content="https://example.org/20250103">
+          <div class="his">收稿日期:2024-01-01 在线发布日期:2025-03-04</div>"""
+        with self.assertRaises(ValueError):zg_details(p,info.replace('20250103','20250105'))
+        zg_details(p,info)
+        self.assertEqual(p['date'],'2025-03-04')
+        self.assertTrue(p['publisherTitle'])
+        with self.assertRaises(ValueError):toc(body.replace('zgdz/article','https://example.org/zgdz/article'),'zg')
+    def test_depth_missing_not_zero(self):
+        from unittest.mock import patch
+        import bulletin
+        sample='共1条 当前第1页/共1页<tr global_rowindex="2">'+''.join('<td>'+v+'</td>'for v in
+            ('1','2018-01-02 09:00:01','105.0','31.0','-','4.3','四川甲县','天然地震'))+'</tr>'
+        with patch('bulletin.get',return_value=sample):
+            rows,_,_=bulletin.fetch_page(2018,'china',4.0)
+        self.assertIsNone(rows[0]['depth'])
+    def test_wrong_context(self):
+        for p in [study('The 2021 Mw 5.7 Exampleland earthquake'),study('The 2021 M5.7 aftershock near Northville'),
+                  study('The 2021 M5.7 Northville earthquake of January 3'),study('The 2021 Mw 5.7 Northville doublet'),
+                  study(kind='data'),study(kind='conference'),study(date='2020-07'),study(id='bad-id'),
+                  study('The 2021 Mw 5.7 and 2020 Mw 6.3 Northville earthquakes'),
+                  study('The 2021 Mw 6.0 Northville earthquake')]:
+            with self.subTest(p=p):self.assertFalse(discover.promote([],[town('pending')],[p],{}))
+    def test_county_and_fuzzy_magnitude(self):
+        pool=Pool()
+        pool.add('cenc',[dict(id='CC.short',time='2025-04-08 01:10:00',longitude=104,latitude=36,
+            depth=12,magnitude=4.2,location='甘肃省定西市通渭县',domestic=True)])
+        self.assertFalse(pool.finish([]))
+        p=study('2025年4月8日通渭县4.2级地震的震源机制',date='2025-06')
+        waiting=discover.candidates(pool)
+        ev=[]
+        self.assertEqual(mags('M4．2'),{4.2})
+        self.assertTrue(discover.promote(ev,waiting,[p],{}))
+        self.assertIn(1,Index(ev).assign(p))
+        self.assertEqual(discover.persist(waiting),[])
+    def test_below_threshold_must_have_unique_date_for_broad_location(self):
+        title='The 2 January 2021 Mw 5.7 earthquake near Exampleland'
+        self.assertTrue(discover.promote([],[town('one')],[study(title)],{}))
+        self.assertFalse(discover.promote([],[town('one'),town('two')],[study(title)],{}))

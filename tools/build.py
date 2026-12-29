@@ -126,10 +126,11 @@ def build():
         wave=sum(1 for e in events if e.get('wave')),covered=len(by.keys()&{i for i in by if len(by[i])}),
         topics=[x[:3]for x in TOPICS],at=state.get('at'),added=state.get('added'),addedEvents=state.get('addedEvents'),sources=source_info)
     meta['lastDeep']=state.get('deep')
+    meta['byPaper']=sum(1 for e in events if e.get('discovered'))
     meta['terms']=list(TERMS)
     meta['ai']=state.get('ai',{})
     stamp=hashlib.sha256()
-    for f in [DATA/'events.jsonl',*sorted((DATA/'works').glob('*.jsonl'))]:stamp.update(f.read_bytes())
+    for f in [DATA/'events.jsonl',*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())
     meta['revision']=stamp.hexdigest()[:14]
     meta['redirects']=read(CONFIG/'redirects.json',{})
     meta['finite']=sum(1 for e in atlas.values()if e.get('finite'))

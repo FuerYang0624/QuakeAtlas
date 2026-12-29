@@ -50,6 +50,10 @@ class Associations(unittest.TestCase):
         q0=update.retrospective(items,self.ix,0)
         self.assertNotEqual(q0,update.retrospective(items,self.ix,3))
         self.assertTrue(5<=len(q0)<=8)
+        self.assertEqual(len(set(q0)),len(q0))
+        queries={name for t in range(12) for name,y in update.retrospective(items,self.ix,t*3)}
+        for text in ['Baqing','Huining','会宁','巴青','Kamchatka','Venezuela']:
+            self.assertTrue(any(text in q for q in queries),text)
     def test_idempotent_backfill(self):
         p=record('Crossref','10.9999/test','article','Rupture of the 2026 Baqing earthquake',['A Author'],'Journal','2026-12-10','online')
         prior=collect([p],self.ix)

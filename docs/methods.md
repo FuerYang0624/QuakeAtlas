@@ -5,6 +5,7 @@
 资料来自 [USGS ComCat](https://earthquake.usgs.gov/fdsnws/event/1/)、[EMSC Seismic Portal](https://www.seismicportal.eu/fdsnws/event/1/)、[中国地震台网](https://www.ceic.ac.cn/)及[国家地震科学数据中心速报](https://data.earthquake.cn/datashare/report.shtml?PAGEID=earthquake_subao)。补充 [NOAA 显著地震](https://doi.org/10.7289/V5TD9V7K) 与 [NOAA 历史海啸](https://doi.org/10.7289/V5PN93H7) 目录。地图地形由 [GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html) 的 SRTM15+ 10′ 地形网格经 [terrain.py](../tools/terrain.py) 绘制。标记只代表目录震中。
 
 - 发震时间自 2010 年起。全球任一接入机构震级达到 6.5、中国境内台网速报达到 4.5、国际目录识别为中国境内且达到 5.0 的地震纳入基础集合。另补入 USGS 显著性分值达到 600 且震级达到 5.5 的事件、NOAA 显著地震、已核对的专题震例和具备匹配解的海啸源事件。地域识别依赖原始地名，边界地区可能有偏差。
+- 另保留一份[待匹配的机构目录解](../data/reserve.jsonl)，从所获记录中保留全球任一机构震级达到 5.5、国内达到 4.0 的部分中小震。没有唯一文献证据时不占用编号，也不计入网站震例数。新论文或预印本需有 DOI（含 arXiv 的 DOI）或可核实的《中国地震》期刊文章编号，题名限定单一年份和单一震级。出现完整日期时要与目录日期吻合，无日期则需具体城镇名、县市名及更接近的震级。排除歧义与缺日期的余震题名，唯一对应后再通过常规归属规则，见 [discover.py](../tools/discover.py)。未通过时保留机构解，等待其他研究或新的目录修订。补录页链接回最先找到的依据文献。
 - USGS 震例列表明确列出 `finite-fault`、`moment-tensor` 或 `shakemap` 时，提供有限断层、矩张量和地震动图入口。这些机构产品可能修订，单列展示，不计入论文数。国内速报同时检查台网与国家地震科学数据中心，来自同一台网的不同入口只保留一个解。
 - 同机构优先用事件 ID，跨机构比对时刻、震中和震级，具体容差见 [catalogue.py](../tools/catalogue.py)。对少量已核对例外，用 [agency_links.json](../config/agency_links.json) 指定关系。国内主显示按 CENC、USGS、EMSC、NOAA 排序，其他地区优先 USGS。不同震级标度不换算，深度也是各机构原值。
 - 首批编号按时间生成，之后新增震例分配下一个编号，补录和参数修订不重排。重复项合并时通过 [redirects.json](../config/redirects.json) 保留已分配的地址。双震各自有独立编号。
@@ -14,7 +15,7 @@
 
 元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。
 
-中文补充来源包括[地震预测研究所](https://www.ief.ac.cn/kydts/index.html)和[地球物理震源学术信息分享](https://pku-geophysics-source.group/)的公开简报。另以 OpenAlex 期刊标识查询地球物理学报、地震学报、地震地质、地震、国际地震动态、大地测量与地球动力学、武汉大学学报（信息科学版）和地球科学的书目。未返回 DOI 的期刊索引记录保留 OpenAlex 标识和索引链接。对《地震》和《地震地质》尝试核对期刊的 DOI、出版日期、中英文题名与公开摘要。在有多个完整日期时取较早的可验证日期，并区分上线与出版。目录覆盖取决于各期刊向数据库提交的记录。少数来源只在页面标出地震发生时间，不能据此判断文章何时发表。
+中文补充来源包括[地震预测研究所](https://www.ief.ac.cn/kydts/index.html)和[地球物理震源学术信息分享](https://pku-geophysics-source.group/)的公开简报。另以 OpenAlex 期刊标识查询地球物理学报、地震学报、地震地质、地震、国际地震动态、大地测量与地球动力学、武汉大学学报（信息科学版）和地球科学的书目。未返回 DOI 的期刊索引记录保留 OpenAlex 标识和索引链接。对[《中国地震》](https://zgdz.ijournals.cn/)校验官网文章编号和题名，保留在线发表日期与期刊提供的英文标题。没有 DOI 时直接链接期刊页面。对《地震》和《地震地质》尝试核对期刊的 DOI、出版日期、中英文题名与公开摘要。在有多个完整日期时取较早的可验证日期，并区分上线与出版。目录覆盖取决于各期刊向数据库提交的记录。少数来源只在页面标出地震发生时间，不能据此判断文章何时发表。
 
 还按刊检索 [14 种地球物理与地震期刊](../tools/supplement.py)，包括 BSSA、SRL、Seismica、EPS、JGR Solid Earth 和 GJI。这样也有机会找到只在摘要中提及震例的论文。若候选缺少摘要，按 DOI 分批补查。
 
@@ -36,6 +37,7 @@
 ## 手动补录与质量控制
 
 - 历史元数据补查可用 `python tools/backfill.py earthquake --start 2020 --end 2020 --step 3`。每个季度核对返回的不同 DOI 数与上游搜索总数。出现短页会继续向后取数。若结果未取完，使用更小的时间窗重试。临时题录只进本地缓存，`python tools/library.py --rebuild` 生成本机缓存范围内的候选清单，发布前需要与在用数据合并并审查差异。
+- [watch.json](../config/watch.json) 指定重点震例额外回查词。每轮在新增元数据之外，补查一项重点词、国内外近期事件、3 个已有专题与部分自动生成的地点，去掉重复检索词。12 个成功轮次可遍历当前重点列表。其余正式震例按来源和地名滚动覆盖，个别检索可能因为限流、分页或缺少地点暂缓。
 - [cases.tsv](../config/cases.tsv) 每行依次为机构事件 ID、中文名、英文名、用竖线分隔的检索别名和可选序列名。需用制表符分隔。可在震例原始资料中查询事件标识。选择地名时优先具体地名，避免把省份别称当作特定断层。
 - [associations.json](../config/associations.json) 特别记录已核实的多震例比较、海啸远场观测等关联。论文列出多场地震时，在各相关震例下都能检索，全站只计一项。
 - [selected.json](../config/selected.json) 用于核实过的补充资料，`attach` 为机构事件标识列表。提供 DOI 或官方链接和公开日期；查不到结论时保留题录。已知误报可将标识和理由加入 [exclude.json](../config/exclude.json)。
