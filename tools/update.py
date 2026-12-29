@@ -340,7 +340,9 @@ def journal(p,known,index=None):
         try:
             time.sleep(4)
             h=r['url'].replace('/article/doi/','/cn/article/doi/')if p.key=='whu'else r['url']
-            detail(r,get(h,text=True,timeout=18,attempts=1,size=3_500_000))
+            # An issue index can succeed while the publisher's abstract host
+            # briefly stalls. Retry only the GET, never the parser or a 429.
+            detail(r,get(h,text=True,timeout=18,attempts=2,size=3_500_000))
         except Exception as e:
             p.issue(e)
             if not isinstance(e,ValueError) or len(p.problems)>1:break

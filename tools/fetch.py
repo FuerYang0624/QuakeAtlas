@@ -91,7 +91,9 @@ EMSC='https://www.seismicportal.eu/fdsnws/event/1/query'
 CENC='https://www.ceic.ac.cn/data/data.json'
 def quakes(source,start,end,magnitude,china=False):
     if source=='cenc':
-        data=get(CENC,timeout=42,attempts=1)
+        # Two independent attempts bound a transient catalogue outage to ~61 s.
+        # get() never retries 429/4xx access errors and never disables TLS.
+        data=get(CENC,timeout=29,attempts=2)
         if not isinstance(data,list) or not data or 'magnitude' not in data[0]:raise ValueError('CENC response')
         return data
     params=dict(starttime=start,endtime=end,minmag=magnitude,limit=19999)

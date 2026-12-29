@@ -55,6 +55,23 @@ class Queue(unittest.TestCase):
         self.assertEqual(set(seen),{str(i)for i in range(12)})
         self.assertEqual(15,len(seen))
 
+    def test_no_repeat_after_rate_limit_and_retry_catalogue_timeouts(self):
+        import fetch
+        from urllib.error import HTTPError
+        sample=[{'magnitude':4.1}]
+        with patch('fetch._bounded',side_effect=[TimeoutError(),sample]) as request,patch('fetch.time.sleep'):
+            self.assertEqual(fetch.quakes('cenc',None,None,0),sample)
+            self.assertEqual(request.call_count,2)
+        row=dict(title='2024年乌什地震研究',id='10.2000/test',date='2024',basis='year',url='https://example.org/detail')
+        for err,expected,calls in [(TimeoutError(),'ok',3),(HTTPError(row['url'],429,'Limited',{},None),'partial',2)]:
+            with patch('fetch._bounded',side_effect=['index',err,'abstract']) as request,patch('update.toc',return_value=[row]),patch('update.time.sleep'),patch('update.publisher_details') as detail:
+                p=Probe('dz')
+                journal(p,{})
+                self.assertEqual(p.status()['status'],expected)
+                self.assertEqual(request.call_count,calls)
+                self.assertEqual(detail.call_count,int(expected=='ok'))
+                self.assertEqual(len(p.rows),1)
+
 class Locations(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
