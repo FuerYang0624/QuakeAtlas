@@ -41,7 +41,7 @@ def fetch(probe,known):
     rows=list(cards(get(HOME,text=True,timeout=25,attempts=2)))
     urls={p.get(k)for p in known.values()for k in ('url','mirror')}
     fresh=[r for r in rows if r['url']not in urls]
-    for p in fresh[:3]:
+    for p in probe.batches(fresh,3,lambda x:x['id']):
         try:
             time.sleep(3.5)
             describe(p,get(p['url'],text=True,timeout=18,attempts=1))

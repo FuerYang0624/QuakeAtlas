@@ -558,5 +558,413 @@
     "translation": "利用空间加权非负张量分解提取震前地磁融合异常",
     "zh": "作者用 2021 年青海玛多地震前 90 天到震后 30 天的七台地磁垂直分量记录，把台站与震中的距离关系纳入非负张量分解。融合后的异常指标在震前出现两段加速增长。这里的异常是对这段已知时间窗的回顾性提取，观测量是地磁场。能否在其他震例、不同外源磁扰条件下复现，仍需独立样本检验。",
     "en": "For the Madoi sequence, spatially weighted non-negative tensor factorization combines vertical magnetic recordings from seven stations. The derived anomaly shows two growth phases before the mainshock. The signal comes from a retrospective time window. Its generalizability requires independent tests."
+  },
+  "10.20000/j.1000-0844.20221124002": {
+    "translation": "Relocation and tectonic relationships of the aftershock sequences of the 2022 Ms 6.1 and 2013 Ms 7.0 Lushan earthquakes, Sichuan",
+    "zh": "两次芦山地震相距很近，是否破裂在同一条断层上？作者用 HypoDD 重定位主余震，比较震源深度剖面及余震扩展方向。两组余震分居大川—双石断裂带两侧，作者据此将 2022 年地震解释为相对独立的逆冲事件。",
+    "en": "HypoDD relocations place the two sequences on opposite sides of the Dachuan–Shuangshi fault zone. Their depth profiles and distinct migration directions support separate source faults.",
+    "roles": {
+      "us7000he1h": "主余震重定位 · 2022",
+      "usb000gcdd": "主余震重定位 · 2013"
+    }
+  },
+  "10.20000/j.1000-0844.20230522001": {
+    "translation": "Earthquake damage in the 2023 Ms 5.2 Longyang earthquake, Baoshan, Yunnan",
+    "zh": "研究把现场房屋震害、工程设施损失与震源机制放在一起比较。最高烈度为 VI 度，等震线长轴与澜沧江断裂走向大致一致。土木结构受损相对严重，部分地点的场地条件和施工质量也影响了破坏程度。",
+    "en": "Field surveys and focal mechanisms show that the elongated intensity pattern follows the Lancangjiang fault. Local site conditions and construction quality influenced damage."
+  },
+  "10.19994/j.cnki.wee.2025.0065": {
+    "translation": "Ground motion and earthquake damage in the 2024 Ms 7.3 Hualien County earthquake, Taiwan, China",
+    "zh": "作者从 238 个台站的三分量记录中选取近断层数据，再与现场震害对照。观测显示中高频成分突出，峰值加速度和反应谱随断层距衰减较慢。研究将部分远处震害与山地和盆地放大效应联系起来。",
+    "en": "Near-fault records and damage surveys show strong intermediate- and high-frequency motion. The authors relate damage farther from the source to topographic and basin amplification."
+  },
+  "10.19994/j.cnki.wee.2024.0064": {
+    "translation": "SASMEX and the development of earthquake early warning in Mexico",
+    "zh": "文章梳理墨西哥 SASMEX 如何从台网记录判断是否发出预警，以及警报怎样传给公众。以 2017 年特万特佩克地震为例，墨西哥城获得近两分钟预警时间。这个时长取决于震源、城市与台站的相对位置。",
+    "en": "The review traces the path from seismic detection to public warning. The Tehuantepec earthquake gave Mexico City nearly two minutes of warning under that particular source–receiver geometry."
+  },
+  "10.20000/j.1000-0844.20240311002": {
+    "translation": "Stochastic finite-fault simulation of three-component ground motion for the 2023 Ms 6.2 Jishishan earthquake, Gansu",
+    "zh": "同一场地震，断层倾向不同会怎样影响预测的地面振动？作者分别采用西南倾和东北倾破裂模型，模拟 57 个台站的三分量地震动。西南倾模型的反应谱残差更小，仪器烈度分布也更接近调查结果。比较仅限于这两套模型。",
+    "en": "The authors simulate three-component motion at 57 sites for two fault dips. The southwest-dipping model yields smaller response-spectrum residuals and a closer fit to the intensity map."
+  },
+  "10.20000/j.1000-0844.20240120001": {
+    "translation": "Strong ground motion during the 2023 M 4.9 Pingchuan earthquake in Baiyin, Gansu",
+    "zh": "研究利用 197 组三分量加速度记录，对比不同周期的观测反应谱、设计谱和预测模型。土层台站的短周期振动普遍高于预测值，中等周期更接近预测。相邻土层和基岩台站的对比提示局部场地与地形可能放大地震动。",
+    "en": "The study compares 197 three-component records with design spectra and ground-motion predictions. Short-period motion at soil sites often exceeded predictions, while intermediate periods showed closer agreement."
+  },
+  "10.20000/j.1000-0844.20240305003": {
+    "translation": "Strong-motion records of the 18 December 2023 M 6.2 Jishishan earthquake, Gansu",
+    "zh": "作者对震中 200 km 内的强震记录做基线校正和滤波，随后比较峰值、反应谱和持时。五种衰减模型都低估了观测到的最大峰值，两座近源台站的反应谱峰值周期均短于 0.5 s。",
+    "en": "After correcting and filtering strong-motion records, the authors compare five attenuation models. All underestimate the largest observed peaks. Both near-source stations show spectral peaks below 0.5 s."
+  },
+  "10.20000/j.1000-0844.20220718001": {
+    "translation": "Geometry of the seismogenic fault from clustering of focal-mechanism nodal planes in the 2021 Maduo earthquake sequence, Qinghai",
+    "zh": "作者先整合同一地震的震源机制解，再用 DBSCAN 对节面聚类，得到走向 113.5°、倾角 88.2° 的优势断层面。把反演的应力场投影到该面后，研究将结果解释为江错断裂上近直立的左旋走滑。",
+    "en": "Density clustering of focal-mechanism nodal planes yields a preferred strike of 113.5° and dip of 88.2°. Resolved stress supports left-lateral slip on the Jiangcuo fault."
+  },
+  "10.20000/j.1000-0844.20230302001": {
+    "translation": "Changes in b-value around the 5 September 2022 M 6.8 Luding earthquake and its aftershocks, Sichuan",
+    "zh": "作者用地震目录和最大似然法，逐区估计反映大小地震相对比例的 b 值。主震前数月，震源区及东南侧 b 值下降，较强余震后低值区缩小。这是对既有目录的回溯分析，不能由此确定下一次地震的时间。",
+    "en": "Maximum-likelihood estimates from the earthquake catalog show declining b-values near and southeast of the source before the mainshock. The low-value area contracted after a strong aftershock."
+  },
+  "10.20000/j.1000-0844.20230527001": {
+    "translation": "Conjugate strike-slip faults in the 21 May 2021 Ms 6.4 Yangbi earthquake sequence, Yunnan",
+    "zh": "研究用双差法重定位 7,138 次地震，结合震源机制和构造调查识别主断层及其共轭分支。较强事件集中在分支与主断层相交处。作者推断发震构造是一组介于维西—乔后断裂和左白达断裂之间的隐伏断裂。",
+    "en": "Double-difference relocations of 7,138 earthquakes outline conjugate branches. Stronger events cluster near intersections, supporting a buried fault system between the Weixi–Qiaohou and Zuobaida faults."
+  },
+  "10.20000/j.1000-0844.20240101001": {
+    "translation": "Stress changes on nearby faults and aftershock triggering following the 2023 Ms 6.2 Jishishan earthquake, Gansu",
+    "zh": "将破裂模型置于弹性半空间中，作者估算周边断层的库仑应力变化。三次较大余震的接收断层上，计算值均为正，且超过研究选取的 0.01 MPa 阈值。应力分布对震源深度敏感，触发解释依赖模型假设。",
+    "en": "An elastic half-space calculation gives positive Coulomb stress changes above the chosen threshold on three aftershock planes. The modeled stress pattern depends strongly on source depth."
+  },
+  "10.20000/j.1000-0844.20240326004": {
+    "translation": "Coseismic slip distribution of the 2023 Ms 6.2 Jishishan earthquake constrained by GNSS and InSAR",
+    "zh": "研究分别用 GNSS、InSAR 以及两者联合反演同震滑动。作者给出的断层走向为 310°、倾角 51°，以逆冲为主，兼有少量右旋分量。约 5 km 深处的 56.02 cm 是模型估计的最大断层滑动量，地表测站观测的是位移。",
+    "en": "Separate and joint inversions of GNSS and InSAR data favor predominantly thrust slip with a minor right-lateral component. The model places peak fault slip of 56.02 cm near 5 km depth."
+  },
+  "10.20000/j.1000-0844.20240520001": {
+    "translation": "Competing fault dips for the 2023 Ms 6.2 Jishishan earthquake and seismic hazard on neighboring faults",
+    "zh": "升降轨雷达干涉观测提供两组视线向形变。作者先拟合地表形变，再对照余震分布与区域构造，倾向于一条西南倾的隐伏断层，模型倾角约 52°。倾向判断综合了多种证据，单看一轨形变无法直接读出。",
+    "en": "The authors fit ascending and descending InSAR displacements and compare the solutions with aftershocks and regional structures. They favor a buried southwest-dipping fault with a dip near 52°."
+  },
+  "10.20000/j.1000-0844.20241220001": {
+    "translation": "InSAR constraints on coseismic deformation and fault slip in the 2024 Mw 7.0 Wushi earthquake",
+    "zh": "研究用 Sentinel-1A 升降轨影像提取视线向同震形变，再用弹性半空间位错模型反演分布式滑动。模型以逆冲为主，走向约 231°、倾角约 58°。不同轨道看到的位移大小还取决于卫星观测方向。",
+    "en": "Ascending and descending Sentinel-1A interferograms constrain a distributed-slip inversion. The elastic half-space model favors thrust faulting with a strike near 231° and dip near 58°."
+  },
+  "10.20000/j.1000-0844.20240308002": {
+    "translation": "Precise relocation and seismogenic structures of the 2023 Ms 6.2 Jishishan earthquake, Gansu",
+    "zh": "作者对震后一周的地震序列做双差重定位，得到包含主震在内的 438 个震源。余震形成长约 16 km 的北北西向条带，深度主要集中在 6.5–12 km。研究结合主震机制讨论这条余震带与拉脊山断裂的关系。",
+    "en": "Double-difference relocation of 438 events reveals a roughly 16 km long north-northwest-trending aftershock zone. Most aftershocks lie at depths of 6.5–12 km."
+  },
+  "10.20000/j.1000-0844.20240306003": {
+    "translation": "A dense linear array study of the fault low-velocity zone following the 2023 Ms 6.2 Jishishan earthquake, Gansu",
+    "zh": "研究在刘集乡布设线性密集台阵，比较不同方向余震的体波到时。P 波和 S 波分别延迟约 0.012 s 和 0.03 s。作者据此推断台阵西侧存在约 150 m 宽的近直立低速带，远震 P 波相似性提供了交叉检验。",
+    "en": "A dense linear array records delays of about 0.012 s for P waves and 0.03 s for S waves. The authors infer a steep low-velocity zone roughly 150 m wide."
+  },
+  "10.20000/j.1000-0844.20240307003": {
+    "translation": "Catalog completeness for the 2023 Ms 6.2 Jishishan earthquake sequence, Gansu",
+    "zh": "主震后波形相互重叠，常规目录容易漏掉小震。作者用模板匹配重新扫描震后 21 天的固定台与流动台记录，检出 1,412 个事件，约为原台网目录的 1.8 倍。补充目录估计的完整性震级为 ML 1.0。",
+    "en": "Template matching on 21 days of permanent and temporary station records detects 1,412 events, about 1.8 times the network count. Estimated completeness reaches ML 1.0."
+  },
+  "10.19994/j.cnki.wee.2024.0002": {
+    "translation": "Strong ground motion in the 2022 Ms 6.8 Luding earthquake, Sichuan",
+    "zh": "研究从 133 组强震动记录中比较水平与竖向运动，分析加速度、速度峰值随距离的变化。作者还挑出 11 条带有明显速度脉冲的记录，并结合反应谱和邻近房屋受损情况，讨论长周期结构可能承受的影响。",
+    "en": "Analysis of 133 strong-motion records identifies 11 records with velocity pulses. The authors compare response spectra and local damage to examine potential effects on long-period structures."
+  },
+  "10.19994/j.cnki.wee.2024.0006": {
+    "translation": "Damage patterns and lessons from the Ms 6.2 Jishishan earthquake, Gansu",
+    "zh": "现场烈度评估和震害调查显示，部分老旧土木与砖混房屋破坏严重。作者按建筑材料、构件连接、场地条件和次生灾害梳理破坏原因，分别讨论房屋整体性与重建选址对降低损失的作用。",
+    "en": "Field surveys link damage to construction details, site conditions and secondary hazards. The study examines how connections and site selection influence the vulnerability of older homes."
+  },
+  "10.19994/j.cnki.wee.2024.0039": {
+    "translation": "Highway damage in the 2022 Ms 6.8 Luding earthquake",
+    "zh": "沿公路调查把路基、桥梁和隧道分开统计，便于辨认交通中断发生在哪一环节。受损路基中，约 67% 达到中度及以上破坏。多数受查桥梁和隧道仍能通行，地形差异有助于解释沿线受损分布。",
+    "en": "Road surveys find moderate or worse damage at about 67% of damaged roadbed sites. Most surveyed bridges and tunnels remained passable."
+  },
+  "10.19994/j.cnki.wee.2025.0020": {
+    "translation": "Regional variations in dense ground-motion recordings of the 2023 Ms 6.2 Jishishan earthquake, Gansu",
+    "zh": "研究把密集台网记录按地区和场地类型分组，比较地震动随距离的衰减和邻近台站之间的相关性。黄土场地的放大效应较强，定西、武威的空间相关性也高于西宁、临夏等地区。",
+    "en": "Dense-array observations show stronger amplification at loess sites. The spatial correlation of shaking is stronger in Dingxi and Wuwei than in Xining and Linxia."
+  },
+  "10.19994/j.cnki.wee.2025.0022": {
+    "translation": "Strong ground motion characteristics of Moho-reflected phase(SmS)during M5.5 Pingyuan earthquake in Shandong on August 6,2023",
+    "zh": "为什么离震中更远的地方，振动没有按通常规律减小？研究根据三分量加速度和震相到时，发现震中距 50–100 km 的记录受莫霍面反射 S 波影响明显。作者据此讨论怎样在地震动预测中处理这段距离。",
+    "en": "Arrival times link unexpectedly strong shaking at epicentral distances of 50–100 km to Moho-reflected S waves. The study considers how to represent this path effect in ground-motion models."
+  },
+  "10.19994/j.cnki.wee.2025.0038": {
+    "translation": "Bridge damage and failure mechanisms during the 2021 Maduo earthquake, Qinghai",
+    "zh": "为什么三座桥倒塌，相邻桥梁却没有？作者逐桥比较梁体位移、桥台碰撞、减隔震构件及桥轴方向，认为地震作用与桥轴的夹角、高差和周边环境共同影响了各桥的受力与损伤。",
+    "en": "Comparisons of collapsed bridges with surviving neighbors point to differences in deck displacement, abutment impact, bridge orientation and the effectiveness of isolation measures."
+  },
+  "10.19994/j.cnki.wee.2025.0045": {
+    "translation": "Damage during the 2024 MJ 7.6 Noto Peninsula earthquake, Japan",
+    "zh": "作者将能登半岛的强震记录与以往严重破坏地区的记录对照，再按建筑、基础设施和次生灾害梳理损失。阅读时可以对照场地条件，理解相近的震源距离为何可能对应不同程度的破坏。",
+    "en": "The study compares strong-motion records with those from earlier destructive earthquakes and examines how local site conditions affected buildings, infrastructure and secondary hazards."
+  },
+  "10.19994/j.cnki.wee.2026.0001": {
+    "translation": "Patterns and causes of damage to houses in the M 6.8 Dingri earthquake, Tibet",
+    "zh": "作者按土木、石木、砖混等结构分类，追踪墙体外闪、屋顶与墙体脱开、局部或整体倒塌等破坏。调查将反复出现的薄弱环节归结到墙体黏结和关键节点连接，并逐项讨论重建改进措施。",
+    "en": "Surveys of earthen, stone and masonry houses identify weak wall bonding and inadequate roof-to-wall connections as recurring vulnerabilities in the observed failures."
+  },
+  "10.19994/j.cnki.wee.2026.0002": {
+    "translation": "Structural characteristics and seismic damage of Tibetan dwellings in the M 6.8 Dingri earthquake, Tibet",
+    "zh": "研究先解释木梁、木柱与墙体怎样共同承担荷载，再把受损部位分为承重、非承重和附属构件。现场观察表明，结构布置不合理和施工质量偏低加重了部分藏式民居的破坏。",
+    "en": "Field observations distinguish load-bearing, nonstructural and ancillary damage. The authors identify irregular structural layouts and poor workmanship as contributing factors in collapses."
+  },
+  "10.19994/j.cnki.wee.2026.0003": {
+    "translation": "Field survey and analysis of damage to self-built homes in the M 6.8 Dingri earthquake, Tibet",
+    "zh": "作者调查 115 栋受损自建民居，将建筑自振周期与地震动的卓越周期对照，并按地形比较破坏程度。山顶、沟渠岸边的样本受损较重，提示房屋构造和局地地形需要一并考察。",
+    "en": "The study compares structural periods, shaking and terrain for 115 damaged homes. Surveyed houses on hilltops and channel banks suffered more severe damage."
+  },
+  "10.19994/j.cnki.wee.2026.0032": {
+    "translation": "Seismic losses and economic benefits of strengthening masonry buildings at different design intensities in the Ludian earthquake scenario, Yunnan",
+    "zh": "作者以鲁甸地震影响场为情景，估算砌体建筑提高设防烈度所需的新增成本及可避免的损失。模型显示，随设防水平提高，每追加一单位投入带来的减灾收益逐渐下降。最优取值还取决于假定的地震强度。",
+    "en": "A cost–benefit model for masonry buildings in the Ludian scenario finds diminishing marginal benefits with increasing design intensity. The economic optimum varies with assumed shaking."
+  },
+  "10.19994/j.cnki.wee.2026.0040": {
+    "translation": "Damage characteristics and brief analysis of the 2025 Myanmar MS7.9 earthquake",
+    "zh": "现场调查把沿断层的地表开裂、液化与边坡失稳同不同房屋的受损情况相对照。作者指出老旧、缺少抗震措施的砖混房屋破坏较重，并讨论钢筋混凝土框架在不利构造条件下的失效。",
+    "en": "Surveys compare surface rupture and secondary hazards with damage across building types. Older unreinforced masonry was vulnerable, and unfavorable details reduced the performance of some concrete frames."
+  },
+  "10.19994/j.cnki.wee.2026.0045": {
+    "translation": "Key Technologies for zoning of building anti-lethality levels in seismic damage loss assessment: a case study of Shandong province",
+    "zh": "作者结合建筑类型、区域差异及人口格网，把山东省房屋倒塌致死风险分区。以平原地震检验时，调整后的模型估计死亡人数为 0–1 人，传统易损性矩阵为 3–5 人。这两组数字均为模型估计。",
+    "en": "The study combines building classes and population grids to localize casualty estimates. In the Pingyuan test, the local model estimates 0–1 fatalities versus 3–5 for the conventional matrix."
+  },
+  "10.20000/j.1000-0844.20210709001": {
+    "translation": "Anomalous changes in the lithospheric magnetic field before and after the 2020 M 5.1 Guye earthquake in Tangshan",
+    "zh": "研究用四期流动地磁观测重建唐山及周边磁场变化。部分测点在震前缓慢降低、同震时段升高、震后再降低。作者用断裂附近应力变化讨论这一现象，磁场观测本身无法唯一确定成因。",
+    "en": "Four magnetic surveys show temporal changes around the earthquake. The authors discuss stress-dependent magnetization as one possible explanation for the observed pattern."
+  },
+  "10.20000/j.1000-0844.20230102003": {
+    "translation": "Strong-motion records and characteristics of representative stations during the 5 September 2022 M 6.8 Luding earthquake, Sichuan",
+    "zh": "研究使用 205 条强震记录，比较主震和余震期间典型台站的水平与竖向速度反应谱比。强震时，51LDJ 台的卓越频率明显向低频移动，51LDL 台变化较小。作者认为这一差别可能反映场地非线性。",
+    "en": "The analysis compares spectral ratios during the mainshock and aftershocks. A pronounced shift toward lower frequencies at station 51LDJ may reflect nonlinear site response."
+  },
+  "10.20000/j.1000-0844.20230105002": {
+    "translation": "Variations in CO concentration around the 2021 Ms 7.4 Maduo earthquake, Qinghai",
+    "zh": "作者用卫星遥感估算一氧化碳浓度，比较高值区与江错断裂和地表破裂的位置。异常高值中心的排列与破裂走向相近。地下气体逸散和岩石受压产气是论文提出的解释，仍需独立证据检验。",
+    "en": "Satellite estimates place elevated CO concentrations along the trend of the rupture. The proposed subsurface sources of the gas remain interpretations of the observed spatial association."
+  },
+  "10.20000/j.1000-0844.20230309001": {
+    "translation": "Factors associated with housing damage in earthquake-affected areas of the Sichuan Basin",
+    "zh": "研究利用泸县地震现场调查，按建筑结构和距震中的距离建立不同烈度下的住房易损性矩阵。统计中约九成受损住房位于震中 6.6 km 以内。作者再与山区震例对比，讨论相同震级下住房损失的区域差异。",
+    "en": "Housing vulnerability matrices derived from the Luxian survey place about 90% of damaged homes within 6.6 km of the epicenter. The authors compare basin and mountain settings."
+  },
+  "10.20000/j.1000-0844.20230410001": {
+    "translation": "Geomagnetic disturbances before the 16 September 2021 Ms 6.0 Luxian earthquake, Sichuan",
+    "zh": "作者分析四川三个台站的地磁垂直分量，用脉冲幅度和极化特征追踪扰动随时间的变化。部分异常在多个台站近乎同步出现。文中的孕震解释来自震后回溯，尚需检验其他时段的误报情况。",
+    "en": "Polarization analysis at three stations identifies nearly simultaneous changes in magnetic disturbances. Their proposed relationship to earthquake preparation is a retrospective interpretation."
+  },
+  "10.20000/j.1000-0844.20230420001": {
+    "translation": "Thermal infrared anomalies around the 2023 M 6.1 Shaya and M 7.2 Tajikistan earthquakes",
+    "zh": "作者用相对功率谱比较两次地震前热红外信号。沙雅震中附近的高值随时间呈单峰，塔吉克斯坦震中附近出现双峰且持续更久。这项比较描述既有震例中的差别，不能直接给出预报的命中率。",
+    "en": "Relative power spectra show a single peak near Shaya and two longer-lasting peaks near the Tajikistan source. This retrospective comparison does not establish forecast skill.",
+    "roles": {
+      "NE.20230130074939": "红外信号对比 · 沙雅",
+      "us6000jqxc": "红外信号对比 · 塔吉克斯坦"
+    }
+  },
+  "10.20000/j.1000-0844.20230705001": {
+    "translation": "Roadside slope failures and secondary hazards after the Maerkang earthquake",
+    "zh": "现场调查沿山区公路逐段记录地震造成的坡体损伤，结合地质条件和高寒环境讨论震后次生灾害。作者将不同失稳类型与原有裂损程度联系起来，并比较刚性、柔性防护的适用条件。",
+    "en": "Roadside surveys link different post-earthquake failure modes to initial cracking and local geology. The study discusses combined rigid and flexible slope protection in mountainous terrain."
+  },
+  "10.20000/j.1000-0844.20230919002": {
+    "translation": "High-resolution mapping of population dynamics using mobile phone locations during the M 6.8 Luding earthquake, Sichuan",
+    "zh": "地震发生时，实际在场人数可能与常住人口不同。作者将手机位置分布与人口统计相结合，用泸定地震检验动态人口制图方法。通信设施较完善的城镇能获得更精细的在场人口估计，可用于快速估算暴露人数。",
+    "en": "The method redistributes population totals using mobile phone locations. In the Luding application it resolves population exposure most clearly in towns with adequate network coverage."
+  },
+  "10.20000/j.1000-0844.20230920001": {
+    "translation": "Simulation of strong ground motion from the 8 January 2022 M 6.9 Menyuan earthquake, Qinghai",
+    "zh": "作者把三维速度结构和近地表剪切波速纳入随机有限断层计算，模拟包含土层放大的地震动。将峰值加速度图与台站记录、模拟烈度与现场调查分别对照，模拟的烈度区范围与调查结果大体一致。",
+    "en": "A finite-fault simulation incorporates three-dimensional velocities and near-surface amplification. The simulated intensity zones broadly match field observations, with station records providing a separate check."
+  },
+  "10.20000/j.1000-0844.20231008002": {
+    "translation": "Directionality of Newmark displacement in the Mw 6.8 Lushan earthquake",
+    "zh": "作者将 22 个近场台站的水平记录投影到不同方向，逐向计算 Newmark 滑块位移。多数台站的最大与最小位移方向接近垂直，最大位移方向与断层法向的关系较弱，说明选取输入方向会影响坡体位移估计。",
+    "en": "Rotating near-source records reveals nearly orthogonal directions of maximum and minimum Newmark displacement at most stations. The maximum direction correlates weakly with the fault normal."
+  },
+  "10.20000/j.1000-0844.20231012006": {
+    "translation": "Numerical simulation of strong ground motion during the 2021 Ms 6.4 Yangbi earthquake with topography and dynamic rupture",
+    "zh": "作者在三维模型中同时表示真实地形和断层动力破裂，考察山脊、陡坡附近的地震动放大。用近场台站记录检验峰值加速度和反应谱后，研究还将模拟的加速度等值线与实地烈度分布作了比较。",
+    "en": "A dynamic rupture simulation with realistic terrain reproduces key features of near-source records. Modeled peak acceleration contours resemble the surveyed intensity pattern."
+  },
+  "10.20000/j.1000-0844.20240110001": {
+    "translation": "Origins and destructive effects of the Zhongchuan mudflow triggered by the 2023 Ms 6.2 Jishishan earthquake, Gansu",
+    "zh": "研究关注中川乡为何同时出现泥流和砂涌。作者根据现场破坏及土层含水条件，提出震动使饱水土层孔隙水压力迅速升高，液化后形成流动和喷涌。两种过程叠加可能加重了沿途破坏。",
+    "en": "The authors interpret the joint occurrence of mudflow and sand boils in Zhongchuan as a consequence of shaking-induced pore-pressure rise and liquefaction in saturated deposits."
+  },
+  "10.20000/j.1000-0844.20240113003": {
+    "translation": "Motion and origin of the landslide–mudflow triggered in Zhongchuan by the 2023 Ms 6.2 Jishishan earthquake",
+    "zh": "野外调查、低空影像和含水率试验用于重建滑坡向泥流转化的过程。作者认为饱水黄土液化后带动上覆土层滑入沟道，随后地下出水和渠道来水混入，加快了滑体向泥流转化。",
+    "en": "Field mapping, aerial imagery and moisture tests support a sequence in which liquefied loess mobilized overlying soil. Groundwater and canal water may have promoted mudflow formation."
+  },
+  "10.20000/j.1000-0844.20240113004": {
+    "translation": "Debris-flow development and causes in Zhongchuan during the 2023 M 6.2 Jishishan earthquake",
+    "zh": "结合震前卫星影像、震后无人机地形和堆积物粒度，作者把主要物源追溯到草滩村上游右岸支沟。多处浅层滑塌为泥石流供给物质，富细砂地层和当地灌溉条件可能促成了失稳。",
+    "en": "Pre-event imagery, drone surveys and sediment analyses trace much of the debris to shallow failures in a tributary. Fine sand and irrigation conditions may have favored instability."
+  },
+  "10.20000/j.1000-0844.20240116001": {
+    "translation": "Building damage during the M 6.2 Jishishan earthquake, Gansu",
+    "zh": "研究将现场资料按房屋结构和受损等级整理，比较各类房屋严重受损的比例。土木、砖木房屋损毁较重，砖混房屋在城乡之间也有差别。作者据此讨论救援评估与重建时需要区分的建筑类型。",
+    "en": "Field records grouped by structural type show substantial damage to earthen and timber–masonry homes. Damage to brick–concrete buildings also differed between urban and rural settings."
+  },
+  "10.20000/j.1000-0844.20240122001": {
+    "translation": "InSAR constraints on slip in the 2020 Mw 6.8 Türkiye earthquake and stress changes on surrounding faults",
+    "zh": "作者由升降轨 Sentinel-1A 干涉图反演 Pütürge 断层几何与滑动，结果以左旋走滑为主。再将滑动模型用于库仑应力计算，讨论 2023 年双震相关断层的加载情况。计算出的应力增加只能说明触发在力学上可能。",
+    "en": "Ascending and descending interferograms favor left-lateral slip on the Pütürge fault. The authors model stress changes on faults involved in the 2023 doublet, without establishing a unique cause.",
+    "roles": {
+      "us60007ewc": "同震滑动反演 · 2020",
+      "us6000jllz": "应力加载评估 · 帕扎尔哲克",
+      "us6000jlqa": "应力加载评估 · 埃尔比斯坦"
+    }
+  },
+  "10.20000/j.1000-0844.20240130001": {
+    "translation": "Detection of ultra-low-frequency events before the 2022 Ms 6.8 Luding earthquake",
+    "zh": "研究从震源区记录中识别低频事件，比较频谱、振幅和发生频次。主要谱峰集中在 0.06–0.16 Hz，振幅最大的事件出现在主震前约 18 小时。作者讨论慢速变形的可能性，结果仍需独立资料检验。",
+    "en": "The detected events have spectral peaks at 0.06–0.16 Hz. The largest amplitude occurred about 18 hours before the mainshock. The proposed slow-deformation mechanism remains interpretive."
+  },
+  "10.20000/j.1000-0844.20240201001": {
+    "translation": "Assessing loess liquefaction and secondary hazards using the Ms 6.2 Jishishan earthquake as a case study",
+    "zh": "作者以震后黄土液化和泥流灾害为例，梳理土层性质、地形、水文条件如何影响失稳。文章提出区域调查需要记录的因素和风险评估流程，重点是怎样筛查可能发生液化及后续灾害的场地。",
+    "en": "The study develops a regional screening procedure for loess liquefaction and resulting flows. The proposed survey combines soil properties, landforms and hydrological conditions."
+  },
+  "10.20000/j.1000-0844.20240202004": {
+    "translation": "Relocation and analysis of the M 6.2 Jishishan earthquake sequence, Gansu",
+    "zh": "作者合并固定台、预警台和流动台的震相，先做双差定位，再用遗传算法联合估计波速和震源位置，得到 577 个事件及 15.2 km 的主震深度。深部余震呈相向倾斜分布，作者据此讨论可能存在的滑脱面。",
+    "en": "Double-difference relocation followed by joint velocity and hypocenter inversion locates 577 events and places the mainshock at 15.2 km. The authors interpret a possible detachment at depth."
+  },
+  "10.20000/j.1000-0844.20240207001": {
+    "translation": "Thermal infrared anomalies associated with the 2023 M 6.2 Jishishan earthquake",
+    "zh": "作者对卫星热红外资料分别做相对功率谱分析和均线差值振幅增强分析，比较异常的时间变化与空间迁移。部分高值区逐渐靠近震中。两种方法取材于相关观测，因果机制仍需其他资料检验。",
+    "en": "Two analyses of satellite thermal infrared data identify changes in anomaly location and strength. Some anomalies move closer to the epicenter, but the underlying cause remains uncertain."
+  },
+  "10.20000/j.1000-0844.20240208002": {
+    "translation": "Loess settlement in Qinyin Village induced by the M 6.2 Jishishan earthquake",
+    "zh": "现场调查记录秦阴村的沉降、地裂缝和土层特征。研究将厚层、疏松而含水较高的黄土与震动条件结合，比较等效动应力和土体发生震陷的临界值，用以解释当地严重的不均匀沉降。",
+    "en": "The survey documents settlement and fissures in thick, moist loess. Comparisons between estimated dynamic stress and the collapse threshold help explain severe local settlement."
+  },
+  "10.20000/j.1000-0844.20240220001": {
+    "translation": "GNSS deformation before the M 7.1 Wushi earthquake, Xinjiang",
+    "zh": "研究将 GNSS 坐标时间序列与区域速度场结合，比较迈丹断裂东西两侧的滑动速率、闭锁和应变分布。作者将震源位置与东段较高的滑动速率及高应变区边缘联系起来。闭锁程度来自模型估计。",
+    "en": "GNSS time series and velocities indicate contrasting slip rates and inferred locking along the Maidan fault. The earthquake occurred near the edge of a high-strain area."
+  },
+  "10.20000/j.1000-0844.20240220002": {
+    "translation": "Population heat maps and their use in emergency response to the M 7.1 Wushi earthquake, Xinjiang",
+    "zh": "研究以手机位置数据估算震区人口的空间分布和短时变化。由于发震在凌晨，人口变化率对受影响范围的刻画有限。作者讨论在通信设施同时受损时，如何理解人口热力图上的局部异常。",
+    "en": "Mobile-location maps reveal short-term shifts in population. The early hour of the earthquake and disruption to communications complicate the interpretation of changes in local density."
+  },
+  "10.20000/j.1000-0844.20240221002": {
+    "translation": "Reported precursory anomalies and preparation of the 18 December 2023 M 6.2 Jishishan earthquake, Gansu",
+    "zh": "作者按时间整理临夏台等观测资料，结合地块可能的预滑活动提出四阶段孕震解释。读者可对照各观测量的变化先后，留意哪些来自台站、哪些来自作者的阶段划分。文中分析属于单一震例回溯。",
+    "en": "The authors organize station anomalies and proposed preslip into four stages of earthquake preparation. The sequence is a retrospective interpretation of one event."
+  },
+  "10.20000/j.1000-0844.20240228002": {
+    "translation": "Post-earthquake sentiment analysis using an improved XLNet model for the M 6.2 Jishishan and M 7.1 Wushi earthquakes",
+    "zh": "研究用改进的 XLNet 模型提取网络长短文本特征，并在积石山和乌什两场地震上分别检验情感分类。两组测试的准确率分别为 92.45% 和 93.42%。这里衡量的是文本分类表现，不能据此估算受灾程度。",
+    "en": "An enhanced XLNet classifier analyzes short and long online posts. Reported sentiment classification accuracies are 92.45% for Jishishan and 93.42% for Wushi."
+  },
+  "10.20000/j.1000-0844.20240229001": {
+    "translation": "Extracting and identifying building damage after earthquakes using a convolutional neural network",
+    "zh": "研究汇集鲁甸、景谷和漾濞三次地震的灾后无人机影像，训练卷积神经网络定位建筑并识别震害。作者报告识别平均精度为 87.28%，预测区域与标注区域的平均交并比为 83%。这些数值对应论文使用的影像样本。",
+    "en": "A convolutional network trained with post-earthquake drone imagery from Ludian, Jinggu and Yangbi achieves 87.28% average precision and 83% mean intersection over union in the reported tests.",
+    "roles": {
+      "usb000rzmg": "影像样本 · 鲁甸",
+      "usb000sjim": "影像样本 · 景谷",
+      "us7000e532": "影像样本 · 漾濞"
+    }
+  },
+  "10.20000/j.1000-0844.20240301002": {
+    "translation": "Focal mechanisms and seismogenic structures of the 18 December 2023 M 6.2 Jishishan earthquake sequence, Gansu",
+    "zh": "双差重定位得到 832 个震源，整体沿北北西至南南东方向延伸。作者用 CAP 方法反演主震及 16 次余震的震源机制，并结合区域应力场，推测发震断层可能是拉脊山断裂带内一条东北倾的次级逆冲断裂。",
+    "en": "Relocations of 832 events and CAP solutions for the mainshock and 16 aftershocks suggest a northeast-dipping secondary thrust within the Lajishan fault zone."
+  },
+  "10.20000/j.1000-0844.20240309001": {
+    "translation": "Fault complexity and aftershock decay in the 2024 Ms 7.1 Wushi earthquake sequence",
+    "zh": "研究把余震空间分布与主断层及分支断层对照，并在贝叶斯框架下拟合 Omori 衰减模型。估计的 p 值为 0.74，反映这组余震衰减较慢。作者讨论复杂断层网络怎样影响应力传递和持续活动。",
+    "en": "Bayesian fitting of an Omori decay model gives a p-value of 0.74, indicating slow decay. The authors discuss how branching faults may sustain aftershock activity."
+  },
+  "10.20000/j.1000-0844.20240310001": {
+    "translation": "Rapid assessment of landslides triggered by the M 6.2 Jishishan earthquake using the Newmark model",
+    "zh": "作者结合地形、地质和地震动，按 Newmark 滑块位移估算潜在滑坡区域，并与震后调查对照。模型对部分滑坡分布有较好的解释，但未纳入土体液化，因而可能低估液化引发的灾害。",
+    "en": "Newmark displacement estimates broadly reproduce the mapped landslide pattern. Because the model omits soil liquefaction, it underestimates hazards where liquefaction contributes to failure."
+  },
+  "10.20000/j.1000-0844.20240311001": {
+    "translation": "Damage patterns and failure mechanisms in the high-intensity area of the Ms 6.2 Jishishan earthquake, Gansu",
+    "zh": "作者在高烈度区按结构类型检查典型民居，把墙体开裂与门窗洞口、构件连接部位逐一对照。砖木和砖混房屋的薄弱处多集中于墙体，局部应力集中有助于解释损伤为何反复出现在这些位置。",
+    "en": "Housing surveys locate recurring wall damage near doors, windows and structural connections. The study relates these patterns to local concentrations of stress and strain."
+  },
+  "10.20000/j.1000-0844.20240504001": {
+    "translation": "Stress changes on surrounding faults and aftershock triggering by the 23 January 2024 Ms 7.1 Wushi earthquake, Aksu Prefecture, Xinjiang",
+    "zh": "作者用主震破裂模型计算同震位移、应变和接收断层上的库仑应力，并将结果与余震位置对照。模型中不同断裂受加载程度不同，迈丹—沙依拉姆断裂的应力增加最明显。结果依赖假定的滑动模型和接收面。",
+    "en": "The study computes displacement, strain and Coulomb stress from a rupture model. The Maidan–Sayram fault shows the largest modeled stress increase among the receiver faults considered."
+  },
+  "10.20000/j.1000-0844.20240514002": {
+    "translation": "Statistical characteristics of geoelectric field anomalies and a retrospective test for the M 6.2 Jishishan earthquake, Gansu",
+    "zh": "研究用小波和滑动相关分析比较地电场不同频段与优势方位角的变化。台站之间的结果并不完全相同，作者讨论震中距和传播路径的影响，并提出固体潮与断层耦合的可能解释。",
+    "en": "Wavelet and moving-correlation analyses reveal changes in geoelectric direction and frequency content. Station differences may partly reflect epicentral distance and propagation paths."
+  },
+  "10.20000/j.1000-0844.20240526001": {
+    "translation": "Emergency cooperation networks during natural disasters in China and their performance in the Jishishan earthquake",
+    "zh": "作者用协作网络分析比较集中救援阶段与转入常态后的组织联系。省级单位在两个阶段都处于核心位置，后期地方自主性增强。研究还根据部门之间的联系分布，讨论跨部门协作的薄弱环节。",
+    "en": "Network comparisons show that provincial agencies remained central through both phases of emergency response. Local authorities assumed greater autonomy as operations became routine."
+  },
+  "10.20000/j.1000-0844.20240626002": {
+    "translation": "Sand liquefaction and assessment methods for the M 5.5 Pingyuan earthquake, Shandong",
+    "zh": "现场勘查用于识别砂土液化的位置和地层条件。研究将标准贯入击数与剪切波速两种判别方法的结果逐点同现场现象对比。在这一组场地中，标准贯入法的判别准确率较高，适用范围仍受土层条件限制。",
+    "en": "Field observations serve as a check on two liquefaction criteria. Standard penetration tests classified the surveyed sites more accurately than the shear-wave velocity criterion."
+  },
+  "10.20000/j.1000-0844.20240724001": {
+    "translation": "Emergency response and reconstruction strategies for the M 6.2 Jishishan earthquake, Gansu",
+    "zh": "研究从灾情调查和烈度分布入手，按救援、安置、技术支援与次生灾害排查梳理处置过程。作者将救援中暴露的实际问题同当地居住条件和防灾能力联系起来，提出恢复重建的优先事项。",
+    "en": "A review of field damage and response operations examines rescue, shelter, technical support and secondary hazards. The authors identify reconstruction priorities based on local needs."
+  },
+  "10.20000/j.1000-0844.20240801002": {
+    "translation": "Geoelectric field changes before and after the Ms 6.2 Jishishan and Ms 7.1 Wushi earthquakes",
+    "zh": "作者对两次震中附近台站的地电场做频谱分析，比较低频成分在震前和震后的变化。文中同时讨论震源区辐射与测区局部形变两种可能来源，现有记录仍难把两者完全区分。",
+    "en": "Spectral analysis identifies low-frequency geoelectric changes around both events. The authors discuss possible contributions from the source region and deformation near the observing stations."
+  },
+  "10.20000/j.1000-0844.20240811001": {
+    "translation": "Damage patterns in school buildings during the M 6.2 Jishishan earthquake and implications for evacuation",
+    "zh": "调查沿教室、走廊、楼梯到室外的实际疏散路线，记录哪些受损部件可能阻塞通道或坠落伤人。作者重点讨论非结构构件、设备和附属设施的固定措施，说明建筑主体之外的损伤怎样影响疏散。",
+    "en": "School surveys trace potential obstructions along evacuation routes. Damage to nonstructural components, equipment and ancillary structures could impede movement even where the main structure remains standing."
+  },
+  "10.20000/j.1000-0844.20250113001": {
+    "translation": "Causes of damage to residential buildings in the M 6.8 Dingri earthquake, Tibet",
+    "zh": "作者按承重方式梳理定日民居震害，区分墙体分层脱落、外闪、木柱折断以及梁柱节点破坏。研究把屋盖重量、墙体连接和非结构构件坠落同现场伤亡风险对照，讨论传统住宅的主要薄弱环节。",
+    "en": "The study distinguishes wall separation, timber column failure and damaged beam–column joints. Heavy roofs and falling components contributed to the observed vulnerability of traditional homes."
+  },
+  "10.20000/j.1000-0844.20250210002": {
+    "translation": "Longwave radiation anomalies associated with the 7 January 2025 M 6.8 Dingri earthquake, Tibet",
+    "zh": "作者把风云卫星的射出长波辐射资料与再分析数据结合，用小波和功率谱追踪异常的持续时间及空间范围。论文提出构造应力可能参与这一过程。仅凭震前出现的辐射异常，仍无法确定地震的发生时间或地点。",
+    "en": "Wavelet and spectral analyses track outgoing longwave radiation before the earthquake. A proposed link to tectonic stress remains a hypothesis and does not establish predictive performance."
+  },
+  "10.20000/j.1000-0844.20250221001": {
+    "translation": "Spatial distribution of ground-motion characteristics during the M 6.8 Dingri earthquake, Tibet",
+    "zh": "作者处理 35 组强震记录，比较断层上盘与下盘的地震动强度和持续时间。上盘总体较强、持时较短，下盘呈相反趋势。按文中采用的 Baker 判据，这批记录均未被归为脉冲型地震动。",
+    "en": "The 35 strong-motion records show stronger but shorter shaking on the hanging wall than on the footwall. None meets the pulse criterion used in the study."
+  },
+  "10.20000/j.1000-0844.20250508001": {
+    "translation": "Mapping and quantifying housing damage from the 2025 Ms 6.8 Dingri earthquake using Gaofen imagery",
+    "zh": "研究用高分二号影像识别受损房屋，建立遥感震害指数，再按地震烈度和断层距离进行比较。严重受损建筑沿登么错断裂带集中分布。影像识别结果有助于定位受损集中区，具体构件的破坏仍需现场核实。",
+    "en": "Gaofen-2 imagery supports a damage index that varies with intensity and fault distance. Mapped damage concentrates along the Dengmecuo fault zone, especially close to the fault."
+  },
+  "10.20000/j.1000-0844.20250605001": {
+    "translation": "Emergency use of spaceborne remote sensing after the 18 December 2023 Jishishan earthquake",
+    "zh": "作者梳理震后卫星任务安排、建筑震害识别、InSAR 形变提取及安置点监测。对照救援各阶段需要的资料和实际产出，文章指出卫星调度、处理耗时和自动识别流程中可以改进的环节。",
+    "en": "The review follows emergency satellite tasking through building damage mapping, interferometry and shelter monitoring. It identifies delays in acquisition, processing and interpretation."
+  },
+  "10.20000/j.1000-0844.20250821003": {
+    "translation": "Measured dynamic response characteristics of the Liujiaxia Reservoir Dam during the Jishishan MS6.2 earthquake",
+    "zh": "坝体不同高度布设的三分量测点记录了同一次震动。作者比较频谱、方向与高程，得到坝体卓越频率约 4.9–5.2 Hz。横河向振幅较大，坝顶振动明显强于中部和坝基，显示出结构放大效应。",
+    "en": "Three-component records at different elevations show a dominant dam frequency of 4.9–5.2 Hz. Across-river motion is strongest, with substantial amplification toward the crest."
+  },
+  "10.20000/j.1000-0844.20260206001": {
+    "translation": "Seismic damage characteristics and cause analysis of buildings in the Diebu MS5.5 earthquake, Gansu Province, on January 26, 2026",
+    "zh": "研究分别调查迭部县农村木构民居与城镇建筑。部分木构房屋的夯土围护墙严重开裂甚至局部倒塌。作者将墙体材料脆性、构件连接不足和不利选址同不同类型建筑的破坏方式联系起来。",
+    "en": "Field surveys in Diebu document cracking and local collapse of earthen walls. Material brittleness, weak connections and unfavorable building locations help explain differences in damage."
+  },
+  "10.20000/j.1000-0844.20240228003": {
+    "translation": "Seismological anomalies before the 2023 M 6.2 Jishishan earthquake, Gansu",
+    "zh": "作者回顾震前目录中的地震平静、空区、条带和周边小震活动增强，比较这些现象出现的时间与空间位置。文中对异常的判读是在已知主震后完成的，要判断能否用于前瞻预测，还需对其他时间段作同样检验。",
+    "en": "The authors examine quiescence, seismic gaps, bands of activity and changes in small-event rates before the earthquake. A prospective assessment would require independent observation periods."
+  },
+  "10.3799/dqkx.2025.072": {
+    "translation": "Coseismic deformation and fault slip distribution of the 7 January 2025 Mw 7.1 Dingri earthquake",
+    "zh": "作者用 Sentinel-1A 的干涉测量和像素偏移追踪提取同震形变，观测到的地表变化以下沉为主。SDM 反演给出一条近南北向、倾角约 60° 的正断层。约 4.33 km 深处的 4.45 m 是模型估计的断层滑动峰值。",
+    "en": "Sentinel-1A interferometry and pixel offsets show predominantly subsidence. Slip inversion favors a roughly north–south normal fault dipping about 60°, with 4.45 m of peak slip near 4.33 km depth."
+  },
+  "10.6038/pg2021cc0529": {
+    "translation": "Rupture directivity of the 21 January 2016 Ms 6.4 Menyuan earthquake, Qinghai",
+    "zh": "作者用余震作参考，通过震相到时重定位主震，再用 CAP 反演的质心深度和时移拟合破裂方向。模型给出沿走向约 9.6 km 的单侧破裂，沿倾向则向两侧扩展。质心深度约 9 km，起始破裂深度约 10 km。",
+    "en": "Relative relocation and centroid timing suggest unilateral rupture over about 9.6 km along strike, with bilateral propagation along dip. The centroid is shallower than the inferred hypocenter."
+  },
+  "10.1360/n072016-00172": {
+    "translation": "Activity of the Lenglongling fault system and seismotectonics of the 2016 M 6.4 Menyuan earthquake",
+    "zh": "研究将地质填图、探槽和碳十四年代资料与震源机制和余震分布对照。冷龙岭主断裂的运动性质与此次逆冲破裂有差别，作者提出其北侧一条伴生逆断裂可能更符合这些约束。",
+    "en": "Mapping, trenching and radiocarbon dating constrain fault activity. The focal mechanism and aftershock distribution led the authors to favor a subsidiary thrust north of the Lenglongling fault."
   }
 }

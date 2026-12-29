@@ -9,7 +9,7 @@ PREPRINTS={'10.36227/techrxiv.':'TechRxiv','10.33774/coe-':'Cambridge Open Engag
 def text(s,limit=16000):
     if not s:return ''
     if isinstance(s,list):return text(s[0],limit)
-    x=str(s)[:limit*3]
+    x=re.sub(r'<\?Pub\s+_newline\s*\?>','',str(s)[:limit*3],flags=re.I)
     for _ in range(3):
         if '&' not in x:break
         x=html.unescape(x)

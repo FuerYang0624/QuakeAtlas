@@ -81,8 +81,8 @@ def monitor(probe,known):
     k=probe.key
     links=listing(k,get(HOMES[k][1],text=True,attempts=2,timeout=17,size=2500000))
     probe.accept([],len(links))
-    for key,href in list(links.items())[:12]:
-        if key in known:continue
+    fresh=[(key,href) for key,href in links.items() if key not in known]
+    for key,href in probe.batches(fresh,12,lambda x:x[0]):
         try:
             time.sleep(3)
             result=detail(k,href,get(href,text=True,attempts=1,timeout=17,size=3500000))

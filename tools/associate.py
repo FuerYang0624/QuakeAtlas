@@ -339,6 +339,19 @@ class Index:
                 # Include all identified members only for explicit series studies with a unique sequence name.
                 tied=[(n,w)for val,n,w in matches if val==value]
                 which={self.special.get(n,{}).get('series')for n,_ in tied}
+                if which=={'yinchuan2025'} and in_t and ty=={2025} and not (exact and not exact.intersection(self.days[i])):
+                    # Both USGS magnitudes round to 4.8. Only an explicit
+                    # domestic magnitude or a district can identify a single
+                    # event. A shared city/date alone is ambiguous.
+                    domestic={n:self.e[n]['solutions'].get('cenc',{}).get('m') for n,_ in tied}
+                    chosen={n for n,m in domestic.items() if m in tm}
+                    pair=re.search(r'双震|两次地震|两场地震|doublet|twin earthquakes|both earthquakes',title,re.I)
+                    if not tm and pair:chosen=set(domestic)
+                    if len(chosen)==1 and (not chinese(title) or re.search(r'\bM(?:w|b)\s*\d',title,re.I)):chosen.clear()
+                    if any(d in ts for d in ('金凤','永宁','jinfeng','yongning')) and len(chosen)==1:chosen.clear()
+                    for n,w in tied:
+                        if n in chosen:priority[n]=value;result[n]=w;evidence[n]=key
+                    continue
                 if (len(which)==1 and next(iter(which))in ('perudeep','moro','newbritain','drake','makira','kerm2011','muradiye2026') and in_t and len(ty)==1
                     and re.search(r'cluster|doublet|triplet|quadruplet|earthquakes|tsunamis|双震|震群|序列',title,re.I)
                     and (key not in BROAD or re.search('deep|doublet|twin|深源|双震',title,re.I))):

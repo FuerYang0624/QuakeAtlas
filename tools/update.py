@@ -10,7 +10,7 @@ import earth_archive
 import copernicus
 import priority_doi
 from dataclasses import dataclass,field
-import argparse
+import argparse,hashlib
 import supplement,bulletin,discover,sweeps,focus,cloud_plan,topics as topic_feed
 
 FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
@@ -48,6 +48,31 @@ class Probe:
     queries:list=field(default_factory=list)
     notices:dict=field(default_factory=dict)
     completed:list=field(default_factory=list)
+    rotation:list=field(default_factory=list)
+    def batches(self,rows,limit,identifier,priority=1):
+        """Try new entries early and rotate the rest, even on a failed detail request.
+
+        The checkpoint contains opaque IDs, never a response body or raw URL.
+        Consume an entry only when the caller actually starts its request.
+        """
+        byid={}
+        for r in rows:
+            key=hashlib.sha256(str(identifier(r)).encode()).hexdigest()[:20]
+            byid.setdefault(key,r)
+        live=list(dict.fromkeys(k for k in self.rotation if k in byid))
+        unseen=[k for k in byid if k not in live]
+        if not live:
+            order=unseen
+        else:
+            # At most the first few newly listed titles jump the queue. Each
+            # remaining title keeps its place as newer issues arrive.
+            lead=min(priority,max(0,limit-1))
+            order=unseen[:lead]+live+unseen[lead:]
+        self.rotation=order.copy()
+        for k in order[:limit]:
+            self.rotation.append(self.rotation.pop(0))
+            yield byid[k]
+        if len(order)<=limit:self.rotation=[]
     def accept(self,data,n=None):
         data=[p for p in data if p]
         self.total+=len(data) if n is None else n
@@ -136,7 +161,7 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True,label=''):
     seen=set()
     for page in range(depth):
         time.sleep(1.7)
-        res=get(CR,params,timeout=28,attempts=2)
+        res=get(CR,params,timeout=28 if cursor else 19,attempts=2 if cursor else 1)
         a=res['message'];items=a['items']
         for v in items:p.notices.update(crossref_alerts(v))
         p.accept([crossref(v)for v in items],len(items))
@@ -161,6 +186,20 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True,label=''):
     else:p.issue('page limit')
     if not cursor and term:p.completed.append(term)
 
+def resume_searches(queries,previous,requested=''):
+    """Retry missed cases before rechecking successes from the same rotation."""
+    covered=set(previous.get('covered',()))
+    attempted=set(previous.get('queries',())) if previous.get('status')!='ok' else set()
+    remaining=[pair for pair in queries if pair[0] not in covered or pair[0]==requested]
+    remaining.sort(key=lambda item:(item[0]!=requested,item[0] in attempted))
+    return remaining
+
+def sweep_checkpoint(probe,queries):
+    """Arrival of a response, including zero results, completes one case query."""
+    needed={term for term,_ in queries}
+    received=needed.intersection(set(probe.completed)|set(probe.previous.get('covered',())))
+    return sorted(received) if received!=needed else []
+
 def cross_stream(probes,retros,deep,streams=('earth','cr','rotate'),budget=270):
     stop=time.monotonic()+budget
     for key in streams:
@@ -177,7 +216,11 @@ def cross_stream(probes,retros,deep,streams=('earth','cr','rotate'),budget=270):
             qs=list(journal_queries(p,deep))
             qs.sort(key=lambda q:'from-update-date:'in q['filters'])
         if key=='earth':qs=[dict(filters='prefix:10.31223,from-created-date:'+p.start(7))]
-        if key=='rotate':qs=[dict(term=q,filters='from-pub-date:'+y,depth=1,rows=120,cursor=False)for q,y in retros]
+        if key=='rotate':
+            # Slow general index responses must not consume the entire
+            # allowance for the event-specific queries. No parallel API traffic.
+            stop=max(stop,time.monotonic()+90)
+            qs=[dict(term=q,filters='from-pub-date:'+y,depth=1,rows=120,cursor=False)for q,y in retros]
         for params in qs:
             if time.monotonic()>stop:
                 p.issue('transfer budget');break
@@ -277,7 +320,7 @@ def journal(p,known,index=None):
     queue=[v for v in todo if v.get('url') and relevant(v)]
     if p.key in HEP:
         queue.sort(key=lambda r:(r['id'] in known,r['basis']!='seen',not index or not index.assign(r)))
-    for r in queue[:5]:
+    for r in p.batches(queue,5,lambda x:x['id']):
         try:
             time.sleep(4)
             h=r['url'].replace('/article/doi/','/cn/article/doi/')if p.key=='whu'else r['url']
@@ -303,8 +346,8 @@ def hep_stream(tasks,known,index):
 def reports(p,known):
     links=institutional_list(get(IEF,text=True,timeout=20,attempts=2))
     p.accept([],len(links))
-    for h,title in list(links.items())[:18]:
-        if ('ief-'+h.split('/')[-1].split('.')[0]) in known:continue
+    fresh=[(h,t) for h,t in links.items() if ('ief-'+h.split('/')[-1].split('.')[0]) not in known]
+    for h,title in p.batches(fresh,18,lambda x:x[0]):
         try:
             time.sleep(3.1)
             r=institute(h,get(h,text=True,timeout=21,attempts=1))
@@ -315,8 +358,8 @@ def reports(p,known):
 def engineering(p,known):
     links=iem_records(get(IEM_HOME,text=True,timeout=16,attempts=2))
     p.accept([],len(links))
-    for key,href in list(links.items())[:12]:
-        if key in known:continue
+    fresh=[(k,h) for k,h in links.items() if k not in known]
+    for key,href in p.batches(fresh,12,lambda x:x[0]):
         try:
             time.sleep(2.5)
             note=iem_note(href,get(href,text=True,timeout=16,attempts=1))
@@ -373,7 +416,7 @@ def catch_up_events(events,tasks,prior,targets,at):
     probe=tasks['rotate']
     history=prior.get('lookups',{}).copy()
     sweeps.stamp_success(history,targets,probe.completed,at)
-    if any('HTTP 429'in tasks[k].problems for k in ('cr','earth','rotate','venues') if k in tasks) or probe.problems:
+    if any('HTTP 429'in tasks[k].problems for k in ('cr','earth','rotate','venues') if k in tasks) or any(reason!='transfer budget' for reason in probe.problems):
         return history
     if not tasks['cr'].calls and not probe.calls:return history
     choices,recent=sweeps.planned(events,Index(events),history,at)
@@ -423,7 +466,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     if place and not track:raise ValueError('填写检索地名时请同时指定震例编号。')
     pool=Pool([*events,*jsonlines(discover.RESERVE)])
     ix=Index(events)
-    tasks={k:Probe(k,old.get('checks',{}).get(k,{}))for k in SOURCES}
+    tasks={k:Probe(k,old.get('checks',{}).get(k,{}),rotation=old.get('rotations',{}).get(k,[])) for k in SOURCES}
     if not deep:
         for k in ['waves','significant']:tasks.pop(k)
     targets={}
@@ -435,6 +478,8 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         retros=list(dict.fromkeys([(query,since),*retros]))
         targets.setdefault(query,set()).add(n)
         print('Requested event QA-%05d'%n,flush=True)
+    planned=retros
+    retros=resume_searches(planned,tasks['rotate'].previous,query if track else '')
     publisher=old.get('copernicus',{}).copy()
     def read_publisher(probe):
         publisher.update(copernicus.monitor(probe,publisher))
@@ -468,6 +513,8 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     else:
         cross_stream(tasks,[],deep,streams=('venues',),budget=115)
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
+    covered=sweep_checkpoint(tasks['rotate'],planned)
+    if covered:checks['rotate']['covered']=covered
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
     if not any(tasks[k].calls for k in ('cr','venues','dc','oa','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
@@ -533,7 +580,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     old_ids={e['id']for e in events}
     for event in updated:
         if event['id']not in old_ids:event['indexedAt']=stamp
-    state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+(3 if checks['rotate']['status']=='ok' else 0),
+    finished=set(tasks['rotate'].completed)|set(tasks['rotate'].previous.get('covered',()))
+    advance=3 if planned and all(term in finished for term,_ in planned) else 0
+    state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+advance,
         added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
     state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
@@ -545,6 +594,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     state['copernicus']=publisher
     state['candidateEvents']=len(reserve)
     state['lookups']=lookups
+    state['rotations']={k:p.rotation for k,p in tasks.items() if p.rotation}
     cloud_plan.record(state,old,os.environ)
     return updated,works,added,state,reserve
 

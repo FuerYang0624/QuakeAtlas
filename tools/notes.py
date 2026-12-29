@@ -11,10 +11,13 @@ def prompt(p,gloss=''):
     if len(ab)>2600:ab=ab[:1350]+' … '+ab[-1150:]
     hint='译名（只用于地名对应）：'+gloss+'\n' if gloss else ''
     sample=hint+'原题：'+p['title'][:680]+('\n摘要：'+ab if ab else '')
-    return [{'role':'system','content':SYSTEM+(FULL if ab else SHORT)},{'role':'user','content':sample}]
+    instruction=FULL if ab else SHORT
+    if chinese(p['title']):instruction+=' 第一行只写英文版论文标题，必须用英语，不得照抄中文原题。后面的中英文导读按要求输出。' if ab else ' 只写英文标题，不得照抄中文。'
+    return [{'role':'system','content':SYSTEM+instruction},{'role':'user','content':sample}]
 def repair_prompt(p,kind,gloss=""):
     if kind=='title':
         purpose='把论文题名译成自然准确的'+('英文' if chinese(p['title']) else '简体中文')+'。严格参照题名，绝不增删数字，保留原有单位与缩写。仅一行译文，无解释，无标签。'
+        if chinese(p['title']):purpose='Translate the Chinese paper title into English. Return one English title only. Keep the magnitude scale, numbers and proper names exactly. No Chinese characters or other text.'
         hint='仅供译名参考，不增补原题没有的地名：'+gloss+'\n' if gloss else ''
         return [{'role':'system','content':SYSTEM+purpose},{'role':'user','content':hint+'原题：'+p['title'][:720]}]
     x=prompt(p,gloss)
@@ -137,8 +140,22 @@ def consistent_subject(title,prose,abstract=None):
     context=quake_mags(abstract)
     return len(context)==1 and stated<=context
 
+# Use known alternatives without treating incidental short syllables as place names.
+# This applies only to automatic translations. Preserve publisher titles verbatim.
+PLACE_NAMES = read(CONFIG/'name_pairs.json')
+def local_names(title):
+    return {k:v.split('|') for k,v in PLACE_NAMES.items() if k in title}
+
+def preserved_names(title,translation):
+    pairs=local_names(title)
+    if not pairs:return True
+    translated=fold(translation).replace(' ','')
+    return all(any(fold(name).replace(' ','') in translated for name in choices)
+               for choices in pairs.values())
+
 def translated_title(t,title):
     if not t or not grounded(t,title) or not numbers_supported(t,title):return False
+    if chinese(title) and not preserved_names(title,t):return False
     if re.search(r'[\u3400-\u9fff]',t) and chinese(title):return False
     years=r'(?<!\d)(?:19|20)\d{2}(?!\d)'
     if not all(y in t for y in re.findall(years,title)):return False
@@ -191,6 +208,8 @@ def note_path(p):
     return CACHE/'notes'/k[:2]/(k+'.json')
 def glossary(p,ix):
     title=fold(p['title'])
+    pairs=local_names(p['title'])
+    if pairs and chinese(p['title']):return '，'.join(k+'='+v[0] for k,v in pairs.items())[:148]
     ix={i:v for i,v in ix.items() if i in p['events'] and any(fold(part) in title for part in v.split('=')[0].split(',')[:1] if len(part)>3)}
     return '，'.join(dict.fromkeys(re.sub(r'双震\s*(?:II?|[ⅠⅡ])(?=$|[^A-Za-z])','双震',ix[i])for i in p['events'] if i in ix))[:148]
 def guide(events):
