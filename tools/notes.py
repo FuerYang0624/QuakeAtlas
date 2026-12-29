@@ -71,7 +71,7 @@ def typeset(v):
     for src,dst in (('地震波形形','地震波形'),('测地测量','大地测量'),('表面波','面波'),('地震震源震源','地震震源'),('盲折断 thrust 断层','盲逆冲断层'),('盲冲断断层','盲逆冲断层'),('thrust 断层','逆冲断层'),('地震振动动','地震动'),('海啸波浪','海啸波'),('crustal deformation','地壳形变'),('diffuse deformation','分散形变'),('crustal','地壳'),('tomography','层析成像'),('Aheqi','阿合奇'),('奇瓦瓦斯','恰帕斯'),('地震地震','地震'),('地震震中震中','震中'),('断层断层','断层')):
         v=v.replace(src,dst)
     v=re.sub(r'(?<![A-Za-z])hypocent(?:er|re)s?(?![A-Za-z])','震源',v,flags=re.I)
-    v=re.sub('双震(?:II?|[ⅠⅡ])(?=$|[^A-Za-z])','双震',v)
+    v=re.sub('双震(?:I{1,2}|[ⅠⅡ])(?=$|[^A-Za-z])','双震',v)
     v=re.sub(r'(?<![A-Za-z])M\s*W\s*(?=\d)','Mw ',v)
     v=re.sub(r'(\d{4})\s*年\s*([0-1]?\d)\s*月\s*(\d\d?)\s*日',r'\1 年 \2 月 \3 日',v)
     v=re.sub(r'(\d\d?)\s*日\s*([0-1]?\d)\s*月\s*((?:19|20)\d\d)\s*年',r'\3 年 \2 月 \1 日',v)
@@ -121,7 +121,20 @@ def consistent_subject(title,prose,abstract=None):
 def translated_title(t,title):
     if not t or not grounded(t,title) or not numbers_supported(t,title):return False
     if re.search(r'[\u3400-\u9fff]',t) and chinese(title):return False
-    if not all(y in t for y in re.findall(r'(?<!\d)(?:19|20)\d{2}(?!\d)',title)):return False
+    years=r'(?<!\d)(?:19|20)\d{2}(?!\d)'
+    if not all(y in t for y in re.findall(years,title)):return False
+    # Preserve the sequence of dates in multi-event titles and reject duplicated years.
+    if re.findall(years,t)!=re.findall(years,title):return False
+    clues=[
+        (r'堪察加|勘察加',r'kamchat|камчат|堪察加|勘察加'),
+        (r'费尔班克|费尔班克斯',r'fairbanks|费尔班克'),
+        (r'巴青',r'ba[ -]?q[ieê]n|bachen|巴青'),
+        (r'会宁',r'hui[ -]?ning|会宁'),
+        (r'卡赫拉曼马拉什|卡赫拉曼马拉斯|卡哈尔马拉|卡赫拉曼玛拉什',r'kahraman|maras|卡赫'),
+        (r'美国',r'united states|\bu\.?s\.?a?\b|america|美国'),
+    ]
+    if any(re.search(dest,t,re.I) and not re.search(origin,title,re.I) for dest,origin in clues):return False
+    if re.search(r'双震\s*(?:与|和|及)?\s*(?:II|Ⅱ)(?:后|前|起|$)',t) and not re.search(r'\bII\b|Ⅱ',title):return False
     src=quake_mags(title)
     return (not src or src==quake_mags(t)) and not quake_mags(t)-src
 
@@ -157,6 +170,8 @@ def note_path(p):
     k=note_key(p)
     return CACHE/'notes'/k[:2]/(k+'.json')
 def glossary(p,ix):
+    title=fold(p['title'])
+    ix={i:v for i,v in ix.items() if i in p['events'] and any(fold(part) in title for part in v.split('=')[0].split(',')[:1] if len(part)>3)}
     return '，'.join(dict.fromkeys(re.sub(r'双震\s*(?:II?|[ⅠⅡ])(?=$|[^A-Za-z])','双震',ix[i])for i in p['events'] if i in ix))[:148]
 def guide(events):
     mapping={c['id']:c['en']+'='+c['zh']for c in cases()}

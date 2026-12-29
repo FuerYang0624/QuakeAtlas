@@ -14,6 +14,7 @@ def public(p):
     return {k:p[k]for k in whitelist if k in p}
 def commit_works(items,day=None,folder=DATA):
     buckets=defaultdict(list)
+    titles=read(CONFIG/'titles.json',{})
     for key in sorted(items):
         p=items[key]
         p.setdefault('added',day or now().date().isoformat())
@@ -27,6 +28,7 @@ def commit_works(items,day=None,folder=DATA):
                 if p.get('translation') and (p.get('publisherTitle') or p.get('model')in (None,'题录')):output.pop('translation',None)
                 p.update(output)
         audit_public_note(p)
+        if key in titles and not p.get('publisherTitle'):p['translation']=titles[key]
         buckets[hashlib.sha256(key.encode()).hexdigest()[:1]].append(public(p))
     for name,rows in buckets.items():save(folder/'works'/(name+'.jsonl'),rows)
 def pinned(items,ix):
@@ -52,7 +54,12 @@ def pinned(items,ix):
         dup=items.pop(secondary)
         if legal_url(dup.get('url','')) and dup.get('url')!=items[primary].get('url'):
             items[primary]['mirror']=dup['url']
-    for key in read(CONFIG/'exclude.json',{}):items.pop(key,None)
+    blocked=set(read(CONFIG/'exclude.json',{}))|set(read(DATA/'status.json',{}).get('withdrawn',{}))
+    for key in blocked:items.pop(key,None)
+    for k,title in read(CONFIG/'titles.json',{}).items():
+        if k in items and not items[k].get('publisherTitle'):items[k]['translation']=title
+    for item in items.values():
+        if item.get('inferred') in blocked:item.pop('inferred',None)
     from versions import infer_links
     infer_links(items)
     return items

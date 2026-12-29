@@ -37,5 +37,62 @@
       ["10.5047/eps.2013.01.003","反投影","Back-projection","对齐台阵记录后，观察相干能量从何处辐射。","Aligned waveforms help locate coherent radiation."],
       ["10.1029/2020jb019936","分周期反演","Band-specific models","比较 5–10 秒与 10–50 秒记录对深浅部滑动的敏感性。","Compare how shorter and longer periods resolve different depths."]
     ]
+  },
+  "3309": {
+    "title": ["两次地震怎样衔接？从区域波形读到海啸观测","How did the two shocks connect?"],
+    "intro": ["先比较多点源和连续破裂模型，再看地表形变与海啸能检验哪些部分。各文中单次震级和全序列等效震级的含义不同。","Compare discrete and continuous source models, then examine what deformation and sea levels can test. Distinguish individual magnitudes from the equivalent magnitude of the sequence."],
+    "items": [
+      ["10.1785/0320260047","多点源波形","Multiple sources","换一个频带，会识别出几次主要矩释放？","How does the frequency band change the inferred source count?"],
+      ["10.1785/0320260036","有限断层与反投影","Finite faults & backprojection","分清整段破裂的持续时间与局部超剪切速度。","Separate total duration from local supershear speed."],
+      ["10.1785/0320260037","地表位移","Surface offsets","光学影像显示形变带宽度随地点明显变化。","Optical offsets span very different widths along strike."],
+      ["10.3390/rs18193298","断层几何","Fault geometry","双断层能否显著改善对四轨雷达形变的拟合？","Does adding a fault plane materially improve the radar fit?"],
+      ["10.3390/rs18234211","多源形变反演","Joint geodesy","多颗卫星与 GPS 共同约束双震累计滑动。","Radar and GPS constrain the cumulative slip of both shocks."],
+      ["10.21203/rs.3.rs-10607566/v1","海啸正演 · 预印本","Tsunami preprint","把震源模型放进海洋，检验区域到时与近岸波幅。","Test candidate sources against tide gauges and coastal observations."]
+    ]
+  },
+  "3310": {
+    "title": ["第二震释放了多少滑动？哪些观测能把双震分开？","Can observations separate the slip of the second shock?"],
+    "intro": ["先看两组静态形变反演的分辨率，再对照有时间信息的波形、近地表位移和海啸信号。注意多轨雷达影像包含两次震动的共同影响。","Begin with two static inversions, then compare time-resolved waveforms, surface offsets and tsunami signals. Multi-track radar includes both shocks."],
+    "items": [
+      ["10.3390/rs18193298","断层几何","Fault geometry","双断层能否显著改善对四轨雷达形变的拟合？","Does adding a fault plane materially improve the radar fit?"],
+      ["10.3390/rs18234211","多源形变反演","Joint geodesy","多颗卫星与 GPS 共同约束双震累计滑动。","Radar and GPS constrain the cumulative slip of both shocks."],
+      ["10.1785/0320260037","地表位移","Surface offsets","光学影像显示形变带宽度随地点明显变化。","Optical offsets span very different widths along strike."],
+      ["10.1785/0320260047","多点源波形","Multiple sources","换一个频带，会识别出几次主要矩释放？","How does the frequency band change the inferred source count?"],
+      ["10.1785/0320260036","有限断层与反投影","Finite faults & backprojection","分清整段破裂的持续时间与局部超剪切速度。","Separate total duration from local supershear speed."],
+      ["10.21203/rs.3.rs-10607566/v1","海啸正演 · 预印本","Tsunami preprint","把震源模型放进海洋，检验区域到时与近岸波幅。","Test candidate sources against tide gauges and coastal observations."]
+    ]
+  },
+  "3086": {
+    "title": ["滑动在哪里最大？破裂向南、向北一样快吗？","Where did slip peak, and how fast did each branch rupture?"],
+    "intro": ["前两篇用形变约束滑动随深度的变化。第三篇区分局部滑动速率和破裂传播速度。最后两篇对北段是否超剪切有不同解释，适合对照数据与假设。","Begin with the depth distribution of slip, then distinguish local slip rate from rupture speed. The last two studies disagree on supershear propagation to the north. Compare their data and assumptions."],
+    "items": [
+      ["10.1016/j.geog.2025.09.008","雷达与像素偏移","Radar offsets","三段断层反演推断最大滑动接近地表。","A three-segment inversion puts peak slip near the surface."],
+      ["10.1038/s41467-025-65942-2","雷达与光学影像","Radar and optical imagery","沿约 500 千米破裂带检验浅部滑动亏损。","Test for a shallow slip deficit along the rupture."],
+      ["10.1126/science.adz1705","局部视频观测","Local video","摄像机给出一个地点的滑动速率与持续时间。","A camera measures local slip rate and duration."],
+      ["10.1029/2025gl116800","两类波的反投影","Two wave types","P 波与瑞利波成像支持双向超剪切。","P and Rayleigh wave images suggest bilateral supershear."],
+      ["10.1029/2025gl119653","联合约束","Combined constraints","加入形变和强震波形后，北段速度有另一种解释。","Another analysis infers subshear rupture in the north."]
+    ]
+  },
+  "2609": {
+    "title": ["分支断层怎样引发级联破裂？","How did branching lead to a rupture cascade?"],
+    "intro": ["从破裂开始的位置出发，对照各段的速度与几何，再把视野扩展到断层之外和震后数月。不同研究的震级和震源参数取自各自的解。","Begin at rupture initiation, then compare segment speeds and geometry, off-fault deformation and postseismic slip. Magnitudes and model parameters vary across studies."],
+    "items": [
+      ["10.1126/science.adi1519","分支触发","Fault branching","破裂从分支转到主断层的位置能否辨认？","Where does rupture transfer from the branch to the main fault?"],
+      ["10.1038/s41467-023-41404-5","分段反演","Segmented inversion","两场地震分别在哪些断层段释放地震矩？","Which strands ruptured in each event?"],
+      ["10.1038/s41467-024-51446-y","强震与 GNSS","Strong motion and GNSS","两次地震出现超剪切的区段和距离有何不同？","Compare the extent and timing of supershear propagation."],
+      ["10.1038/s41467-025-56466-w","断层外变形","Off-fault deformation","在多宽的带内测量位移才接近总滑动？","How much displacement lies beyond the primary trace?"],
+      ["10.1038/s41467-025-56350-7","震后余滑","Postseismic slip","区分同震矩、余滑矩和余震释放的份额。","Distinguish coseismic moment, afterslip and aftershock contributions."]
+    ]
+  },
+  "2612": {
+    "title": ["第二震为何沿北侧断层快速扩展？","How did the northern fault rupture so rapidly?"],
+    "intro": ["先看高采样率观测约束的破裂速度，再看应力转移的条件和震后滑动。区分同一场地震内的级联破裂与两场地震之间的相互作用。","Compare high-rate observations, stress transfer and later slip. Distinguish a cascade within one shock from interaction between events."],
+    "items": [
+      ["10.1038/s41467-024-51446-y","强震与 GNSS","Strong motion and GNSS","两次地震出现超剪切的区段和距离有何不同？","Compare the extent and timing of supershear propagation."],
+      ["10.1038/s41467-023-41404-5","分段反演","Segmented inversion","两场地震分别在哪些断层段释放地震矩？","Which strands ruptured in each event?"],
+      ["10.1126/science.adi1519","分支触发","Fault branching","破裂从分支转到主断层的位置能否辨认？","Where does rupture transfer from the branch to the main fault?"],
+      ["10.1038/s41467-025-56350-7","震后余滑","Postseismic slip","区分同震矩、余滑矩和余震释放的份额。","Distinguish coseismic moment, afterslip and aftershock contributions."],
+      ["10.1038/s41467-025-56466-w","断层外变形","Off-fault deformation","在多宽的带内测量位移才接近总滑动？","How much displacement lies beyond the primary trace?"]
+    ]
   }
 }

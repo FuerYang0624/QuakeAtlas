@@ -42,4 +42,5 @@
 - [associations.json](../config/associations.json) 特别记录已核实的多震例比较、海啸远场观测等关联。论文列出多场地震时，在各相关震例下都能检索，全站只计一项。
 - [selected.json](../config/selected.json) 用于核实过的补充资料，`attach` 为机构事件标识列表。提供 DOI 或官方链接和公开日期；查不到结论时保留题录。已知误报可将标识和理由加入 [exclude.json](../config/exclude.json)。
 - 更改后执行在线刷新以合并补充条目，再构建并校验。已收录的历史条目不会因某次源站缺失而移除。重新归并现有文献时需复核影响范围和保留原有首次收录日期。
+- 每日查询 [Crossref 撤稿元数据](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/)。如果题名明确标为撤回、撤稿，或 Crossref 的 `update-to` 指向本库 DOI 且类型为撤稿或撤回，移出相应版本并保留排除记录。普通更正不移除原论文。源站未标注、缺少对应 DOI 或早期元数据未覆盖时仍可能漏查。
 - [status.json](../data/status.json) 记录各来源查询状态和最后完整成功时间。「部分可用」表示读到了部分数据，但分页、请求或个别详情未完成。模型故障不应阻止新题录发布。工作流部署前检查编号、来源、存储白名单、RSS、版本关系及站内跳转目标。

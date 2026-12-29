@@ -4,7 +4,7 @@ from fetch import *
 import re, html, unicodedata, hashlib
 from xml.etree import ElementTree as xml
 
-BAD=re.compile(r'^(?:erratum|addendum|retraction|correction (to|for)|author correction|publisher correction|retracted[ :]|interactive comment|review of |supplementary (?:material|information|figure)|supporting (?:information|material)|additional file|editorial[ :]|preface[ :]|reviewer|referee|response to review|reply to|勘误|更正|撤稿)|\b(?:peer review|supplementary material|corrigendum|retracted|withdrawn manuscript|interactive comment)\b',re.I)
+BAD=re.compile(r'^(?:erratum|addendum|retraction|correction (to|for)|author correction|publisher correction|retracted[ :]|interactive comment|review of |supplementary (?:material|information|figure)|supporting (?:information|material)|additional file|editorial(?:$|[\s.:：—-])|foreword\b|withdrawn\b|correction[:：]|preface[ :]|reviewer|referee|response to review|reply to|勘误|更正|撤稿)|\b(?:peer review|supplementary material|corrigendum|retracted|withdrawn manuscript|interactive comment)\b',re.I)
 PREPRINTS={'10.31223/':'EarthArXiv','10.22541/essoar.':'ESS Open Archive','10.1002/essoar.':'ESS Open Archive','10.22541/':'Authorea','10.5194/egusphere-':'EGUsphere','10.5194/':'Copernicus Discussions','10.21203/':'Research Square','10.2139/':'SSRN','10.20944/':'Preprints.org','10.31219/':'OSF Preprints','10.31224/':'engrXiv','10.48550/arxiv.':'arXiv','10.26434/':'ChemRxiv','10.1101/':'bioRxiv / medRxiv','10.35542/':'EdArXiv','10.5281/zenodo.':'Zenodo','10.22541/au.':'Authorea'}
 def text(s,limit=16000):
     if not s:return ''
@@ -69,6 +69,22 @@ def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**
     if links:p['related']=links
     p.update({k:v for k,v in more.items()if v})
     return p
+def crossref_alerts(record):
+    """A correction to a paper is not a withdrawal of that paper."""
+    marker=doi(record.get('DOI'))
+    if not marker:return {}
+    signals={}
+    title=text(record.get('title'),420)
+    if re.match(r'^\s*(?:\[?(?:WITHDRAWN|RETRACTED)\]?\s*[:.\-–—]|撤稿\s*[:：])',title,re.I):
+        signals[marker]={'source':'title'}
+    for item in record.get('update-to')or[]:
+        if not isinstance(item,dict):continue
+        action=str(item.get('type')or'').strip().lower()
+        target=doi(item.get('DOI')or item.get('doi'))
+        if action in ('retraction','withdrawal') and target and target!=marker:
+            signals[target]={'source':action,'notice':marker}
+    return signals
+
 def crossref(a):
     kind={'journal-article':'article','posted-content':'preprint','proceedings-article':'conference','report':'report'}.get(a.get('type'))
     if not kind or a.get('update-to'):return

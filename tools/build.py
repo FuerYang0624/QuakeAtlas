@@ -40,7 +40,7 @@ def summary_event(e,ix,papers):
     if e['cn'] or c:al.add(pinyin(zh))
     tagcount=Counter(k for p in papers for k in p['tags'])
     kinds=Counter(x['kind']for x in papers)
-    d=dict(i=e['id'],d=fmt_day(e),u=e['t'][:10],z=zh,e=en,m=e['m'],mt=magnitude(e).split()[0],
+    d=dict(i=e['id'],src=e['src'],d=fmt_day(e),u=e['t'][:10],z=zh,e=en,m=e['m'],mt=magnitude(e).split()[0],
           lat=round(e['lat'],3),lon=round(e['lon'],3),a=sorted(al),k=dict(kinds),g=dict(tagcount),n=len(papers),
           alt=sorted(set(v['m']for v in e['solutions'].values())),new=max((pub_day(p) for p in papers if p['kind'] in ('article','preprint')),default=''))
     if e.get('indexedAt'):d['indexedAt']=e['indexedAt']
@@ -87,7 +87,7 @@ def feed(path,rows,name,events,pathMore='',published=False):
         items.append(('【'+NAMES[p['kind']]+'】'+(e['z']+' · ' if not pathMore else '')+cn,link,'quakeatlas:'+p['id'],p['date'] if published else p.get('changedAt',p['changed']),text))
     rss(name+' · QuakeAtlas','近 30 天公开的期刊论文与独立预印本，按发表日期排序。' if published else '按入库与版本更新排序，发表日期见条目正文。',pathMore,path,items)
 def page(frame,title,desc,path,version,preview=''):
-    root='../../' if path.startswith('e/') else ''
+    root='../'*path.count('/') if path else ''
     vals=dict(ROOT=root,TITLE=safe(title),DESC=safe(desc),CANON=safe(SITE+path),VERSION=version,PREVIEW=preview,BASE=safe(SITE))
     return re.sub(r'@@([A-Z]+)@@',lambda m:vals[m[1]],frame)
 def slim(p):
@@ -105,7 +105,7 @@ def build():
     ix=Index(events)
     works=files()
     papers=grouped(works)
-    day=now().date().isoformat()
+    day=now().astimezone(BJ).date().isoformat()
     for p in papers:
         if p['date']>day:
             p['date']=p.get('registered')or p['added'];p['basis']='registered'if p.get('registered')else 'seen'
@@ -159,6 +159,21 @@ def build():
     front='震例文库 · QuakeAtlas | 地震与海啸文献检索'
     desc='按震例查找 2010 年以来的地震和海啸研究，追踪期刊论文、预印本、机构简报与数据集。'
     write_site('index.html',page(frame,front,desc,'',version,preview('震例文库',recent)))
+    # A date-addressable bulletin loads one or two small monthly files, not the whole search index.
+    through=asdate(meta['at']).astimezone(BJ).date().isoformat() if meta.get('at') else day
+    per_month=defaultdict(list)
+    for p in latest:
+        if len(pub_day(p))!=10 or p['date']>through:continue
+        item={k:p[k] for k in ('id','events','date','kind','title','translation','journal','tags','url','zh','en','basis','model') if p.get(k)}
+        item['author']=next(iter(p.get('authors',[])),'')
+        item['count']=p.get('authorCount') or len(p.get('authors',[]))
+        per_month[p['date'][:7]].append(item)
+    for m,rows in per_month.items():write_site('weekly/months/'+m+'.json',rows)
+    write_site('weekly/dates.json',{'through':through,'months':sorted(per_month)})
+    headline='一周震例文献 · QuakeAtlas'
+    cards=dated_science(papers,through,7)
+    template=frame.replace('@@CANON@@feed.xml','@@BASE@@recent.xml')
+    write_site('weekly/index.html',page(template,headline,'按震例查看近 7 天发表的论文和预印本。可选择日期回看，复制附有震例链接的简报。','weekly/',version,preview(headline,cards)))
     routes=read(CONFIG/'routes.json',{})
     for e in events:
         i=e['id'];ev=atlas[i];rows=by[i];path=f'e/{i}/';year=ev['d'][:4]
@@ -168,12 +183,13 @@ def build():
         info=dict(event=e,display=ev)
         if route:=routes.get(str(i)):
             visible={v['id'] for p in rows for v in [p]+p.get('versions',[])}
-            assert len(route['items'])>=2 and all(s[0]in visible for s in route['items']),i
-            info['compare']=route
+            retired=state.get('withdrawn',{})
+            links=[s for s in route['items'] if s[0] not in retired]
+            assert all(s[0]in visible for s in links),i
+            if len(links)>=2:info['compare']={**route,'items':links}
         write_site(path+'info.json',info)
         if rows:write_site(path+'papers.json',rows)
         feed(path+'feed.xml',rows,year+' '+ev['z']+'地震',atlas,path)
-    through=asdate(meta['at']).astimezone(BJ).date().isoformat()if meta.get('at')else day
     feed('recent.xml',dated_science(papers,through),'最近 30 天发表',atlas,published=True)
     feed('sources.xml',dated_science(recent,through),'震源与观测专题 · 最近 30 天',atlas,published=True)
     feed('preprints.xml',[p for p in papers if p['kind']=='preprint'],'独立预印本',atlas)

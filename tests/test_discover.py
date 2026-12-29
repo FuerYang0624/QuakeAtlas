@@ -62,6 +62,31 @@ class Discover(unittest.TestCase):
         with patch('bulletin.get',return_value=sample):
             rows,_,_=bulletin.fetch_page(2018,'china',4.0)
         self.assertIsNone(rows[0]['depth'])
+    def test_updates_and_withdrawal_replay(self):
+        from metadata import crossref_alerts
+        from update import screen_notices,Probe
+        notice={'DOI':'10.1111/n','update-to':[{'type':'retraction','DOI':'10.1111/q'},{'type':'correction','DOI':'10.1111/g'}]}
+        docs={'10.1111/q':{},'10.1111/g':{'inferred':'10.1111/q'}}
+        probe=Probe('cr');probe.notices=crossref_alerts(notice)
+        self.assertEqual(crossref_alerts({'DOI':'10.1111/t','title':['WITHDRAWN: A study of earthquakes']}),{'10.1111/t':{'source':'title'}})
+        self.assertFalse(crossref_alerts({'DOI':'10.1111/t','title':['Earthquakes and shoreline withdrawal']}))
+        self.assertEqual(set(probe.notices),{'10.1111/q'})
+        alerts=screen_notices(docs,[probe],{},'2026-12-29')
+        self.assertEqual(docs,{'10.1111/g':{}})
+        self.assertEqual(alerts,{'10.1111/q':{'source':'retraction','notice':'10.1111/n','firstSeen':'2026-12-29'}})
+        docs['10.1111/q']={}
+        self.assertEqual(screen_notices(docs,[],{'withdrawn':alerts},'2026-12-30'),alerts)
+        self.assertNotIn('10.1111/q',docs)
+
+    def test_title_geography_and_years(self):
+        from notes import translated_title,glossary
+        title='Satellite observations of the 2010 and 2011 earthquakes'
+        self.assertFalse(translated_title('2011年和2010年地震的卫星观测',title))
+        self.assertFalse(translated_title('2010年和2011年堪察加地震的卫星观测',title))
+        self.assertFalse(translated_title('2010年和2010年和2011年地震的卫星观测',title))
+        self.assertFalse(glossary({'title':title,'events':[1]},{1:'Kamchatka=堪察加'}))
+        self.assertEqual(glossary({'title':'Rupture of the Kamchatka earthquake','events':[1]},{1:'Kamchatka=堪察加'}),'Kamchatka=堪察加')
+
     def test_wrong_context(self):
         for p in [study('The 2021 Mw 5.7 Exampleland earthquake'),study('The 2021 M5.7 aftershock near Northville'),
                   study('The 2021 M5.7 Northville earthquake of January 3'),study('The 2021 Mw 5.7 Northville doublet'),

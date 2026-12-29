@@ -37,6 +37,7 @@ class Probe:
     calls:int=0
     problems:list=field(default_factory=list)
     queries:list=field(default_factory=list)
+    notices:dict=field(default_factory=dict)
     def accept(self,data,n=None):
         data=[p for p in data if p]
         self.total+=len(data) if n is None else n
@@ -98,12 +99,13 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
     if term:params['query.title']=term
     if filters:params['filter']=filters
     if cursor:params['cursor']='*'
-    p.queries.append(term or '10.31223')
+    p.queries.append(term or ('10.31223' if 'prefix:' in filters else 'retraction notices'))
     seen=set()
     for page in range(depth):
         time.sleep(1.7)
         res=get(CR,params,timeout=28,attempts=2)
         a=res['message'];items=a['items']
+        for v in items:p.notices.update(crossref_alerts(v))
         p.accept([crossref(v)for v in items],len(items))
         previous=len(seen)
         seen.update(v.get('DOI')for v in items if v.get('DOI'))
@@ -123,6 +125,8 @@ def cross_stream(probes,retros,deep):
                 ('earthquake','earthquakes','tsunami','coseismic','aftershock','backprojection','postseismic','rupture','地震','海啸')]
             if deep:
                 qs.extend(dict(term=q,filters='from-update-date:'+p.start(2),depth=4)for q in ('earthquake','tsunami'))
+                begin=(now()-timedelta(days=4)).date().isoformat()
+                qs.append(dict(filters='from-index-date:'+begin+',update-type:retraction',depth=3,rows=300))
         if key=='earth':qs=[dict(filters='prefix:10.31223,from-created-date:'+p.start(7))]
         if key=='rotate':qs=[dict(term=q,filters='from-pub-date:'+y,depth=1,rows=120,cursor=False)for q,y in retros]
         for params in qs:
@@ -289,6 +293,19 @@ def related_records(works,probe,offset):
     except Exception as exc:
         probe.issue(exc);return []
 
+def screen_notices(works,probes,old,day):
+    """Only update matching holdings. Keep reasons without adding unrelated retraction data."""
+    notices=old.get('withdrawn',{}).copy()
+    for p in probes:
+        for k,why in p.notices.items():
+            if k in works:notices.setdefault(k,{**why,'firstSeen':day})
+    if len(set(notices)-set(old.get('withdrawn',{})))>25:
+        raise RuntimeError('Unexpected volume of notices, requires source review')
+    for k in notices:works.pop(k,None)
+    for p in works.values():
+        if p.get('inferred') in notices:p.pop('inferred',None)
+    return notices
+
 def run_jobs(events,known,old,deep):
     ix=Index(events)
     tasks={k:Probe(k,old.get('checks',{}).get(k,{}))for k in SOURCES}
@@ -345,10 +362,16 @@ def run_jobs(events,known,old,deep):
                 old['backfill']=start+len([v for v in sample if v in batch])
             except Exception as exc:tasks['oa'].issue(exc)
             checks['oa']=tasks['oa'].status()
+    withdrawn=screen_notices(works,tasks.values(),old,now().astimezone(BJ).date().isoformat())
+    for e in updated:
+        if e.get('discovered') in withdrawn:
+            e['retiredWitness']=e.pop('discovered')
     # Never publish an empty page caused by a rejected publication witness.
     for i,ids in promoted.items():
         key=next((k for k in ids if k in works and i in works[k]['events']),None)
-        if key:fresh.e[i]['discovered']=key
+        if key:
+            fresh.e[i].pop('retiredWitness',None)
+            fresh.e[i]['discovered']=key
         else:
             event=fresh.e[i]
             updated.remove(event)
@@ -364,6 +387,7 @@ def run_jobs(events,known,old,deep):
         added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
     state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
+    state['withdrawn']=withdrawn
     state['candidateEvents']=len(reserve)
     return updated,works,added,state,reserve
 
@@ -373,7 +397,7 @@ def update(args):
     if len(events)<100 or len(known)<100:raise ValueError('Seed a checked historical snapshot before incremental updates')
     deep=args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)
     updated,works,added,state,reserve=run_jobs(events,known,old,deep)
-    if len(updated)<len(events) or (set(known)-set(works))-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
+    if len(updated)<len(events) or (set(known)-set(works))-set(state['withdrawn'])-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
         raise RuntimeError('Unexpected deletion')
     if len(added)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
     print('New IDs',len(added),'new events',len(updated)-len(events),flush=True)

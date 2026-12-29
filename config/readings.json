@@ -103,5 +103,185 @@
     "translation": "联合反演强震动和 GPS 数据估计 2011 年日本茨城近海 Mw 7.9 地震的震源破裂过程",
     "zh": "强震动波形提供破裂随时间变化的线索，GPS 位移补充空间约束。作者联合反演这两类数据，估算此次茨城近海余震的破裂持续约 30 秒、最大滑动约 6.3 米。主要滑动区的边界与俯冲海山和菲律宾海板块东北缘的位置相邻。作者由此推测两者阻碍了破裂扩展，并提出 1923 年一次地震的强耦合斑块可能再次破裂。几何上的对应关系仍需与其他资料相互检验。",
     "en": "Combining strong motion with GPS, the authors infer roughly 30 seconds of rupture and peak slip near 6.3 m. A subducted seamount and the Philippine Sea plate boundary flank the modeled high-slip area. They may have limited rupture growth. Reactivation of an earlier asperity remains a hypothesis."
+  },
+  "10.1785/0320260036": {
+    "translation": "2026 年 6 月 24 日委内瑞拉地震序列：近场与远场观测约束下 Boconó 和 San Sebastián 断层的 Mw 7.6 多断层超剪切破裂",
+    "zh": "作者把整段破裂作为一个等效震源，Mw 7.6 指总地震矩对应的量级。有限断层反演显示破裂先沿 Boconó 断层发展，随后转入近海的 San Sebastián 断层。多点源 W 相分析支持约 70 秒的复杂过程，InSAR 形变用于核对几何。强震记录与远震反投影提示近海部分区段的破裂速度可能达到约 5.5 km/s。这个速度是局部估计，不能套到整条破裂带上。",
+    "en": "Riquelme and colleagues model the sequence as a two-fault rupture. W-phase analysis supports an extended source, while strong-motion and backprojection results suggest local supershear propagation on the offshore segment. The stated magnitude represents the combined moment."
+  },
+  "10.1785/0320260037": {
+    "translation": "从弹性到非弹性的分布式地表形变：2026 年委内瑞拉地震的遥感观测",
+    "zh": "作者用高分辨率光学影像和亚像素相关法，沿五处沿海城镇测量断层两侧的位移。Morón 附近约 0.78 米的平行断层位移分散在超过 3 千米宽的区域内。Caraballeda 一带平均约 2.7 米的位移却集中在约 69 米宽的带内。由此推断，西侧以弹性响应为主，东侧可能包含浅部永久塑性变形。测到的地表位移和深部单一断层面上的滑动量需要分开解释。",
+    "en": "Optical image correlation across five coastal towns reveals broad deformation near Morón and much narrower, larger offsets at Caraballeda. Hanagan and colleagues interpret the contrast as evidence for varying elastic and permanent deformation near the surface."
+  },
+  "10.1785/0320260047": {
+    "translation": "区域波形揭示的 2026 年委内瑞拉 Mw 7.5 地震单向破裂与地震矩释放",
+    "zh": "为减少第二次地震目录位置的不确定性，作者只用断层迹线限制水平方向，固定震源深度，联合搜索子事件位置、时间和地震矩。0.005–0.010 Hz 的位移波形可用两个相隔约 25 秒的子事件解释。提高到 0.010–0.025 Hz 后，五个子事件描述出约 60 秒、向东延伸约 200 千米的过程。子事件数随频带变化，说明波形分辨率会影响对破裂阶段的划分。",
+    "en": "Celis and colleagues fit regional displacement waveforms without prescribing the catalogue timing or positions. Two low-frequency subevents become five at higher frequencies, resolving eastward moment release. The number of sources depends on the band and fixed-depth assumption."
+  },
+  "10.3390/rs18193298": {
+    "translation": "2026 年 6 月 24 日委内瑞拉西北部双震：联合震源定位、断层带层析成像与四轨 Sentinel-1 对破裂几何、滑动及应力转移的约束",
+    "zh": "这里重新定位的是双震发生前的 225 次地震，用于认识背景构造。作者另用四轨 Sentinel-1 的 1 万个视线向观测反演两次地震的累计形变。由单断层改用双断层，残差均方根仅下降约 0.33 毫米。资料对沿走向的大尺度滑动分布约束较好，对局部峰值、深度和两次事件各自的贡献约束较弱。应力转移计算需给定第一震的滑动情景。",
+    "en": "The relocation covers earlier earthquakes. A four-track radar inversion constrains the combined deformation of the doublet. Adding a second plane improves the line-of-sight fit only slightly, leaving the partition between shocks and local slip peaks poorly resolved."
+  },
+  "10.3390/rs18234211": {
+    "translation": "2026 年 6 月 24 日委内瑞拉地震的同震形变与滑动分布",
+    "zh": "作者将升降轨 Sentinel-1 差分干涉结果与 NISAR、ALOS-2、区域 GPS 资料结合，在分层地壳模型中用最速下降法反演累计同震滑动。选定参数下以右旋走滑为主，最大滑动约 1.8 米，位于深度小于 4 千米处。这个峰值来自两次地震共同的静态形变约束。库仑应力变化提示第一震可能促进第二震发生，触发解释依赖假定的滑动分配与断层几何。",
+    "en": "He and colleagues invert radar and GPS observations in a layered crust for the combined slip of both shocks. Their preferred right-lateral model places peak slip in the shallow crust. Stress calculations suggest possible interaction, conditional on geometry and slip partition."
+  },
+  "10.21203/rs.3.rs-10607566/v1": {
+    "translation": "2026 年 6 月 24 日委内瑞拉地震触发的海啸：构造背景与海啸模拟",
+    "zh": "这篇预印本把 Choroní 海岸视频中的峰谷高度差与加勒比海区域潮位站的记录分开比较。作者用 COMCOT 正演五种震源情景，三种均匀滑动情景整体低估波幅，有限断层模型更能解释区域到时和波幅。部分近岸差异仍然存在。海岸地形放大、网格过粗和海底滑坡都是候选解释，现有对比不能单独证实滑坡。",
+    "en": "This preprint compares coastal video and regional tide-gauge records with five COMCOT simulations. Finite-fault sources fit regional observations better than uniform slip. Remaining nearshore discrepancies leave bathymetry, numerical resolution and landsliding as competing explanations."
+  },
+  "10.1029/2025gl116800": {
+    "translation": "全球 P 波与区域面波反投影揭示 2025 年缅甸 Mw 7.7 地震的双向超剪切破裂",
+    "zh": "Yao 等分别对远震 P 波和区域瑞利波做反投影。全球记录刻画辐射能量沿断层的迁移，滇南密集台阵的区域面波在限定断层的条件下分辨较细的分段和时序。作者由此推断破裂向南约 350 千米、向北约 100 千米，两方向均有约 4.6–5.0 km/s 的超剪切传播。需要留意，反投影主要追踪相干辐射源，和最终滑动分布的峰值未必重合。",
+    "en": "Yao and colleagues combine teleseismic P waves with regional Rayleigh waves from southern Yunnan. They infer sustained supershear propagation to both north and south. The images track coherent radiation, whose peaks need not coincide with peaks of final slip."
+  },
+  "10.1029/2025gl119653": {
+    "translation": "大地测量与地震观测揭示 2025 年缅甸实皆地震的超剪切转换与双向不对称破裂",
+    "zh": "Liu 等综合高分辨率形变、远震和强震波形，用反投影与有限断层反演追踪破裂。其模型中，北段向北约 85 千米，以亚剪切速度传播。南段长约 450 千米，主要以约 6 km/s 的超剪切速度传播，途中短暂减速。这与两侧持续超剪切的解释有差别。比较时应分别查看各研究的台阵、成像频段、断层约束和破裂速度的估计方法。",
+    "en": "Liu and colleagues combine geodetic imagery, seismic waveforms, backprojection and finite-fault inversion. They infer a shorter subshear northern branch and a longer southern branch with intermittent supershear propagation. This interpretation differs from sustained supershear on both sides."
+  },
+  "10.1126/science.adz1705": {
+    "translation": "用单台监控摄像机直接估计地震震源参数",
+    "zh": "断层旁的监控视频记录了破裂通过时两侧地表的相对运动。Latour 等逐帧测位移，再求滑动速率。该地点约 1.4 秒内累计错动约 3 米，峰值滑动速率约 3.5 m/s，呈脉冲状。能量释放率则来自进一步的动力学模型。这里的米每秒描述两侧相对滑动，不能与破裂前缘沿断层传播的千米每秒直接比较。",
+    "en": "Frame-by-frame video analysis recovers a local slip pulse lasting about 1.4 seconds. Peak slip rate describes motion across the fault at one point. Rupture speed describes travel along it. The energy release rate requires an additional dynamic model."
+  },
+  "10.1038/s41467-025-65942-2": {
+    "translation": "高效破裂的 2025 年曼德勒地震揭示成熟断层的力学特征",
+    "zh": "Lindsey 等用 InSAR 和光学卫星影像测量约 500 千米长的同震形变带，再推断滑动随位置与深度的变化。研究识别出窄而清晰的地表破裂，多处最大滑动位于地表或接近地表，沿破裂带整体几乎没有浅部滑动亏损。这里的亏损是相对于较深部滑动而言。作者将这种分布与实皆断层的成熟程度和相对简单的几何联系起来。",
+    "en": "Radar and optical images reveal a sharply localized surface rupture. Lindsey and colleagues infer little systematic loss of slip toward the surface and relate this pattern to the maturity and relatively simple geometry of the Sagaing fault."
+  },
+  "10.1016/j.geog.2025.09.008": {
+    "translation": "InSAR 和像素偏移追踪揭示 2025 年 3 月 28 日缅甸 Mw 7.7 地震：未见显著浅部滑动亏损的超剪切事件",
+    "zh": "Ding 等结合 InSAR 以及方位向、距离向像素偏移追踪观测，提取沿断层的同震形变，建立三段断层模型。反演显示右旋走滑集中在地壳上部约 12 千米，最大滑动约 4.6 米，出现在地表。论文据此判断浅部滑动没有明显衰减。跨研究比较时，需同时考虑近断层形变是否保留，以及几何与平滑设置对峰值的影响。",
+    "en": "Ding and colleagues use interferometry and along-track and range offsets to constrain a three-segment slip model. Peak slip reaches the surface in the preferred model, supporting a small shallow slip deficit. Local peak values depend on model assumptions."
+  },
+  "10.1038/s41467-023-41404-5": {
+    "translation": "2023 年土耳其东南部双震的复杂多断层破裂与触发",
+    "zh": "卫星观测和重定位余震帮助限定分段断层几何，地震与大地测量资料共同约束运动学过程。Chengli Liu 等推断，第一震从分支断层起破，随后沿东安纳托利亚主断层向两侧扩展约 350 千米。约 9 小时后的第二震沿北侧弯曲断层破裂约 160 千米，早期双向超剪切，随后减速。库仑破裂应力增加为触发假说提供支持，不能单独确定触发时刻。",
+    "en": "Satellite observations and relocated aftershocks guide multi-segment geometry. Joint inversions suggest branching and bilateral rupture in the first event, followed hours later by rupture along the curved northern strand. Increased failure stress supports a possible interaction."
+  },
+  "10.1038/s41467-024-51446-y": {
+    "translation": "震前应力非均匀性对 2023 年卡赫拉曼马拉什双震超剪切破裂的影响",
+    "zh": "Chen 等先用地表破裂迹线和雷达资料确定断层几何，再联合反演高频采样 GNSS、强震波形和 GNSS 静态位移。其模型给出第一震沿主断层平均约 3–4 km/s 的传播速度，第二震则在约 80 千米范围内出现约 5–6 km/s 的双向超剪切传播。作者比较断层方位与应力方向，讨论局部应力不均匀和自由表面的影响。由几何推断出的应力条件仍有模型依赖性。",
+    "en": "Chen and colleagues combine radar-based geometry with high-rate GNSS, strong motion and static offsets. Their model resolves a fast bilateral phase in the second shock. Fault orientations suggest a role for local stress heterogeneity and possibly the free surface."
+  },
+  "10.1038/s41467-025-56350-7": {
+    "translation": "2023 年卡赫拉曼马拉什双震的地震滑动与无震滑动",
+    "zh": "Guo 等用 InSAR 和强震资料分离双震的同震破裂、约四个月的震后余滑和两次较大余震的滑动。模型中余滑释放的地震矩约相当于同震地震矩的 11.3%。另一个比例回答的是震后滑动如何释放，作者估计其中约 93.7% 为无震滑动。两者的分母不同。余震位置与余滑引起的应力加载区重合，为解释震后活动提供线索。",
+    "en": "Guo and colleagues separate coseismic slip, four months of afterslip and two large aftershocks. Afterslip moment is compared with the coseismic moment, whereas the aseismic fraction describes partitioning during the postseismic interval. These ratios have different denominators."
+  },
+  "10.1038/s41467-025-56466-w": {
+    "translation": "2023 年卡赫拉曼马拉什地震地表破裂周边广泛的断层外损伤",
+    "zh": "Jihong Liu 等用多视角雷达影像恢复三维同震地表位移，比较主断层附近的集中错动和周边的分散变形。研究估计，在距地表破裂约 5–7 千米的范围内，断层外损伤平均容纳约 35% 的同震滑动，弯折和阶区比例更高。只量主断层两侧的局部错距，可能低估跨越完整变形带的总位移。这个平均比例不能直接当作其他地震的统一修正系数。",
+    "en": "Three-dimensional radar-derived offsets show appreciable deformation outside the mapped fault trace, especially around bends and stepovers. Jihong Liu and colleagues estimate its average contribution across this sequence. That average is specific to the sites and spatial scale sampled."
+  },
+  "10.1126/science.adi1519": {
+    "translation": "2023 年土耳其卡赫拉曼马拉什双震的超剪切触发与级联断层破裂",
+    "zh": "Ren 等用近场地震和大地测量资料研究分支断层怎样把破裂传到主断层。第一震的初始分支、Pazarcık 和 Erkenek 段表现出超剪切传播，Amanos 段则较慢。作者推断分支破裂产生的动态应力，在距交会处以西约 9 千米的位置触发了 Pazarcık 段起破。这个距离描述模型中的触发位置，和断层交会点或目录震中是不同的参照。",
+    "en": "Local seismic and geodetic observations indicate distinct rupture speeds on different segments. Ren and colleagues infer that the first branch dynamically initiated the Pazarcık segment west of the junction, identifying a possible mechanism for cascading rupture."
+  },
+  "10.47818/drarch.2026.v7i3225": {
+    "translation": "震后空间重构：2023 年 2 月地震对哈塔伊省阿尔苏兹的影响",
+    "zh": "作者把阿尔苏兹重建后的空间布局放回当地城镇发展的历史中比较。研究梳理十个时期的城市形态，并结合度假住宅、震后迁入与安置房建设分析变化。统一建设的住宅区与原有街区的形态存在差异，规划时需考虑当地空间结构。",
+    "en": "The study compares post-earthquake construction in Arsuz with earlier patterns of urban growth. Standardized housing changes the district’s established spatial form, alongside shifts in the use of second homes and migration."
+  },
+  "10.26650/jecs2026-1899002": {
+    "translation": "性别如何影响灾后生存：土耳其震后帐篷安置区中的照护劳动、可见性与女性能动性",
+    "zh": "研究通过幸存者访谈和参与式观察，整理震后早期女性在帐篷安置区的经历。照护责任、隐私不足、卫生设施和安全顾虑共同影响日常生活。受访者也通过组织互助发挥主动作用。这是特定安置情境中的质性研究。",
+    "en": "Interviews and participant observation document how care work, privacy, sanitation and safety shaped women’s lives in tent shelters. The study also examines how women exercised agency through everyday support."
+  },
+  "10.1029/2026gl125272": {
+    "translation": "2026 年日本岩手近海 Mw 7.5 地震的震源过程：2011 年东北地震后板间重复破裂区是否加快了再破裂？",
+    "zh": "作者把强震波形与大地测量形变联合反演，发现主要滑动集中在震源下倾方向约 20–35 千米深处。约 50 × 30 千米的主破裂区与 1960、1989 和 2011 年岩手近海地震的破裂区大体重叠。作者据此提出同一板间强耦合斑块反复破裂，2011 年东北地震后的形变可能加快了应力再积累。空间重叠有模型支持，加载加快属于机制解释。",
+    "en": "Joint strong-motion and geodetic inversion places the main slip downdip of the hypocenter. Its footprint overlaps earlier off-Iwate ruptures. The authors propose that deformation after the 2011 Tohoku earthquake accelerated renewed loading of a recurrent asperity."
+  },
+  "10.66972/iscis31202748": {
+    "translation": "简谐与地震激励下重力式和悬臂式挡土墙的动力响应：不同含水率下的振动台试验",
+    "zh": "试验用简谐输入和缩放后的布杰、马乌莱地震记录，比较两类挡土墙在不同填土含水率下的响应。作者测量墙顶、中部和近底部加速度。干砂条件的八次地震输入试验中，重力式墙的墙顶加速度均较大。马乌莱记录在这里用作试验输入。",
+    "en": "Shake-table tests compare two wall geometries under varied soil moisture and scaled earthquake records. In the dry-soil earthquake tests the gravity wall showed greater crest acceleration. The Maule earthquake supplied an input motion."
+  },
+  "10.31015/jaefs.2026.4.20": {
+    "translation": "哈塔伊十处震后废墟影响区土壤中石棉和重金属的初步评估",
+    "zh": "研究对十处受建筑废墟影响的土壤取样，分别使用偏光显微镜和光谱分析。作者指出样本数量和检测灵敏度有限，未检出石棉不能排除其存在。研究还建议补充背景样点并复核铅测量。",
+    "en": "Soil sampling, microscopy and elemental analysis provide a preliminary assessment at ten sites. Sample size and analytical sensitivity limit the interpretation of nondetections. The authors call for background sampling and independent checks of lead results."
+  },
+  "10.1177/01925121261509655": {
+    "translation": "地震阴谋论与民主问责：灾后责任归因的转移",
+    "zh": "研究利用土耳其震后两次全国代表性调查，分析受访者对灾害成因的看法和对政府责任的判断。作者发现，接受相关阴谋论与更多地把责任归于外部因素有关。调查揭示的是统计关联，不能直接识别因果方向。",
+    "en": "Two national surveys after the earthquakes link endorsement of conspiracy theories to shifting responsibility toward external actors. The association concerns political accountability and does not establish a causal effect."
+  },
+  "10.55981/risetgeotam.2026.1424": {
+    "translation": "2018 年帕卢地震的地震动参数及其与实测建筑震害关系的初步评估",
+    "zh": "研究将地震动记录推算的烈度与现场调查的 392 栋住宅震害评分进行空间对照。烈度与单栋建筑损坏程度的相关性较弱，一些地点出现明显差异。仅用区域烈度难以完整说明每栋建筑的受损情况。",
+    "en": "The study compares shaking intensity with damage scores for 392 surveyed homes. A weak correlation and localized discrepancies highlight limits to inferring damage to individual buildings from mapped intensity."
+  },
+  "10.53093/mephoj.2013180": {
+    "translation": "基于主成分分析和变化检测的震后损毁评估：以 2023 年卡赫拉曼马拉什地震后的阿德亚曼市中心为例",
+    "zh": "作者分别处理震前和震后的 Landsat 8 影像，用第一主成分差分定位地表变化，并用植被掩膜降低季节影响。结果可用来筛查需要进一步核查的区域。影像变化同时可能反映清理和重建活动，不能直接当作单栋建筑损伤。",
+    "en": "Principal-component differencing and vegetation masking highlight changes in Landsat imagery of Adıyaman. The mapped signals indicate potential surface disturbance and require additional information to assess individual buildings."
+  },
+  "10.53093/mephoj.1954073": {
+    "translation": "利用多源遥感识别地震引发的城市地表扰动：2023 年土耳其地震的证据",
+    "zh": "作者在 Google Earth Engine 上结合 Sentinel-1 雷达和 Sentinel-2 光学影像，比较不同配置对城市地表变化的识别表现。组合资料有助于兼顾检出率和准确率，适合快速圈出变化区域。解释时需要区分城市扰动与断层引起的同震位移。",
+    "en": "Combining radar and optical imagery improves the balance between detection and precision for urban surface change. These maps describe post-disaster disturbance, a different quantity from displacement across the rupturing fault."
+  },
+  "10.3390/e0004753046": {
+    "translation": "青藏高原东缘龙门山断裂带重复地震的系统检测与复发行为",
+    "zh": "作者用匹配滤波补检 2010–2021 年间遗漏的小震，识别出 171 组重复地震序列、共 583 个事件，其中约 43% 来自补检。序列多分布在芦山与汶川余震区。不同区段的复发间隔与时间变化存在差异，重复余震与较大地震的时间关联更明显，其他序列则缺少一致的短期触发证据。",
+    "en": "Matched filtering expands the small-event catalogue and reveals contrasting recurrence patterns along the Longmenshan fault zone. Repeating aftershocks show stronger temporal associations with larger regional events than other repeating sequences."
+  },
+  "10.21613/gorm.2026.1770": {
+    "translation": "大震后的产科转诊模式与结局：一家三级医疗中心的回顾性队列研究",
+    "zh": "研究回顾震后转至安卡拉一家医院的 53 名女性的电子病历，整理转诊原因、到院时间和妊娠结局。该队列中，作者未观察到所分析的入院炎症指标与早产的明确关联。样本只包括转诊患者，不能据此推断整个灾区的发生率。",
+    "en": "This retrospective study examines transfer patterns and outcomes among patients referred to one hospital. The selected admission markers showed no clear association with preterm birth in this cohort. Findings apply to the referral sample."
+  },
+  "10.1029/2026jc024200": {
+    "translation": "耦合 SPH 与 DEM 模拟富山湾海底滑坡造波：来自 2024 年能登半岛地震实地观测的启示",
+    "zh": "富山湾潮位站记录到异常早到的海啸信号，震后海底地形调查也发现明显变化。作者尝试用海底滑坡解释早期退水，将光滑粒子流体动力学与离散元方法耦合，模拟滑体运动和水体响应，再用解析解及近源潮位记录检验模型。滑体质量与初速仍有不确定性，能够重现早期水位下降并不足以唯一确定震源情景。",
+    "en": "An early tsunami arrival in Toyama Bay motivates a submarine-landslide scenario. Coupled particle-fluid and discrete-element simulations reproduce initial drawdown and are compared with nearby tide gauges. Uncertain slide mass and speed limit the uniqueness of the interpretation."
+  },
+  "10.1785/0220260304": {
+    "translation": "大地测量对 2022 年门源 Mw 6.7 地震复发间隔的约束及其对天祝空区的启示",
+    "zh": "作者联合利用 InSAR 与 GNSS，分别反演震间滑动亏损、同震滑动和震后三年的余滑。模型估计震后余滑矩约为同震矩的 22%。再把震间积累与同震、余滑及余震释放的地震矩进行收支比较，得到约 318 ± 101 年的复发间隔。该估计依赖有效破裂面积等假设，不能据此推算下一次地震日期。",
+    "en": "Geodetic inversions estimate interseismic slip deficit, coseismic slip and three years of afterslip. A moment budget yields a recurrence interval of roughly 318 ± 101 years, conditional on effective rupture area and other model choices."
+  },
+  "10.17776/csj.1986575": {
+    "translation": "2023 年卡赫拉曼马拉什地震前后东安纳托利亚断裂带的时间演化：非广延熵分析",
+    "zh": "作者用三种方法拟合震级与频度关系，比较由此计算的熵随时间的变化。两种指标在主震附近下降后恢复，另一种在更早时出现下降。不同估计方法会影响异常时刻的判断，回顾性结果尚不能证明指标有独立预测能力。",
+    "en": "Three fits to the magnitude–frequency distribution yield different entropy histories. Two decline near the main event, while the third changes earlier. The timing depends on the estimator and warrants prospective testing."
+  },
+  "10.62428/rcvp2026522276": {
+    "translation": "地震位移与国际地球参考框架 ITRF2020 中的坐标变化：以 2024 年智利地震为例",
+    "zh": "作者比较智利 CBAA 站的年际坐标变化与 2024 年 7 月地震造成的同震位移。该站观测到的同震变化小于所估计的年位移。讨论集中在中深源事件对单站坐标的影响，不能直接外推为震源区最大形变。",
+    "en": "At station CBAA the estimated coseismic offset is smaller than the typical annual displacement. The comparison addresses coordinates in ITRF2020 at one station and does not constrain peak deformation over the entire source region."
+  },
+  "10.59455/qietp.73": {
+    "translation": "危机中的学校领导如何因地制宜：土耳其疫情与地震经历的比较",
+    "zh": "研究比较两类危机中的学校管理记录，梳理沟通方式、资源需求和组织责任。疫情时期更多涉及远程教学，地震后则突出应急供给和救灾协调。两组材料在参与者、采集方式和时间上不同，这些差异也会影响比较。",
+    "en": "The comparison highlights remote teaching during the pandemic and emergency provision after the earthquakes. Differences in participants, methods and timing limit attribution of the contrasts to the crisis type alone."
+  },
+  "10.53443/anadoluibfd.1992158": {
+    "translation": "土耳其与日本模式下建筑工程质量成本的比较：以 2 月 6 日卡赫拉曼马拉什与哈塔伊地震为背景",
+    "zh": "研究结合官方震害报告和建筑市场价格，对照两种建设质量成本情景，估算预防投入与灾后损失的关系。作者认为预防性质量管理能降低潜在损失。跨国成本情景含有多项参数假设，解读时应核查模型设定。",
+    "en": "Official damage data and construction prices support a comparison of preventive quality costs and projected losses. The inferred benefit of prevention depends on how the two scenarios and cost assumptions are specified."
+  },
+  "10.3390/ecologies0004693256": {
+    "translation": "2023 年地震的生态影响：土耳其哈塔伊城市绿地与鸟类群落的变化",
+    "zh": "作者结合卫星植被数据与鸟类记录，对比受灾区和对照区。受灾区约损失震前植被覆盖的十分之一，明显变化主要出现在清理与重建阶段。鸟类记录变化还受观测力度与生境差异影响，需要结合数据来源解读。",
+    "en": "Satellite vegetation measures and bird observations show greater green-cover loss in affected districts than in controls. The differences became evident during debris removal and rebuilding, highlighting ecological changes during recovery."
+  },
+  "10.1093/gji/ggag555": {
+    "translation": "基于 GNSS 数据的 2025 年堪察加 Mw 8.8 地震近场、中场和远场电离层扰动",
+    "zh": "这篇研究从 GNSS 信号中提取总电子含量变化，研究的是电离层响应。日本东北部密集台网分辨出两类传播速度，较快分量约 3.5 km/s，接近瑞利波速度，较慢分量约 1.0 km/s，接近声波速度。文中还讨论震前异常，但单次事件的统计偏离不能说明具备地震预报能力。",
+    "en": "The GNSS observable is total electron content. Japanese receivers distinguish faster Rayleigh-wave-related perturbations from slower acoustic signals. The reported pre-event deviations would need independent prospective testing before predictive use."
+  },
+  "10.1002/prs.70096": {
+    "translation": "自然灾害触发的技术事故与应急响应：从 1999 年伊兹密特地震和 2011 年东日本大地震评估未来准备程度",
+    "zh": "作者根据二手资料对比两场地震导致的工业和技术系统事故，重点检查厂区应急预案依赖的条件。多处同时出事、供电供水受损或交通中断时，单一场地的资源假设可能失效。这是基于两个案例的结构化分析。",
+    "en": "Two earthquake case studies examine emergency planning when multiple industrial sites are affected and essential infrastructure is disrupted. The analysis identifies vulnerable assumptions in single-site plans rather than estimating statistical frequencies."
   }
 }

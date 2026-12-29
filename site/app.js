@@ -56,7 +56,7 @@ const ext=p=>/^https:\/\/[^/\s]+\/[^\s]*$/i.test(p.url||'')?p.url:'https://doi.o
 const paths={home:'',library:'?tab=library',shelf:'?tab=shelf',about:'?tab=about'};
 const matching=location.pathname.match(/\/e\/(\d+)\/(?:index\.html)?$/);
 const active=matching?Number(matching[1]):0;
-const tab=active?'event':Object.hasOwn(paths,query.get('tab'))?query.get('tab'):'home';
+const tab=active?'event':/\/weekly\/(?:index\.html)?$/.test(location.pathname)?'weekly':Object.hasOwn(paths,query.get('tab'))?query.get('tab'):'home';
 const eventURL=(i,key)=>base('e/'+i+'/'+(key?'?paper='+enc(key):''));
 const label=e=>english?e.e:e.z;
 const enZh=s=>/[\u3400-\u9fff]{3}/.test(s);
@@ -107,10 +107,10 @@ function setQuery(){
  history.replaceState(null,'',u);
 }
 function header(){
- const nav=[['home',t('震例目录','Earthquakes')],['library',t('文献检索','Literature')],['shelf',t('我的关注','Following')],['about',t('收录说明','Sources')]];
+ const nav=[['home',t('震例目录','Events')],['library',t('文献检索','Library')],['weekly',t('周报','Weekly')],['shelf',t('我的关注','Saved')],['about',t('收录说明','Sources')]];
  $('#head').innerHTML=`<div class="wrap top-inner">
  <a class="logo" href="${base()}"><img width="36" height="36" alt="" src="${base('mark.svg')}"><span>QuakeAtlas</span><i></i><strong>${t('震例文库','Research Atlas')}</strong></a>
- <nav aria-label="${t('主导航','Main navigation')}">${nav.map(([k,v])=>`<a href="${base(paths[k])}" ${(tab===k||(tab==='event'&&k==='home'))?'aria-current="page"':''}>${v}${k==='shelf'&&(saves.size+savedPapers.size)>0?'<sup>'+fmt(saves.size+savedPapers.size)+'</sup>':''}</a>`).join('')}</nav>
+ <nav aria-label="${t('主导航','Main navigation')}">${nav.map(([k,v])=>`<a href="${base(k==='weekly'?'weekly/':paths[k])}" ${(tab===k||(tab==='event'&&k==='home'))?'aria-current="page"':''}>${v}${k==='shelf'&&(saves.size+savedPapers.size)>0?'<sup>'+fmt(saves.size+savedPapers.size)+'</sup>':''}</a>`).join('')}</nav>
  <div class="head-actions">
  <button data-act="lang" class="lang">${ic('world',16)}<span>${t('EN','中文')}</span></button>
  <button data-act="rss" class="header-rss">${ic('rss',15)} ${t('订阅','RSS')}</button>
@@ -606,6 +606,7 @@ function eventHead(e,full,comparison){
  <div class="case-layout">
  <div class="case-overview"><section class="summary-block"><h2>${t('震例资料','Event sources')}</h2>
  ${links}<p class="caption">${t('主显示采用','Preferred source')} ${agency(full.src)}${t('。各机构的震级标度和震源解可有差异。','. Magnitude scales and solutions may differ.')}</p>
+ ${full.retiredWitness?`<p class="caption">${t('原补录依据已撤下，保留台网记录和震例编号。','The original study has been withdrawn. The catalogue event keeps its ID.')}</p>`:''}
  ${full.discovered?`<p class="caption found-paper">${t('由论文回查台网目录后补录。','Identified by matching a publication to a seismic bulletin. ')}<a href="${esc(eventURL(e.i,full.discovered))}">${t('查看依据文献','View the matching work')} ${ic('arrow',12)}</a></p>`:''}
  ${productLinks(full)}
  ${full.wave?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/tsunami/event-more-info/'+full.wave.id,ic('tsunami',16)+' NOAA '+(full.wave.valid===4?t('海啸记录','tsunami record'):t('可能海啸记录','probable tsunami'))+' '+ic('upRight',13),'noaa'):''}
@@ -717,6 +718,98 @@ function worldMap(){
 }
 
 
+let weeklyCopy='',weeklyURL='';
+const weekShift=(iso,d)=>dateTime(Date.parse(iso+'T00:00:00Z')+86400000*d).slice(0,10);
+function weekUrl(through,filter='all'){
+ const target=new URL(base('weekly/'));
+ if(through)target.searchParams.set('to',through);
+ if(filter!=='all')target.searchParams.set('scope',filter);
+ if(english)target.searchParams.set('lang','en');
+ return target.href
+}
+async function week(){
+ const main=$('#main');
+ main.innerHTML=blank(t('正在汇总论文','Gathering publications'),t('按震例合并版本','Grouping editions by earthquake'));
+ const {through,months}=await read('weekly/dates.json'),selected=query.get('to')||'';
+ const ok=/^\d{4}-\d\d-\d\d$/.test(selected)&&selected>='2010-01-01'&&selected<=through&&Number.isFinite(Date.parse(selected))&&weekShift(selected,0)===selected;
+ const end=ok?selected:through,start=weekShift(end,-6),following=weekShift(end,7);
+ const filter=['core','preprint'].includes(query.get('scope'))?query.get('scope'):'all';
+ const keys=months.filter(k=>k>=start.slice(0,7)&&k<=end.slice(0,7));
+ const records=(await Promise.all(keys.map(k=>read('weekly/months/'+k+'.json')))).flat()
+   .filter(p=>p.date>=start&&p.date<=end).sort((a,b)=>b.date.localeCompare(a.date)||a.id.localeCompare(b.id));
+ const core=p=>p.tags.slice(0,2).some(x=>primaryTopics.has(x)),pre=p=>p.kind==='preprint';
+ const items=records.filter(p=>filter==='core'?core(p):filter==='preprint'?pre(p):true);
+ // Keep scientific studies at the front of the all-disciplines edition.
+ items.sort((a,b)=>Number(core(b))-Number(core(a)));
+ const groups=new Map();
+ for(const p of items){
+  const i=p.events[0];
+  if(!groups.has(i))groups.set(i,[]);
+  groups.get(i).push(p);
+ }
+ const tabs=[['all',t('全部','All'),records.length],['core',t('震源与观测','Source studies'),records.filter(core).length],['preprint',t('预印本','Preprints'),records.filter(pre).length]];
+ const left=weekShift(end,-7),period=start+' – '+end;
+ const count=items.filter(pre).length;
+ const summary=t(`${fmt(groups.size)} 组震例 · ${fmt(items.length-count)} 篇期刊论文 · ${fmt(count)} 篇独立预印本`,`${fmt(groups.size)} event groups · ${fmt(items.length-count)} articles · ${fmt(count)} preprints`);
+ const scopeLabel=filter==='all'?'':' · '+tabs.find(x=>x[0]===filter)[1];
+ weeklyURL=weekUrl(end,filter);
+ const text=[t('地震与海啸文献周报','Earthquake & tsunami literature')+scopeLabel,period,summary];
+ const catalogueMag=e=>[e.src?.toUpperCase(),e.mt,f1(e.m)].filter(Boolean).join(' ');
+ const heading=e=>label(e)+' · '+catalogueMag(e)+' · '+e.d;
+ let contents='';
+ for(const [i,rows]of groups){
+  const e=byId.get(i);
+  const n=[...groups.keys()].indexOf(i)+1;
+  const latest=rows[0];
+  text.push('',fmt(n)+'. '+heading(e)+t(' 本周 '+rows.length+' 篇',' · '+rows.length+' this week'),pTitle(latest),eventURL(i));
+  contents+=`<section class="week-group" id="q${i}"><div class="week-title">
+  <a href="${eventURL(i)}"><span class="week-id">${String(n).padStart(2,'0')}</span><strong>${esc(label(e))}</strong><span>${esc(catalogueMag(e))}</span>${ic('upRight',16)}</a>
+  <p>${t('发震','Origin')} ${e.d} · ${t('本周','This week')} ${fmt(rows.length)}${t(' 篇','')}</p></div>
+  ${rows.map(p=>{
+   const title=pTitle(p),other=title===p.title?p.translation:p.title;
+   const more=p.events.slice(1).map(key=>byId.get(key)).filter(Boolean),note=english?p.en:p.zh;
+   return `<article class="week-work"><div class="p-line">${badge(p.kind)}<span class="venue">${esc(p.journal)}</span><time>${esc(p.date)}</time></div>
+    <h3><a href="${eventURL(i,p.id)}">${esc(title)}</a></h3>
+    ${other?`<p class="p-original">${esc(other)}</p>`:''}
+    ${p.author?`<p class="authors">${esc(p.author)}${p.count>1?t(' 等 · 共 '+p.count+' 人',' et al. · '+p.count+' authors'):''}</p>`:''}
+    ${note?`<p class="week-note">${p.model?.startsWith('Qwen')?'<span>AI</span> ':''}${esc(note)}</p>`:''}
+    ${more.length?`<div class="week-also">${t('同时关联','Also indexed under')} ${more.map(v=>`<a href="${eventURL(v.i)}">${esc(label(v))} · ${v.d.slice(0,4)}</a>`).join(' / ')}</div>`:''}
+    <div class="p-foot">${metaLink(p)}<a class="more" href="${eventURL(i,p.id)}">${t('作者与导读','Details')} ${ic('arrow',14)}</a></div>
+   </article>`
+  }).join('')}
+  </section>`;
+ }
+ if(items.length)text.push('',t('震级取自标注的地震目录，论文保留作者给出的震级。','Event magnitudes follow the named catalogues. Titles retain the authors’ estimates.'));
+ text.push('',t('阅读本期全部论文','Browse this edition'),weeklyURL);
+ weeklyCopy=text.join('\n');
+ main.innerHTML=`<section class="sublead"><div class="wrap week-heading">
+  <div class="eyebrow">QUAKEATLAS · WEEKLY</div>
+  <h1>${t('一周震例文献','Weekly research')}</h1>
+  <p>${t('按发表或公开日期汇总，震源与观测研究优先。旧论文补录时归回原来的一周。','Source and observation studies appear first. Earlier works return to their publication week.')}</p>
+  <div class="actions"><button class="primary-button" data-act="weekly-copy">${ic('copy',16)} ${t('复制分享文案','Copy digest')}</button>
+  <button class="line" data-act="weekly-link">${ic('share',16)} ${t('复制本期链接','Copy edition link')}</button>
+  <button class="line" data-act="rss">${ic('rss',16)} ${t('订阅更新','Subscribe')}</button></div>
+ </div></section>
+ <div class="wrap weekly">
+ <div class="week-main">
+ <div class="week-date"><h2>${period}</h2>
+ <div class="week-nav">${left>='2010-01-01'?`<a href="${weekUrl(left,filter)}">${ic('back',14)} ${t('上周','Previous')}</a>`:''}
+ <label>${t('截至','Through')} <input id="week-end" type="date" min="2010-01-01" max="${through}" value="${end}"></label>
+ ${end<through?`<a href="${weekUrl(following>through?through:following,filter)}">${t('下周','Next')} ${ic('arrow',14)}</a><a href="${weekUrl('',filter)}">${t('最新','Latest')}</a>`:''}</div></div>
+ <div class="week-tabs">${tabs.map(([id,name,n])=>`<a href="${weekUrl(end,id)}" ${id===filter?'aria-current="page"':''}>${name} <b>${fmt(n)}</b></a>`).join('')}</div>
+ <p class="week-count">${summary}</p>
+ ${contents||blank(t('这段时间暂无匹配论文','No publications in this window'),t('可换一周，或查看全部研究方向。','Try a different date or scope.'))}
+ </div>
+ <aside class="week-aside"><h2>${t('本期震例','In this edition')}</h2>
+ ${[...groups].map(([i,rows])=>`<a href="#q${i}"><span>${esc(label(byId.get(i)))} · ${byId.get(i).d.slice(0,4)}</span><b>${fmt(rows.length)}</b></a>`).join('')}
+ <p>${t('震例旁标注机构和目录震级。论文题名保留作者使用的震级，两者可能不同。','Headings show the agency and its catalogue magnitude. The authors may report a different value.')}</p>
+ <p>${t('双震和跨震例研究归入第一条关联震例，文中列出其余链接。只统计日期精确到日的论文与预印本。','Multi-event studies appear once, under their first association. Further links are shown with each work. Only full dates are counted.')}</p>
+ <p>${t('导读据公开摘要整理，包含 AI 生成内容。请点开题名核对作者、来源与版本。','Reading notes may be AI-generated. Open a title for full authors, sources and version history.')}</p>
+ ${lastSync()}</aside>
+ </div>`;
+ $('#week-end').onchange=evt=>{const el=evt.currentTarget;if(el.value&&el.checkValidity())location.href=weekUrl(el.value,filter)};
+ if(/^#q\d+$/.test(location.hash))$(location.hash)?.scrollIntoView()
+}
 function issueText(code){
  const reason={'HTTP 429':t('来源限流','Rate limited'),TimeoutError:t('请求超时','Timeout'),ValueError:t('页面或题录未通过校验','Page or record validation failed'),
   'transfer budget':t('本轮到达查询时限','Time limit reached'),'page limit':t('本轮达到分页上限','Page limit reached'),'incomplete page':t('分页返回不全','Incomplete listing'),
@@ -910,6 +1003,8 @@ document.addEventListener('click',async evt=>{
    }
    showLatest();return
  }
+ if(act==='weekly-copy'){await copy(weeklyCopy);return}
+ if(act==='weekly-link'){await copy(weeklyURL);return}
  if(act==='rss'){rssDialog();return}
  if(act==='map'){worldMap();return}
  if(act==='paper'){await showWork(key);return}
@@ -997,6 +1092,7 @@ async function init(){
    if(tab==='home'){
     home();read('recent.json').then(v=>{recentRows=v;showLatest()}).catch(()=>{});
    }else if(tab==='event')await detail();
+   else if(tab==='weekly')await week();
    else if(tab==='about'){about();if(location.hash==='#checks')$('#checks').scrollIntoView()}
    else await library(tab==='shelf');
    if(query.get('paper')){

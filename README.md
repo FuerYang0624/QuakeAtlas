@@ -18,6 +18,7 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 | 缅甸曼德勒 | [QA-03086](https://fueryang0624.github.io/QuakeAtlas/e/3086/) | [RSS](https://fueryang0624.github.io/QuakeAtlas/e/3086/feed.xml) |
 | 委内瑞拉双震 | [第一震](https://fueryang0624.github.io/QuakeAtlas/e/3309/) · [第二震](https://fueryang0624.github.io/QuakeAtlas/e/3310/) | [第二震 RSS](https://fueryang0624.github.io/QuakeAtlas/e/3310/feed.xml) |
 
+- [一周震例文献](https://fueryang0624.github.io/QuakeAtlas/weekly/)可选择截止日期，回看连续七天公开的论文。按震例分组，可复制带震例链接的分享文案或复制本期链接。日期相同的简报会反映后来补录的论文。
 - 从[近 7 天新论文](https://fueryang0624.github.io/QuakeAtlas/?tab=library&days=7&kind=research)或[近 30 天震源与观测专题](https://fueryang0624.github.io/QuakeAtlas/?tab=library&days=30&kind=research&method=core)开始。按发表时间订阅[近期论文](https://fueryang0624.github.io/QuakeAtlas/recent.xml)或[震源与观测专题](https://fueryang0624.github.io/QuakeAtlas/sources.xml)，可避免早期文章补录时进入新发表列表。
 - 每个有论文的震例都能点开「研究概览」，按年度和交叉方法查看匹配列表。试试[堪察加研究概览](https://fueryang0624.github.io/QuakeAtlas/e/3145/#overview)、[海啸与 SWOT](https://fueryang0624.github.io/QuakeAtlas/e/3145/?term=SWOT&method=tsunami&kind=research)和[茨城强余震四种观测与反演](https://fueryang0624.github.io/QuakeAtlas/e/285/#compare)。
 - [新增震例](https://fueryang0624.github.io/QuakeAtlas/events.xml) 和 [论文与预印本](https://fueryang0624.github.io/QuakeAtlas/feed.xml) 分开订阅。也可在站内复制某次地震或某个研究方向的 RSS，粘贴到 NetNewsWire 等阅读器。
@@ -27,6 +28,7 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 - 论文详情可复制引文，下载 RIS 和 BibTeX。震例页支持将当前筛选结果一次性导出为 RIS。元数据字段不全时，请核对期刊原文。
 - 期刊文章、独立预印本和其他资料的统计口径不同。共同研究会出现在多个震例下，全站按版本组去重。日期会说明是网页上线、出版、登记还是本站首次发现。
 
+- 对照阅读还包括[缅甸实皆断层](https://fueryang0624.github.io/QuakeAtlas/e/3086/#compare)、[土耳其首震](https://fueryang0624.github.io/QuakeAtlas/e/2609/#compare)、[土耳其第二震](https://fueryang0624.github.io/QuakeAtlas/e/2612/#compare)、[委内瑞拉双震与海啸](https://fueryang0624.github.io/QuakeAtlas/e/3309/#compare)及[形变对双震滑动的约束](https://fueryang0624.github.io/QuakeAtlas/e/3310/#compare)。
 - 系统也从论文反查中小震。题名与机构记录在地名、年份和震级等方面有唯一对应时，才给门槛以下的震例分配新编号，并标注可点击的依据文献。
 
 ## 自动更新

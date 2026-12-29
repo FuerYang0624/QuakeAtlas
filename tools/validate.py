@@ -27,6 +27,8 @@ def check():
         assert any(item['id']==k[1]for k in seen),item['id']
     count=0;langs=0
     works=files()
+    assert set(works).isdisjoint(read(DATA/'status.json',{}).get('withdrawn',{}))
+    assert set(works).isdisjoint(read(CONFIG/'exclude.json',{}))
     for e in events:
         if e.get('discovered'):
             p=works[e['discovered']]
@@ -90,7 +92,19 @@ def check():
             path=urlsplit(link[len(SITE):]);i=int(path.path.split('/')[1])
             assert i in keys
             if 'paper='in path.query:assert parse_qs(path.query)['paper'][0] in by[i]
-    for path in ['index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','recent.xml','sources.xml','additions.json']:
+    dates=read(OUT/'weekly/dates.json')
+    expected={p['id'] for p in search if p['kind'] in ('article','preprint') and p['basis'] not in ('seen','registered')
+              and len(p['date'])==10 and p['date']<=dates['through']}
+    found=set()
+    for month in dates['months']:
+        assert re.fullmatch(r'20\d\d-\d\d',month)
+        for p in read(OUT/'weekly/months'/(month+'.json')):
+            assert p['id']not in found and p['date'].startswith(month)
+            assert p['events'] and all(p['id'] in by[i] for i in p['events'])
+            found.add(p['id'])
+    assert expected==found
+    assert 'data-root="../"' in (OUT/'weekly/index.html').read_text()
+    for path in ['weekly/index.html','index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
     assert totalsize<900_000_000
