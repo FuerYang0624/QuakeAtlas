@@ -1032,5 +1032,75 @@
     "translation": "斯巴达及邻区地质初图与 2020 年 Mw5.1 地震的震中区地质背景",
     "zh": "报告把地震形成的地表破裂、基岩脆性构造、主要岩层接触带和松散沉积层绘在同一套区域地质图上。研究重点是辨别新生破裂与既有地质构造的空间关系。可将图上断裂走向与震源机制、地表位移或余震分布对照，检验断层几何假设。图件本身没有唯一确定深部断层产状。",
     "en": "The map documents the 2020 Sparta rupture alongside bedrock structures, geological contacts and surficial deposits. It provides a framework for comparing candidate fault traces with geodetic and seismic data. The surface map alone does not uniquely determine the fault geometry at depth."
+  },
+  "10.1785/0120250279": {
+    "sourceTitle": "Strong-Motion Attenuation Characteristics in Sichuan Basin Derived from Densely Distributed Records and Its Implications for Ground-Motion Modeling",
+    "sourceRevision": 0,
+    "translation": "密集观测揭示的四川盆地强震动衰减特征及其对地震动建模的启示",
+    "zh": "研究对比 10 次中强震的密集台站记录，发现四川盆地在短周期、震源距约 80 至 160 km 处出现衰减变缓的平台。作者用地震动时程检验了直达波与莫霍面临界后反射波相长干涉的解释。分段衰减模型对远场观测拟合更好。",
+    "en": "Records from ten earthquakes show a short-period attenuation plateau at source distances of about 80 to 160 km. The authors attribute it to interference between direct waves and postcritical Moho reflections and favor a piecewise attenuation model."
+  },
+  "10.1785/0320260045": {
+    "sourceTitle": "Ground-Motion Intensity in Caraballeda During the 24 June 2026 Mw 7.5 Venezuela Earthquake Estimated from CCTV Video",
+    "sourceRevision": 0,
+    "translation": "用监控视频估计 2026 年 6 月 24 日委内瑞拉 Mw 7.5 地震中卡巴雷达的地震动强度",
+    "zh": "卡巴雷达及破裂带附近缺少强震仪记录。作者从两段监控视频追踪路侧标柱滑动与灯杆摆动，重建最强水平分量的地震动脉冲，推算峰值地面速度约 202 cm/s。这个数值来自视频反演，受镜头方位与物体运动模型约束。",
+    "en": "Without local strong-motion recordings, the authors tracked a sliding traffic post and a swaying light pole in two videos. Their reconstruction gives a peak ground velocity of about 202 cm/s in the strongest horizontal direction. The estimate is inferred from the filmed motion."
+  },
+  "10.5459/bnzsee.1898": {
+    "sourceTitle": "Virtual earthquake reconnaissance using opportunistic CCTV to recover engineering ground-motion information: The June 2026 Venezuela earthquake doublet",
+    "sourceRevision": 0,
+    "translation": "利用现场监控视频重建工程地震动的远程震害调查——2026 年 6 月委内瑞拉双震",
+    "zh": "区域台站记录到双震波列叠加，但受灾城市缺少公开的当地强震记录。作者标定四段监控视频，逐帧跟踪多个点的位移，并检验相机支撑结构的影响。质量较好的视频可以约束分米级位移，受视角和采样率限制，难以直接当作自由场仪器记录。",
+    "en": "Regional stations recorded overlapping arrivals. Four calibrated videos helped reconstruct local displacements. The clearest footage supports decimeter-scale motion, but camera mounting, perspective and sampling limit comparison with free-field instrument records."
+  },
+  "10.5194/egusphere-egu26-12495": {
+    "sourceTitle": "Robust Imaging of Deep Seismogenic Fault Geometry through Earthquake Relocation: The 2019 Durrës Sequence",
+    "sourceRevision": 0,
+    "translation": "用地震重定位约束深部发震断层几何——2019 年阿尔巴尼亚都拉斯地震序列",
+    "zh": "这篇会议摘要使用目录差分走时进行 hypoDD 重定位，未使用波形互相关。作者改变台站权重并对差分走时方程重采样。结果较稳定地约束了震群的平面位置和走向，单个震源深度仍有千米级不确定性。整体深度分布集中在约 18 至 23 km，支持东北倾盲断层解释。",
+    "en": "This conference abstract uses catalog differential times for hypoDD relocation. Station weighting and bootstrap resampling constrain the cluster geometry more tightly than individual depths. Depth distributions center around 18 to 23 km, favoring a northeast-dipping blind fault."
+  },
+  "ief-95226": {
+    "sourceTitle": "科学通报:基于国产高分影像解译的2025年缅甸Mw7.7地震地表破裂空间展布与位错量分布特征",
+    "sourceRevision": 0,
+    "translation": "Surface rupture pattern and coseismic displacement distribution of the 2025 Mw 7.7 Myanmar earthquake revealed by Chinese high-resolution satellite imagery",
+    "zh": "团队对震前震后的国产高分辨率卫星影像进行配准和目视解译，并核对野外观测。田埂、道路等 379 处线性地物记录了右旋错动。密铁拉与内比都段贯通破裂，实皆和彪关段仅局部破裂。错距沿走向的差异有助于分析多段级联破裂。",
+    "en": "The team compared high-resolution satellite scenes and field evidence, measuring right-lateral offsets at 379 linear features. Mapping suggests throughgoing rupture of the Meiktila and Naypyidaw segments, but only partial rupture of the Sagaing and Pyu segments."
+  },
+  "10.5281/zenodo.23593297": {
+    "sourceTitle": "Intensity-measure flatfile and residuals for the 24 September 2026 Mw 5.4 Karaköprü (Şanlıurfa, Türkiye) earthquake",
+    "sourceRevision": 0,
+    "translation": "2026 年 9 月 24 日土耳其尚勒乌尔法省卡拉科普鲁 Mw 5.4 地震的地震动强度指标表与残差",
+    "zh": "数据集整理了 112 条记录的台站信息、距离、强度指标和反应谱，并提供其中 100 条记录相对多套地震动模型的残差。可用于复核预测误差。下载包不含原始加速度波形，复用波形需回到土耳其 AFAD 的 TADAS 数据库。",
+    "en": "The deposit contains intensity measures and response spectra for 112 records, plus model residuals for 100 of them. These are derived products. The underlying acceleration histories must be obtained separately from AFAD’s TADAS archive."
+  },
+  "10.5281/zenodo.23036648": {
+    "sourceTitle": "Intensity-measure flatfile and residuals for the 24 September 2026 Mw 5.4 Karaköprü (Şanlıurfa, Türkiye) earthquake",
+    "sourceRevision": 0,
+    "translation": "2026 年 9 月 24 日土耳其尚勒乌尔法省卡拉科普鲁 Mw 5.4 地震的地震动强度指标表与残差",
+    "zh": "数据集整理了 112 条记录的台站信息、距离、强度指标和反应谱，并提供其中 100 条记录相对多套地震动模型的残差。可用于复核预测误差。下载包不含原始加速度波形，复用波形需回到土耳其 AFAD 的 TADAS 数据库。",
+    "en": "The deposit contains intensity measures and response spectra for 112 records, plus model residuals for 100 of them. These are derived products. The underlying acceleration histories must be obtained separately from AFAD’s TADAS archive."
+  },
+  "10.5281/zenodo.23036647": {
+    "sourceTitle": "Intensity-measure flatfile and residuals for the 24 September 2026 Mw 5.4 Karaköprü (Şanlıurfa, Türkiye) earthquake",
+    "sourceRevision": 0,
+    "translation": "2026 年 9 月 24 日土耳其尚勒乌尔法省卡拉科普鲁 Mw 5.4 地震的地震动强度指标表与残差",
+    "zh": "数据集整理了 112 条记录的台站信息、距离、强度指标和反应谱，并提供其中 100 条记录相对多套地震动模型的残差。可用于复核预测误差。下载包不含原始加速度波形，复用波形需回到土耳其 AFAD 的 TADAS 数据库。",
+    "en": "The deposit contains intensity measures and response spectra for 112 records, plus model residuals for 100 of them. These are derived products. The underlying acceleration histories must be obtained separately from AFAD’s TADAS archive."
+  },
+  "10.83906/s3034645226010046": {
+    "sourceTitle": "Interpretation of Displacement Fields in the Krasheninnikov Volcano Caldera Obtained by Satellite Radar Interferometry Methods after the Kamchatka Earthquake of July 29, 2025",
+    "sourceRevision": 0,
+    "translation": "2025 年 7 月 29 日堪察加地震后克拉舍宁尼科夫火山破火山口的卫星雷达干涉位移场解释",
+    "zh": "作者用 Sentinel-1A、1C 两个轨道的雷达干涉影像，分析 8 月 2 日喷发初期的地表形变。双轨分解显示，地表向东、向西的位移分别可达 0.6 米。用岩浆侵入引起的张裂模型拟合位移场，得到一条长约 7 至 8 千米的近直立裂缝。裂缝几何来自模型拟合，大地震触发喷发仍是作者提出的解释。",
+    "en": "Two Sentinel-1 viewing geometries constrain deformation near the eruption onset. Eastward and westward displacements each reach about 0.6 m. A model of magma intrusion fits the field with a nearly vertical crack 7–8 km long. The proposed earthquake trigger remains a hypothesis."
+  },
+  "10.83906/s3034645226010051": {
+    "sourceTitle": "On Geomagnetic Variations after the 2025 Myanmar Earthquake",
+    "sourceRevision": 0,
+    "translation": "2025 年缅甸地震后的地磁变化",
+    "zh": "作者分析低纬度地面磁力仪记录，研究地震后增强的地磁扰动。文中提出三种可能的波动过程，分别是瑞利波激发的声波、震中附近激发的大气内波，以及声重力波在低电离层耗散后产生的慢磁流体动力学波。磁力仪记录的是磁场变化，三种传播机制及其各自贡献仍需其他观测检验。",
+    "en": "Low-latitude ground magnetometers recorded stronger magnetic variations after the earthquake. The authors discuss Rayleigh-wave excitation of acoustic waves, atmospheric internal waves from the epicentral region, and slow magnetohydrodynamic waves associated with dissipation in the lower ionosphere. The observations alone do not separate their contributions."
   }
 }

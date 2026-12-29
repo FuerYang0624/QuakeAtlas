@@ -6,17 +6,61 @@ from unittest.mock import Mock
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import discover
+from associate import topics,terms
 import intake
 import leads
 from scope_filter import reason, verify, assess_abstract
 from metadata import merge, record
-from library import public
+from library import public,reading_matches
 
 def work(title, journal='Example', key='10.1234/unit'):
     return dict(id=key,kind='article',title=title,journal=journal,authors=['A. Example'],
                 date='2023-06-03',basis='online',sources=['Crossref'])
 
 class EarthScope(unittest.TestCase):
+    def test_explicitly_unavailable_measurements_are_not_method_evidence(self):
+        text='This table lacks event identifiers, timestamps, coordinates, waveforms, and metadata.'
+        self.assertNotIn('waveform',topics('Alert classification',text))
+        for note in ('No GNSS, InSAR or waveforms were available.',
+                     'GNSS and InSAR data were unavailable.',
+                     'We do not use GNSS or InSAR observations.',
+                     '未使用高频GNSS和地震波形，缺少InSAR资料。'):
+            self.assertFalse(terms('',note),note)
+            self.assertNotIn('waveform',topics('',note))
+            p=dict(work('An event in the mountains'),_abstract=note+' The rupture process was our motivation for this analysis.')
+            assess_abstract(p)
+            self.assertNotIn('scopeSignals',p)
+        for note in ('No slip was observed in GNSS data.','We found no GNSS signal.',
+                     'InSAR was unavailable, but local GNSS detected uplift.',
+                     '没有使用地震波形，采用GNSS约束滑动分布。'):
+            self.assertEqual(terms('',note),['GNSS'],note)
+        self.assertNotIn('GNSS',terms('Recovery without high-rate GNSS using waveforms'))
+        self.assertIn('waveform',topics('Recovery without high-rate GNSS using waveforms'))
+        self.assertIn('InSAR',terms('Inversion','No GNSS stations. We use InSAR.'))
+
+    def test_observed_arrivals_and_reviewed_revision(self):
+        regional='Regional stations within 800 km recorded overlapping arrivals.'
+        city='No local strong-motion records were available.'
+        self.assertNotIn('waveform',topics('Camera displacement',city))
+        self.assertIn('waveform',topics('Camera displacement',city+' '+regional))
+        self.assertIn('waveform',topics('Strong-Motion Attenuation in a Basin from Densely Distributed Records',city))
+        self.assertNotIn('synthesis',topics('地表破裂','上述成果发表于综合性学术期刊。'))
+        self.assertIn('InSAR',terms('Satellite radar interferometry of caldera displacement'))
+        self.assertIn('waveform',topics('Geomagnetic variations','Seismic Rayleigh waves generated acoustic waves.'))
+        p=work('A ground-motion reconstruction')
+        note=dict(sourceTitle=p['title'],sourceRevision=0)
+        self.assertTrue(reading_matches(p,note))
+        self.assertFalse(reading_matches(dict(p,title='A reply'),note))
+        self.assertFalse(reading_matches(dict(p,revision=2),note))
+        self.assertTrue(reading_matches(p,{}))
+
+    def test_notices_are_not_scientific_papers(self):
+        for title in ('Call for papers on the Tohoku earthquake','IAG Newsletter',
+                      'Introduction to the Focus Section on the 2015 Gorkha Earthquake',
+                      'SSA News and Notes', '特刊征稿：青藏高原地震'):
+            self.assertTrue(reason(work(title,'Earthquake Science')))
+        self.assertFalse(reason(work('A review of rupture models for the Tohoku earthquake','Science')))
+
     def test_endpoints_and_ambiguous_reviews_take_priority_over_earth_journals(self):
         # Real false positives include publications in water and geology venues.
         for title, journal in [

@@ -2,6 +2,7 @@
 from __future__ import annotations
 from metadata import *
 import leads
+from scope_filter import positive_methods
 from catalogue import cases, REGIONS
 from collections import defaultdict
 from functools import lru_cache
@@ -11,11 +12,12 @@ TOPICS=read(CONFIG/'topics.json')
 RULES={k:re.compile(regex,re.I) for k,zh,en,regex in TOPICS}
 TERMS={name:re.compile(rule,re.I) for name,rule in read(CONFIG/'terms.json').items()}
 def terms(title,body=''):
-    s=title+' '+body
+    s=positive_methods(title)+' '+positive_methods(body)
     s=re.sub(r'(?<=[\u3400-\u9fff])(?=[A-Za-z])|(?<=[A-Za-z])(?=[\u3400-\u9fff])',' ',s)
     return [n for n,rule in TERMS.items() if rule.search(s)]
 
 def topics(title,body=''):
+    title,body=positive_methods(title),positive_methods(body)
     main=[k for k,r in RULES.items()if r.search(title)]
     extra=[k for k,r in RULES.items()if k not in main and r.search(body)]
     if main and main[0]=='impact':extra=[k for k in extra if k in ('ground','impact','landslide','tsunami','synthesis')]

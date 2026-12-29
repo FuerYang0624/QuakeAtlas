@@ -39,6 +39,11 @@ def table_proof(table,events):
         raise ValueError('Invalid table index or duplicate earthquake in sample list')
     return [f'{table} · 样本行 {i}' for i in range(1,len(events)+1)]
 
+def reading_matches(p,note):
+    """A checked reading is for one original title and, when specified, version."""
+    return (note.get('sourceTitle',p['title'])==p['title'] and
+            note.get('sourceRevision',p.get('revision',0))==p.get('revision',0))
+
 def pinned(items,ix):
     import ruptures
     samples=list(jsonlines(ruptures.FILE))
@@ -61,6 +66,7 @@ def pinned(items,ix):
     for key,note in read(CONFIG/'readings.json',{}).items():
         if key not in items:continue
         p=items[key]
+        if not reading_matches(p,note):continue
         p.update({k:note[k]for k in ('translation','en','zh')},model='整理')
         if detail:=note.get('roles'):
             positions={ix.bykey[ident]:why for ident,why in detail.items()}

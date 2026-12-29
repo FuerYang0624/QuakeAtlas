@@ -20,6 +20,26 @@ def pattern(terms,asia=''):
     words=''.join(line.strip() for line in terms.splitlines())
     return re.compile(r'(?<![a-z])(?:'+words+r')(?![a-z])'+(r'|(?:'+asia+r')' if asia else ''))
 
+# An explicit list of unavailable inputs is not evidence for a method.
+# Stop at clause boundaries. "No slip was observed in GNSS data" is a
+# negative result, not an absence of observations.
+_INPUT=r'(?:high[- ]rate |dense |local |near[- ]field |raw |seismic |direct |continuous |recorded |actual |observed |original )*(?:[cg]?gps|gnss|d?insar|sar|geodetic (?:data|observations?|measurements?)|nisar|dart|swot|wave[- ]?forms?|seismograms?|accelerograms?|strong[- ]motion (?:records?|data)|tide[- ]gauge(?:s| observations?)?|(?:event |station )?(?:ids?|identifiers?|coordinates?|timestamps?|labels?|catalogues?|metadata))\b(?: (?:data|observations?|images?|records?|measurements?|series|time series|information|coverage|stations?))?'
+_INPUT+=r'(?!\s+(?:anomal(?:y|ies)|variation|offset|signal|displacement|difference|change|trend)s?\b)'
+_INPUT_LIST=_INPUT+r'(?:\s*(?:,\s*(?:(?:and|or)\s+)?|\b(?:and|or|nor)\s+)'+_INPUT+r'){0,9}'
+_NO_INPUT=re.compile(
+    r'\b(?:lack(?:s|ed|ing)?(?: of)?|absence of|in the absence of|without(?: using)?|(?:do|did|does|can) not (?:use|contain|include|provide|have)|'
+    r'no(?: available)?|neither) (?:any |the (?:use of )?)?'+_INPUT_LIST+
+    r'|\b'+_INPUT_LIST+r' (?:are|is|were|was) (?:not (?:available|used|provided|included|considered)|unavailable|absent|missing)\b',
+    re.I)
+_CN_INPUT=r'(?:直接|近场|近断层|实测|高频|原始|连续|本地|区域)*(?:地震波形|地震记录|加速度记录|强震记录|测震波形|波形|大地测量|雷达干涉|卫星定位|验潮站|震相|地震台站|[cg]?gps|gnss|d?insar|sar|swot|dart|nisar)(?:数据|资料|观测值|观测|记录|图像|时序)?'
+_NO_CN_INPUT=re.compile(r'(?:没有(?:采用|使用|提供|收录|包含)?|未(?:采用|使用|提供|收录|包含|利用|引入)|缺少|缺乏|不(?:含|包含|使用|需要|依赖|借助))\s*'+_CN_INPUT+r'(?:\s*[、和或及]\s*'+_CN_INPUT+r'){0,8}',re.I)
+_TRIGGER=re.compile(r'\b(?:lack(?:s|ed|ing)?|without|absence|no|neither|unavailable|absent|missing|not)\b|没有|未|缺|不',re.I)
+
+def positive_methods(value):
+    """For method and topic matching only. Never change source or display text."""
+    if not value or not _TRIGGER.search(value):return value or ''
+    return _NO_CN_INPUT.sub(' ',_NO_INPUT.sub(' ',value))
+
 CLINICAL=pattern(r"""
 pneumoni\w*|pulmonary|hypothermi\w*|enterocolitis|inhalation of|ha?emorrhag\w*|ulcers?|gastroenterolog\w*|digestive (?:disease\w*|disorders?)|endoscop\w*|urolog\w*|
 thromb\w*|cerebr\w*|vascular|stroke (?:patients?|incidence)|drowning|forensic (?:protocols?|identification)|
@@ -292,7 +312,7 @@ def verify(records):
 @lru_cache(maxsize=64000)
 def classify(title,venue,kind,terms,sources):
     """Empty = positive evidence. A hold does not imply a retraction."""
-    return discipline(norm(title),venue,kind,terms,sources)
+    return discipline(norm(positive_methods(title)),venue,kind,terms,sources)
 
 # These pairs cannot be classified by one word. ETAS uses epidemic terminology,
 # structural geology uses "architecture", and station locations include schools.
@@ -324,6 +344,7 @@ land suitability (?:of|for) agricultur\w*|agricultur\w* land suitability|urban s
 (?:aquatic|microb\w*|freshwater) communit\w*|microbiomes?
 """,r'农用地适宜性|农业用地适宜性|种植适宜性|微生物群落')
 STRUCTURE_ONLY=pattern(r"""
+urban surface disturbance|seismic design regulation and technical transfer|
 (?:suitable )?storage areas? for .{0,30}(?:demolished|demolition|earthquake) wastes?|demolition waste management|
 (?:levees?|embankments?) reinforced with steel sheet piles?|embankment reinforcement by steel sheet piles?|
 chloride ingress into concrete|building rehabilitation|response of damaged buildings?|assessment of (?:post earthquake )?damaged buildings?|
@@ -357,6 +378,11 @@ effects? and consequences? of (?:the )?earthquakes?
 def discipline(text,venue,kind,terms,sources):
     journal=venue_class(venue)
     tested=AMBIGUOUS.sub(' ',text)
+    if re.match(r'^(?:iag newsletter|ssa news and notes|conference announcements?|news and notes|'
+                r'call for papers|issue information|special issue|introduction to (?:the )?(?:special|focus) (?:issue|section)|'
+                r'introduction to .{1,80} special issue)\b|^(?:征稿启事|特刊征稿|新书介绍|编者按|编后记|征文通知)',text):return 'application'
+    if ('alert level classification' in text and 'benchmark dataset' in text
+            and not (CORE.search(text) or MEASURED.search(text))):return 'application'
     # A field survey conducted during lockdown can still document a tsunami.
     if 'field survey during covid' in text and journal=='earth':
         tested=re.sub(r'\bcovid\b|\bpandemic\b',' ',tested)
@@ -425,7 +451,7 @@ def assess_abstract(p):
     if not p.get('_abstract'):return
     p.pop('scopeSignals',None)
     if reason(p)!='unconfirmed':return
-    text=norm(p['_abstract'][:7500])
+    text=norm(positive_methods(p['_abstract'][:7500]))
     # A multidisciplinary study can compare real evacuation records with a
     # seismic catalogue and a wave model. Still require two physical signals.
     if re.search(r'(?:earthquake|seismic) catalog',text) and 'tsunami simulation' in text:
