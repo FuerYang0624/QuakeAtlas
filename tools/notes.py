@@ -31,6 +31,12 @@ def number_set(v):
     s=re.sub(r'(?<=\d),(?=\d{3}\b)','',s)
     nums=set(re.findall(r'(?<!\d)\d+(?:[.]\d+)?(?!\d)',s))
     for m in range(1,13):
+        # The modal verb may must not supply a missing number or turn a
+        # cautious English conclusion into an unsupported numerical claim.
+        if m==5 and not re.search(
+            r'\b(?i:may)(?:\s+of)?\s*[.,/–—-]?\s*(?:\d{1,4}(?:st|nd|rd|th)?(?=\b|M[wWsSL])|(?i:june?)\b)|'
+            r'\bMay [A-Z][A-Za-z-]+ (?:19|20)\d{2}\b|'
+            r'(?<![\d.])\d{1,2}(?:st|nd|rd|th)?(?:\s+of)?[ ,/-]+May\b',s):continue
         if re.search(r'\b(?:'+calendar.month_name[m]+'|'+calendar.month_abbr[m]+r')\b',s,re.I):nums.add(str(m))
     return nums
 def numbers_supported(s,source):
@@ -107,7 +113,7 @@ def grounded(work,source):
         (r'超剪切|supershear',r'super[- ]?shear|超剪|超切'),
     ]
     if any(re.search(w,work,re.I)and not re.search(x,source,re.I) for w,x in instruments):return False
-    if re.search(r'我(?:将|可以)|作为(?:一|AI)|未找到|本文未|未提供|这里是|内容缺失|无摘要|无法(?:判断|生成)|not enough information|no (?:relevant |clear )?(?:abstract|information)|no conclusions? can|(?:N/A|^\.\.\.)|<think',work,re.I):return False
+    if re.search(r'我(?:将|可以)|作为(?:一个(?:AI|人工智能|语言模型|助手|地球物理)|AI|一名(?:专家|助手|编辑))|未找到|本文未|未提供|这里是|内容缺失|无摘要|无法(?:判断|生成)|not enough information|no (?:relevant |clear )?(?:abstract|information)|no conclusions? can|(?:\bN/A\b|^\.\.\.)|<think',work,re.I):return False
     return True
 def quake_mags(s):
     """Only explicit earthquake magnitudes, never bare numbers such as a slip in metres."""

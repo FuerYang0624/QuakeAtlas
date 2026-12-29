@@ -3,10 +3,19 @@ from pathlib import Path
 import sys, unittest
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import evidence as ev
-from notes import clean_output,translated_title,reusable,repair_prompt
+from notes import numbers_supported,clean_output,translated_title,reusable,repair_prompt
 from cloud_notes import validated,close_choice
 
 class PhysicalEvidence(unittest.TestCase):
+    def test_cautious_language_does_not_supply_numbers(self):
+        self.assertTrue(numbers_supported('The change may be transient.', 'A transient change is possible.'))
+        self.assertFalse(numbers_supported('5 km','This may be a depth change.'))
+        self.assertTrue(numbers_supported('2015年5月','May 2015'))
+        self.assertTrue(numbers_supported('5月24日','24 May'))
+        self.assertTrue(numbers_supported('5月','May 2nd'))
+        self.assertTrue(numbers_supported('5月与6月','May–June'))
+        self.assertFalse(ev.contradiction('矩张量反演','A moment seismic tensor inversion'))
+
     def test_day_month_and_multi_event_lists(self):
         for source,prose in [
             ('6 February 2023', '2023 年 2 月 6 日'),
@@ -38,6 +47,8 @@ class PhysicalEvidence(unittest.TestCase):
         self.assertTrue(translated_title('2021 年青海海啸数值模拟','Numerical simulation of the 2021 Qinghai tsunami'))
         self.assertEqual(ev.contradiction('震后海啸','Seismic seiches at Lake Biwa'),'tsunami')
         self.assertFalse(ev.contradiction('PALSAR 和 ALOS 数据','ALOS-2 PALSAR imagery'))
+        self.assertFalse(ev.contradiction('ALOS-2 数据','采用ALOS-2条带模式观测'))
+        self.assertEqual(ev.contradiction('ALOS卫星观测','Optical imagery'),'alos')
         self.assertEqual(ev.contradiction('ALOS 数据','Satellite imagery'),'alos')
         self.assertFalse(ev.contradiction('估计矩张量','CMT inversion'))
         self.assertTrue(ev.contradiction('双差定位','Catalogue data'))

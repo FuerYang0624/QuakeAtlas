@@ -26,12 +26,15 @@ class EarthScope(unittest.TestCase):
             ('Land suitability of agriculture due to flow liquefaction after the earthquake','E3S Web of Conferences'),
             ('Ranking the seismic risk of earthquake-prone communities of the Apennines','INGV'),
             ('On the causes and consequences of two devastating earthquakes in Türkiye','Geology and Environment'),
+            ('Science for Earthquake Risk Reduction','Earthquake Science'),
             ('Law enforcement and land problems after tsunami and liquefaction', 'Geology'),
             ('Daily staying patterns after the 2016 earthquake from mobile phone GPS data','Earthquake Science'),
             ('日本大地震后居民出行研究','地球物理学报'),
             ('震后社区脆弱性调查及重建政策分析','地震地质'),
             ('Regional building damage assessment based on strong-motion records','Earthquake Science'),
             ('Damage on water supply systems by liquefaction after earthquakes','Seismology'),
+            ('Suitable storage areas for estimated demolished waste using InSAR after the earthquake','Geomatics'),
+            ('River levees reinforced with steel sheet pile during an earthquake','Engineering'),
         ]:
             with self.subTest(title=title):
                 p=dict(work(title,journal),terms=['GPS'],_abstract='The sources were compared with media reports of infrastructure damage and economic losses.')

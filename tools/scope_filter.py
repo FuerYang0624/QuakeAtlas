@@ -324,14 +324,16 @@ land suitability (?:of|for) agricultur\w*|agricultur\w* land suitability|urban s
 (?:aquatic|microb\w*|freshwater) communit\w*|microbiomes?
 """,r'农用地适宜性|农业用地适宜性|种植适宜性|微生物群落')
 STRUCTURE_ONLY=pattern(r"""
-building rehabilitation|response of damaged buildings?|assessment of (?:post earthquake )?damaged buildings?|
+(?:suitable )?storage areas? for .{0,30}(?:demolished|demolition|earthquake) wastes?|demolition waste management|
+(?:levees?|embankments?) reinforced with steel sheet piles?|embankment reinforcement by steel sheet piles?|
+chloride ingress into concrete|building rehabilitation|response of damaged buildings?|assessment of (?:post earthquake )?damaged buildings?|
 (?:restoration|repair) methods? for (?:the )?houses?|sewer (?:system\w*|pipes?|buried pipes?)|
 damage on water supply systems?|strengthening of buildings?|structural resistance of reinforced concrete|
 fragility curves? for (?:tuned mass|bridge|building)\w*|yaw controlled nrel|emergency water supply|
 damage and recovery function of thermal power plants?|backscattering characteristics of sar images in damaged buildings?|
 damages? (?:to|of) houses and buildings|regional building damage assessment|
 damage mechanism of (?:water|gas|sewer|oil) (?:buried )?pipes?
-""",r'受损房屋加固|住宅加固|桥梁加固|建筑加固|房屋修复|供水管网震害|砌体建筑性能')
+""",r'震后建筑垃圾|建筑废弃物堆放|受损房屋加固|住宅加固|桥梁加固|建筑加固|房屋修复|供水管网震害|砌体建筑性能')
 ENDPOINT=pattern(r"""
 ranking (?:the )?seismic risk of (?:earthquake prone )?(?:communit\w*|settlements?|municipalities)|
 vulnerability of (?:local )?(?:communities|residents|households)|settlement vulnerability|
@@ -347,6 +349,7 @@ observations of recovery \d+ months after|haitian literature|earthquake fiction|
 # These are often perspectives on rebuilding, even in a geology journal.
 # Retain them only when the source provides independent physical evidence.
 MIXED=pattern(r"""
+science for (?:earthquake|seismic|tsunami) risk reduction|
 causes? and consequences? of (?:the |two |a |devastating |great |destructive |large |major |strong |[0-9]+ ){0,5}earthquakes?|
 effects? and consequences? of (?:the )?earthquakes?
 """,r'地震成因与社会影响|大地震的起因和后果')
@@ -409,7 +412,7 @@ ABSTRACT_SIGNALS={
     'geology':pattern(r'crustal structure|crustal thickness|decollement|fault scarp\w*|trenching|late quaternary|slip rates?|bedrock|rock avalanche\w*|landslide inventories|landslide inventory|seismic reflection\w*|active faults?|landslide susceptibility',r'地壳结构|古地震|活动断层|滑坡编录|地质调查')
 }
 NON_PHYSICAL=pattern(r"""
-patients?|clinically|mental health|hospitals?|population based|participants?|respondents?|injured|quality of life|
+social vulnerabilities|vulnerability of our civilization|patients?|clinically|mental health|hospitals?|population based|participants?|respondents?|injured|quality of life|
 post traumatic|posttraumatic|anxiety|depressive|depression symptoms?|vaccination|nurses?|psycholog\w*|fatalities|
 mortality|business interruption|casualties|death toll|human losses|tourism|economic losses|households?|monetary losses|
 evacuees?|evacuation|supply chain\w*|social media|housing|reinforced concrete|masonry buildings?|structural fragility|
