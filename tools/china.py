@@ -155,3 +155,32 @@ def institute(href,body):
     key='ief-'+href.split('/')[-1].split('.')[0]
     p=record('机构官网',key,'report',title,names,'中国地震局地震预测研究所',dt,'issued',t[:2200],url=href)
     return p
+
+IEM_NAME='中国地震局工程力学研究所'
+IEM_HOME='https://www.iem.ac.cn/zxgl/zhxw'
+IEM_NOTE=re.compile(r'强震动数据|地震动(?:参数|模拟|特征|时程)|地震波场|震源(?:机制|参数|反演)|破裂(?:方向|过程|模型)|液化风险|地震烈度|断层反演|同震(?:位移|形变)|震后(?:位移|形变)|余震(?:精定位|序列|分布)|海啸模拟')
+def iem_records(body):
+    b=soup(body);links={};seen=False
+    for tag in b.select('a[href*="info?id="]'):
+        href=url.urljoin(IEM_HOME,tag['href'])
+        ok=re.fullmatch(r'https://(?:www\.)?(?:iem\.ac\.cn|iem\.net\.cn)/zxgl/info\?id=(\d{2,9})',href)
+        if not ok:continue
+        seen=True
+        title=text(tag.get_text(' ',strip=True),230)
+        if '地震' in title and IEM_NOTE.search(title) and not re.search('招聘|项目评审|讲座|慰问|学术会议|派员|培训',title):
+            links['iem-'+ok[1]]='https://www.iem.ac.cn/zxgl/info?id='+ok[1]
+    if not seen:raise ValueError('Unexpected IEM contents')
+    return links
+
+def iem_note(href,body):
+    ok=re.fullmatch(r'https://www\.iem\.ac\.cn/zxgl/info\?id=(\d{2,9})',href)
+    if not ok:raise ValueError('Unexpected IEM link')
+    b=soup(body)
+    title=text(b.title.get_text(strip=True).split(IEM_NAME)[0],300).strip(' -')if b.title else ''
+    published=re.search(r'发布时间[:：]\s*(20\d\d-\d\d-\d\d)',b.get_text(' ',strip=True))
+    if not published or not title or '地震'not in title or not IEM_NOTE.search(title):raise ValueError('Invalid IEM details')
+    body=val(b,'.format_cont')
+    excerpt=re.split(r'联系|技术咨询|数据获取|参考文献|电子邮箱|邮箱|[Ee]-?[Mm]ail|供稿|审核',body)[0]
+    excerpt=re.sub(r'https?://[^\s)）]+|[^\s]+@[^\s]+',' ',excerpt)
+    team=re.search(r'(强震动观测中心|地震预警技术与实时地震减灾科技创新团队|工程地震研究中心)',excerpt)
+    return record('机构官网','iem-'+ok[1],'report',title,[team[1] if team else IEM_NAME],IEM_NAME,published[1],'issued',excerpt[:2100],url=href)

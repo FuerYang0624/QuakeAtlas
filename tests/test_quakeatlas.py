@@ -58,6 +58,25 @@ class Associations(unittest.TestCase):
     def test_doublets(self):
         self.assertEqual(set(self.assign('Backprojection of the 2023 Kahramanmaras earthquake doublet')),{2609,2612})
         self.assertEqual(set(self.assign('2026 Venezuela earthquakes')),{3309,3310})
+    def test_competing_rupture_hypotheses(self):
+        self.assertEqual(set(self.assign('A sustained rupture in the 2026 Mw 7.6 Venezuela earthquake')),{3309,3310})
+        self.assertEqual(set(self.assign('Slow cascaded rupture of the 2026 Mw 7.5 Venezuela earthquake')),{3309,3310})
+        self.assertFalse(self.assign('The 1967 Caracas earthquake in Venezuela'))
+        self.assertFalse(self.assign('The 20 January 2026 Mw 7.5 Venezuela earthquake'))
+
+    def test_engineering_notes(self):
+        from china import iem_records,iem_note
+        title='2026年10月22日西藏巴青7.0级地震强震动数据应急产出'
+        links=iem_records('<a href="/zxgl/info?id=4402">'+title+'</a><a href="//bad.invalid/zxgl/info?id=4401">'+title+'</a><a href="/zxgl/info?id=4400">地震应急处置会议</a>')
+        self.assertEqual(list(links),['iem-4402'])
+        body='<title>'+title+' 中国地震局工程力学研究所</title><span>发布时间： 2026-10-24</span><div class="format_cont">'+'强震动观测资料及说明。'*15+'联系 demo@example.org</div>'
+        p=iem_note(links['iem-4402'],body)
+        self.assertEqual(p['kind'],'report')
+        self.assertNotIn('@',p['_abstract'])
+        self.assertEqual(list(self.ix.assign(p)),[3387])
+        with self.assertRaises(ValueError):iem_note('https://bad.invalid/zxgl/info?id=1234',body)
+        with self.assertRaises(ValueError):iem_records('<p>Unavailable</p>')
+
     def test_comparison_order(self):
         a=self.assign('The 2026 M w 7.5 Off-Iwate earthquake following the 2011 Tohoku earthquake')
         self.assertEqual(a[0],3270)

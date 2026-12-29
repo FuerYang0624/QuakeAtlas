@@ -289,6 +289,18 @@ class Index:
                 continue
             if value>priority.get(i,0):
                 priority[i]=value;result[i]=how;evidence[i]=key
+        # Some authors model the entire sequence as one rupture. Retain
+        # both catalogue entry points without deciding between source models.
+        pair=self.series.get('venezuela',[])
+        if (len(pair)==2 and ty=={2026} and names.intersection({'venezuela','venezuelan','委内瑞拉','委瑞内拉'})
+            and (not exact or any(exact.intersection(self.days[n])for n in pair))
+            and (tm.intersection({7.5,7.6,7.7}) or re.search(r'doublet|twin earthquakes|双震|级联破裂',title+' '+ab[:380],re.I))
+            and re.search(r'earthquakes?|rupture|coseismic|tsunami|地震|破裂|同震|海啸',title,re.I)):
+            combined=re.search(r'doublet|twin earthquakes|cascade|sustained|single .{0,16}event|joint rupture|sequence|双震|级联|连续破裂',title+' '+ab[:580],re.I)
+            if combined or 7.6 in tm:
+                for n in pair:result.setdefault(n,'双震序列 · 共同研究')
+            elif not result:
+                result[max(pair)]='标题地名 · 年份 · 震级'
         if not result:return {}
         if (focus or (len(exact)==1 and re.search('(?:for|of) the .{0,45}earthquake',title,re.I))) and len(ty)==1:
             anchored={i for i in result if exact.intersection(self.days[i])}
@@ -305,6 +317,7 @@ class Index:
                     return {}
         # A broad doublet reference without a single focal magnitude indexes both events.
         for i in list(result):
+            if i not in evidence:continue
             series=self.special.get(i,{}).get('series')
             if series in DOUBLETS and len(self.series[series])>1:
                 evs=self.series[series]

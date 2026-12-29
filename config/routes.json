@@ -39,9 +39,11 @@
     ]
   },
   "3309": {
-    "title": ["两次地震怎样衔接？从区域波形读到海啸观测","How did the two shocks connect?"],
+    "title": ["两次地震，还是一次持续破裂？从波形读到海啸观测","Two earthquakes or one sustained rupture?"],
     "intro": ["先比较多点源和连续破裂模型，再看地表形变与海啸能检验哪些部分。各文中单次震级和全序列等效震级的含义不同。","Compare discrete and continuous source models, then examine what deformation and sea levels can test. Distinguish individual magnitudes from the equivalent magnitude of the sequence."],
     "items": [
+      ["10.31223/x58b9r","持续破裂 · 预印本","Sustained rupture · preprint","如果破裂前缘一度减速，什么观测能判断它是否真正停止？","If the rupture front slowed, which observations could reveal whether it stopped?"],
+      ["10.2139/ssrn.7195344","级联破裂 · 预印本","Cascading rupture · preprint","比较反投影与多点源反演各自采用的时间基准。","Compare the time references used by backprojection and the multiple-point-source inversion."],
       ["10.1785/0320260047","多点源波形","Multiple sources","换一个频带，会识别出几次主要矩释放？","How does the frequency band change the inferred source count?"],
       ["10.1785/0320260036","有限断层与反投影","Finite faults & backprojection","分清整段破裂的持续时间与局部超剪切速度。","Separate total duration from local supershear speed."],
       ["10.1785/0320260037","地表位移","Surface offsets","光学影像显示形变带宽度随地点明显变化。","Optical offsets span very different widths along strike."],
@@ -57,6 +59,8 @@
       ["10.3390/rs18193298","断层几何","Fault geometry","双断层能否显著改善对四轨雷达形变的拟合？","Does adding a fault plane materially improve the radar fit?"],
       ["10.3390/rs18234211","多源形变反演","Joint geodesy","多颗卫星与 GPS 共同约束双震累计滑动。","Radar and GPS constrain the cumulative slip of both shocks."],
       ["10.1785/0320260037","地表位移","Surface offsets","光学影像显示形变带宽度随地点明显变化。","Optical offsets span very different widths along strike."],
+      ["10.31223/x58b9r","持续破裂 · 预印本","Sustained rupture · preprint","如果破裂前缘一度减速，什么观测能判断它是否真正停止？","If the rupture front slowed, which observations could reveal whether it stopped?"],
+      ["10.2139/ssrn.7195344","级联破裂 · 预印本","Cascading rupture · preprint","比较反投影与多点源反演各自采用的时间基准。","Compare the time references used by backprojection and the multiple-point-source inversion."],
       ["10.1785/0320260047","多点源波形","Multiple sources","换一个频带，会识别出几次主要矩释放？","How does the frequency band change the inferred source count?"],
       ["10.1785/0320260036","有限断层与反投影","Finite faults & backprojection","分清整段破裂的持续时间与局部超剪切速度。","Separate total duration from local supershear speed."],
       ["10.21203/rs.3.rs-10607566/v1","海啸正演 · 预印本","Tsunami preprint","把震源模型放进海洋，检验区域到时与近岸波幅。","Test candidate sources against tide gauges and coastal observations."]

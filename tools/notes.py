@@ -60,6 +60,8 @@ def clean_output(raw,p,model):
 def typeset(v):
     """Repair typography after identifier-safe NFKC. Avoid editing Latin identifiers."""
     if not v or not chinese(v):return v
+    v=re.sub(r'萨(?:迦因|甘英|迦灵|甘廷|甘因|加因)(?=大?断(?:层|裂)|走滑断层)','实皆',v)
+    v=v.replace('坎察加半岛','堪察加半岛')
     v=re.sub(r'(?<=[\u3400-\u9fff])[,，]\s*|,\s*(?=[\u3400-\u9fff])','，',v)
     v=re.sub(r'(?<=[\u3400-\u9fff])[:：]\s*','，',v)
     v=re.sub(r'(?<=[\u3400-\u9fff])\s*;\s*','。',v)

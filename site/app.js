@@ -268,6 +268,7 @@ function eventRows(){
   &&(!region||(region==='cn'?e.cn:!e.cn))&&(!year||e.d.startsWith(year)||e.u.startsWith(year))&&(!mag||Math.max(...e.alt)>=Number(mag))
   &&(!method||(method==='usgs-model'?e.finite:e.g[method]))&&eventMatch(e,search));
  if(sort==='papers')list.sort((a,b)=>paperCount(b)-paperCount(a));
+ if(sort==='id')list.sort((a,b)=>b.i-a.i);
  if(sort==='largest')list.sort((a,b)=>b.m-a.m);
  if(sort==='new')list.sort((a,b)=>b.new.localeCompare(a.new));
  return list
@@ -276,14 +277,13 @@ function listRow(e){
  const tags=Object.keys(e.g).filter(k=>k!=='other').sort((a,b)=>e.g[b]-e.g[a]);
  const follow=star(e.i);
  const brief=(e.k.report||0)+(e.k.data||0)+(e.k.conference||0);
- const count=paperCount(e);
  const detail=`<span class="row-meta">${e.d.replaceAll('-','.')}<i></i>${abbr(e.i)}</span>`;
  return `<article class="event-row"><a class="ev-link" href="${eventURL(e.i)}">
  <div class="e-mag ${e.m>=7.5?'major':e.m>=6.5?'mid':''}"><small>${e.mt}</small>${f1(e.m)}</div>
  <div class="event-title"><h3>${esc(label(e))}${e.w?`<span title="${t('有 NOAA 海啸记录','NOAA tsunami record')}" class="wavebadge">${ic('tsunami',17)}</span>`:''}</h3>
  <p>${esc(english?e.z:e.e)}</p>${detail}</div>
  <div class="e-date"><b>${e.d.replaceAll('-','.')}</b><small>${abbr(e.i)}</small></div>
- <div class="e-count">${count?`<strong>${fmt(e.k.article)}</strong>${t(' 篇',' papers')}<small>${fmt(e.k.preprint)} ${t('预印本','preprints')}</small>`:brief?`<strong>${brief}</strong>${t(' 份','')}<small>${t('其他资料','Other items')}</small>`:`<small>${t('暂无匹配','No matches')}</small>`}</div>
+ <div class="e-count">${e.k.article?`<strong>${fmt(e.k.article)}</strong>${t(' 篇',e.k.article===1?' article':' articles')}<small>${fmt(e.k.preprint)} ${t('预印本','preprints')}</small>`:e.k.preprint?`<strong>${fmt(e.k.preprint)}</strong>${t(' 篇','')}<small>${t('仅预印本','Preprints only')}</small>`:brief?`<strong>${brief}</strong>${t(' 份','')}<small>${t('其他资料','Other items')}</small>`:`<small>${t('暂无匹配','No matches')}</small>`}</div>
  ${ic('next',16)}</a>${follow}</article>`
 }
 function latestCard(p){
@@ -325,11 +325,11 @@ function renderEventDirectory(){
  ${select('mag',t('震级','Size'),['5','6','6.5','7','7.5','8'].map(m=>[m,'M ≥ '+m]),mag)}
  ${select('method',t('研究方向','Topic'),[['usgs-model',t('USGS 有限断层模型','USGS finite-fault models')],...methods()],method)}
  ${filt?button('reset','close',t('清空筛选','Clear filters'),'','','small-clear'):''}
- ${select('sort',t('发震时间','Newest events'),[['papers',t('论文最多','Most papers')],['largest',t('震级最高','Largest')],['new',t('文献最新','Latest paper')]],sort,'sort')}</div>`;
+ ${select('sort',t('发震时间','Newest events'),[['id',t('最新编号','Newest IDs')],['papers',t('论文最多','Most papers')],['largest',t('震级最高','Largest')],['new',t('文献最新','Latest paper')]],sort,'sort')}</div>`;
  let part=list.slice((pageNo-1)*size,pageNo*size);
  const helper=isHome&&search?`<a class="search-deeper" href="${base('?tab=library&q='+enc(search))}">${ic('search',15)}${t('在全部论文中搜索','Find in all papers')} “${esc(short(search,47))}” ${ic('arrow',16)}</a>`:'';
  const empty=blank(t('没有匹配的震例','No matching events'),t('可换用另一种地名、UTC 日期或震例编号，或搜索论文标题、作者与 DOI。','Try a different place name, UTC date or event ID, or search articles by title, author or DOI.'),isHome);
- $('#results').innerHTML=helper+(part.length?`<div class="table-head"><span>${t('震级','Mag.')}</span><span>${t('震例','Location')}</span><span>${t('北京日期 / 编号','Date (UTC+8) / ID')}</span><span>${t('文献','Works')}</span></div>
+ $('#results').innerHTML=(sort==='id'?`<p class="caption order-caption">${t('编号按收录顺序递增。补录历史地震也会取得新编号，日期仍显示发震时间。','IDs follow accession order, including historical additions. Dates show the earthquake origin.')}</p>`:'')+helper+(part.length?`<div class="table-head"><span>${t('震级','Mag.')}</span><span>${t('震例','Location')}</span><span>${t('北京日期 / 编号','Date (UTC+8) / ID')}</span><span>${t('文献','Works')}</span></div>
  <div class="result-list">${part.map(listRow).join('')}</div>${pager(list.length,size)}
  <p class="hint">${t('日期按北京时间显示。重点包括近 7 天新震、已有资料或 USGS 有限断层模型的震例、重点追踪事件和 7.5 级以上大震。','Dates are UTC+8. Selected events include the last 7 days, those with research or USGS finite-fault models, curated cases and events of magnitude 7.5 or higher.')} <a href="${base(paths.about)}">${t('收录口径','Coverage')} ↗</a></p>`:empty);
 }
@@ -866,7 +866,7 @@ function about(){
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
- const names={zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
+ const names={iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
  $('#main').innerHTML=`<section class="sublead"><div class="wrap"><div class="eyebrow">QUAKEATLAS · METHODS</div><h1>${t('收录说明','Sources & methods')}</h1>
  <p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p></div></section>
  <div class="wrap methods"><div class="facts">${[[meta.events,t('震例','Events')],[meta.covered,t('已关联研究的震例','With records')],[meta.records,t('合并后条目','Unique records')],[meta.notes,t('双语导读','Bilingual notes')]].map(([n,s])=>`<div><strong>${fmt(n)}</strong><span>${s}</span></div>`).join('')}</div>

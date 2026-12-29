@@ -3,7 +3,7 @@ from __future__ import annotations
 from library import *
 from ocean import hazard
 from fetch import quakes as earthquake_query
-from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list
+from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
 import concurrent.futures as cf
 from dataclasses import dataclass,field
 import argparse
@@ -26,7 +26,7 @@ SOURCES={
     'core':('地球物理期刊 · OpenAlex','https://openalex.org/sources'),
     'arxiv':('arXiv','https://arxiv.org/'),
     'dc':('DataCite','https://commons.datacite.org/'),
-    'pku':(rapid.NAME,rapid.HOME),**ISSUES,'ief':('中国地震局地震预测研究所',IEF),
+    'pku':(rapid.NAME,rapid.HOME),'iem':(IEM_NAME,IEM_HOME),**ISSUES,'ief':('中国地震局地震预测研究所',IEF),
     'rotate':('重点震例回查 · Crossref','https://www.crossref.org/')}
 @dataclass
 class Probe:
@@ -239,6 +239,19 @@ def reports(p,known):
         except Exception as e:
             p.issue(e)
             if len(p.problems)>1:break
+def engineering(p,known):
+    links=iem_records(get(IEM_HOME,text=True,timeout=16,attempts=2))
+    p.accept([],len(links))
+    for key,href in list(links.items())[:12]:
+        if key in known:continue
+        try:
+            time.sleep(2.5)
+            note=iem_note(href,get(href,text=True,timeout=16,attempts=1))
+            if note:p.rows.append(note)
+        except Exception as exc:
+            p.issue(exc)
+            if isinstance(exc,RateLimited) or len(p.problems)>1:break
+
 def safely(fn,probe,*args):
     try:fn(probe,*args)
     except Exception as exc:probe.issue(exc)
@@ -342,14 +355,14 @@ def run_jobs(events,known,old,deep):
         for k,p in tasks.items():
             if k in ('cr','rotate','earth','oa','core','domestic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
-                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports,'pku':rapid.fetch}.get(k,journal))
-            params=[known,ix] if task==journal else [known] if task in (reports,rapid.fetch) else []
+                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
+            params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','zg','ief','pku','core','domestic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','zg','ief','iem','pku','core','domestic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     pool=Pool([*events,*jsonlines(discover.RESERVE)])
     for key in ('usgs','emsc','cenc'):

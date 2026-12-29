@@ -166,6 +166,7 @@ p{color:var(--body);text-wrap:pretty}
 .e-date,.e-count{line-height:1.6;color:#334d5f;font-size:14px}
 .e-date b{font-weight:540}
 .e-date small,.e-count small{display:block;font-size:12px;color:#6a7f8c}
+.order-caption{padding:6px 0 12px}
 .e-count{font-size:12px}
 .e-count strong{font-size:16px;font-weight:650;color:var(--ink)}
 .ev-link .i-next{color:#95a4ad}
@@ -517,7 +518,9 @@ dialog::backdrop{background:#071e31a6;backdrop-filter:blur(3px)}
  #results .ev-link{grid-template-columns:59px minmax(0,1fr) 68px;min-height:88px;padding-left:0}
  .ev-link>.i-next,.e-date{display:none}
  .e-mag{width:47px;height:52px;font-size:20px;border-radius:6px}
- .e-count{font-size:11px;text-align:right;padding-right:10px;line-height:1.6}
+ .e-count{font-size:11px;text-align:right;padding-right:5px;line-height:1.6}
+ html[lang=en] #results .ev-link{grid-template-columns:51px minmax(0,1fr) 88px}
+ html[lang=en] .e-count small{font-size:10.5px}
  .e-count strong{font-size:15px}
  .e-count small{font-size:11px}
  .event-title{padding-right:3px}
@@ -605,7 +608,7 @@ dialog::backdrop{background:#071e31a6;backdrop-filter:blur(3px)}
  .top nav a{font-size:13px}
  .toolbar{gap:6px}
  .catalog-top .tabs{gap:10px}
- #results .ev-link{grid-template-columns:51px minmax(0,1fr) 62px}
+ #results .ev-link{grid-template-columns:51px minmax(0,1fr) 68px}
  .ev-lead .actions{gap:5px}
  .ev-lead .actions button{padding:7px 9px}
  .ev-lead .ev-time{font-size:11px}

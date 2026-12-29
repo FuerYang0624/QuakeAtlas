@@ -308,5 +308,50 @@
     "translation": "利用地质、地震学和 InSAR 数据分析土耳其西安纳托利亚伸展区 2025 年 8 月 10 日和 10 月 27 日两次 Mw 6.1 Sındırgı 地震的震源",
     "zh": "研究把野外地质、震源机制、余震分布和 InSAR 形变结合起来，检验两次相距约 13 千米的地震是否沿已有断层图所标示的右旋走滑构造破裂。两场主震以正断分量为主，余震机制更复杂。作者提出破裂在断层端部起始，随后余震沿新识别的次级断层向东南东方向迁移，并用库仑应力模型检验两次破裂的相互影响。",
     "en": "Geological observations, earthquake locations, focal mechanisms and InSAR constrain the August and October events about 13 km apart. The normal and oblique-normal mechanisms contrast with the previously mapped strike-slip segment. The authors interpret east-southeastward aftershock migration along newly mapped secondary faults and use Coulomb modelling to examine interactions."
+  },
+  "10.31223/x58b9r": {
+    "translation": "2026 年委内瑞拉 Mw 7.6 地震的破裂时快时慢，却持续向前扩展",
+    "zh": "目录把两个强震动阶段分成两个事件。该预印本将 NISAR 和 ALOS-2 雷达形变、远震震源成像、多矩张量集合卡尔曼反演与动力学破裂模拟结合，提出一次连续但速度起伏很大的破裂也能解释这些资料。模型中，破裂前缘在 1967 年加拉加斯地震破裂区附近明显减速，随后在应力传递和后续滑动脉冲作用下继续扩展。这里的 Mw 7.6 表示作者提出的整场事件。地震目录仍给两个编号，便于把不同假说放在一起检验。",
+    "en": "The preprint tests whether one variable-speed rupture can explain the two catalogued shocks. The authors combine NISAR and ALOS-2 deformation, teleseismic imaging, ensemble Kalman inversion of multiple moment tensors and dynamic simulation. They infer a slowdown near the 1967 Caracas rupture, followed by propagation aided by stress transfer and a trailing slip pulse. Mw 7.6 refers to their combined event model."
+  },
+  "10.2139/ssrn.7195344": {
+    "translation": "2026 年委内瑞拉 Mw 7.5 地震的缓慢级联破裂",
+    "zh": "作者把质心矩张量反演、反投影成像、多点源反演和有限断层反演结合，比较不同空间和时间尺度上的破裂特征。摘要报告，破裂从一条北东走向的次级断层开始，向东传播约 180 千米，平均速度约为每秒 2.9 千米。作者据此将断层几何与结构复杂性作为解释级联破裂的因素。此条为 SSRN 预印本。",
+    "en": "This preprint combines centroid moment tensor inversion, backprojection, multiple point sources and a finite-fault model. The inferred rupture starts on a secondary fault striking northeast, then travels roughly 180 km eastward at an average of about 2.9 km/s. The authors discuss the role of fault geometry in the cascade."
+  },
+  "10.5281/zenodo.25266286": {
+    "translation": "2026 年委内瑞拉 Mw 7.5 地震观测资料与震源模型",
+    "zh": "数据说明列出五组材料，包括三维同震形变、高采样率 GNSS 波形、反投影成像、多点源模型和有限断层模型。三维位移场融合 Sentinel-1、ALOS-2/4 和 NISAR 的雷达观测。比较破裂前缘时可先检查高频辐射与波形的时序，再将其与有限断层滑动相对照。反投影的能量峰和断层上的大滑动区所表示的物理量不同。",
+    "en": "This archive pairs three-dimensional coseismic deformation and high-rate GNSS waveforms with backprojection, multiple-point-source and finite-fault results. The deformation field incorporates radar observations from Sentinel-1, ALOS-2/4 and NISAR. High-frequency radiation and finite-fault slip are different observables to compare."
+  },
+  "10.5281/zenodo.23436216": {
+    "translation": "2026 年委内瑞拉地震持续破裂研究的 SeisSol 模拟参数",
+    "zh": "这份配套资料提供动力学破裂模拟的 SeisSol 参数文件，可与 Wong 等人的预印本对照，检查模型输入和可复现的计算条件。参数文件属于模拟输入，独立于卫星或测震台站记录。",
+    "en": "The archive supplies SeisSol parameters for the dynamic rupture study by Wong and colleagues. It documents model inputs for reproducibility, distinct from the satellite and seismic observations."
+  },
+  "iem-4427": {
+    "translation": "Strong-motion records of the 22 October 2026 M 7.0 Baqing earthquake",
+    "zh": "简报汇总震中 200 千米范围内的 10 组强震动记录，实时强震仪和烈度仪各 5 组。其中距震中最近的 XZ.ES002 台相距约 56.8 千米。台站记录可用来核对地震动模拟在观测位置的幅值，以及水平分量的差异。由于近断层缺少实测点，不能把 10 个台站中的最大值直接当作震区的最大值。",
+    "en": "Ten records within 200 km came from five accelerographs and five intensity meters. The nearest station, XZ.ES002, was about 56.8 km away. Comparisons can test simulated amplitudes at the stations, but the network does not sample the full near-fault region."
+  },
+  "iem-4428": {
+    "translation": "Rapid assessment of liquefaction potential after the 2026 Baqing earthquake",
+    "zh": "研究人员结合地震动强度、场地地理条件和水文地质信息，估算地表土层发生液化的风险。预测的重点区域位于当曲上游的连片河谷和湿地。图件提供的是震后现场查勘的优先区域，实际液化分布还需要地面调查或遥感影像核查。",
+    "en": "The assessment combines shaking intensity, site geography and hydrogeological conditions to map potential liquefaction. Valleys and wetlands in the upper Dam Qu catchment are highlighted for inspection. Ground observations are needed to establish where liquefaction occurred."
+  },
+  "iem-4429": {
+    "translation": "Three-component strong-motion simulations for the 22 October 2026 Baqing earthquake",
+    "zh": "工力所团队以北京大学公布的有限断层反演为震源输入，用随机有限断层方法模拟 832 个场点的三分量地震动。计算考虑破裂过程、震源辐射、地壳分层、传播路径衰减和近地表场地响应，并将时程转换为仪器烈度、水平峰值加速度和峰值速度的空间分布。模型中强烈震动集中于断层附近。可在台站位置提取模拟值，再与强震动实测记录比较。",
+    "en": "A stochastic finite-fault simulation uses Peking University’s rupture inversion as input. Three-component motion was calculated at 832 sites, with source radiation, layered structure, attenuation and site response. The resulting intensity, acceleration and velocity maps place strong shaking near the fault. Comparison with records should use station locations."
+  },
+  "iem-4479": {
+    "translation": "Simulated ground-motion parameters for the Huining earthquake in Gansu",
+    "zh": "工力所团队采用设定震源和分层介质模型，模拟 10,057 个地表场点的三分量地震动。震源计算采用 Mw 5.4、走向 248°、倾角 45°、滑动角 85°，断层长宽均约 5.1 千米。地壳结构采用 CSRM-1.0，浅层场地用 Vs30 描述。研究据此估算仪器烈度、水平峰值加速度和峰值速度。目录中的 5.8 级与模型采用的矩震级应分别理解。",
+    "en": "The report simulates three-component ground motion at 10,057 surface sites with a prescribed Mw 5.4 source, CSRM-1.0 structure and a Vs30 site model. The fault is about 5.1 km square, with strike, dip and rake of 248°, 45° and 85°. It maps simulated intensity and peak horizontal acceleration and velocity. The model’s moment magnitude differs from the bulletin magnitude."
+  },
+  "iem-4480": {
+    "translation": "Strong-motion observations of the 14 December 2026 Huining earthquake in Gansu",
+    "zh": "简报整理了震中 150 千米内的 543 组记录，其中实时强震仪 113 组、烈度仪 430 组。最近的 GS.DH002 台距震中 5.9 千米，仪器烈度为 6.8 度。仪器烈度最高的 GS.D0005 台距震中 13.2 千米，达 7.5 度。最近台站和最强台站并不重合。要分辨破裂方向性、路径或场地效应，需要结合更多台站和震源模型。",
+    "en": "The institute collected 543 records within 150 km from 113 accelerographs and 430 intensity meters. The nearest station, GS.DH002 at 5.9 km, recorded an instrumental intensity of 6.8. The maximum, 7.5, was recorded at GS.D0005 at 13.2 km. Separating directivity, path and site effects requires more than this pair of observations."
   }
 }

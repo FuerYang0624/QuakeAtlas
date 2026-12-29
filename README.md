@@ -18,6 +18,7 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 | 缅甸曼德勒 | [QA-03086](https://fueryang0624.github.io/QuakeAtlas/e/3086/) | [RSS](https://fueryang0624.github.io/QuakeAtlas/e/3086/feed.xml) |
 | 委内瑞拉双震 | [第一震](https://fueryang0624.github.io/QuakeAtlas/e/3309/) · [第二震](https://fueryang0624.github.io/QuakeAtlas/e/3310/) | [第二震 RSS](https://fueryang0624.github.io/QuakeAtlas/e/3310/feed.xml) |
 
+- [按最新编号查看全部震例](https://fueryang0624.github.io/QuakeAtlas/?scope=all&sort=id)可以查到后来补录的历史地震。首页默认按发震时间倒排。
 - [一周震例文献](https://fueryang0624.github.io/QuakeAtlas/weekly/)可选择截止日期，回看连续七天公开的论文。按震例分组，可复制带震例链接的分享文案或复制本期链接。日期相同的简报会反映后来补录的论文。
 - 从[近 7 天新论文](https://fueryang0624.github.io/QuakeAtlas/?tab=library&days=7&kind=research)或[近 30 天震源与观测专题](https://fueryang0624.github.io/QuakeAtlas/?tab=library&days=30&kind=research&method=core)开始。按发表时间订阅[近期论文](https://fueryang0624.github.io/QuakeAtlas/recent.xml)或[震源与观测专题](https://fueryang0624.github.io/QuakeAtlas/sources.xml)，可避免早期文章补录时进入新发表列表。
 - 每个有论文的震例都能点开「研究概览」，按年度和交叉方法查看匹配列表。试试[堪察加研究概览](https://fueryang0624.github.io/QuakeAtlas/e/3145/#overview)、[海啸与 SWOT](https://fueryang0624.github.io/QuakeAtlas/e/3145/?term=SWOT&method=tsunami&kind=research)和[茨城强余震四种观测与反演](https://fueryang0624.github.io/QuakeAtlas/e/285/#compare)。
