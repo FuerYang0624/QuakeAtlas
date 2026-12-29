@@ -144,6 +144,10 @@ def cross_stream(probes,retros,deep):
             for x in ('cr','earth','rotate'):
                 if not probes[x].calls and not probes[x].problems:probes[x].issue('HTTP 429')
             break
+def accept_oa(p,rows):
+    for a in rows:p.notices.update(oa_alerts(a))
+    p.accept([openalex(v)for v in rows],len(rows))
+
 def domestic_issues(p,deep,offset):
     sources='primary_location.source.id:'+'|'.join(CN_JOURNALS)
     tasks=[(sources+',from_publication_date:'+p.start(85),1)]
@@ -152,7 +156,7 @@ def domestic_issues(p,deep,offset):
         time.sleep(1.8)
         r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',per_page=200,page=page),timeout=24,attempts=2)
         if not r.get('meta',{}).get('count') and page>1:continue
-        p.accept([openalex(v)for v in r['results']],len(r['results']))
+        accept_oa(p,r['results'])
 
 def core_issues(p):
     # A title can omit both the word earthquake and the event name.
@@ -160,7 +164,7 @@ def core_issues(p):
     for page in range(1,6):
         time.sleep(2)
         r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',per_page=200,page=page),timeout=25,attempts=2)
-        p.accept([openalex(v)for v in r['results']],len(r['results']))
+        accept_oa(p,r['results'])
         if page*200>=r['meta']['count']or len(r['results'])<200:break
     else:p.issue('page limit')
 
@@ -171,7 +175,7 @@ def open_stream(p):
                 'per_page':200,'select':OA_FIELDS,'sort':'publication_date:desc'}
         for page in range(1,6):
             a=get('https://api.openalex.org/works',{**params,'page':page},timeout=25,attempts=2)
-            p.accept([openalex(v)for v in a['results']],len(a['results']))
+            accept_oa(p,a['results'])
             if page*200>=a['meta']['count'] or len(a['results'])<200:break
             time.sleep(2)
         else:p.issue('page limit')
@@ -397,6 +401,7 @@ def run_jobs(events,known,old,deep):
             try:
                 additional=supplement.lookup(batch)
                 tasks['oa'].accept([],len(additional))
+                for a in additional:tasks['oa'].notices.update(oa_alerts(a))
                 metadata=[openalex(v)for v in additional]
                 if any(metadata):works=pinned(collect(metadata,fresh,works),fresh)
                 old['backfill']=start+len([v for v in sample if v in batch])

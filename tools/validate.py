@@ -70,7 +70,7 @@ def check():
     assert identifiers==set(works)
     for x in entries:
         folder=OUT/'e'/str(x['i'])
-        assert (folder/'index.html').is_file() and (folder/'feed.xml').is_file()
+        assert (folder/'index.html').is_file() and (folder/'feed.xml').is_file() and (folder/'papers.xml').is_file()
         assert read(folder/'info.json')['display']==x
         rows=read(folder/'papers.json',[])
         assert len(rows)==x['n']==sum(x['k'].values()) and by[x['i']]=={p['id']for p in rows}
@@ -84,6 +84,8 @@ def check():
         feed_count+=1
         ids=set()
         for item in root.findall('./channel/item'):
+            if f.name=='papers.xml':assert item.findtext('title','').startswith(('【期刊论文】','【预印本】'))
+            if f.name=='conferences.xml':assert item.findtext('title','').startswith('【会议资料】')
             gu=item.findtext('guid')
             assert gu and gu not in ids
             ids.add(gu)
@@ -104,7 +106,7 @@ def check():
             found.add(p['id'])
     assert expected==found
     assert 'data-root="../"' in (OUT/'weekly/index.html').read_text()
-    for path in ['weekly/index.html','index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','recent.xml','sources.xml','additions.json']:
+    for path in ['weekly/index.html','index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
     assert totalsize<900_000_000

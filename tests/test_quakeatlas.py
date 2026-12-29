@@ -185,6 +185,23 @@ class Publications(unittest.TestCase):
         self.assertEqual(a['kind'],'preprint')
         data='<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>https://arxiv.org/abs/2601.00123v2</id><title>A study of earthquakes</title><published>2026-01-01T01:20:21Z</published></entry></feed>'
         self.assertEqual(list(arxiv(data))[0]['id'],'10.48550/arxiv.2601.00123')
+    def test_meeting_and_legacy_discussion_papers(self):
+        def work(key,title='Ground deformation during the earthquake'):
+            return crossref({'DOI':key,'type':'posted-content','posted':{'date-parts':[[2026,5,3]]},'title':[title]})
+        self.assertEqual(work('10.5194/egusphere-egu26-1234')['kind'],'conference')
+        self.assertEqual(work('10.5194/egusphere-egu2020-1234')['journal'],'EGU General Assembly 2020')
+        self.assertIsNone(work('10.5194/egusphere-egu26-1234-supplement'))
+        self.assertIsNone(work('10.5194/nhess-2026-12-rc1'))
+        self.assertEqual(work('10.5194/nhessd-3-675-2015')['kind'],'preprint')
+        self.assertEqual(work('10.36227/techrxiv.1234567/v1')['journal'],'TechRxiv')
+        self.assertIsNone(work('10.31223/example','Earthquake and tsunami – ERRATUM'))
+        self.assertIsNone(work('10.31223/example','WITHDRAWAL – duplicate registration of earthquake research'))
+        self.assertIsNotNone(work('10.31223/example','Appropriate withdrawal of tsunami warnings after an earthquake'))
+        from metadata import oa_alerts
+        self.assertEqual(oa_alerts({'doi':'https://doi.org/10.5555/test','is_retracted':True}),{'10.5555/test':{'source':'OpenAlex'}})
+        self.assertFalse(oa_alerts({'doi':'10.5555/test','is_retracted':'false'}))
+        self.assertFalse(oa_alerts({'is_retracted':True}))
+
     def test_guarded_notes(self):
         p={'title':'The 2011 earthquake in Japan'}
         m='2011年日本地震\n这是一段未经原始摘要核对的研究结论，既不应展示也不应成为网站的双语导读。\nA summary missing its source should never appear in the index.'

@@ -4,8 +4,8 @@ from fetch import *
 import re, html, unicodedata, hashlib
 from xml.etree import ElementTree as xml
 
-BAD=re.compile(r'^(?:erratum|addendum|retraction|correction (to|for)|author correction|publisher correction|retracted[ :]|interactive comment|review of |supplementary (?:material|information|figure)|supporting (?:information|material)|additional file|editorial(?:$|[\s.:：—-])|foreword\b|withdrawn\b|correction[:：]|preface[ :]|reviewer|referee|response to review|reply to|勘误|更正|撤稿)|\b(?:peer review|supplementary material|corrigendum|retracted|withdrawn manuscript|interactive comment)\b',re.I)
-PREPRINTS={'10.31223/':'EarthArXiv','10.22541/essoar.':'ESS Open Archive','10.1002/essoar.':'ESS Open Archive','10.22541/':'Authorea','10.5194/egusphere-':'EGUsphere','10.5194/':'Copernicus Discussions','10.21203/':'Research Square','10.2139/':'SSRN','10.20944/':'Preprints.org','10.31219/':'OSF Preprints','10.31224/':'engrXiv','10.48550/arxiv.':'arXiv','10.26434/':'ChemRxiv','10.1101/':'bioRxiv / medRxiv','10.35542/':'EdArXiv','10.5281/zenodo.':'Zenodo','10.22541/au.':'Authorea'}
+BAD=re.compile(r'^(?:erratum|addendum|retraction|correction (to|for)|author correction|publisher correction|retracted[ :]|interactive comment|review of |supplementary (?:material|information|figure)|supporting (?:information|material)|additional file|editorial(?:$|[\s.:：—-])|foreword\b|withdrawn\b|withdrawal\s*[:：–—-]|notice of retraction|retraction notice|correction notice|\[corrected\s*[-–—]\s*claims withdrawn|correction[:：]|preface[ :]|reviewer|referee|response to review|reply to|勘误|更正|撤稿)|\b(?:peer review|supplementary material|corrigendum|erratum|retracted|withdrawn manuscript|interactive comment)\b',re.I)
+PREPRINTS={'10.36227/techrxiv.':'TechRxiv','10.33774/coe-':'Cambridge Open Engage','10.31223/':'EarthArXiv','10.22541/essoar.':'ESS Open Archive','10.1002/essoar.':'ESS Open Archive','10.22541/':'Authorea','10.5194/egusphere-':'EGUsphere','10.5194/':'Copernicus Discussions','10.21203/':'Research Square','10.2139/':'SSRN','10.20944/':'Preprints.org','10.31219/':'OSF Preprints','10.31224/':'engrXiv','10.48550/arxiv.':'arXiv','10.26434/':'ChemRxiv','10.1101/':'bioRxiv / medRxiv','10.35542/':'EdArXiv','10.5281/zenodo.':'Zenodo','10.22541/au.':'Authorea'}
 def text(s,limit=16000):
     if not s:return ''
     if isinstance(s,list):return text(s[0],limit)
@@ -54,10 +54,15 @@ def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**
     if not key or not kind or not date or int(date[:4])<2010 or len(title)<9 or title.endswith('...'):return
     if BAD.search(title) or re.search(r'(?:-(?:rc|ac|cc|ec|ar|ce)\d+|\.s\d+|\.supp\.\d+|/supp(?:lementary)?\w*|\.(?:s|suppl)\.\d+)$',key,re.I):return
     if any(k in key for k in ['10.64628/','10.62481/','.figshare.','/geol.s.','/gsa.s.','/peerj-presso','10.13140/rg.','/data.s.','/peer-review.']):return
+    # Copernicus assigns DOIs to both EGU meeting contributions and
+    # discussion papers. A DOI by itself does not establish peer review.
+    meeting=re.fullmatch(r'10\.5194/egusphere-egu((?:20)?[1-3]\d)-[0-9]+',key)
+    if meeting and kind in ('article','preprint','conference'):
+        kind='conference';journal='EGU General Assembly 20'+meeting[1][-2:]
     if kind=='preprint':
         platform=next((v for k,v in PREPRINTS.items()if key.startswith(k)),'')
         if src=='Crossref' and not platform:return
-        if key.startswith('10.5194/') and not re.match(r'10.5194/(?:egusphere|[a-z]+)-\d{4}-\d+$',key):return
+        if key.startswith('10.5194/') and not re.match(r'10\.5194/(?:(?:egusphere|[a-z]+)-\d{4}-\d+|(?:nhessd|sed|npgd|essdd|osd|tcd|esurfd|hessd|esdd|acpd)-\d+-\d+-20\d\d)$',key):return
         if platform:journal=platform
     if kind=='article' and (key.startswith(('10.31223/','10.2139/','10.22541/','10.21203/','10.1002/essoar.','10.48550/arxiv.','10.5281/','10.5194/egusphere-')) or not journal):return
     auth=[text(z,105) for z in authors if z and len(str(z).strip())>1]
@@ -75,7 +80,7 @@ def crossref_alerts(record):
     if not marker:return {}
     signals={}
     title=text(record.get('title'),420)
-    if re.match(r'^\s*(?:\[?(?:WITHDRAWN|RETRACTED)\]?\s*[:.\-–—]|撤稿\s*[:：])',title,re.I):
+    if re.match(r'^\s*(?:\[?(?:WITHDRAWN|RETRACTED|WITHDRAWAL)\]?\s*[:.\-–—]|撤稿\s*[:：])',title,re.I):
         signals[marker]={'source':'title'}
     for item in record.get('update-to')or[]:
         if not isinstance(item,dict):continue
@@ -107,6 +112,11 @@ CN_JOURNALS={
     'S2764368349':'地球物理学报', 'S135168741':'地震学报', 'S2764844618':'地震地质',
     'S4306508524':'地震', 'S4306546019':'国际地震动态', 'S4306546646':'大地测量与地球动力学',
     'S2764725926':'武汉大学学报（信息科学版）', 'S4210233099':'地球科学'}
+def oa_alerts(r):
+    """Only a valid DOI and an explicit Boolean flag are actionable."""
+    key=doi(r.get('doi'))
+    return {key:{'source':'OpenAlex'}} if key and r.get('is_retracted') is True else {}
+
 def openalex(a):
     if a.get('is_retracted'):return
     kind={'article':'article','preprint':'preprint','conference-paper':'conference','report':'report','dataset':'data'}.get(a.get('type'))

@@ -19,6 +19,8 @@
 
 工程力学研究所的「综合信息」中，仅纳入有震例依据的强震动记录、震源、波场和模拟等技术材料。它们归为机构简报，保留发布日期和原页链接，和期刊论文、预印本分开统计。
 
+对 [EGU 年会摘要](https://meetingorganizer.copernicus.org/EGU26/)单独识别会议编号。即使由预印本平台登记，也按会议资料统计。Copernicus 历史讨论稿另按预印本收录。会议、观测资料和技术简报不计入周报中的期刊论文与预印本数。
+
 还按刊检索 [14 种地球物理与地震期刊](../tools/supplement.py)，包括 BSSA、SRL、Seismica、EPS、JGR Solid Earth 和 GJI。这样也有机会找到只在摘要中提及震例的论文。若候选缺少摘要，按 DOI 分批补查。
 
 1. 首轮回溯以年度关键词、预印本登记前缀、震例名称和中文期刊目录建立候选库。定期检查依据新登记、更新或公开日期拉取重叠窗口，另按震例轮换查漏。跨源的实际截止时间不同，查询上限和上游异常显示在检查记录中。
@@ -47,5 +49,5 @@
 - [associations.json](../config/associations.json) 特别记录已核实的多震例比较、海啸远场观测等关联。论文列出多场地震时，在各相关震例下都能检索，全站只计一项。
 - [selected.json](../config/selected.json) 用于核实过的补充资料，`attach` 为机构事件标识列表。提供 DOI 或官方链接和公开日期；查不到结论时保留题录。已知误报可将标识和理由加入 [exclude.json](../config/exclude.json)。
 - 更改后执行在线刷新以合并补充条目，再构建并校验。已收录的历史条目不会因某次源站缺失而移除。重新归并现有文献时需复核影响范围和保留原有首次收录日期。
-- 每日查询 [Crossref 撤稿元数据](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/)。如果题名明确标为撤回、撤稿，或 Crossref 的 `update-to` 指向本库 DOI 且类型为撤稿或撤回，移出相应版本并保留排除记录。普通更正不移除原论文。源站未标注、缺少对应 DOI 或早期元数据未覆盖时仍可能漏查。
+- 每日查询 [Crossref 撤稿元数据](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/)。如果题名明确标为撤回、撤稿，或 Crossref 的 `update-to` 指向本库 DOI 且类型为撤稿或撤回，移出相应版本并保留排除记录。普通更正不移除原论文。OpenAlex 明确返回 [is_retracted](https://help.openalex.org/data/works/attributes/) 标记时，也会隐藏对应 DOI，待复核。排除清单可追溯人工核实的撤稿和重复出版通知。源站未标注、缺少对应 DOI 或早期元数据未覆盖时仍可能漏查。
 - [status.json](../data/status.json) 记录各来源查询状态和最后完整成功时间。「部分可用」表示读到了部分数据，但分页、请求或个别详情未完成。模型故障不应阻止新题录发布。工作流部署前检查编号、来源、存储白名单、RSS、版本关系及站内跳转目标。

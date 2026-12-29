@@ -167,6 +167,12 @@ p{color:var(--body);text-wrap:pretty}
 .e-date b{font-weight:540}
 .e-date small,.e-count small{display:block;font-size:12px;color:#6a7f8c}
 .order-caption{padding:6px 0 12px}
+.top nav sup.unseen{background:#c24119;color:#fff;font-weight:650}
+.unseen-tag{font-size:11px;line-height:19px;padding:1px 5px;margin-left:6px;border-radius:4px;white-space:nowrap;color:#9b3212;background:#fff0e9;display:inline-block;vertical-align:middle;letter-spacing:0}
+.review-bar{padding:16px 18px;margin-bottom:24px;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:10px;background:#f2f8f7;border-left:3px solid var(--teal);font-size:14px}
+.review-bar p{color:var(--muted);font-size:13px;margin-top:3px;font-variant-numeric:tabular-nums}
+.review-bar div:last-child{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.review-bar button{font-size:13px}
 .e-count{font-size:12px}
 .e-count strong{font-size:16px;font-weight:650;color:var(--ink)}
 .ev-link .i-next{color:#95a4ad}

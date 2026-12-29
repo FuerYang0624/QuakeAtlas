@@ -12,7 +12,7 @@ OUT=ROOT/'public'
 SITE=os.getenv('SITE_URL','https://fueryang0624.github.io/QuakeAtlas/').rstrip('/')+'/'
 REG=read(CONFIG/'regions.json')
 COUNTRIES=dict(zip('Afghanistan|Albania|Algeria|Anatahan Region, N. Mariana Islands|Australia|Austria|Azerbaijan|Balkans Nw|Brazil|California|Canada|China|Colombia|Colorado|Congo|Costa Rica|Ecuador|El Salvador|El Salvador-Guatemala|Ethiopia|France|Germany|Greece|Haiti|Honduras|India|Indonesia|Iran|Italy|Japan|Mexico|Myanmar (Burma)|Nepal|New Zealand|Nicaragua|North Carolina|Oklahoma|Pakistan|Peru|Philippines|Poland|Puerto Rico|Russia|Rwanda|South Africa|South Korea|Spain|Syria; Lebanon|Tajikistan|Tanzania|Texas|The Netherlands|Turkey|Venezuela|Taiwan|Türkiye|Chile|Papua New Guinea|Fiji|Maldives|United States|Bolivia|Dominican Republic|Guatemala|Vanuatu|Thailand|Alaska|Tonga|Taiwan region|Argentina|North Korea|South Sandwich Islands|Solomon Islands|Uzbekistan|Kyrgyzstan|Myanmar|Malaysia|Norway|Saudi Arabia|United Kingdom|Mongolia|Iceland|Palau|Georgia|Argentina'.split('|'),'阿富汗|阿尔巴尼亚|阿尔及利亚|北马里亚纳群岛|澳大利亚|奥地利|阿塞拜疆|巴尔干半岛西北部|巴西|美国加利福尼亚|加拿大|中国|哥伦比亚|美国科罗拉多|刚果|哥斯达黎加|厄瓜多尔|萨尔瓦多|萨尔瓦多与危地马拉|埃塞俄比亚|法国|德国|希腊|海地|洪都拉斯|印度|印尼|伊朗|意大利|日本|墨西哥|缅甸|尼泊尔|新西兰|尼加拉瓜|美国北卡罗来纳|美国俄克拉何马|巴基斯坦|秘鲁|菲律宾|波兰|波多黎各|俄罗斯|卢旺达|南非|韩国|西班牙|叙利亚与黎巴嫩|塔吉克斯坦|坦桑尼亚|美国得克萨斯|荷兰|土耳其|委内瑞拉|台湾|土耳其|智利|巴布亚新几内亚|斐济|马尔代夫|美国|玻利维亚|多米尼加|危地马拉|瓦努阿图|泰国|阿拉斯加|汤加|台湾附近|阿根廷|朝鲜|南桑威奇群岛|所罗门群岛|乌兹别克斯坦|吉尔吉斯斯坦|缅甸|马来西亚|挪威|沙特阿拉伯|英国|蒙古|冰岛|帕劳|格鲁吉亚|阿根廷'.split('|')))
-NAMES={'article':'期刊论文','preprint':'预印本','conference':'会议论文','report':'研究简报','data':'数据集'}
+NAMES={'article':'期刊论文','preprint':'预印本','conference':'会议资料','report':'研究简报','data':'数据集'}
 def write_site(path,payload):
     dst=OUT/path;dst.parent.mkdir(parents=True,exist_ok=True)
     dst.write_text(payload if isinstance(payload,str)else pack(payload),encoding='utf-8')
@@ -43,6 +43,9 @@ def summary_event(e,ix,papers):
     d=dict(i=e['id'],src=e['src'],d=fmt_day(e),u=e['t'][:10],z=zh,e=en,m=e['m'],mt=magnitude(e).split()[0],
           lat=round(e['lat'],3),lon=round(e['lon'],3),a=sorted(al),k=dict(kinds),g=dict(tagcount),n=len(papers),
           alt=sorted(set(v['m']for v in e['solutions'].values())),new=max((pub_day(p) for p in papers if p['kind'] in ('article','preprint')),default=''))
+    # Stable across display order, translation edits, and new supporting files.
+    research=sorted((p['kind'],p['id'],sorted(v['id']for v in p.get('versions',[]) if v['kind']in ('article','preprint')))for p in papers if p['kind'] in ('article','preprint'))
+    if research:d['researchKey']=hashlib.sha256(pack(research).encode()).hexdigest()[:16]
     if e.get('indexedAt'):d['indexedAt']=e['indexedAt']
     if e['cn']:d['cn']=1
     if c:d['f']=1
@@ -175,11 +178,13 @@ def build():
     template=frame.replace('@@CANON@@feed.xml','@@BASE@@recent.xml')
     write_site('weekly/index.html',page(template,headline,'按震例查看近 7 天发表的论文和预印本。可选择日期回看，复制附有震例链接的简报。','weekly/',version,preview(headline,cards)))
     routes=read(CONFIG/'routes.json',{})
+    research_link='<link rel="alternate" type="application/rss+xml" href="@@CANON@@papers.xml" title="QuakeAtlas · 本震例 · 论文与预印本">'
+    detail_template=frame.replace('</head>',research_link+'\n</head>')
     for e in events:
         i=e['id'];ev=atlas[i];rows=by[i];path=f'e/{i}/';year=ev['d'][:4]
         title=f"{year} {ev['z']} · {magnitude(e)} · 震例文库"
         summary=f"{ev['d']}（北京时间）{ev['e']} · 已收录期刊论文 {ev['k'].get('article',0)} 篇、预印本 {ev['k'].get('preprint',0)} 篇。查看研究方法、双语导读与原始来源。"
-        write_site(path+'index.html',page(frame,title,summary,path,version,preview(title,rows)))
+        write_site(path+'index.html',page(detail_template,title,summary,path,version,preview(title,rows)))
         info=dict(event=e,display=ev)
         if lookup:=state.get('lookups',{}).get(str(i)):info['lookup']=lookup
         if route:=routes.get(str(i)):
@@ -191,8 +196,10 @@ def build():
         write_site(path+'info.json',info)
         if rows:write_site(path+'papers.json',rows)
         feed(path+'feed.xml',rows,year+' '+ev['z']+'地震',atlas,path)
+        feed(path+'papers.xml',[p for p in rows if p['kind']in ('article','preprint')],year+' '+ev['z']+' · 论文与预印本',atlas,path)
     feed('recent.xml',dated_science(papers,through),'最近 30 天发表',atlas,published=True)
     feed('sources.xml',dated_science(recent,through),'震源与观测专题 · 最近 30 天',atlas,published=True)
+    feed('conferences.xml',[p for p in papers if p['kind']=='conference'],'会议摘要与会议论文',atlas)
     feed('preprints.xml',[p for p in papers if p['kind']=='preprint'],'独立预印本',atlas)
     feed('journals.xml',[p for p in papers if p['kind']=='article'],'期刊论文',atlas)
     feed('feed.xml',[p for p in papers if p['kind']in ('article','preprint')],'震例文库 · 论文与预印本',atlas)
@@ -203,6 +210,7 @@ def build():
         target=f'../{current}/'
         write_site(f'e/{old}/index.html',f'<!doctype html><meta charset="utf-8"><title>震例已合并</title><meta http-equiv="refresh" content="0;URL={target}"><a href="{target}">查看合并后的震例</a>')
         write_site(f'e/{old}/feed.xml',(OUT/f'e/{current}/feed.xml').read_text())
+        write_site(f'e/{old}/papers.xml',(OUT/f'e/{current}/papers.xml').read_text())
     rss('震例文库 · 新增震例','订阅新加入追踪的震例。','','events.xml',[
         (ev['z']+' · '+ev['mt']+' '+str(ev['m']),SITE+'e/'+str(i)+'/',f'quakeatlas:event:{i}',ev.get('indexedAt',ev['d']),'发震日期（北京时间） '+ev['d']+' · '+ev['e'])for i,ev in sorted(atlas.items(),reverse=True)[:50]])
     write_site('404.html','<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>未找到震例</title><p>未找到这个地址，请回到<a href="'+safe(SITE)+'">震例文库</a>按日期或地名查找。</p></html>')
