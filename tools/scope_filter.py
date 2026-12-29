@@ -375,6 +375,9 @@ land suitability (?:of|for) agricultur\w*|agricultur\w* land suitability|urban s
 # A hazard used as a load case is not necessarily the measured response.
 # These phrases describe the outcome itself, not a venue or a technique.
 BUILT_TARGET=pattern(r"""
+(?:residential |railway |building )fragility (?:curves?|functions?)(?: for (?:the )?structures?)?|
+fragility (?:curves?|functions?) for (?:non residential|residential|masonry|commercial) buildings?|
+characteristics of buildings? damage due to|building seismic design parameters?|
 (?:post earthquake |construction and demolition )?(?:cdw|demolition waste) into .{0,48}(?:roads?|concrete)|
 (?:tsunami )?vulnerability models? for (?:roads?|buildings?|infrastructure)|
 vulnerability (?:assessment |analysis )?of (?:physical infrastructure|urban pipeline|(?:regional |rectorate )?buildings?)|
@@ -393,6 +396,7 @@ source inversion|(?:tsunami|earthquake) (?:source|waveforms?|inversion|propagati
 co ?seismic (?:surface )?(?:displacement|deformation)|site response measurements
 """,r'震源反演|海啸反演|实测海啸波形|同震形变|场地反应实测')
 STRUCTURE_ONLY=pattern(r"""
+building archetypes? risks?|(?:risk|fragility) of (?:residential )?building archetypes?|
 inelastic responses? of buildings?|water supply pipeline damage|loss analys(?:es|is) associated with the secondary effect|
 urban surface disturbance|seismic design regulation and technical transfer|
 (?:suitable )?storage areas? for .{0,30}(?:demolished|demolition|earthquake) wastes?|demolition waste management|
@@ -404,7 +408,7 @@ fragility curves? for (?:tuned mass|bridge|building)\w*|yaw controlled nrel|emer
 damage and recovery function of thermal power plants?|backscattering characteristics of sar images in damaged buildings?|
 damages? (?:to|of) houses and buildings|regional building damage assessment|
 damage mechanism of (?:water|gas|sewer|oil) (?:buried )?pipes?
-""",r'震后建筑垃圾|建筑废弃物堆放|受损房屋加固|住宅加固|桥梁加固|建筑加固|房屋修复|供水管网震害|砌体建筑性能')
+""",r'建筑原型(?:地震)?风险|非住宅建筑易损性|铁路(?:结构物)?(?:海啸)?易损性曲线|震后建筑垃圾|建筑废弃物堆放|受损房屋加固|住宅加固|桥梁加固|建筑加固|房屋修复|供水管网震害|砌体建筑性能')
 # An instrument is not an outcome. Mapping damaged buildings with a radar
 # image is different from deriving co-seismic displacement from interferograms.
 DAMAGE_PRODUCT=pattern(r"""
@@ -413,12 +417,14 @@ DAMAGE_PRODUCT=pattern(r"""
 (?:block based |building level |parcel based |post earthquake |seismic )damage (?:assessment|mapping|classification)|
 (?:sentinel 1|sar|satellite) (?:images?|data|imagery) for (?:earthquake )?damage assessment|
 (?:gis based )?assessment of vulnerability to landslide hazards|
+(?:vulnerability and tsunami risk|tsunami risk and vulnerability) .{0,110}(?:gis based|multi criteria) (?:assessment|analysis|mapping)|
+(?:gis based|multi criteria) (?:assessment|analysis|mapping) of (?:coastal )?(?:tsunami risk and vulnerability|vulnerability and tsunami risk)|
 (?:seismic|probabilistic) (?:analysis|assessment) of (?:a |the )?(?:steam generators?|base isolated npps?)(?: subjected to)?|
 pra regarding seismic and tsunami events|protection from structural damage|earthquake resistant technologies|
 (?:numerical )?back analysis of structures damaged|
 (?:tsunami )?damage to (?:the )?(?:tide walls?|coastal dikes?)|(?:mechanisms? of )?coastal dike failure|
 effects of irrigation and drainage|contaminated sludge|remediation project of .{0,80}landslide dammed lake
-""",r'建筑(?:物)?(?:震害|破坏|损伤)(?:分类|提取|识别|评估)|无人机影像的震害识别|建筑物倒塌识别')
+""",r'海啸风险与脆弱性(?:评估|制图)|建筑(?:物)?(?:震害|破坏|损伤)(?:分类|提取|识别|评估)|无人机影像的震害识别|建筑物倒塌识别')
 ENDPOINT=pattern(r"""
 communication and use of (?:aftershock|earthquake) forecasts?|sismos a l ecole|
 ranking (?:the )?seismic risk of (?:earthquake prone )?(?:communit\w*|settlements?|municipalities)|
@@ -513,6 +519,7 @@ ABSTRACT_SIGNALS={
     'geology':pattern(r'crustal structure|crustal thickness|decollement|fault scarp\w*|trenching|late quaternary|slip rates?|bedrock|rock avalanche\w*|landslide inventories|landslide inventory|seismic reflection\w*|active faults?|landslide susceptibility',r'地壳结构|古地震|活动断层|滑坡编录|地质调查')
 }
 NON_PHYSICAL=pattern(r"""
+population exposure|socio spatial indicators?|building archetypes? risks?|
 social vulnerabilities|vulnerability of our civilization|patients?|clinically|mental health|hospitals?|population based|participants?|respondents?|injured|quality of life|
 post traumatic|posttraumatic|anxiety|depressive|depression symptoms?|vaccination|nurses?|psycholog\w*|fatalities|
 mortality|business interruption|casualties|death toll|human losses|tourism|economic losses|households?|monetary losses|

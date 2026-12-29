@@ -207,6 +207,25 @@ def direct_date(title,dates):
     if re.search(r'triggered by|comparison|comparing|compare|following the|interaction|implications? for|from .{1,30} to |catalog(?:ue)?|data taken|photogrammetric|imagery|对比|比较|触发|诱发|发震前后|期间|影像',title,re.I):return False
     return True
 
+def contradicts_place_link(p,index):
+    """Only replace a weak old link on explicit, contradictory origin evidence.
+    A field visit, acquisition date, comparison, or incomplete abstract is neutral.
+    """
+    ab=(p.get('_abstract') or '')[:2500]
+    if not ab or not p.get('events') or set(p.get('proof',()))!={'标题地名'}:return False
+    dates=explicit_dates(ab)
+    if len(dates)!=1 or shared_date(ab):return False
+    if any(n not in index.days or any(d in dates or d[:4] in ab for d in index.days[n])
+           for n in p['events']):return False
+    if re.search(r'\b(?:comparison|compared|another earthquake|earlier earthquake|historical earthquake)\b|对比|比较|另一次地震|历史地震',ab,re.I):return False
+    for match in (*_FULL_DATES.finditer(ab),*_NUMERIC_DATE.finditer(ab)):
+        if explicit_dates(match.group())!=dates:continue
+        before=ab[max(0,match.start()-100):match.start()]
+        after=ab[match.end():match.end()+100]
+        if re.search(r'(?:\b(?:earthquake|main[- ]?shock)\s+(?:(?:occurred|struck|took place)\s+)?(?:on|of)|(?:主震|地震)发生[于在])\s*$',before,re.I):return True
+        if re.match(r'^(?:[ ,]+(?:an? |the )?(?:M[wbs]?\s*\d(?:\.\d)?\s+)?(?:[a-z-]+ ){0,3}(?:earthquake|main[- ]?shock)\s+(?:struck|occurred|hit)\b|[，, ]*[^。，；;]{0,18}发生[^。，；;]{0,10}地震)',after,re.I):return True
+    return False
+
 @lru_cache(8000)
 def _calendar_pattern(day):
     y,m,d=map(int,day.split('-'));mo=datetime(y,m,d).strftime('%b').lower()

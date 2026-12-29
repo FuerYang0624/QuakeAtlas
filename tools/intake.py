@@ -79,6 +79,12 @@ def collect(rows,index:Index,known=None,held=None):
         elif k.startswith('igp-'):match=fieldnotes.match(p,index)
         else:match=index.assign(p)
         if not match:
+            # A later abstract may identify a different earthquake even if
+            # the DOI and title did not change. Do not let a duplicate inherit it.
+            if contradicts_place_link(p,index):
+                library.pop(k)
+                if held is not None and known and k in known:held[k]='association'
+                continue
             # A re-titled record cannot silently retain an old event. Keep the
             # reason separate from withdrawals and allow a future corrected link.
             if held is not None and known and k in known and not p.get('events'):

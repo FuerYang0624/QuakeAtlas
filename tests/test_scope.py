@@ -34,6 +34,26 @@ class EarthScope(unittest.TestCase):
                       'Integrating strong ground motion simulation with satellite observations for seismic damage assessment'):
             self.assertFalse(reason(work(title,'Remote Sensing')),title)
 
+    def test_earthquake_as_scenario_or_observable(self):
+        # A Hayward scenario is a load input. A Nankai GIS map can be about
+        # people at risk rather than a measurement of seismic or ocean waves.
+        p=work('Application of simulated ground motions to assessing the distribution of building archetype risk for an M7 Hayward Fault earthquake')
+        self.assertEqual(reason(p),'application')
+        for title in ('Empirical fragility curves for non-residential buildings from the Canterbury earthquake sequence',
+                      'Railway fragility curves constructed due to aftermath of the Tohoku earthquake and tsunami',
+                      'Characteristics of buildings damage due to Tohoku earthquake and tsunami in Iwate prefecture',
+                      'Building seismic design parameters in Mataram using Lombok earthquake ground motion'):
+            self.assertEqual(reason(work(title,'Earthquake Science')),'application')
+        p=work('Tectonic vulnerability and tsunami risk along the Nankai Trough: an integrated GIS-based assessment')
+        self.assertEqual(reason(p),'unconfirmed')
+        p['_abstract']='We estimate population exposure and socio-spatial indicators. The hazard scenarios use finite fault models and tsunami propagation.'
+        assess_abstract(p)
+        self.assertTrue(reason(p))
+        for title in ('Tsunami risk and vulnerability from a GIS-based analysis and tsunami source inversion',
+                      'Tsunami source inversion using tide gauge waveforms in the Nankai Trough',
+                      'Ground motion records from smartphone MEMS accelerometers during an earthquake'):
+            self.assertFalse(reason(work(title)),title)
+
     def test_edition_link_requires_surviving_event_evidence(self):
         source=dict(work('Rupture process of the 2023 earthquake'),events=[10],proof=['标题地名 · 年份'])
         copied=dict(source,kind='preprint',id='10.1234/early',proof=['版本关联'],
@@ -100,6 +120,33 @@ class EarthScope(unittest.TestCase):
         self.assertFalse(ix.assign(a))
         a['_abstract']='Using a dense array, we measured the aftershocks following the 2019 Ms 6.0 mainshock.'
         self.assertIn(ix.bykey['us600041ry'],ix.assign(a))
+
+    def test_later_abstract_can_correct_a_place_only_match(self):
+        from associate import Index
+        from catalogue import DATA,jsonlines
+        ix=Index(list(jsonlines(DATA/'events.jsonl')))
+        new=work('Estimation of the Source Parameters of the Flores Earthquake and Their Correlation to Aftershocks')
+        new.update(date='2025-09-02')
+        known=intake.collect([new.copy()],ix)
+        old=known[new['id']]
+        self.assertEqual((old['events'],old['proof']),([2354],['标题地名']))
+        for text in ('The main shock occurred on 27 February 2015.',
+                     'On February 27, 2015, a Flores earthquake struck the island.',
+                     '2015年2月27日，弗洛勒斯发生地震。'):
+            held={}
+            q=dict(new,_abstract='Method and data description. '*20+text)
+            self.assertFalse(intake.collect([q],ix,known,held),text)
+            self.assertEqual(held,{new['id']:'association'})
+        for text in ('Scenes were acquired on 27 February 2015.',
+                     'We compared an earlier earthquake of 27 February 2015.',
+                     'The main shock occurred on 14 December 2021.', ''):
+            out=intake.collect([dict(new,_abstract=text)],ix,known,{})
+            self.assertEqual(out[new['id']]['events'],[2354],text)
+        strong=dict(old,proof=['震例核对'])
+        out=intake.collect([dict(new,_abstract='The main shock occurred on 27 February 2015.')],
+                           ix,{new['id']:strong},{})
+        self.assertEqual(out[new['id']]['proof'],['震例核对'])
+        self.assertEqual(old['events'],[2354])
 
     def test_title_does_not_move_old_measurements_to_a_different_earthquake(self):
         old=dict(work('GNSS observations of the Norcia earthquake'),events=[9],tags=['geodesy'],
