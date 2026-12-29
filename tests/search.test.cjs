@@ -62,7 +62,7 @@ test('catalogue journals, acronyms, ISSNs and everyday words have distinct meani
  const misleading={...paper,title:'Evaluation of GJI results in Science Advances'};
  const data=new Map([['geophysical journal international',{issn:['0956-540X']}],['science advances',{}]]);
  const q=create(all,meta,()=>[],data);
- for(const name of ['GJI','0956-540X','0956540x','Geophysical Journal International','2025 堪察加 GJI']){
+ for(const name of ['GJI','0956-540X','0956540x','eISSN: 0956-540X','ISSN：0956-540X','Geophysical Journal International','2025 堪察加 GJI']){
    assert.ok(q(name).paper(gji),name);assert.ok(!q(name).paper(misleading),name);
    assert.ok(!q(name).paper({...gji,kind:'conference'}),name)
  }

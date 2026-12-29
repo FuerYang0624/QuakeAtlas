@@ -84,7 +84,17 @@ async function smoke(){
    assert(await one('#journal-apply').isDisabled());
    assert.equal(await page.locator('[data-pick]').count(),0);
    await click('#journal-reset');
-   for(const name of ['0094-8276','19448007','GRL']){
+   for(const [code,title] of [['GJI','Geophysical Journal International'],['EPS','Earth, Planets and Space'],
+     ['ERA','Earthquake Research Advances'],['《中国地震》','中国地震']]){
+     await page.fill('#journal-q',code);
+     assert.equal(await get('[data-pick="0"]'),title);
+     assert.equal(await page.locator('[data-pick]').count(),1);
+     assert(await one('#journal-apply').isEnabled());
+   }
+   await page.fill('#journal-q','JGR');
+   assert(await page.locator('[data-pick]').count()>1);
+   assert(await one('#journal-apply').isDisabled());
+   for(const name of ['ISSN：0094-8276','E-ISSN 1944-8007','0094-8276','19448007','GRL']){
      await page.fill('#journal-q',name);
      assert.equal(await get('[data-pick="0"]'),GRL);
      assert.equal(await page.locator('[data-pick]').count(),1);

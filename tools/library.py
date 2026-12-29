@@ -104,6 +104,8 @@ def rebuild():
         yield from rapid.archived(CACHE)
         for f in sorted((CACHE/'harvest'/'fieldnotes').glob('*.json')):yield read(f)
         for f in sorted((CACHE/'harvest'/'eartharxiv').glob('*.json')):yield read(f)
+        import usgs_works
+        yield from usgs_works.archived(CACHE)
         for f in sorted((CACHE/'harvest'/'copernicus').glob('*.json')):yield read(f)
         for f in sorted((CACHE/'harvest'/'ief').glob('ief-*.json')):yield read(f)
     works=pinned(collect(rows(),index),index)

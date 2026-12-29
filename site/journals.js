@@ -78,9 +78,27 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
    return [['journal',t('期刊 A–Z','Journal A–Z')],['volume',t('同刊篇数 ↓','Papers / title ↓')],
      ...(loaded?[['impact',t('影响因子 ↓','Impact factor ↓')],['jcr',t('JCR Q1 优先','JCR Q1 first')],['cas',t('中科院 1区优先','CAS 1 first')]]:[])];
  }
+ // Only exact, curated abbreviations take precedence over partial matches.
+ // For example a compacted title ending in “...engineering (JISE)” contains GJI.
+ const compact=word=>D.key(word).replaceAll(' ','');
+ const shortNames=new Map();
+ for(const [id,label] of D.acronyms){
+   const code=compact(label.replace(/^[\u3400-\u9fff]+\s+/u,''));
+   if(!code)continue;
+   if(!shortNames.has(code))shortNames.set(code,new Set());
+   shortNames.get(code).add(id);
+ }
  function chooser(rows,state,apply) {
    const table=state.titles?D.group(state.titles.map(([journal,n])=>({kind:'article',journal,n})),data,p=>p.n):D.group(rows,data);
    const groups=Array.from(table.values());
+   const searchKeys=new Map();
+   function keywords(g){
+     if(!searchKeys.has(g.id)){
+       const fields=[g.id,g.name,D.acronyms.get(g.id),...(g.metrics?.issn||[])];
+       searchKeys.set(g.id,[...new Set(fields.filter(Boolean).map(compact))]);
+     }
+     return searchKeys.get(g.id);
+   }
    const current=D.titleKey(state.journal);
    let sort='volume',direction=1,limit=36,filtered=[],unique=null;
    const choice=(id,title,v,label)=>`<select id="${id}" name="${id}" aria-label="${title}"><option value="">${title}</option>${[1,2,3,4].map(n=>`<option value="${n}" ${String(n)===v?'selected':''}>${label(n)}</option>`).join('')}</select>`;
@@ -102,14 +120,18 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
      apply(name,cas?.value||'',jcr?.value||'');
    }
    function render(extend=false) {
-     const canonical=D.titleKey(input.value), needle=canonical.replaceAll(' ','');
+     const text=input.value.normalize('NFKC').trim().replace(/^《(.+)》$/u,'$1');
+     const canonical=D.titleKey(text),needle=canonical.replaceAll(' ','');
+     const serial=needle.match(/^(?:(?:e|p|print|online)?issn(?:l|print|online)?)?(\d{7}[\dx])$/)?.[1];
+     const exactCode=table.has(canonical)?null:shortNames.get(needle);
      if(!extend){
        limit=36;
        filtered=groups.filter(g=>{
          if(!D.accepts(g.metrics,cas?.value,jcr?.value))return false;
          if(!needle)return true;
-         const keywords=[g.id,g.name,D.acronyms.get(g.id),...(g.metrics?.issn||[])];
-         return keywords.some(word=>word&&D.key(word).replaceAll(' ','').includes(needle));
+         if(serial)return (g.metrics?.issn||[]).some(number=>compact(number)===serial);
+         if(exactCode)return exactCode.has(g.id);
+         return keywords(g).some(word=>word.includes(needle));
        }).sort((a,b)=>{
          const missing=g=>sort==='impact'?g.metrics?.if==null:sort==='cas'||sort==='jcr'?!g.metrics?.[sort]:false;
          return Number(b.id===canonical)-Number(a.id===canonical) || Number(missing(a))-Number(missing(b)) || D.compare(a,b,sort)*direction || D.compare(a,b,'volume') || D.compare(a,b,'journal');

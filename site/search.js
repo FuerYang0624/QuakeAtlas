@@ -46,7 +46,10 @@ function journalIndex(metrics){
  const names=new Map(),short=new Map(),serials=new Map();
  const broad=new Set(['地震','地质','中国地质','海啸','earthquake','earthquakes','science','nature','geology','geophysics','water','remote sensing','seismology','tectonics','earth','sensors','data','land','hazards','tsunami','earthquake engineering']);
  let count=-1;
- for(const [name,abbr] of D.acronyms)short.set(D.key(abbr),name);
+ for(const [name,abbr] of D.acronyms){
+   short.set(D.key(abbr),name);
+   short.set(D.key(abbr.replace(/^[\u3400-\u9fff]+\s+/,'')),name)
+ }
  function add(list){
    for(const name of list)names.set(D.titleKey(name),name)
  }
@@ -66,7 +69,7 @@ function journalIndex(metrics){
     }
    }
    const quoted=/^《[^》]+》$/.test(word);
-   const title=word.replace(/^《(.+)》$/,'$1'),key=D.titleKey(title),abbr=short.get(D.key(title));
+   const title=word.replace(/^《(.+)》$/,'$1').replace(/^(?:e|p|print\s*|online\s*)?issn(?:-?l|[ -]?(?:print|online))?[\s:]*(?=\d{4}-?\d{3}[\dx]$)/i,''),key=D.titleKey(title),abbr=short.get(D.key(title));
    if(abbr)return {ids:new Set([abbr]),title:names.get(abbr)||abbr};
    if(/^\d{4}-?\d{3}[\dx]$/i.test(title))return {ids:serials.get(fold(title))||new Set(),issn:fold(title),title};
    if(names.has(key))return {ids:new Set([key]),title:names.get(key),optional:!quoted&&broad.has(key)};

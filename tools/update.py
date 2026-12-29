@@ -7,6 +7,7 @@ from china import HEP,ISSUES,IEF,whu_details,zg_details,publisher_details,instit
 import concurrent.futures as cf
 import fieldnotes
 import earth_archive
+import usgs_works
 import copernicus
 import priority_doi
 from dataclasses import dataclass,field
@@ -24,6 +25,7 @@ SOURCES={
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
     'venues':('Crossref · 60 刊目录','https://github.com/FuerYang0624/QuakeAtlas/blob/main/config/journals.tsv'),
+    'warehouse':(usgs_works.NAME,usgs_works.DOCS),
     'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
     'egujournals':('EGUsphere · Copernicus 四刊',copernicus.LISTS['egusphere']),
     'eadirect':('EarthArXiv · 预印本原站',earth_archive.FEED),
@@ -49,6 +51,7 @@ class Probe:
     notices:dict=field(default_factory=dict)
     completed:list=field(default_factory=list)
     rotation:list=field(default_factory=list)
+    deferred:bool=False
     def batches(self,rows,limit,identifier,priority=1):
         """Try new entries early and rotate the rest, even on a failed detail request.
 
@@ -94,6 +97,8 @@ class Probe:
         stamp=iso(now())
         state='ok' if self.calls and not self.problems else 'partial' if self.calls else 'failed'
         out=dict(checked=stamp,status=state,received=self.total,calls=self.calls)
+        if self.deferred and not self.calls:
+            out.update(status='deferred',checked=self.previous.get('checked'))
         if state=='ok':out['success']=stamp
         elif self.previous.get('success'):out['success']=self.previous['success']
         if self.problems:out['errors']=sorted(set(self.problems))[:6]
@@ -272,15 +277,23 @@ def open_stream(p):
         time.sleep(1)
 def thematic_issues(p):
     for rows in topic_feed.incremental(p):accept_oa(p,rows)
-def oa_stream(tasks,deep,position):
-    # Keep OpenAlex requests sequential. A 429 pauses this provider for the run.
-    limited=False
-    for k,reader,args in [('oa',open_stream,()),('core',core_issues,()),('domestic',domestic_issues,(deep,position)),('thematic',thematic_issues,())]:
-        p=tasks[k]
-        if limited:
-            p.issue('HTTP 429');continue
-        safely(reader,p,*args)
-        limited='HTTP 429'in p.problems
+def oa_stream(tasks,deep,position,first='oa'):
+    # One sequential queue for one shared service. A limit stops the entire
+    # queue. Give the next search a turn first on the next independent run.
+    streams={'oa':(open_stream,()),'core':(core_issues,()),'domestic':(domestic_issues,(deep,position)),
+             'thematic':(thematic_issues,())}
+    keys=list(streams)
+    split=keys.index(first) if first in keys else 0
+    order=keys[split:]+keys[:split]
+    for i,k in enumerate(order):
+        reader,args=streams[k]
+        safely(reader,tasks[k],*args)
+        if 'HTTP 429'in tasks[k].problems:
+            for other in order[i+1:]:
+                tasks[other].deferred=True
+                tasks[other].issue('HTTP 429')
+            return order[(i+1)%len(order)]
+    return 'oa'
 
 def dc_stream(p):
     expression='(titles.title:earthquake OR titles.title:earthquakes OR titles.title:tsunami OR titles.title:coseismic OR titles.title:aftershock OR titles.title:rupture)'
@@ -487,14 +500,15 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     def direct_earth(probe):
         direct.update(earth_archive.monitor(probe,direct,deep))
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
-        futures=[executor.submit(cross_stream,tasks,retros,deep),executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)))]
+        oa_run=executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
+        futures=[executor.submit(cross_stream,tasks,retros,deep),oa_run]
         futures.append(executor.submit(hep_stream,tasks,known,ix))
         for k,p in tasks.items():
             if k in HEP:continue
             if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
-                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
+                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'warehouse':usgs_works.monitor,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
             params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch,fieldnotes.monitor) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
@@ -517,7 +531,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     if covered:checks['rotate']['covered']=covered
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant') for p in t.rows]
     waiting=discover.candidates(pool)
@@ -585,6 +599,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+advance,
         added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
     state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))
+    state['openNext']=oa_run.result()
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn
     if watch is not None:state['_watch']=watch
@@ -626,7 +641,9 @@ def update(args):
         save(leads.PATH,pointers)
         commit_works(works)
         write(DATA/'status.json',json.dumps(state,ensure_ascii=False,indent=2))
-    else:write(CACHE/'preview.json',state)
+    else:
+        write(CACHE/'preview.json',state)
+        save(CACHE/'preview-additions.jsonl',[public(works[k])for k in added])
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--track',default='',help='QA number, catalogue ID or USGS event URL')

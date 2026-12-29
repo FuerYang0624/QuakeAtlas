@@ -300,6 +300,26 @@ class Recovery(unittest.TestCase):
             update.oa_stream(tasks,True,0)
         self.assertEqual(request.call_count,1)
         for p in tasks.values():self.assertIn('HTTP 429',p.problems)
+    def test_shared_quota_rotates_without_retrying(self):
+        import update
+        first='oa'
+        for expected in ['oa','core','domestic','thematic','oa']:
+            tasks={k:update.Probe(k,{'checked':'2025-01-01T00:00:00Z','success':'2024-12-31T23:00:00Z'})
+                   for k in ('oa','core','domestic','thematic')}
+            called=[]
+            def limited(reader,probe,*args):
+                called.append(probe.key);probe.issue('HTTP 429')
+            with patch('update.safely',side_effect=limited):
+                first=update.oa_stream(tasks,False,0,first)
+            self.assertEqual(called,[expected])
+            for k,p in tasks.items():
+                status=p.status()
+                self.assertEqual(status['success'],'2024-12-31T23:00:00Z')
+                self.assertEqual(status['status'],'failed' if k==expected else 'deferred')
+                if k!=expected:self.assertEqual(status['checked'],'2025-01-01T00:00:00Z')
+        with patch('update.safely') as invoke:
+            self.assertEqual(update.oa_stream({k:update.Probe(k) for k in tasks},False,0,'core'),'oa')
+            self.assertEqual(invoke.call_count,4)
     def test_wall_clock(self):
         import fetch,threading,time
         stop=threading.Event()
