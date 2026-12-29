@@ -1,6 +1,10 @@
 """Offline checks for title identity, public indicators and client-side ordering."""
 from pathlib import Path
+import csv
+import io
 import json
+import tempfile
+from unittest.mock import patch
 import shutil
 import subprocess
 import sys
@@ -8,6 +12,7 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
+import journal_metrics as metrics_tool
 from journal_metrics import Index, ISSN, UPSTREAM, key, lookup
 
 
@@ -47,10 +52,76 @@ class Journals(unittest.TestCase):
         suppressed['IF(2025)'] = '<0.1'
         self.assertEqual(lookup('example', None, index, index), {'issn': ['1111-2222'], 'if': '<0.1'})
 
+    def test_inventory_is_stable_for_reordered_titles_and_new_articles(self):
+        key_for = metrics_tool.catalogue_key
+        known = {'A': {'1111-2222', '3333-4444'}}
+        before = key_for(known, {'B': 9, 'A': 1})
+        self.assertEqual(before, key_for(known, {'A': 19, 'B': 7}))
+        self.assertNotEqual(before, key_for(known, {'A': 1, 'B': 3, 'C': 1}))
+        self.assertNotEqual(before, key_for({'A': {'1111-2222'}}, {'A': 1, 'B': 9}))
+
+    def test_unchanged_list_stays_offline_even_without_source_cache(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            data = dict(source=UPSTREAM, catalogue=metrics_tool.catalogue_key({}, {'new title': 1}))
+            (dest / 'journals.json').write_text(json.dumps(data))
+            with patch.object(metrics_tool, 'DEST', dest), \
+                 patch.object(metrics_tool, 'inventory', return_value=({}, {'new title': 40})), \
+                 patch.object(metrics_tool, 'files') as read:
+                self.assertFalse(metrics_tool.generate(dest / 'unused', if_needed=True))
+                read.assert_not_called()
+                self.assertFalse((dest / 'unused').exists())
+
+    def test_source_failure_or_unchecked_bytes_keep_the_previous_snapshot(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            before = json.dumps(dict(catalogue='old', source=UPSTREAM))
+            target = dest / 'journals.json'
+            target.write_text(before)
+            with patch.object(metrics_tool, 'DEST', dest), \
+                 patch.object(metrics_tool, 'inventory', return_value=({}, {'new title': 1})), \
+                 patch.object(metrics_tool, 'urlopen', side_effect=TimeoutError):
+                with self.assertRaises(TimeoutError):
+                    metrics_tool.generate(dest, if_needed=True)
+                self.assertEqual(target.read_text(), before)
+                (dest / 'CAS.csv').write_bytes(b'wrong release')
+                with self.assertRaisesRegex(ValueError, 'Unexpected bytes'):
+                    metrics_tool.generate(dest, if_needed=True)
+                self.assertEqual(target.read_text(), before)
+
+    def test_new_title_added_once_and_unlisted_titles_remain_unrated(self):
+        def table(records):
+            stream = io.StringIO()
+            output = csv.DictWriter(stream, fieldnames=list(records[0]))
+            output.writeheader()
+            output.writerows(records)
+            return stream.getvalue()
+
+        examples = [row('Geophysical Research Letters', '0094-8276'), row('New Title', '1234-5678')]
+        raw = {
+            'LICENSE': 'Example',
+            'CAS.csv': table([{**r, 'ISSN/EISSN': r['ISSN']} for r in examples]),
+            'JCR.csv': table([{**r, 'EISSN': ''} for r in examples])
+        }
+        inventory = ({}, {'geophysical research letters': 3, 'new title': 2, 'unrated': 1})
+        with tempfile.TemporaryDirectory() as temp:
+            dest = Path(temp)
+            (dest / 'LICENSE.txt').write_text(raw['LICENSE'])
+            with patch.object(metrics_tool, 'DEST', dest), \
+                 patch.object(metrics_tool, 'inventory', return_value=inventory), \
+                 patch.object(metrics_tool, 'files', return_value=raw) as read:
+                self.assertTrue(metrics_tool.generate(dest, if_needed=True))
+                result = json.loads((dest / 'journals.json').read_text())
+                self.assertEqual(result['journals']['new title']['if'], '3.2')
+                self.assertNotIn('unrated', result['journals'])
+                self.assertFalse(metrics_tool.generate(dest, if_needed=True))
+                read.assert_called_once()
+
     def test_versioned_snapshot(self):
         folder = ROOT / 'site' / 'metrics'
         data = json.loads((folder / 'journals.json').read_text())
         self.assertEqual(data['source'], UPSTREAM)
+        self.assertRegex(data['catalogue'], r'^[a-f0-9]{20}$')
         self.assertEqual(data['license'], 'GPL-3.0')
         self.assertIn('GNU GENERAL PUBLIC LICENSE', (folder / 'LICENSE.txt').read_text())
         self.assertEqual((data['casYear'], data['jcrYear']), (2025, 2025))

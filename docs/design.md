@@ -58,16 +58,20 @@ score = [min(2000, S) + min(360, 100 × log₂(1 + R)) + 100 × I(M ≥ 7)] × 2
 
 [中国科学院文献情报中心声明](https://las.cas.cn/news/tzgg/202603/t20260327_8178738.html)自 2026 年起不再发布更新。本站保留 2025 年的大类分区。JCR 和 IF 采用 [Clarivate 于 2026 年发布的 2025 指标年](https://ir.clarivate.com/news-events/press-releases/news-details/2026/Clarivate-Releases-Journal-Citation-Reports-2026/default.aspx)，按[分学科 JIF 分区](https://supportcenter.clarivate.com/s/article/Journal-Citation-Reports-Quartile-rankings-and-other-metrics?language=en_US)展示。
 
-本站使用 [ShowJCR 社区存档](https://github.com/hitfyd/ShowJCR/tree/4687a8f608f20aaf004299992f5d347dba009361)整理的独立[指标快照](../site/metrics/README.md)与[附带许可](../site/metrics/LICENSE.txt)。本地名单优先用 ISSN 对照，其他期刊按规范化完整刊名匹配。未指定的缩写、前缀和相似标题不会获得推测分区。中英文不同版本独立核对。未能匹配、ISSN 冲突或数据缺失时留空。补充的题录刊号来自项目监测表、[中文期刊目录脚本](../tools/china.py)与[《中国地震》官网](https://zgdz.ijournals.cn/)。
+本站使用 [ShowJCR 社区存档](https://github.com/hitfyd/ShowJCR/tree/4687a8f608f20aaf004299992f5d347dba009361)整理的独立[指标快照](../site/metrics/README.md)与[附带许可](../site/metrics/LICENSE.txt)。本地名单优先用 ISSN 对照，其他期刊按规范化完整刊名匹配。未指定的缩写、前缀和相似标题不会获得推测分区。中英文不同版本独立核对。未能匹配、ISSN 冲突或数据缺失时留空。补充的题录刊号来自项目监测表、[中文期刊目录脚本](../tools/china.py)与[《中国地震》官网](https://zgdz.ijournals.cn/)。[Dusunen Adam 期刊官网](https://www.dusunenadamdergisi.org/abstracting-and-indexing)和[原论文页](https://dusunenadamdergisi.org/article/1651)确认了同刊的不同英文写法，两个题录名仅在检索和统计时归并，原始记录仍保留。
 
 ```sh
-python tools/journal_metrics.py
+python tools/journal_metrics.py --if-needed
 python -m unittest discover -s tests -p 'test_discovery.py' -v
 python tools/build.py
 python tools/validate.py
 ```
 
-转换工具仅在主动更新指标快照时访问固定版本的源文件，下载后按 SHA-256 核对。正常构建直接使用仓库内的 JSON。库中新增论文按已有刊名自动匹配，新刊可重跑转换工具补入。更新指标年份前应复核源表、字段、许可、来源链接、年份和测试数据。站点不调用收费数据库接口，也不向指标服务发送读者的查询。
+云端入库后，建站程序按规范化刊名和已核实的 ISSN 清单决定是否重查。只有刊名集合、刊号映射或固定来源版本变化才访问存档。已有期刊新增论文、作者顺序调整和日期修订都能直接复用本地表。普通页面构建可离线运行。
+
+下载的两个表和许可文件均按 SHA-256 核对。校验完成后整体替换指标文件。下载超时或校验失败时，存储库保留上一份可用文件，论文照常发布，下一轮入库再试。读者的查询不会发送给指标来源。新增期刊只在当前指标年份中匹配。更换年份仍需核对源表、许可、字段和测试数据，运行 `python tools/journal_metrics.py` 可按已指定的来源重建。
+
+期刊表有单独的版本号。首页遇到新期刊时会同时更新论文和指标。若分区表尚未完整发布，先隐藏指标，后续检查通过再恢复，避免新论文引用错版分区。
 
 ## 检查与刷新
 

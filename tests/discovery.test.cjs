@@ -43,6 +43,8 @@ test('normalise punctuation but keep subtitles and editions distinct',()=>{
  assert.equal(D.titleKey('地球物理学报'),D.titleKey('Chinese Journal of Geophysics-Chinese Edition'));
  assert.notEqual(D.titleKey('地球物理学报'),D.titleKey('Chinese Journal of Geophysics'));
  assert.equal(D.journalKey(publication('z','Blue',undefined,'data')),'');
+ assert.equal(D.titleKey('Dusunen Adam: The Journal of Psychiatry and Neurological Sciences'),
+              D.titleKey('Dusunen Adam Journal of Psychiatry and Neurological Sciences'));
 });
 test('impact numerically descends, handles <0.1, dates break equal metrics, missing last',()=>{
  const order=sort=>D.sortPapers(papers.slice(),sort,metricData).map(p=>p.id);

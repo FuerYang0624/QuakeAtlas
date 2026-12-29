@@ -3,8 +3,9 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
  const D=window.QuakeDiscovery, data=new Map();
  let years={cas:2025,jcr:2025}, loaded=false, source='https://github.com/hitfyd/ShowJCR';
  function configure(payload) {
-   if (!payload?.journals || !payload.casYear || !payload.jcrYear) return;
    data.clear();
+   loaded=false;
+   if (!payload?.journals || !payload.casYear || !payload.jcrYear) return;
    for(const [k,issn] of Object.entries(payload.serials||{}))data.set(D.titleKey(k),{issn});
    for(const [k,v] of Object.entries(payload.journals))data.set(D.titleKey(k),v);
    years={cas:payload.casYear,jcr:payload.jcrYear};
@@ -72,6 +73,7 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
    return `<section id="journal-metrics"><h2>${t('期刊分区和影响因子','Journal metrics')}</h2>
     <p>${t('仅为期刊论文匹配刊名。优先按维护清单中的 ISSN 核对期刊，其他采用规范化全名匹配。刊名有歧义、缺少指标或版本未覆盖时留空。','We match journal articles only, using curated title-to-ISSN mappings or normalized full titles. Ambiguous and missing indicators are left blank.')}</p>
     <p>${t('中科院分区采用 2025 年升级版大类，文献情报中心已于 2026 年起停止更新。JCR 分区和影响因子使用 2025 指标年数据，发布于 2026 年。','CAS tiers use the 2025 major divisions. CAS stopped issuing new tables in 2026. JCR quartiles and impact factors use the 2025 metric year, released in 2026.')} ${policy()} ${t('点刊名筛选同刊论文，点指标查看各学科。指标只描述期刊，不评价论文。','Select the journal to filter papers or a badge for all categories. Indicators describe journals, not individual studies.')}</p>
+    <p>${t('新增期刊随文献入库核对，指标年份单独更新。来源暂时不可用时保留上次核对结果。','New titles are checked during ingestion. Metric editions are updated separately. The last verified snapshot remains available during source outages.')}</p>
     <p>${attribution()}　${linkOut('https://las.cas.cn/news/tzgg/202603/t20260327_8178738.html',t('中科院声明','CAS notice'))}　${linkOut('https://supportcenter.clarivate.com/s/article/Journal-Citation-Reports-Quartile-rankings-and-other-metrics?language=en_US',t('JCR 计算方法','JCR methodology'))}　${linkOut(base('metrics/LICENSE.txt'),'GPL-3.0')}</p></section>`;
  }
  function sortChoices() {

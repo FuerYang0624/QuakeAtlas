@@ -107,6 +107,10 @@ jobs:
       - name: Apply only validated notes
         if: env.UPDATE == 'true'
         run: python -u tools/apply_notes.py --apply
+      - name: Match new journal titles against the pinned editions
+        if: env.UPDATE == 'true'
+        continue-on-error: true
+        run: timeout --kill-after=5s 80s python -u tools/journal_metrics.py --if-needed
       - name: Render and validate all public pages
         run: |
           python tools/build.py
@@ -116,7 +120,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- config/watch.json data/events.jsonl data/reserve.jsonl data/leads.jsonl data/works/*.jsonl data/status.json
+          git add -- config/watch.json data/events.jsonl data/reserve.jsonl data/leads.jsonl data/works/*.jsonl data/status.json site/metrics/journals.json
           if ! git diff --cached --quiet; then
             git commit -m "Update public earthquake and literature records $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push origin HEAD:main

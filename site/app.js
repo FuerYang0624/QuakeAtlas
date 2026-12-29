@@ -1608,6 +1608,10 @@ async function checkRelease(){
   if(!next.at||Date.parse(next.at)<Date.parse(meta.at))return;
   if(next.version!==meta.version){offerRelease(next);return}
   if(next.revision===meta.revision){
+   if(!journals.available&&idleHome()){
+     const ranks=await fetchMetrics(next.journalKey);
+     if(ranks&&idleHome()){journals.configure(ranks);showLatest()}
+   }
    if(next.at===meta.at){
      if(Date.now()-Date.parse(meta.at)>10*3600000){
        $$('.brief-sync').forEach(a=>{a.outerHTML=compactSync()});
@@ -1633,10 +1637,13 @@ async function checkRelease(){
   }
   if(tab==='home'&&(idleHome()||quickStamp!==next.at)&&!modal.open){
     try{
-      const [updated,latest]=await Promise.all([read('catalog.json',true),read('recent.json',true)]);
-      if(updated.meta.revision===next.revision&&updated.meta.at===next.at&&updated.meta.version===next.version){
+      const reloadRanks=next.journalKey!==meta.journalKey||!journals.available;
+      const [updated,latest,ranks]=await Promise.all([read('catalog.json',true),read('recent.json',true),
+        reloadRanks?fetchMetrics(next.journalKey):null]);
+      if(updated.meta.revision===next.revision&&updated.meta.at===next.at&&updated.meta.version===next.version&&updated.meta.journalKey===next.journalKey){
        const ids=new Set(updated.events.map(e=>e.i));
        if(idleHome()&&ids.size===next.events&&latest.every(p=>ids.has(p.events[0]))){
+         if(reloadRanks)journals.configure(ranks);
          useCatalogue(updated);recentRows=latest;newRows=[];stored.clear();
          $('#new-index')?.remove();
          header();$('.metrics').innerHTML=stats();$('.kicker .brief-sync').outerHTML=compactSync();
@@ -1657,21 +1664,30 @@ async function checkRelease(){
 document.addEventListener('visibilitychange',checkRelease);
 window.addEventListener('pageshow',checkRelease);
 setInterval(checkRelease,10*60000);
-async function loadMetrics(){
+async function fetchMetrics(expected=''){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),4500);
  try{
-   const r=await fetch(base('metrics/journals.json'),{cache:'no-cache',signal:controller.signal});
-   if(r.ok)journals.configure(await r.json());
+   const url=base('metrics/journals.json')+(expected?'?rev='+enc(expected):'');
+   const r=await fetch(url,{cache:'no-cache',signal:controller.signal});
+   if(r.ok){
+     const value=await r.json();
+     if(!expected||value?.catalogue===expected)return value;
+   }
  }catch{/* The research catalogue can be read even without indicators. */}
  finally{clearTimeout(timeout)}
 }
 async function init(){
  try{
    document.documentElement.lang=english?'en':'zh-CN';
-   const request=loadMetrics();
+   const initialMetrics=fetchMetrics();
    if(tab==='library')previewRequest=read('library-preview.json').catch(()=>null);
    useCatalogue(await read('catalog.json'));
+   const request=initialMetrics.then(async value=>{
+     // A Pages rollout can temporarily serve files from two different releases.
+     if(value&&meta.journalKey&&value.catalogue!==meta.journalKey)value=await fetchMetrics(meta.journalKey);
+     journals.configure(value);
+   });
    if(!['all','focus','ocean','with'].includes(scope))scope='focus';
    if(tab==='shelf')scope='all';
    if(!['list','updates','saved'].includes(mode))mode='list';

@@ -7,6 +7,9 @@ import collections
 
 def check():
     events=list(jsonlines(DATA/'events.jsonl'))
+    indicators=read(OUT/'metrics'/'journals.json')
+    assert len(indicators['catalogue'])==20 and indicators['catalogue']==read(OUT/'meta.json')['journalKey']
+    assert indicators['journals'].get('geophysical research letters',{}).get('issn')
     keys={e['id']:e for e in events}
     assert len(keys)==len(events) and len(keys)>=3400
     seen=set()

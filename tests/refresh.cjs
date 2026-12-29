@@ -81,6 +81,34 @@ async function run(){
   assert.equal(await count('#new-index'),0);
   assert.equal(await page.locator('.brief-sync time').first().getAttribute('datetime'),stamp);
   console.log('Passed partial deployment, code release and unchanged-data checks');
+  // A new source title can change indicators without requiring new scripts.
+  const titles=await (await page.request.get(url('metrics/journals.json'))).json();
+  const latest=await (await page.request.get(url('recent.json'))).json();
+  const grl={...latest[0],kind:'article',journal:'Geophysical Research Letters'};
+  const oldKey=fresh.journalKey;
+  fresh.journalKey='fixture-titles';
+  next=fresh;
+  const revised=t=>url('metrics/journals.json?rev='+t);
+  await page.route(url('recent.json'),r=>r.fulfill({json:[grl]}));
+  await page.route(url('metrics/journals.json'),r=>r.fulfill({json:{...titles,journals:{}}}));
+  let delayed=true;
+  await page.route(revised(fresh.journalKey),r=>r.fulfill({json:delayed?titles:{...titles,catalogue:fresh.journalKey}}));
+  await goto('');
+  assert.equal(await count('.rail .rank-set'),0);
+  await step();
+  assert.equal(await text('.event-row h3'),'Test Event');
+  assert.equal(await count('.rail .rank-set'),0);
+  delayed=false;
+  await step();
+  assert.equal(await text('.rail .rank-set .rank-jcr'),'JCR Q1');
+  await goto('');await step();
+  assert.equal(await text('.rail .rank-set .rank-if'),'IF 5.0');
+  assert.equal(await count('#new-index'),0);
+  await page.unroute(url('recent.json'));
+  await page.unroute(url('metrics/journals.json'));
+  await page.unroute(revised(fresh.journalKey));
+  fresh.journalKey=oldKey;
+  console.log('Passed journal-only data changes, mixed-release safeguards and background recovery');
   // Hold all large blocks until after the user has made a selection.
   let release;
   const gate=new Promise(resolve=>{release=resolve});

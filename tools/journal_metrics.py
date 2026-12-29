@@ -1,7 +1,7 @@
 """Make a small, independent ShowJCR lookup for the journals in QuakeAtlas.
 
-Run from the repository root with Python 3.12. No new network dependency for
-normal builds. Review changes to the two releases independently before updating.
+Run from the repository root with Python 3.12. Use --if-needed during an
+ingestion to check only changed title lists. Ordinary builds stay offline.
 """
 from __future__ import annotations
 
@@ -13,6 +13,7 @@ import json
 from collections import Counter, defaultdict
 from pathlib import Path
 import re
+import tempfile
 import unicodedata
 from urllib.parse import quote
 from urllib.request import urlopen
@@ -42,6 +43,8 @@ IDENTITIES = {
     'Applied Sciences': '2076-3417',
     'The Tohoku Journal of Experimental Medicine': '0040-8727',
     'Geofísica Internacional': '0016-7169',
+    # Official publication https://dusunenadamdergisi.org/article/1651
+    'Dusunen Adam Journal of Psychiatry and Neurological Sciences': '1309-5749',
 }
 ISSN = re.compile(r'\b\d{4}-\d{3}[\dX]\b')
 
@@ -122,10 +125,7 @@ def lookup(name, numbers, cas, jcr):
     return row if len(row) > 1 else None
 
 
-def generate(directory):
-    raw = files(directory)
-    cas = Index(csv.DictReader(io.StringIO(raw['CAS.csv'])), ['ISSN/EISSN'])
-    jcr = Index(csv.DictReader(io.StringIO(raw['JCR.csv'])), ['ISSN', 'EISSN'])
+def inventory():
     known = {}
     for line in (ROOT / 'config/journals.tsv').read_text().splitlines():
         if line and not line.startswith('#'):
@@ -138,6 +138,41 @@ def generate(directory):
             work = json.loads(line)
             if work['kind'] == 'article' and work.get('journal'):
                 journals[key(work['journal'])] += 1
+    return known, journals
+
+
+def catalogue_key(known, journals):
+    # Counts, dates, authors and article titles do not influence a title match.
+    # A previously unlisted title also counts as checked, preventing repeat
+    # requests on every run for journals outside the two reference tables.
+    labels = [REV, sorted(journals), sorted((k, sorted(v)) for k, v in known.items())]
+    packed = json.dumps(labels, ensure_ascii=False, separators=(',', ':'))
+    return hashlib.sha256(packed.encode()).hexdigest()[:20]
+
+
+def write_complete(target, text):
+    # Replace only after validation and a complete local write. A timeout in
+    # the optional upstream check cannot truncate a working website snapshot.
+    with tempfile.NamedTemporaryFile('w', dir=target.parent, encoding='utf-8',
+                                     prefix='.journal-', delete=False) as temporary:
+        temporary.write(text)
+    tmp = Path(temporary.name)
+    tmp.chmod(0o644)
+    tmp.replace(target)
+
+
+def generate(directory, if_needed=False):
+    known, journals = inventory()
+    catalogue = catalogue_key(known, journals)
+    target = DEST / 'journals.json'
+    if if_needed and target.is_file():
+        current = json.loads(target.read_text(encoding='utf-8'))
+        if current.get('catalogue') == catalogue and current.get('source') == UPSTREAM:
+            print('Journal list unchanged. Using the checked local indicators.')
+            return False
+    raw = files(directory)
+    cas = Index(csv.DictReader(io.StringIO(raw['CAS.csv'])), ['ISSN/EISSN'])
+    jcr = Index(csv.DictReader(io.StringIO(raw['JCR.csv'])), ['ISSN', 'EISSN'])
     rows = {}
     for name in sorted(journals.keys() | known.keys()):
         match = lookup(name, known.get(name), cas, jcr)
@@ -147,16 +182,24 @@ def generate(directory):
         raise ValueError('Check input schema')
     # Keep single, verified identifiers searchable even outside the metric tables.
     serials = {k: sorted(v) for k, v in sorted(known.items()) if len(v) == 1 and k not in rows}
-    result = dict(source=UPSTREAM, license='GPL-3.0', casYear=2025, jcrYear=2025, serials=serials, journals=rows)
+    result = dict(source=UPSTREAM, catalogue=catalogue, license='GPL-3.0', casYear=2025, jcrYear=2025, serials=serials, journals=rows)
     DEST.mkdir(exist_ok=True, parents=True)
-    (DEST / 'LICENSE.txt').write_text(raw['LICENSE'])
+    licence = DEST / 'LICENSE.txt'
+    if if_needed and (not licence.is_file() or licence.read_text(encoding='utf-8') != raw['LICENSE']):
+        raise ValueError('Review the source licence before changing the checked edition.')
+    if not if_needed:
+        write_complete(licence, raw['LICENSE'])
     # Keep one line per journal for reviewable updates.
     body = json.dumps(result, ensure_ascii=False, separators=(',', ':')).replace('},"', '},\n"')
-    (DEST / 'journals.json').write_text(body + '\n')
-    print('Matched titles', len(rows), 'articles', sum(journals[k] for k in rows), '/', journals.total())
+    write_complete(target, body + '\n')
+    print('Matched lookup keys', len(rows), 'checked raw article titles', len(journals))
+    return True
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--cache', type=Path, default=ROOT / '.cache' / 'showjcr' / REV)
-    generate(parser.parse_args().cache)
+    parser.add_argument('--if-needed', action='store_true',
+                        help='Skip all remote access when the title list and pinned edition match.')
+    options = parser.parse_args()
+    generate(options.cache, options.if_needed)

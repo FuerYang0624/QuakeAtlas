@@ -156,9 +156,11 @@ def build():
     state=read(DATA/'status.json',{})
     totals=Counter(p['kind']for p in papers)
     frame=(ROOT/'site'/'index.html').read_text()
+    # Journal metadata can change during ingestion without a code release.
+    indicators=ROOT/'site'/'metrics'/'journals.json'
     assets=hashlib.sha256()
     for asset in sorted((ROOT/'site').rglob('*')):
-        if asset.is_file() and not asset.name.startswith('.'):
+        if asset.is_file() and asset!=indicators and not asset.name.startswith('.'):
             assets.update(asset.relative_to(ROOT/'site').as_posix().encode())
             assets.update(asset.read_bytes())
     version=assets.hexdigest()[:10]
@@ -172,7 +174,9 @@ def build():
     meta['byPaper']=sum(1 for e in events if e.get('discovered'))
     meta['terms']=list(TERMS)
     meta['ai']=state.get('ai',{})
+    meta['journalKey']=read(indicators)['catalogue']
     stamp=hashlib.sha256()
+    stamp.update(indicators.read_bytes())
     for f in [DATA/'events.jsonl',*([leads.PATH] if leads.PATH.is_file() else []),*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())
     meta['revision']=stamp.hexdigest()[:14]
     meta['redirects']=read(CONFIG/'redirects.json',{})
