@@ -70,8 +70,6 @@ const kind=k=>({article:t('期刊论文','Journal'),preprint:t('预印本','Prep
 const sourceLabel=b=>({online:t('在线发表','Published online'),published:t('出版日期','Publication'),registered:t('登记日期','Registered'),seen:t('首次发现','First seen'),issued:t('公开日期','Released'),posted:t('预印本上线','Posted'),indexed:t('索引所列日期','Index date')})[b]||'';
 const dateTime=time=>time?new Date(time).toISOString().slice(0,16).replace('T',' '):'—';
 const beijing=time=>time?dateTime((typeof time==='number'?time:Date.parse(time))+8*3600000):'—';
-const normalize=s=>(s||'').toString().normalize('NFKD').toLowerCase().replace(/\u0131/g,'i').replace(/[\u0300-\u036f]/g,'').replace(/[\s\-–—_.，,()（）·:/\\]/g,'');
-const numberId=s=>/^(?:qa[- ]?|#)0*\d+$/i.test(s.trim())?parseInt(s.match(/\d+/)[0],10):null;
 let extraNames=[],verificationLeads=[],atlas=[],meta={},current=null,evInfo=null,evPapers=[],recentRows=[],newRows=[],showNew=false,topics={},byId=new Map();
 let previewRequest,previewData=null;
 let allRows=[],paperMap=new Map(),loading=null,ready=false,fetchError=false;
@@ -350,40 +348,22 @@ function pager(count,size){
  ${nums.map((n,i)=>(i&&n>nums[i-1]+1?'<span>…</span>':'')+`<button data-act="page" data-page="${n}" ${pageNo===n?'aria-current="page"':''}>${n}</button>`).join('')}
  ${button('page','next',t('下一页','Next'),`data-page="${pageNo+1}" ${pageNo>=total?'disabled':''}`)}</div>`;
 }
-const topicCache=new Map();
-function articleTags(q){
- if(topicCache.size>500)topicCache.clear();
- if(!topicCache.has(q))topicCache.set(q,meta.topics.filter(row=>row.some(s=>normalize(s)===normalize(q))).map(r=>r[0]));
- return topicCache.get(q)
-}
-function eventMatch(e,q,includeTopic=true){
- if(!q)return true;
- const no=numberId(q)??(/^\d{1,5}$/.test(q)&&!(Number(q)>=2010&&Number(q)<=new Date().getFullYear())?Number(q):null);if(no!=null)return e.i===(meta.redirects?.[no]||no);
- const words=q.trim().split(/\s+/).filter(Boolean);
- return words.every(word=>{
-  if(/^(?:M(?:[wbs]|s)?\s*)?[4-9]\.\d$/i.test(word))return e.alt.some(m=>f1(m)===word.slice(-3));
-  const clue=normalize(word).replace(/(?:earthquake|地震|震例|主震)$/,'');
-  if(!clue)return true;
-  if(e.hay.includes(clue))return true;
-  if(includeTopic&&e.finite&&['usgs','usgs有限断层模型','有限断层','有限断层模型','finitefault','finitefaultmodel'].includes(clue))return true;
-  return includeTopic&&articleTags(word).some(k=>e.g[k]);
- })
-}
-function pubMatch(p,q){
- if(!q)return true;
- let s=normalize(q.replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,''));
- if(!s)return true;
- if(!p.hay){
-  const dic=p.tags.map(k=>k==='swot'?'卫星测高 satellite altimetry':[k,...(meta.topics.find(v=>v[0]===k)?.slice(1)||[])].join(' ')).join(' ');
-  const id=D.journalKey(p);
-  p.hay=normalize([p.id,p.title,p.translation,p.journal,D.acronyms.get(id),...(journals.data.get(id)?.issn||[]),p.authors.join(' '),p.date,dic,...(p.terms||[]),...(p.versions||[]).map(v=>v.id||v)].join(' '));
+let compileSearch;
+function eventMatch(e,q){return !q||compileSearch(q).event(e)}
+function pubMatch(p,q){return !q||compileSearch(q).paper(p)}
+function searchTokens(){
+ if(!search)return '';
+ const {words,parts,research,place,journal:found,id}=compileSearch(search);
+ if(found){
+  const title=found.issn?'ISSN '+found.title:found.title;
+  const china=title==='中国地震'?`<a href="${base('?scope=all&region=cn#catalog')}">${t('浏览中国震例','Earthquakes in China')} ${ic('arrow',13)}</a>`:'';
+  return `<div class="query-parts">${found.optional?`<span>${t('按关键词检索','Keyword search')}</span><button type="button" data-act="only-title">${t('只看期刊','Journal only')} · ${esc(title)} ${ic('arrow',13)}</button>`:`<span>${t('按期刊检索','Matching journal')}</span><strong>${esc(title)}</strong>${china}`}</div>`
  }
- if(/^(?:https?:\/\/(?:dx\.)?doi\.org\/|doi:\s*|10\.\d+\/)/i.test(q)){
-  const exact=q.trim().replace(/^https?:\/\/(?:dx\.)?doi\.org\//i,'').replace(/^doi:\s*/i,'').toLowerCase();
-  return [p.id,...(p.versions||[]).map(v=>v.id||v)].some(id=>id.toLowerCase().startsWith(exact))
- }
- if(p.hay.includes(s))return true;
- const v=q.trim().split(/\s+/);return v.every(w=>p.hay.includes(normalize(w))||p.events.some(id=>byId.has(id)&&eventMatch(byId.get(id),w,false)));
+ if(id)return `<div class="query-parts"><span>DOI</span><strong>${esc(id)}</strong></div>`;
+ if(words.length<2||words.length>7||(!research&&!place))return '';
+ const eventYear=place&&parts.some(x=>x.date);
+ const label=eventYear?t('震例时间与关键词','Event date and terms'):t('同时包含','All terms');
+ return `<div class="query-parts"><span>${label}</span>${words.map((word,i)=>`<button type="button" data-act="remove-word" data-index="${i}" aria-label="${t('移除','Remove')} ${esc(word)}"><span>${esc(word)}</span>${ic('close',13)}</button>`).join('')}</div>`
 }
 function focusList(e){return e.n>0||!!e.finite||e.m>=7.5||e.f&&e.m>=5.5||Date.parse(meta.at)-Date.parse(e.u)<7*86400000}
 function eventRows(){
@@ -482,10 +462,13 @@ async function shelfSubset(view){
   if(pages.some((p,i)=>p.length!==byId.get(ids[i]).n))return null;
   return [...new Map(pages.flat().map(p=>[p.id,p])).values()]
  }
- if(!savedPapers.size)return [];
- if(savedPapers.size>32||!window.crypto?.subtle)return null;
+ return byIdentifier(savedPapers)
+}
+async function byIdentifier(keys){
+ if(!keys.size)return [];
+ if(keys.size>32||!window.crypto?.subtle)return null;
  const index=await read('bookmarks.json');
- const parts=await Promise.all([...savedPapers].map(async id=>{
+ const parts=await Promise.all([...keys].map(async id=>{
   if(Object.hasOwn(index.versions,id))return index.versions[id];
   const bytes=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
   return new Uint8Array(bytes)[2]%32
@@ -493,9 +476,28 @@ async function shelfSubset(view){
  const paths=[...new Set(parts)].map(i=>index.parts[i]);
  if(paths.some(x=>!x)||paths.length>14)return null;
  const rows=(await Promise.all(paths.map(p=>read(p)))).flat();
- const wanted=rows.filter(p=>familyIds(p).some(id=>savedPapers.has(id)));
+ const wanted=rows.filter(p=>familyIds(p).some(id=>keys.has(id)));
  const found=new Set(wanted.flatMap(familyIds));
- return [...savedPapers].every(key=>found.has(key))?wanted:null
+ return [...keys].every(key=>found.has(key))?wanted:null
+}
+// A restrictive event query has a complete answer in those event files.
+// Fall back to the full index on a mismatch, incomplete cache or prefix DOI.
+let limitedTo=null;
+async function querySubset(q){
+ if(!q||ready||loading)return null;
+ const plan=compileSearch(q);
+ if(plan.id){
+   const rows=await byIdentifier(new Set([plan.id]));
+   return rows?.length===1?rows:null
+ }
+ const ids=plan.candidates;
+ if(!ids)return null;
+ const events=ids.map(id=>byId.get(id)).filter(e=>e?.n);
+ if(events.length>10||events.reduce((n,e)=>n+e.n,0)>1800)return null;
+ if(!events.length)return [];
+ const pages=await Promise.all(events.map(e=>loadPaperList(e.i)));
+ if(pages.some((rows,i)=>rows.length!==events[i].n))return null;
+ return [...new Map(pages.flat().map(p=>[p.id,p])).values()]
 }
 function paperLookup(rows){
  const index=new Map();
@@ -518,6 +520,7 @@ async function fullLibrary(){
    return blocks.flat();
    }
    allRows=reconcile(await fetchBlocks().catch(()=>fetchBlocks(true)));paperMap=paperLookup(allRows);
+   compileSearch.addTitles(new Set(allRows.filter(p=>p.kind==='article').map(p=>p.journal)));
    ready=true;return allRows
   }catch(e){fetchError=true;loading=null;throw e}
  })();return loading
@@ -535,11 +538,12 @@ function libHeader(shelf){
 const allKinds=['article','preprint','conference','data','report'];
 function sideFilters(rows){
  const sub=tab==='shelf';
- const count=k=>sub?rows.filter(p=>p.kind===k).length:meta.counts[k]||0;
- const bounds=allKinds.map(k=>[k,kind(k),count(k)]).filter(a=>a[2]);
+ const scoped=sub||(ready&&!!(search||year||term||method||shared||linkType));
+ const count=k=>scoped?rows.filter(p=>p.kind===k).length:meta.counts[k]||0;
+ const bounds=allKinds.map(k=>[k,kind(k),count(k)]).filter(a=>a[2]||a[0]===category);
  if(category==='research')bounds.unshift(['research',t('论文与预印本','Papers & preprints'),count('article')+count('preprint')]);
  $('#side').innerHTML=(sub?`<h2>${t('我的书架','My library')}</h2>${tabstrip([['list',t('关注震例','Events'),saves.size],['updates',t('震例动态','Updates')],['saved',t('收藏文献','Saved works'),savedPapers.size]],'mode',mode,'sidebuttons')}`:'')
- +(!sub||mode!=='list'?`<h2>${t('文献类型','Record type')}</h2>${tabstrip([['',t('全部类型','All records'),sub?rows.length:meta.records],...bounds],'kind',category,'sidebuttons')}`:'')
+ +(!sub||mode!=='list'?`<h2>${t('文献类型','Record type')}</h2>${tabstrip([['',t('全部类型','All records'),scoped?rows.length:meta.records],...bounds],'kind',category,'sidebuttons')}`:'')
  +(sub&&saves.size?`<button class="opml-link" data-act="recent-feeds">${ic('rss',15)} ${t('新发表 · 近 30 天','New · past 30 days')}</button><button class="opml-link" data-act="opml">${ic('rss',15)} ${t('全部资料 · 含简报','All records and reports')}</button><button class="opml-link" data-act="paper-feeds">${ic('rss',15)} ${t('论文与预印本 · 含补录','Papers incl. backfills')}</button><p class="caption">${t('导出 OPML，在 NetNewsWire 导入','Export OPML for NetNewsWire')}</p>`:'')
  +(!sub?`<a href="${base('?tab=library#journals')}" data-act="journals" aria-haspopup="dialog" class="browse-journals">${ic('journals',18)}${t('浏览期刊','Browse journals')}${ic('next',15)}</a>`:'')
  +`<a href="${base(paths.about)}" class="methodlink">${ic('info',16)} ${t('日期与版本说明','Dates and versions')}</a>`;
@@ -552,7 +556,7 @@ function showPreview(){
  const preview=offer&&!(journal||jcr||cas||sort)&&pageNo===1;
  const status=$('#progress')?.textContent||'0%';
  $('#edits').innerHTML=`<div class="index-progress" role="status">${ic('papers',17)}
-   <span>${t('正在载入完整索引','Loading full index')} <strong id="progress">${status}</strong></span>
+   <span>${t('正在检索文献','Loading research index')} <strong id="progress">${status}</strong></span>
    ${offer?`<button type="button" class="pick-journal" aria-haspopup="dialog" data-act="journals">${ic('journals',15)}${t('期刊','Journals')}${ic('chevron',13)}</button>`:''}</div>`;
  $('#results').innerHTML=preview?paperRows(previewData.rows).slice(0,12).map(pcard).join(''):'';
 }
@@ -565,15 +569,24 @@ async function library(shelf){
    showPreview();
    previewRequest.then(v=>{
      if(v?.revision!==meta.revision||!Array.isArray(v.rows)||!Array.isArray(v.titles)||ready||generation!==loadSequence||fetchError)return;
-     previewData=v;showPreview();
+     previewData=v;compileSearch.addTitles(v.titles.map(([name])=>name));showPreview();
      if(location.hash==='#journals'&&canPreviewTitles()&&!query.get('paper')&&!modal.open)openJournals()
    });
  }else $('#results').innerHTML=`<div class="blank"><p>${t('载入文献索引','Loading index')} <strong id="progress">0%</strong></p></div>`;
+ return loadView(shelf,generation)
+}
+async function loadView(shelf,generation){
+ const key=search;
  try{
-  const rows=shelf?await shelfSubset(mode).catch(()=>null):null;
+  const rows=await (shelf?shelfSubset(mode):querySubset(key)).catch(()=>null);
   if(generation!==loadSequence)return;
   if(rows&&!ready){
-   shelfRows=reconcile(rows);paperMap=paperLookup(shelfRows)
+   if(shelf)shelfRows=reconcile(rows);
+   else{
+    if(key!==search)return loadView(false,generation);
+    limitedTo=key;allRows=reconcile(rows);ready=true
+   }
+   paperMap=paperLookup(shelf?shelfRows:allRows)
   }else await fullLibrary();
   if(generation===loadSequence)refresh()
  }
@@ -736,13 +749,13 @@ function applyJournal(name,casValue='',jcrValue=''){
  target?.focus({preventScroll:true});
  if($('#edits').getBoundingClientRect().top<0)$('#edits').scrollIntoView({block:'start'});
 }
-function paperRows(baseList,forPicker=false){
+function paperRows(baseList,forPicker=false,forTypes=false){
  const period=publicationWindow();
  const exact=D.titleKey(journal);
  const restrict=!!(journal||cas||jcr);
- let l=baseList.filter(p=>commonChoice(p)&&(!linkType||evidenceType(p)===linkType)&&(!term||p.terms?.includes(term))&&(forPicker?p.kind==='article':(!category||(category==='research'?scholarship(p)&&(!year||paperDated(p)):p.kind===category)))
-  &&(forPicker||!restrict||(p.kind==='article'&&(!exact||D.journalKey(p)===exact)&&D.accepts(journals.data.get(D.journalKey(p)),cas,jcr)))&&(!method||(method==='core'?p.tags.slice(0,2).some(v=>primaryTopics.has(v)):p.tags.includes(method)))&&withinPeriod(p,period)&&pubMatch(p,search));
- if(forPicker)return l;
+ let l=baseList.filter(p=>commonChoice(p)&&(!linkType||evidenceType(p)===linkType)&&(!term||p.terms?.includes(term))&&(forTypes||(forPicker?p.kind==='article':(!category||(category==='research'?scholarship(p)&&(!year||paperDated(p)):p.kind===category))))
+  &&(forTypes||forPicker||!restrict||(p.kind==='article'&&(!exact||D.journalKey(p)===exact)&&D.accepts(journals.data.get(D.journalKey(p)),cas,jcr)))&&(!method||(method==='core'?p.tags.slice(0,2).some(v=>primaryTopics.has(v)):p.tags.includes(method)))&&withinPeriod(p,period)&&pubMatch(p,search));
+ if(forPicker||forTypes)return l;
  if(D.journalSorts.has(sort))return D.sortPapers(l,sort,journals.data);
  if(sort==='old')l.sort((a,b)=>a.date.localeCompare(b.date));
  else if(sort==='added')l.sort((a,b)=>b.changed.localeCompare(a.changed)||(b.changedAt||'').localeCompare(a.changedAt||'')||b.date.localeCompare(a.date));
@@ -762,8 +775,8 @@ function filterPanel(rows){
  let list=paperRows(rows),n=list.length;const size=12;
  pageNo=Math.min(pageNo,Math.max(1,Math.ceil(n/size)));
  const isEv=tab==='event';
- if(!isEv)sideFilters(rows);
- const covered=isEv&&shared?rows.filter(commonChoice):rows;
+ const covered=search||term||method||year||linkType||shared?paperRows(rows,false,true):rows;
+ if(!isEv)sideFilters(covered);
  const typeTabs=allKinds.map(k=>[k,kind(k),covered.filter(p=>p.kind===k).length]).filter(a=>a[2]||a[0]===category);
  if(category==='research')typeTabs.unshift(['research',t('论文与预印本','Papers & preprints'),covered.filter(scholarship).length]);
  const options=[['core',t('震源与观测专题','Source studies')],...methods().filter(([k])=>!isEv||current.g[k])];
@@ -810,6 +823,7 @@ function filterPanel(rows){
     const caption=shared==='only'?t('只列出目前仅归入这一场的资料。','Currently indexed under this event alone.'):t('包括共同序列和对比案例，具体关系可在文献详情核对。','Includes sequences and comparison cases. See the match evidence for each work.');
     $('#edits').insertAdjacentHTML('beforeend',`<div class="shared-info"><div>${pair?`<a href="${eventURL(pair.i)}">${t('共同收录于','Also indexed under')} ${esc(commonLabel(pair.i))} ${ic('arrow',13)}</a>`:(!['only','any'].includes(shared)?`<strong>${t('未找到震例','Event unavailable')} ${esc(abbr(shared))}</strong>`:'')}<p>${caption}</p></div><button data-act="clearShared" aria-label="${t('清除共同震例筛选','Clear event filter')}">${ic('close',16)}</button></div>`)
  }
+ if(search)$('#edits').insertAdjacentHTML('beforeend',searchTokens());
  if((isEv||tab==='library')&&(byJournal||shared||term||method||year||search||sort||linkType||(isEv&&category))){
     $('#edits').insertAdjacentHTML('beforeend',`<div class="filtered-actions"><button data-act="filterLink">${ic('copy',13)}${t('复制筛选链接','Copy filtered link')}</button>${n?`<button data-act="risall">${ic('down',14)}${t('导出','Export')} ${fmt(n)} ${t('条 RIS','as RIS')}</button>`:''}</div>`)
  }
@@ -1258,7 +1272,13 @@ function refresh(){
  }
  if(tab==='shelf'&&mode==='list')renderShelf();
  else if(tab==='shelf'&&(ready||shelfRows))filterPanel((ready?allRows:shelfRows).filter(inShelf));
- else if(tab==='library'){if(ready)filterPanel(allRows);else showPreview()}
+ else if(tab==='library'){
+   if(limitedTo!==null&&limitedTo!==search){
+    limitedTo=null;ready=false;allRows=[];paperMap.clear();
+    loadView(false,++loadSequence)
+   }
+   if(ready)filterPanel(allRows);else showPreview()
+ }
  setQuery();
 }
 function reset(){
@@ -1349,7 +1369,7 @@ function runSearch(submit=false){
  if(!$('#q'))return;
  search=$('#q').value.trim();pageNo=1;
  if(tab==='home')scope=search?'all':'focus';
- if(submit&&tab==='home'&&search&&(!eventRows().length||search.split(/\s+/).some(w=>articleTags(w).length)||/^https?:|^doi:|^10\.\d+\//i.test(search))){
+ if(submit&&tab==='home'&&search&&(!eventRows().length||compileSearch(search).research)){
   location.href=base(paths.library+'&q='+enc(search));return
  }
  refresh();if(submit)scrollToList()
@@ -1429,6 +1449,15 @@ document.addEventListener('click',async evt=>{
  if(act==='import'){$('#import')?.click();return}
  if(act==='overview'){overview();return}
  if(act==='breakout'){breakout(node);return}
+ if(act==='only-title'){
+   const title=compileSearch(search).journal?.title;if(!title)return;
+   search='';$('#q').value='';applyJournal(title);return
+ }
+ if(act==='remove-word'){
+   const input=$('#q');if(!input)return;
+   input.value=compileSearch(search).words.filter((_,i)=>i!==Number(node.dataset.index)).join(' ');
+   runSearch();input.focus({preventScroll:true});return
+ }
  if(act==='clearShared'){shared='';pageNo=1;refresh();return}
  if(act==='filterLink'){
    setQuery();
@@ -1499,9 +1528,12 @@ function useCatalogue(res){
  meta=res.meta;atlas=res.events;byId=new Map(atlas.map(e=>[e.i,e]));
  for(const id of saves)if(meta.redirects?.[id]){saves.delete(id);saves.add(meta.redirects[id])}
  initResearch();
- for(const e of atlas)e.hay=normalize([e.z,e.e,e.d,e.u,...e.a,abbr(e.i)].join(' '));
+ compileSearch=window.AtlasSearch.create(atlas,meta,p=>{
+   const id=D.journalKey(p);
+   return [D.acronyms.get(id),...(journals.data.get(id)?.issn||[])]
+ },journals.data);
  topics=Object.fromEntries(meta.topics.map(([k,z,e])=>[k,t(z,e)]));
- topicCache.clear();
+
 }
 let checked=Date.now(),querying=false,dismissed='';
 function idleHome(){
@@ -1608,7 +1640,9 @@ async function init(){
    if(tab==='library'&&ready&&location.hash==='#journals'&&!query.get('paper')&&!modal.open)openJournals();
    if(tab==='library'&&ready&&location.hash==='#catalog')$('#catalog')?.scrollIntoView();
    if(query.get('paper')){
-    if(!ready&&!active&&!paperMap.has(query.get('paper')))await fullLibrary();
+    if(!active&&!paperMap.has(query.get('paper'))&&(!ready||limitedTo!==null)){
+      limitedTo=null;ready=false;await fullLibrary();refresh()
+    }
     await showWork(query.get('paper'),false)
    }
    if(tab!=='home')document.title=($('h1')?.textContent||'QuakeAtlas').trim().replace(/\s+/g,' ')+' · QuakeAtlas';

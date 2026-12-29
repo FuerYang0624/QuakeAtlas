@@ -822,6 +822,16 @@ dialog .dialog-bar+.dialog-panel .paper-dialog h2{margin-top:8px}
 .shared-info a{color:var(--brand);font-weight:570;overflow-wrap:anywhere}
 .shared-info p{color:var(--muted);margin:3px 0}
 .shared-info button{padding:8px;margin-right:-5px}
+.query-parts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--muted);margin:10px 0}
+.query-parts>span{margin-right:4px}
+.query-parts strong{font-weight:600;overflow-wrap:anywhere;color:var(--ink)}
+.query-parts a{display:inline-flex;align-items:center;gap:4px;color:var(--brand);margin-left:6px}
+.query-parts a:hover{text-decoration:underline}
+.query-parts button{display:inline-flex;align-items:center;gap:8px;padding:5px 10px;min-height:34px;background:var(--wash);color:var(--ocean);border-radius:9px;max-width:100%}
+.query-parts button span{overflow-wrap:anywhere;text-align:left}
+.query-parts button:hover{color:var(--hover);background:#dce7fd}
+.query-parts button svg{flex:none}
+@media(pointer:coarse){.query-parts button{min-height:40px}}
 .filtered-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 20px;font-size:13px;color:var(--brand);margin:5px 0}
 .filtered-actions button{min-height:36px;display:inline-flex;align-items:center;gap:5px}
 .filtered-actions button:hover,.common-papers:hover{text-decoration:underline}

@@ -44,6 +44,9 @@ def summary_event(e,ix,papers):
     d=dict(i=e['id'],src=e['src'],d=fmt_day(e),u=e['t'][:10],z=zh,e=en,m=e['m'],mt=magnitude(e).split()[0],
           lat=round(e['lat'],3),lon=round(e['lon'],3),a=sorted(al),k=dict(kinds),g=dict(tagcount),n=len(papers),
           alt=sorted(set(v['m']for v in e['solutions'].values())),new=max((pub_day(p) for p in papers if p['kind'] in ('article','preprint')),default=''))
+    techniques=sorted({name for p in papers for name in p.get('terms',[])})
+    if techniques:d['tech']=techniques
+    d['ids']=sorted({str(v['id']) for v in e['solutions'].values() if v.get('id')})
     # Stable across display order, translation edits, and new supporting files.
     research=sorted((p['kind'],revision_key(p),sorted(revision_key(v)for v in p.get('versions',[]) if v['kind']in ('article','preprint')))for p in papers if p['kind'] in ('article','preprint'))
     if research:d['researchKey']=hashlib.sha256(pack(research).encode()).hexdigest()[:16]

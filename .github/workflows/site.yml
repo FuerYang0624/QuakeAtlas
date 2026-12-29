@@ -80,6 +80,7 @@ jobs:
         run: |
           node --check site/app.js
           node --check site/imaging.js
+          node --test tests/discovery.test.cjs tests/search.test.cjs
           python -m unittest discover -s tests -v
       - name: Refresh earthquake catalogue and publication metadata
         if: env.UPDATE == 'true'
