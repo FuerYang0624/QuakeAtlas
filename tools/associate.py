@@ -19,9 +19,32 @@ EXCLUDE=re.compile(r'\b(?:earthquake metaphor|political earthquake|electoral ear
 IMPACT=re.compile(r'\b(?:victims?|recovery|impact|response|subsidence|evacuation|disaster|displacement|hazards?|damage|survey|liquefaction|landslides?|deformation|slip|faults?)\b|滑坡|形变|变形|位移|断层|液化',re.I)
 BROAD={fold(i)for i in 'China|Taiwan|Haiti|Russia|Tibet|Turkey|Turkey earthquake|Türkiye|Venezuela|Venezuelan|Iran|Mexico|Cuba|Chile|Sikkim|Nepal|Colombia|Albania|Morocco|Afghanistan|Costa Rica|Croatia|New Zealand|Ecuador|Myanmar|Burma|Tonga|Fiji|Gansu|Tajikistan|Shumagin|Indian Ocean|Guerrero|Alaska|Japan Trench|Kermadec|East Anatolian|central Italy|Luzon|Japan|Panama|Sabah|Hawaii|Mindanao|Hokkaido|Papua New Guinea|Solomon Islands|Tibet earthquake|Tibetan earthquake|Indonesia|Sumatra|Vanuatu|Puerto Rico|Sanriku|Pakistan|Kamchatka|Fukushima|日本|缅甸|尼泊尔|海地|智利|斐济|摩洛哥|新西兰|土耳其|菲律宾|台湾|东印度洋|委内瑞拉|哥伦比亚|爱琴海|阿富汗|印尼|印度|厄瓜多尔|千岛群岛|北海道|马来西亚|福岛|苏门答腊|巴拿马|汤加'.split('|')}
 EXACT_HIST={'tangshan':1976,'唐山':1976,'汶川':2008,'wenchuan':2008,'hualien':2018,'花莲':2018,'fukushima':2011,'福岛':2011}
-DOUBLETS={'wharton','venezuela','turkiye'}
+DOUBLETS={'wharton','venezuela','turkiye','ahar'}
+BROAD.update(map(fold,('Papua New Guinea','Marmara Sea','Sea of Marmara','Peru','蒙古国','New Caledonia','Mongolia','East Azerbaijan','Banda Sea','班达海','Aegean Sea','Taiwan','Puerto Rico','Marmara','Turkey-Syria','Çin','India','Taiwan earthquake','墨西哥','France','Croatia','Chile','Greece','Japan','Italy','California','Aegean','Kamchatka','Kuril Islands','Kamchatsky','China','Myanmar','Venezuela','Turkey','Türkiye','Alaska','阿拉斯加','蒙古','福岛','堪察加','勘察加','勘察加半岛','堪察加半岛','南太平洋','Pacific','Bougainville')))
+# Geography alone must not reassign a paper from one large earthquake to a later one.
+STRICT_DATE=set(map(fold,('Drake Passage','德雷克海峡','Banda Sea','班达海','Marmara Sea','Sea of Marmara','Taitung','East Azerbaijan')))
+def region_aliases(e):
+    """Coarse regional terms are only used with a date or a distinctive magnitude."""
+    s=e['solutions'];place=s.get('usgs',{}).get('place','')
+    em=s.get('emsc',{}).get('place','')
+    cn=s.get('cenc',{}).get('place','')
+    words=set()
+    for term in (em,place):
+        term=re.sub(r'^\d+(?:\.\d+)?\s*km [NWSE]+ of |^\d{4}\s+|\s+Earthquake$', '',term,flags=re.I)
+        for word in term.split(','):
+            a=fold(word)
+            if len(a)>=4:words.add(a)
+    for w in ('Kuril','Kamchatka','Izu Islands','Kermadec','Loyalty Islands','Vanuatu','Tonga','Fiji','Banda Sea','Samoa','Solomon Islands','New Britain','South Sandwich','California','Alaska','Alaska Peninsula','Aleutian','Fox Islands','Rat Islands','Honshu','Hokkaido','Kyushu','Bonin','Ogasawara','Java','Flores','Sulawesi','Sumatra','Mindanao','Luzon','Taiwan','Peru','Chile','Mexico','Ecuador','Tibet','Yunnan','Sichuan','Xinjiang','Qinghai','Xizang','Bijie','Molucca Sea','Halmahera','Bismarck Sea','Sunda Strait','New Ireland'):
+        if fold(w) in fold(place+' '+em):words.add(fold(w))
+    if re.search('Turkey',place+' '+em,re.I):words.add('turkiye')
+    if cn:
+        if 2<=len(cn)<=8:words.add(cn)
+        for w in REGIONS+['太平洋','日本','汤加','智利','俄罗斯','阿根廷','巴布亚新几内亚','菲律宾','委内瑞拉','瓦努阿图','千岛群岛','阿留申','所罗门群岛','基隆','花莲','台东','宜兰','南投','屏东','台南','嘉义','南海','阿拉斯加','斐济','秘鲁','勘察加','堪察加','土耳其','希腊','印尼','印尼苏门答腊','苏门答腊','新西兰','意大利','北海道','九州','本州','伊朗']:
+            if w in cn:words.add(w)
+    return words-{'new south wales','continental','southern','eastern','central','western','northern','near the coast','china','中国','南海','太平洋','西部','near east coast','north','south','islands','offshore','海域','云南省'}
+
 NUMBER=r'([4-9]\s*[.．]\s*\d)'
-MAG=re.compile(r'(?:(?<![a-z])m(?:agnitude|[wsbl]w?|ww)?[\s=~:≈_-]*|震级\s*)'+NUMBER+r'|'+NUMBER+r'\s*级',re.I)
+MAG=re.compile(r'(?:(?<![a-z])m(?:agnitude|\s*[wsbl]w?|ww)?[\s=~:≈_-]*|震级\s*)'+NUMBER+r'|'+NUMBER+r'\s*级',re.I)
 YEAR=re.compile(r'(?<!\d)(?:19\d\d|20[0-3]\d)(?!\d)')
 IGNORE_LOCATION={'地区','附近','海域','交界','西藏','台湾','新疆','青海','四川','海西','云南','中国','甘肃','西部','东部','南部','北部','平原','本州','沿岸','东北','西南','大陆','北海','西北','二连','东海','海峡','内蒙古','南海','伊朗','地震','中部','福岛','缅甸','智利','印度','日本','土耳其','海地','秘鲁','汤加','斐济','台湾海峡','巴基斯坦','中美洲','海北','共和','和田','门源地区','自治区','直辖区','阿克苏','唐山','南投','花莲','宜兰','台东','花蓮','九寨沟地区','四川盆地'}
 @lru_cache(20000)
@@ -47,17 +70,27 @@ def day_variants(e):
     utc=asdate(e['t'])
     times=[utc,utc.astimezone(BJ)if e['cn']else utc+timedelta(hours=round(e['lon']/15))]
     return sorted(set(t.date().isoformat() for t in times))
+@lru_cache(8000)
+def _calendar_pattern(day):
+    y,m,d=map(int,day.split('-'));mo=datetime(y,m,d).strftime('%b').lower()
+    return re.compile(rf'(?<!\d)(?:0?{d}(?:th|rd|st|nd)?\s+{mo}[a-z]*|{mo}[a-z]*\s+0?{d}(?!\d)|0?{m}月\s*0?{d}日|{y}[./-]0?{m}[./-]0?{d}(?!\d))',re.I)
 def dayMatch(text,days):
-    for day in days:
-        y,m,d=map(int,day.split('-'));mo=datetime(y,m,d).strftime('%b').lower()
-        if re.search(rf'(?<!\d)(?:0?{d}(?:th|rd|st|nd)?\s+{mo}[a-z]*|{mo}[a-z]*\s+0?{d}(?!\d)|0?{m}月\s*0?{d}日|{y}[./-]0?{m}[./-]0?{d}(?!\d))',text,re.I):
-            return True
-    return False
+    return any(_calendar_pattern(day).search(text) for day in days)
 def matchesmag(e,mags):
     return any(abs(a['m']-m)<=.205 for a in e['solutions'].values()for m in mags)
 def mags(s):return {float(re.sub(r'\s','',a or b))for a,b in MAG.findall(s)}
 def near_year(s,key,year):
-    return any(str(year) in s[max(0,m.start()-66):m.end()+66] for m in re.finditer(re.escape(key),s))
+    # A later review date must not turn a 2004 Sumatra study into a 2012 one.
+    if str(year) not in s:return False
+    for m in re.finditer(re.escape(key),s):
+        candidates=[]
+        for a in YEAR.finditer(s,max(0,m.start()-66),m.end()+66):
+            gap=max(0,a.start()-m.end(),m.start()-a.end())
+            candidates.append((gap,int(a[0])))
+        if not candidates:continue
+        nearest=min(d for d,_ in candidates)
+        if any(y==year and d<=nearest+2 for d,y in candidates):return True
+    return False
 class Index:
     def __init__(self,events):
         self.e={e['id']:e for e in events}
@@ -75,6 +108,7 @@ class Index:
                 for a in c['aliases']:
                     if a:self.byname[fold(a)][i]='broad' if fold(a)in BROAD else 'specific'
             for a in aliases(e):self.byname[a].setdefault(i,'auto')
+            for a in region_aliases(e):self.byname[a].setdefault(i,'region')
         import ahocorasick
         self.trie=ahocorasick.Automaton()
         for a,v in self.byname.items():
@@ -102,11 +136,12 @@ class Index:
                 event=self.e[i];days=self.days[i];y=int(days[0][:4])
                 if year<y or p['date']<days[0][:len(p['date'])]:continue
                 if ty and y not in ty and (in_t or not names):continue
-                if not in_t and names and any(k in self.byname and any(t!='auto'for t in self.byname[k].values())for k in names):continue
+                if not in_t and names and any(k in self.byname and any(t in ('broad','specific')for t in self.byname[k].values())for k in names):continue
                 yr=(y in ty if in_t else False)or near_year(body,key,y)or (in_t and str(y) in body[:240])
                 if ty and len(ty)>1 and in_t and not near_year(ts,key,y):continue
                 if not in_t and not near_year(parts,key,y):continue
-                if level=='auto' and not yr:continue
+                if level in ('auto','region') and not yr:continue
+                if level=='region' and (not in_t or not ty or (not tm and not re.search(r'[0-9]月|[a-zA-Z]{3,}[., -]+[0-9]|[0-9] [a-zA-Z]{3,}|20\d\d[./-]',title))):continue
                 if not yr and (level=='broad' or year>y+6 or not in_t or key in EXACT_HIST):continue
                 if not yr and YEAR.search(ab[:380]):continue
                 if not in_t and FOCUS.search(ab[:700]) is None:continue
@@ -117,6 +152,15 @@ class Index:
                 mag=matchesmag(event,tm)
                 if tm and not mag and not day and not (level=='specific' and yr and any(abs(event['m']-m)<.46 for m in tm)):continue
                 if level=='auto' and not (mag or day):continue
+                if level=='region':
+                    if len(tm)>1 and len(ty)<2:continue
+                    if not (day or (mag and event['m']>=6.4 and max(tm)>=6.4)):continue
+                    if not day and (key in STRICT_DATE or not near_year(ts,key,y)):continue
+                    if not day and (max(abs(event['m']-m)for m in tm)>.21 or len(ty)>1):continue
+                    if not day and any(abs(self.e[z]['m']-event['m'])<.45 and z!=i and self.e[z]['t'][:4]==str(y)for z in self.byname[key]):continue
+                    if not tm and (not day or event['m']<5.5):continue
+                if day and not mag and tm and not any(abs(event['m']-m)<.55 for m in tm):continue
+                if level=='specific' and key in STRICT_DATE and not (mag or day):continue
                 if level=='broad' and not (day or mag or (in_t and y in ty and FOCUS.search(title))):continue
                 if level=='specific' and (key in ('fukushima','福岛','japan trench','sanriku','sagaing','east anatolian','石川','bogo','ciudad')) and not yr:continue
                 if not yr and len({self.e[z]['t'][:4]for z in self.byname[key]if z in self.special and self.byname[key][z]=='specific' and int(self.e[z]['t'][:4])<=year})>1 and not (mag or day):continue
@@ -126,7 +170,13 @@ class Index:
             if not matches:continue
             matches.sort(reverse=True)
             value,i,how=matches[0]
-            if len(matches)>1 and matches[1][0]==value:continue
+            if len(matches)>1 and matches[1][0]==value:
+                if in_t and len(ty)==2 and re.search(r'(?<!\d)20\d{2}\s*(?:年)?\s*(?:and|与|和|、|&)\s*20\d{2}',title,re.I):
+                    pair=[(n,w)for val,n,w in matches if val==value and self.byname[key][n]=='specific']
+                    if len(pair)==2 and {int(self.days[n][0][:4])for n,_ in pair}==ty:
+                        for n,w in pair:
+                            priority[n]=value;result[n]=w;evidence[n]=key
+                continue
             if value>priority.get(i,0):
                 priority[i]=value;result[i]=how;evidence[i]=key
         if not result:return {}
@@ -141,4 +191,17 @@ class Index:
                     for other in evs:
                         if other not in result:result[other]='双震序列 · 共同研究'
         if len(result)>7:return {}
-        return dict(sorted(result.items()))
+        # Drop weak regional matches if a more specific case already explains a single event.
+        if len(result)>1 and len(ty)<=1 and not re.search('sequence|earthquakes|doublet|twin|series|双震|序列|多次',title,re.I):
+            strong=[i for i,k in evidence.items() if self.byname[k][i]=='specific']
+            if strong:
+                for i in list(result):
+                    if i not in strong and i in evidence and self.byname[evidence[i]][i]=='region':
+                        result.pop(i)
+        # Preserve the main subject when a study also names an earlier earthquake.
+        def relevance(i):
+            key=evidence.get(i,'')
+            first=ts.find(key) if key else -1
+            score=priority.get(i,0)+(2 if first>=0 and first<80 else 0)
+            return (-score, first if first>=0 else len(ts), i)
+        return {i:result[i]for i in sorted(result,key=relevance)}

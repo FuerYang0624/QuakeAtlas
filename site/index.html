@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-CN" data-root="@@ROOT@@">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#102c40">
+<meta name="description" content="@@DESC@@">
+<title>@@TITLE@@</title>
+<link rel="canonical" href="@@CANON@@">
+<link rel="icon" href="@@ROOT@@mark.svg" type="image/svg+xml">
+<link rel="alternate" type="application/rss+xml" href="@@CANON@@feed.xml" title="QuakeAtlas RSS">
+<meta property="og:title" content="@@TITLE@@">
+<meta property="og:description" content="@@DESC@@">
+<meta property="og:type" content="website">
+<meta property="og:url" content="@@CANON@@">
+<meta property="og:site_name" content="震例文库 · QuakeAtlas">
+<meta property="og:image" content="@@BASE@@share.png">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; connect-src 'self'; form-action 'none'; frame-src 'none'">
+<link rel="preload" as="image" href="@@ROOT@@relief.webp">
+<link rel="stylesheet" href="@@ROOT@@style.css?v=@@VERSION@@">
+<script defer src="@@ROOT@@app.js?v=@@VERSION@@"></script>
+</head>
+<body>
+<a href="#main" class="skip">跳到正文 · Skip to content</a>
+<header id="head" class="top"><div class="wrap top-inner"><a class="logo" href="@@ROOT@@./"><img width="35" height="35" alt="" src="@@ROOT@@mark.svg">QuakeAtlas</a></div></header>
+<main id="main">
+ <div class="wrap initial"><noscript>@@PREVIEW@@<p>启用 JavaScript 可使用检索和关注功能。<a href="feed.xml">RSS 订阅</a></p></noscript></div>
+</main>
+<footer id="foot"></footer>
+<dialog id="modal" aria-labelledby="dialog-title"></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

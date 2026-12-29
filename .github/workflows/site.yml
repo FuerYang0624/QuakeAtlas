@@ -1,0 +1,86 @@
+name: Refresh and publish QuakeAtlas
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '17 */4 * * *'
+  workflow_dispatch:
+    inputs:
+      refresh:
+        description: Check upstream catalogues and publications
+        type: boolean
+        default: true
+      deep:
+        description: Include daily historical and tsunami checks
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: quakeatlas-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: write
+    env:
+      UPDATE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh) }}
+      DEEP: ${{ inputs.deep }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: python -m pip install -r requirements.txt
+      - name: Test identity, matching, dates and publication versions
+        run: |
+          node --check site/app.js
+          python -m unittest discover -s tests -v
+      - if: env.UPDATE == 'true'
+        uses: actions/cache@v6
+        with:
+          path: .cache/models
+          key: quakeatlas-llm-b13792-qwen3-4b-7485fe6f-v1
+      - name: Retrieve public metadata and prepare new bilingual notes
+        if: env.UPDATE == 'true'
+        run: |
+          flags=()
+          if [ "$DEEP" = "true" ]; then flags+=(--deep); fi
+          python -u tools/update.py --ai 10 "${flags[@]}"
+      - name: Render and validate all public pages
+        run: |
+          python tools/build.py
+          python tools/validate.py | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit public metadata only
+        if: env.UPDATE == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- data/events.jsonl data/works/*.jsonl data/status.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Update public earthquake and literature records $(date -u +'%Y-%m-%d %H:%M UTC')"
+            git push origin HEAD:main
+          fi
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: public
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish verified static site
+        id: deployment
+        uses: actions/deploy-pages@v5

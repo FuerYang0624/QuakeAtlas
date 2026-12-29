@@ -133,6 +133,11 @@ def merge(a,b):
     for key in ('sources','related'):
         u=sorted(set(a.get(key,[])+b.get(key,[])))
         if u:r[key]=u
+    # Refresh metadata for the same DOI without changing its original discovery date.
+    if a.get('added') or b.get('added'):
+        r['added']=min(v for v in (a.get('added'),b.get('added')) if v)
+    if r.get('title')!=b.get('title') and b.get('model') and not a.get('model'):
+        for field in ('translation','zh','en','model'):r.pop(field,None)
     return r
 def family(k):
     if k.startswith(('10.21203/','10.22541/')):return re.sub(r'/v\d+$','',k)

@@ -1,9 +1,54 @@
-# 震例文库 · QuakeAtlas
+# QuakeAtlas · 震例文库
 
-从地震出发检索 2010 年以来的震源、变形、地震波和海啸研究。每场地震有固定编号与公开链接。正式论文与预印本分别列出，登记、发表和收录时间分别记录。
+[打开网站](https://fueryang0624.github.io/QuakeAtlas/) · [检索论文](https://fueryang0624.github.io/QuakeAtlas/?tab=library) · [来源状态](https://fueryang0624.github.io/QuakeAtlas/?tab=about) · [云端更新记录](https://github.com/FuerYang0624/QuakeAtlas/actions/workflows/site.yml)
 
-QuakeAtlas is an independent research index for earthquake and tsunami literature. It links to the original sources and keeps the identification of each seismic event distinct from article and version identifiers.
+从一场地震开始查文献。震例页汇集公开的期刊论文、预印本、会议论文、数据集和研究简报，分别统计。海啸记录和相关研究在来源地震下展示。主题标签可以交叉，包括大地测量、震源反演、地震波、反投影、多点源、余震与定位、SWOT 和海啸等。
 
-目录核查脚本 `python3 tools/survey.py` 分批读取 USGS、EMSC 和中国地震台网公开记录。目录震级和震源时间可能被发布机构修订。本站不用于地震速报、预警或灾害决策。
+QuakeAtlas is an event-centred research index for earthquakes and tsunamis since 2010. Switch to English with **EN**. Search names, origin dates, methods, authors, journals and DOIs. Subscribe to the global, topical or per-earthquake RSS feeds. A missing match cannot establish the absence of studies.
 
-数据与第三方资料的权利归各自来源。
+## 从公众号跳转
+
+直接复制任一震例页链接。每个地址都对应独立 HTML，带双语震例名称、分享描述和预览图。网页内的「复制分享文案」提供当时的计数和链接，链接打开后始终显示当前数据。微信实际预览形式由客户端决定。
+
+| 震例 | 固定链接 | 订阅 |
+| --- | --- | --- |
+| 甘肃会宁 | [QA-03417](https://fueryang0624.github.io/QuakeAtlas/e/3417/) | [RSS](https://fueryang0624.github.io/QuakeAtlas/e/3417/feed.xml) |
+| 西藏巴青 | [QA-03387](https://fueryang0624.github.io/QuakeAtlas/e/3387/) | [RSS](https://fueryang0624.github.io/QuakeAtlas/e/3387/feed.xml) |
+| 俄罗斯堪察加半岛 | [QA-03145](https://fueryang0624.github.io/QuakeAtlas/e/3145/) | [RSS](https://fueryang0624.github.io/QuakeAtlas/e/3145/feed.xml) |
+| 缅甸曼德勒 | [QA-03086](https://fueryang0624.github.io/QuakeAtlas/e/3086/) | [RSS](https://fueryang0624.github.io/QuakeAtlas/e/3086/feed.xml) |
+| 委内瑞拉双震 | [第一震](https://fueryang0624.github.io/QuakeAtlas/e/3309/) · [第二震](https://fueryang0624.github.io/QuakeAtlas/e/3310/) | [第二震 RSS](https://fueryang0624.github.io/QuakeAtlas/e/3310/feed.xml) |
+
+- [新增震例](https://fueryang0624.github.io/QuakeAtlas/events.xml) 和 [论文与预印本](https://fueryang0624.github.io/QuakeAtlas/feed.xml) 分开订阅。也可在站内复制某次地震或某个研究方向的 RSS，粘贴到 NetNewsWire 等阅读器。
+- 书签只存在本机当前浏览器。可在「我的关注」查看关注震例的新收录与已收藏文章，或导出 JSON 带到另一台设备。
+- 论文详情可复制引文，下载 RIS 和 BibTeX。震例页支持将当前筛选结果一次性导出为 RIS。元数据字段不全时，请核对期刊原文。
+- 期刊文章、独立预印本和其他资料的统计口径不同。共同研究会出现在多个震例下，全站按版本组去重。日期会说明是网页上线、出版、登记还是本站首次发现。
+
+## 自动更新
+
+[站点工作流](.github/workflows/site.yml) 在 UTC 每 4 小时的第 17 分钟触发，名义上对应北京时间 00、04、08、12、16、20 点的第 17 分钟。它并行检查多家地震和书目来源，合并版本，生成有依据的导读，验证每份页面与订阅，再发布到 GitHub Pages。每日追加 NOAA 与历史元数据检查，每轮另轮换一批震例回查。调度可能排队，数据库也有索引延迟。
+
+数据、编号与最后成功时间都随仓库保存，电脑休眠不影响任务。单一来源故障保留已有资料，完整校验失败时不发布新站点。任务无须个人 AI 密钥。模型不可用时先发布可核对的题录。没有配置微信、邮件或其他站外消息。
+
+如须立即刷新，在 [Actions](https://github.com/FuerYang0624/QuakeAtlas/actions/workflows/site.yml) 选择 **Run workflow**，保留 `refresh` 勾选。`deep` 强制执行每日补查。推送代码只重建网站，避免开发时反复请求数据库。
+
+## 收录与证据
+
+[方法与边界](docs/methods.md) 说明震例选择、检索范围、版本归并、双语导读和纠错方式。发现漏收或误配，可通过 [Issues](https://github.com/FuerYang0624/QuakeAtlas/issues) 提供震例编号、DOI、出版者或机构的公开链接。请勿上传受限论文全文或个人凭据。
+
+## 本地复现
+
+使用 Python 3.12。项目已含公开快照，构建和测试不需要密钥或网络请求。
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+python tools/build.py
+python tools/validate.py
+python -m http.server 8000 --bind 127.0.0.1 --directory public
+```
+
+浏览器打开 [本地站点](http://127.0.0.1:8000/)。部署副本时设置 `SITE_URL` 为带项目路径的 HTTPS 地址，改变订阅和分享链接。`python tools/update.py --dry --deep` 在线检查但不写入正式库。去掉 `--dry` 后才更新本地数据。站点构建产物在 `public/`，上游原始响应、模型和临时摘要均不在公开目录。
+
+网站用于学术文献发现。地震参数、震源模型和研究结论以原始机构与论文为准。本站不提供实时地震预警。

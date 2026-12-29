@@ -1,0 +1,136 @@
+{
+  "at": "2026-12-29T02:48:01Z",
+  "checks": {
+    "usgs": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 20,
+      "calls": 2,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "emsc": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 19,
+      "calls": 2,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "cenc": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 1217,
+      "calls": 1,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "waves": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 42,
+      "calls": 1,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "significant": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 66,
+      "calls": 1,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "cr": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 263,
+      "calls": 9,
+      "success": "2026-12-29T02:48:00Z",
+      "queries": [
+        "earthquake",
+        "earthquakes",
+        "tsunami",
+        "coseismic",
+        "aftershock",
+        "backprojection",
+        "postseismic",
+        "earthquake",
+        "tsunami"
+      ]
+    },
+    "earth": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 70,
+      "calls": 1,
+      "success": "2026-12-29T02:48:00Z",
+      "queries": [
+        "10.31223"
+      ]
+    },
+    "oa": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 268,
+      "calls": 3,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "arxiv": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 3,
+      "calls": 1,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "dc": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 91,
+      "calls": 1,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "whu": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "partial",
+      "received": 135,
+      "calls": 1,
+      "errors": [
+        "ValueError"
+      ]
+    },
+    "dd": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 19,
+      "calls": 1,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "dz": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 12,
+      "calls": 1,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "ief": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 13,
+      "calls": 1,
+      "success": "2026-12-29T02:48:00Z"
+    },
+    "rotate": {
+      "checked": "2026-12-29T02:48:00Z",
+      "status": "ok",
+      "received": 600,
+      "calls": 5,
+      "success": "2026-12-29T02:48:00Z",
+      "queries": [
+        "Haiti 2010 earthquake",
+        "Maule 2010 earthquake",
+        "Jiashian 2010 earthquake",
+        "Luxian 2026 earthquake",
+        "Kuril Islands 2026 earthquake"
+      ]
+    }
+  },
+  "offset": 3,
+  "deep": "2026-12-29T02:48:01Z",
+  "ai": {}
+}

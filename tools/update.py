@@ -171,7 +171,32 @@ def retrospective(events,index,offset):
     for e in events[::-1]:
         if len(selected)>=5:break
         if e['id'] in index.special and e not in selected:selected.append(e)
-    return [(index.special[e['id']]['aliases'][0]+' '+e['t'][:4]+' earthquake',e['t'][:4]+'-01-01')for e in selected]
+    jobs=[(index.special[e['id']]['aliases'][0]+' '+e['t'][:4]+' earthquake',e['t'][:4]+'-01-01')for e in selected]
+    # Rotate across uncurated events too. Include a new location without waiting for a human to add an alias.
+    auto=[e for e in events[::-1] if e['id'] not in index.special and (e['m']>=6.5 or e['cn']) and aliases(e)]
+    if auto:
+        for e in [auto[0],auto[(offset//3)%len(auto)],auto[(offset//3+len(auto)//2)%len(auto)]]:
+            clues=sorted((x for x in aliases(e) if x.isascii()),key=lambda x:(len(x.split()),-len(x),x))
+            if not clues:continue
+            pair=(clues[0]+' '+e['t'][:4]+' earthquake',e['t'][:4]+'-01-01')
+            if pair not in jobs:jobs.append(pair)
+    return jobs
+def related_records(works,probe,offset):
+    """Hydrate explicit publication links in small batches, never arbitrary upstream URLs."""
+    ids=sorted({v for p in works.values() if p['kind'] in ('article','preprint','conference')
+                for v in p.get('related',[]) if v not in works and doi(v) and ',' not in v and ':' not in v
+                and not v.startswith(('10.5281/','10.13140/','10.17632/','10.48550/'))})
+    if not ids or 'HTTP 429' in probe.problems:return []
+    start=(offset//3*12)%len(ids)
+    batch=(ids[start:]+ids[:start])[:12]
+    try:
+        time.sleep(1.8)
+        res=get(CR,{'rows':len(batch),'select':FIELDS,'filter':','.join('doi:'+d for d in batch)},timeout=25,attempts=2)['message']['items']
+        probe.accept([],len(res))
+        return [crossref(row) for row in res if doi(row.get('DOI')) in batch]
+    except Exception as exc:
+        probe.issue(exc);return []
+
 def run_jobs(events,known,old,deep):
     ix=Index(events)
     tasks={k:Probe(k,old.get('checks',{}).get(k,{}))for k in SOURCES}
@@ -200,6 +225,10 @@ def run_jobs(events,known,old,deep):
     rows=(p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','waves','significant') for p in t.rows)
     fresh=Index(updated)
     works=pinned(collect(rows,fresh,known.copy()),fresh)
+    if deep and tasks['cr'].calls and not tasks['cr'].problems:
+        more=related_records(works,tasks['cr'],int(old.get('offset',0)))
+        if more:works=pinned(collect(more,fresh,works),fresh)
+        checks['cr']=tasks['cr'].status()
     added=sorted(set(works)-set(known))
     for k in added:works[k]['added']=now().date().isoformat()
     stamp=iso(now())

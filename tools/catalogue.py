@@ -76,6 +76,7 @@ def magnitude(v):
 
 class Pool:
     def __init__(self,previous=()):
+        self.alias=read(CONFIG/'agency_links.json',{})
         self.ids={};self.times=collections.defaultdict(list);self.events=[]
         for e in previous:
             self.events.append(e)
@@ -106,7 +107,7 @@ class Pool:
             try:v=solution(src,row)
             except (ValueError,KeyError,TypeError,OverflowError):continue
             if not v:continue
-            e=self.ids.get((src,v['id']))
+            e=self.ids.get((src,v['id'])) or self.ids.get(('usgs',self.alias.get(v['id'])))
             if e is None:
                 e=self.closest(v,src,dt=19,km=100 if v['m']>=6.4 else 65)
             if e is None and src=='emsc':
@@ -126,7 +127,9 @@ class Pool:
                 if 'hour' not in r or 'minute' not in r:continue
                 mag=r.get('eqMagnitude') or r.get('magnitude') or r.get('mag')
                 v=dict(t=iso(date),lat=float(r['latitude']),lon=float(r['longitude']),m=float(mag))
-                e=self.closest(v,dt=75,km=110,dm=.65)
+                ref='ncei-'+str(int(r['id']))
+                e=self.ids.get(('usgs',self.alias.get(ref))) if kind=='significant' else None
+                e=e or self.closest(v,dt=75,km=110,dm=.65)
                 if kind=='significant' and not e and date>=datetime(2010,1,1,tzinfo=UTC) and date<=now():
                     ref='ncei-'+str(int(r['id']))
                     v.update(id=ref,place=clean(r.get('locationName','')).title(),type='Mw' if r.get('eqMagMw')==mag else 'M',z=r.get('eqDepth'))

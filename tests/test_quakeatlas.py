@@ -1,0 +1,151 @@
+"""Offline regressions. Fixtures describe behaviour and are never published as papers."""
+import unittest,sys,tempfile
+from pathlib import Path
+from unittest.mock import patch
+from datetime import datetime,timezone
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+import update
+from catalogue import Pool,DATA,jsonlines,cases
+from associate import Index,topics
+from intake import collect
+from metadata import crossref,doi,valid_date,legal_url,merge,openalex,arxiv,record
+from library import public,grouped,commit_works,files
+from notes import clean_output
+from build import pub_day
+
+class Associations(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):cls.ix=Index(list(jsonlines(DATA/'events.jsonl')))
+    def assign(self,title,abstract='',date='2026-12-29'):
+        return list(self.ix.assign(dict(title=title,_abstract=abstract,date=date)))
+    def test_anchors(self):
+        for title,want in [
+          ('2026年甘肃会宁5.8级地震破裂过程',[3417]),
+          ('Rupture imaging of the 2026 Baqing earthquake',[3387]),
+          ('2025 Mw 8.8 Kamchatka earthquake tsunami recorded by SWOT',[3145]),
+          ('Postseismic deformation of the 2025 Sagaing Myanmar earthquake',[3086]),
+          ('2018 Hualien earthquake',[1585]),('2024 Hualien earthquake',[2828]),
+          ('2019 Mw 4.9 Le Teil earthquake',[1966]),
+          ('The 2011 Tohoku earthquake and tsunami',[277])]:
+            with self.subTest(title=title):self.assertEqual(self.assign(title),want)
+    def test_doublets(self):
+        self.assertEqual(set(self.assign('Backprojection of the 2023 Kahramanmaras earthquake doublet')),{2609,2612})
+        self.assertEqual(set(self.assign('2026 Venezuela earthquakes')),{3309,3310})
+    def test_comparison_order(self):
+        a=self.assign('The 2026 M w 7.5 Off-Iwate earthquake following the 2011 Tohoku earthquake')
+        self.assertEqual(a[0],3270)
+    def test_negative(self):
+        for name in ['Economic earthquake in 2023 Turkey','The 2008 Wenchuan earthquake in Sichuan','The 2004 Sumatra earthquake revisited in 2012','Solar tsunami of 2011 over Japan','The 2019 Huining earthquake','Tourism in Baqing, 2026']:
+            with self.subTest(title=name):self.assertFalse(self.assign(name))
+        self.assertFalse(self.assign('2026 Baqing earthquake',date='2026-09-01'))
+        self.assertFalse(self.assign('2026 Venezuela election analysis'))
+    def test_methods(self):
+        self.assertIn('bp',topics('Teleseismic back-projection of the main shock'))
+        self.assertIn('tsunami',topics('Tsunami propagation and InSAR displacements'))
+        self.assertIn('geodesy',topics('Tsunami propagation and InSAR displacements'))
+        self.assertIn('swot',topics('SWOT ocean altimetry'))
+        self.assertIn('source',topics('Finite-fault source inversion'))
+    def test_rolling_queries(self):
+        items=list(jsonlines(DATA/'events.jsonl'))
+        q0=update.retrospective(items,self.ix,0)
+        self.assertNotEqual(q0,update.retrospective(items,self.ix,3))
+        self.assertTrue(5<=len(q0)<=8)
+    def test_idempotent_backfill(self):
+        p=record('Crossref','10.9999/test','article','Rupture of the 2026 Baqing earthquake',['A Author'],'Journal','2026-12-10','online')
+        prior=collect([p],self.ix)
+        prior[p['id']]['added']='2026-12-11'
+        after=collect([p.copy(),p.copy()],self.ix,prior.copy())
+        self.assertEqual(len(after),1)
+        self.assertEqual(after[p['id']]['events'],[3387])
+        self.assertEqual(after[p['id']]['added'],'2026-12-11')
+
+class Identity(unittest.TestCase):
+    def test_new_and_revised_events(self):
+        p=Pool()
+        def us(code,time,mag):
+            return dict(id=code,properties=dict(type='earthquake',place='Synthetic region',time=time,mag=mag,magType='mw'),geometry=dict(coordinates=[143,34,18]))
+        tm=1577836800000
+        p.add('usgs',[us('fixture1',tm,7.1)])
+        out=p.finish([])
+        self.assertEqual(len(out),1)
+        p=Pool(out)
+        p.add('usgs',[us('fixture1',tm,7.2),us('fixture2',tm-86400000,6.8)])
+        p.add('emsc',[dict(properties=dict(time='2020-01-01T00:00:01Z',lat=34.1,lon=143.1,mag=7.3,unid='fixture3'))])
+        a=p.finish([])
+        self.assertEqual([(e['id'],e['m'])for e in a],[(1,7.2),(2,6.8)])
+        self.assertIn('emsc',a[0]['solutions'])
+    def test_filters(self):
+        pool=Pool()
+        pool.add('cenc',[dict(time='2022-01-01 00:05:00',longitude=115,latitude=29,depth=13,magnitude=m,id=str(m),location='江西省') for m in [4.5]])
+        e=pool.finish([])[0]
+        self.assertTrue(e['cn'])
+        self.assertEqual(e['t'],'2021-12-31T16:05:00Z')
+        pool.add('usgs',[{'properties':{'type':'quarry blast'}}])
+        self.assertEqual(len(pool.finish([])),1)
+    def test_tsunami(self):
+        pool=Pool()
+        p=dict(id=123,time='2015-02-01 08:03:02',latitude=33,longitude=144,depth=20,magnitude=8.0,location='日本')
+        pool.add('cenc',[p])
+        row=dict(year=2015,month=2,day=1,hour=0,minute=3,second=2,latitude=33,longitude=144,eqMagnitude=8,causeCode=1,eventValidity=1,id=33)
+        pool.supplement('waves',[row])
+        self.assertNotIn('wave',pool.finish([])[0])
+        pool.supplement('waves',[dict(row,eventValidity=4)])
+        self.assertEqual(pool.finish([])[0]['wave']['id'],33)
+
+class Publications(unittest.TestCase):
+    def test_formats(self):
+        self.assertEqual(doi('https://doi.org/10.9999/TeST'),'10.9999/test')
+        self.assertFalse(doi('https://else.invalid/10.bad/'))
+        self.assertFalse(legal_url('javascript:alert(document.title)'))
+        self.assertFalse(legal_url('https://secret@example.org/'))
+        self.assertFalse(valid_date('2025-02-29'))
+        self.assertEqual(valid_date('2020-02-29'),'2020-02-29')
+        self.assertEqual(pub_day({'date':'2026-12-10','basis':'seen'}),'')
+        self.assertEqual(pub_day({'date':'2026-12-10','basis':'registered'}),'')
+    def test_explicit_version(self):
+        p=dict(id='10.9999/demo',authors=['Ada Example'],kind='article',title='An illustrative paper on the earthquake source',date='2025-01-04',added='2025-02-01',events=[3],proof=['标题地名'],sources=['Crossref'],tags=['source'])
+        old=dict(p,id='10.9999/pre',kind='preprint',title='Earlier form of this paper',date='2024-12-02',added='2024-12-10',related=[p['id']])
+        both=grouped({o['id']:o for o in (p,old)})
+        self.assertEqual(len(both),1)
+        self.assertEqual(both[0]['id'],p['id'])
+        self.assertEqual(both[0]['added'],'2024-12-10')
+        self.assertEqual(both[0]['changed'],'2025-02-01')
+        self.assertEqual(both[0]['versions'][0]['id'],old['id'])
+        dataset=dict(old,kind='data')
+        self.assertEqual(len(grouped({o['id']:o for o in (p,dataset)})),2)
+    def test_source_record(self):
+        a={'DOI':'10.9999/example','type':'journal-article','published-online':{'date-parts':[[2026,6,2]]},'published':{'date-parts':[[2027]]},'title':['<i>Earthquake</i> source of the 2011 event'],'container-title':['Geophysical journal'],'abstract':'X'*100}
+        p=crossref(a)
+        self.assertEqual(p['date'],'2026-06-02')
+        self.assertEqual(p['basis'],'online')
+        self.assertNotIn('<',p['title'])
+        p['_private']='never publish'
+        self.assertNotIn('_abstract',public(p))
+        with tempfile.TemporaryDirectory()as folder:
+            commit_works({p['id']:p},folder=Path(folder))
+            x=files(Path(folder))[p['id']]
+            self.assertTrue(x['abstractAvailable'])
+            self.assertNotIn('_abstract',x)
+            self.assertNotIn('_private',x)
+        self.assertIsNone(openalex({'is_retracted':True}))
+        self.assertIsNone(crossref(dict(a,title=['Correction to an earthquake study'])))
+    def test_preprints(self):
+        a=crossref({'DOI':'10.31223/example','type':'posted-content','posted':{'date-parts':[[2026,5,3]]},'title':['The earthquake source of an event']})
+        self.assertEqual(a['journal'],'EarthArXiv')
+        self.assertEqual(a['kind'],'preprint')
+        data='<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>https://arxiv.org/abs/2601.00123v2</id><title>A study of earthquakes</title><published>2026-01-01T01:20:21Z</published></entry></feed>'
+        self.assertEqual(list(arxiv(data))[0]['id'],'10.48550/arxiv.2601.00123')
+    def test_guarded_notes(self):
+        p={'title':'The 2011 earthquake in Japan'}
+        m='2011年日本地震\n这是一段未经原始摘要核对的研究结论，既不应展示也不应成为网站的双语导读。\nA summary missing its source should never appear in the index.'
+        self.assertNotIn('zh',clean_output(m,p,'Qwen'))
+        self.assertNotIn('translation',clean_output('2012年日本地震',p,'Qwen'))
+        self.assertIn('translation',clean_output('2011年日本地震',p,'Qwen'))
+    def test_outage(self):
+        old={'success':'2026-10-10T12:34:56Z'}
+        p=update.Probe('arxiv',old);p.issue(TimeoutError())
+        self.assertEqual(p.status()['success'],old['success'])
+        self.assertEqual(p.status()['status'],'failed')
+        p.accept([])
+        self.assertEqual(p.status()['status'],'partial')
+if __name__=='__main__':unittest.main()

@@ -1,0 +1,83 @@
+"""Fail closed before publishing if any event, reference, feed or generated link is broken."""
+from build import OUT, SITE
+from library import *
+from xml.etree.ElementTree import parse as xmlparse
+from urllib.parse import urlsplit,parse_qs
+import collections
+
+def check():
+    events=list(jsonlines(DATA/'events.jsonl'))
+    keys={e['id']:e for e in events}
+    assert len(keys)==len(events) and len(keys)>=3400
+    seen=set()
+    for e in events:
+        assert 0<e['id'] and e['src'] in e['solutions'] and -90<=e['lat']<=90 and -180<=e['lon']<=180
+        for k,s in e['solutions'].items():
+            marker=(k,s['id'])
+            assert marker not in seen,marker
+            seen.add(marker)
+    for item in cases():
+        assert any(item['id']==k[1]for k in seen),item['id']
+    count=0;langs=0
+    works=files()
+    for fn in sorted((DATA/'works').glob('*.jsonl')):
+        for p in jsonlines(fn):
+            count+=1
+            assert p==public(p) and fn.stem==hashlib.sha256(p['id'].encode()).hexdigest()[:1]
+            assert p['events'] and len(p['events'])==len(p['proof'])
+            assert all(i in keys for i in p['events']),p['id']
+            assert p['tags'] and set(p['tags'])<=set(RULES.keys())
+            assert bool(p.get('en'))==bool(p.get('zh'))
+            assert p['title'] and (p['journal'] or p['kind']!='article') and valid_date(p['date']) and valid_date(p['added']),p['id']
+            assert legal_url(href(p)) and ('url' in p or doi(p['id'])),p['id']
+            if p.get('url'):
+                assert legal_url(p['url'])
+            langs+=int(bool(p.get('en')))
+    assert count==len(works)
+    index=read(OUT/'catalog.json')
+    meta=index['meta']; entries=index['events']
+    assert {e['i']for e in entries}==set(keys)
+    assert meta['events']==len(keys) and meta['identifiers']==len(works)
+    search=[p for part in read(OUT/'manifest.json')for p in read(OUT/part)]
+    assert len(search)==meta['records']==sum(meta['counts'].values())
+    by=collections.defaultdict(set);identifiers=set()
+    for p in search:
+        for i in p['events']:
+            by[i].add(p['id'])
+        for ident in [p['id']]+p.get('versions',[]):
+            assert ident not in identifiers
+            identifiers.add(ident)
+    assert identifiers==set(works)
+    for x in entries:
+        folder=OUT/'e'/str(x['i'])
+        assert (folder/'index.html').is_file() and (folder/'feed.xml').is_file()
+        assert read(folder/'info.json')['display']==x
+        rows=read(folder/'papers.json',[])
+        assert len(rows)==x['n']==sum(x['k'].values()) and by[x['i']]=={p['id']for p in rows}
+        for p in rows:
+            assert x['i'] in p['events']
+    feed_count=0
+    for f in OUT.rglob('*.xml'):
+        root=xmlparse(f).getroot()
+        if f.name=='sitemap.xml':continue
+        assert root.tag=='rss'
+        feed_count+=1
+        ids=set()
+        for item in root.findall('./channel/item'):
+            gu=item.findtext('guid')
+            assert gu and gu not in ids
+            ids.add(gu)
+            link=item.findtext('link')
+            assert link.startswith(SITE+'e/'),link
+            path=urlsplit(link[len(SITE):]);i=int(path.path.split('/')[1])
+            assert i in keys
+            if 'paper='in path.query:assert parse_qs(path.query)['paper'][0] in by[i]
+    for path in ['index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml']:
+        assert (OUT/path).stat().st_size>30
+    totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
+    assert totalsize<900_000_000
+    print('Verified',len(keys),'events,',len(search),'unique works,',meta['notes'],'bilingual notes,',feed_count,'RSS feeds,',round(totalsize/1e6,1),'MB.')
+    print('Last check',meta.get('at'))
+    for k,info in meta['sources'].items():
+        if info.get('status')!='ok':print('-',k,info.get('status','pending'),', '.join(info.get('errors',[])))
+if __name__=='__main__':check()

@@ -1,0 +1,165 @@
+"""Generate a static library: time-stable, linkable earthquake pages and RSS feeds."""
+from __future__ import annotations
+from library import *
+from catalogue import REGIONS,magnitude
+from associate import pinyin
+from update import SOURCES
+from email.utils import format_datetime
+from pathlib import Path
+from xml.sax.saxutils import escape as xml_escape
+import html, shutil
+OUT=ROOT/'public'
+SITE=os.getenv('SITE_URL','https://fueryang0624.github.io/QuakeAtlas/').rstrip('/')+'/'
+REG=read(CONFIG/'regions.json')
+COUNTRIES=dict(zip('Afghanistan|Albania|Algeria|Anatahan Region, N. Mariana Islands|Australia|Austria|Azerbaijan|Balkans Nw|Brazil|California|Canada|China|Colombia|Colorado|Congo|Costa Rica|Ecuador|El Salvador|El Salvador-Guatemala|Ethiopia|France|Germany|Greece|Haiti|Honduras|India|Indonesia|Iran|Italy|Japan|Mexico|Myanmar (Burma)|Nepal|New Zealand|Nicaragua|North Carolina|Oklahoma|Pakistan|Peru|Philippines|Poland|Puerto Rico|Russia|Rwanda|South Africa|South Korea|Spain|Syria; Lebanon|Tajikistan|Tanzania|Texas|The Netherlands|Turkey|Venezuela|Taiwan|Türkiye|Chile|Papua New Guinea|Fiji|Maldives|United States|Bolivia|Dominican Republic|Guatemala|Vanuatu|Thailand|Alaska|Tonga|Taiwan region|Argentina|North Korea|South Sandwich Islands|Solomon Islands|Uzbekistan|Kyrgyzstan|Myanmar|Malaysia|Norway|Saudi Arabia|United Kingdom|Mongolia|Iceland|Palau|Georgia|Argentina'.split('|'),'阿富汗|阿尔巴尼亚|阿尔及利亚|北马里亚纳群岛|澳大利亚|奥地利|阿塞拜疆|巴尔干半岛西北部|巴西|美国加利福尼亚|加拿大|中国|哥伦比亚|美国科罗拉多|刚果|哥斯达黎加|厄瓜多尔|萨尔瓦多|萨尔瓦多与危地马拉|埃塞俄比亚|法国|德国|希腊|海地|洪都拉斯|印度|印尼|伊朗|意大利|日本|墨西哥|缅甸|尼泊尔|新西兰|尼加拉瓜|美国北卡罗来纳|美国俄克拉何马|巴基斯坦|秘鲁|菲律宾|波兰|波多黎各|俄罗斯|卢旺达|南非|韩国|西班牙|叙利亚与黎巴嫩|塔吉克斯坦|坦桑尼亚|美国得克萨斯|荷兰|土耳其|委内瑞拉|台湾|土耳其|智利|巴布亚新几内亚|斐济|马尔代夫|美国|玻利维亚|多米尼加|危地马拉|瓦努阿图|泰国|阿拉斯加|汤加|台湾附近|阿根廷|朝鲜|南桑威奇群岛|所罗门群岛|乌兹别克斯坦|吉尔吉斯斯坦|缅甸|马来西亚|挪威|沙特阿拉伯|英国|蒙古|冰岛|帕劳|格鲁吉亚|阿根廷'.split('|')))
+NAMES={'article':'期刊论文','preprint':'预印本','conference':'会议论文','report':'研究简报','data':'数据集'}
+def write_site(path,payload):
+    dst=OUT/path;dst.parent.mkdir(parents=True,exist_ok=True)
+    dst.write_text(payload if isinstance(payload,str)else pack(payload),encoding='utf-8')
+def safe(s):return html.escape(str(s),quote=True)
+def fmt_day(e):return asdate(e['t']).astimezone(BJ).date().isoformat()
+def title(e,case):
+    s=e['solutions'];cn=s.get('cenc',{}).get('place','');reg=s.get('emsc',{}).get('place','')
+    near=s.get('usgs',{}).get('place','')
+    other=s.get('noaa',{}).get('place','')
+    if case:return case['zh'],case['en']
+    english=re.sub(r'^(?:\d+(\.\d+)? km [NESW]+ of )','',near).strip()
+    en=english or reg or other
+    if cn:
+        cn=cn.replace('自治区','').replace('维吾尔','').replace('壮族','').replace('回族','').replace('省','')
+        if len(cn)>15:cn=re.sub(r'(土家族|苗族|布依族|彝族|哈萨克|藏族|蒙古族|白族|自治)','',cn)
+    zh=cn or REG.get(reg) or COUNTRIES.get(other.split(':')[0]) or COUNTRIES.get(en.split(', ')[-1]) or reg or en
+    if not en:en=' '.join(z.capitalize() for z in __import__('pypinyin').lazy_pinyin(cn))
+    return zh,en
+def summary_event(e,ix,papers):
+    c=ix.special.get(e['id']);zh,en=title(e,c)
+    region=e['solutions'].get('emsc',{}).get('place','')
+    al=set(c['aliases']if c else [])
+    for s in e['solutions'].values():
+        if s['place'] and s['place'] not in (zh,en):al.add(s['place'])
+    if e['cn'] or c:al.add(pinyin(zh))
+    tagcount=Counter(k for p in papers for k in p['tags'])
+    kinds=Counter(x['kind']for x in papers)
+    d=dict(i=e['id'],d=fmt_day(e),u=e['t'][:10],z=zh,e=en,m=e['m'],mt=magnitude(e).split()[0],
+          lat=round(e['lat'],3),lon=round(e['lon'],3),a=sorted(al),k=dict(kinds),g=dict(tagcount),n=len(papers),
+          alt=sorted(set(v['m']for v in e['solutions'].values())),new=max((pub_day(p) for p in papers if p['kind'] in ('article','preprint')),default=''))
+    if e['cn']:d['cn']=1
+    if c:d['f']=1
+    if e.get('wave'):d['w']=e['wave']['valid']
+    if c and c.get('series'):d['s']=c['series']
+    return d
+def full_url(p):
+    return SITE+'e/'+str(p['events'][0])+'/?paper='+url.quote(p['id'],safe='')
+def pub_day(p):
+    return p['date'] if p.get('basis')not in ('seen','registered') else ''
+def sort_key(p):
+    return (pub_day(p),p['added'],p['id'])
+def rss(title,desc,page,link,items):
+    esc=xml_escape
+    parts=['<?xml version="1.0" encoding="UTF-8"?>','<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>',
+           '<title>'+esc(title)+'</title><link>'+esc(SITE+page)+'</link>',
+           '<description>'+esc(desc)+'</description><language>zh-CN</language>',
+           '<atom:link href="'+esc(SITE+link)+'" rel="self" type="application/rss+xml"/>']
+    for name,urlstr,guid,day,body in items[:50]:
+        parts.append('<item><title>'+esc(name)+'</title><guid isPermaLink="false">'+esc(guid)+'</guid><link>'+esc(urlstr)+'</link>')
+        if day:
+            dt=datetime.fromisoformat(day[:10]).replace(tzinfo=BJ).astimezone(UTC)
+            parts.append('<pubDate>'+format_datetime(dt,usegmt=True)+'</pubDate>')
+        parts.append('<description>'+esc(body)+'</description></item>')
+    parts.append('</channel></rss>')
+    write_site(link,'\n'.join(parts))
+def feed(path,rows,name,events,pathMore=''):
+    def order(p):return (p['changed'],pub_day(p),p['id'])
+    r=sorted(rows,key=order,reverse=True)
+    items=[]
+    for p in r[:50]:
+        e=events[p['events'][0]]
+        cn=p['title']if chinese(p['title'])else p.get('translation')or p['title']
+        link=SITE+(pathMore or 'e/'+str(e['i'])+'/')+'?paper='+url.quote(p['id'],safe='')
+        info=[p['title'],p.get('translation'),', '.join(p.get('authors',[])),p['journal']+' · '+p['date'],p.get('zh'),p.get('en')]
+        text=''.join('<p>'+safe(z)+'</p>'for z in info if z)+'<p><a href="'+safe(href(p))+'">访问原文</a></p>'
+        items.append(('【'+NAMES[p['kind']]+'】'+(e['z']+' · ' if not pathMore else '')+cn,link,'quakeatlas:'+p['id'],p['changed'],text))
+    rss(name+' · QuakeAtlas','按入库与版本更新排序，发表日期见条目正文。',pathMore,path,items)
+def page(frame,title,desc,path,version,preview=''):
+    root='../../' if path.startswith('e/') else ''
+    vals=dict(ROOT=root,TITLE=safe(title),DESC=safe(desc),CANON=safe(SITE+path),VERSION=version,PREVIEW=preview,BASE=safe(SITE))
+    return re.sub(r'@@([A-Z]+)@@',lambda m:vals[m[1]],frame)
+def slim(p):
+    q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','events','date','added','basis','url','model','changed','zh')}
+    q['versions']=[v['id']for v in p.get('versions',[])]
+    if 'zh'in q:q['zh']=q['zh'][:132]
+    return q
+def weighted(p):
+    return (p['kind'] in ('article','preprint'),bool(set(p['tags'][:2]) & {'tsunami','bp','multi','swot','geodesy','source','waveform','rupture','aftershock'}))
+def build():
+    if OUT.exists():shutil.rmtree(OUT)
+    shutil.copytree(ROOT/'site',OUT)
+    write_site('.nojekyll','')
+    events=list(jsonlines(DATA/'events.jsonl'))
+    ix=Index(events)
+    works=files()
+    papers=grouped(works)
+    day=now().date().isoformat()
+    for p in papers:
+        if p['date']>day:
+            p['date']=p.get('registered')or p['added'];p['basis']='registered'if p.get('registered')else 'seen'
+    papers.sort(key=sort_key,reverse=True)
+    by=defaultdict(list)
+    for p in papers:
+        for i in p['events']:by[i].append(p)
+    events.sort(key=lambda e:(e['t'],e['id']),reverse=True)
+    atlas={e['id']:summary_event(e,ix,by[e['id']])for e in events}
+    state=read(DATA/'status.json',{})
+    totals=Counter(p['kind']for p in papers)
+    frame=(ROOT/'site'/'index.html').read_text()
+    code=''.join((ROOT/'site'/f).read_text()for f in ('style.css','app.js','index.html'))
+    version=hashlib.sha256(code.encode()).hexdigest()[:10]
+    source_info={k:dict(name=v[0],url=v[1],**state.get('checks',{}).get(k,{}))for k,v in SOURCES.items()}
+    meta=dict(version=version,events=len(events),counts=dict(totals),records=len(papers),identifiers=len(works),
+        translations=sum(bool(p.get('translation'))for p in papers),notes=sum(bool(p.get('zh'))for p in papers),
+        wave=sum(1 for e in events if e.get('wave')),covered=len(by.keys()&{i for i in by if len(by[i])}),
+        topics=[x[:3]for x in TOPICS],at=state.get('at'),added=state.get('added'),addedEvents=state.get('addedEvents'),sources=source_info)
+    meta['redirects']=read(CONFIG/'redirects.json',{})
+    meta['major']=sum(int(max(v['m']for v in e['solutions'].values())>=6.5)for e in events)
+    write_site('catalog.json',dict(meta=meta,events=list(atlas.values())))
+    write_site('meta.json',meta)
+    print('Index',len(atlas),len(papers),totals,'translated',meta['translations'],'bilingual',meta['notes'])
+    def preview(title,ps):
+        content=''.join('<li><a href="'+safe(href(p))+'">'+safe(p['title'])+'</a> · '+safe(p['journal'])+'</li>' for p in ps[:8])
+        return '<h1>'+safe(title)+'</h1><ul>'+content+'</ul>'
+    latest=[p for p in papers if p['kind']in ('article','preprint') and p['basis'] not in ('seen','registered')]
+    recent=[p for p in latest if weighted(p)==(True,True)]
+    write_site('recent.json',[slim(p)for p in recent[:45]])
+    CHUNK=650
+    shards=[]
+    for i in range(0,len(papers),CHUNK):
+        part=papers[i:i+CHUNK]
+        data=pack([slim(p)for p in part])
+        name='search/'+hashlib.sha256(data.encode()).hexdigest()[:15]+'.json'
+        write_site(name,data);shards.append(name)
+    write_site('manifest.json',shards)
+    front='震例文库 · QuakeAtlas | 地震与海啸文献检索'
+    desc='按震例查找 2010 年以来的地震和海啸研究，追踪期刊论文、预印本、机构简报与数据集。'
+    write_site('index.html',page(frame,front,desc,'',version,preview('震例文库',recent)))
+    for e in events:
+        i=e['id'];ev=atlas[i];rows=by[i];path=f'e/{i}/';year=ev['d'][:4]
+        title=f"{year} {ev['z']} · {magnitude(e)} · 震例文库"
+        summary=f"{ev['d']}（北京时间）{ev['e']} · 已收录期刊论文 {ev['k'].get('article',0)} 篇、预印本 {ev['k'].get('preprint',0)} 篇。查看研究方法、双语导读与原始来源。"
+        write_site(path+'index.html',page(frame,title,summary,path,version,preview(title,rows)))
+        rr=[p for p in rows if weighted(p)==(True,True)][:3]
+        write_site(path+'info.json',dict(event=e,display=ev))
+        if rows:write_site(path+'papers.json',rows)
+        feed(path+'feed.xml',rows,year+' '+ev['z']+'地震',atlas,path)
+    feed('feed.xml',[p for p in papers if p['kind']in ('article','preprint')],'震例文库 · 论文与预印本',atlas)
+    for k,n,_ in meta['topics']:
+        feed(f'feeds/{k}.xml',[p for p in papers if k in p['tags']and p['kind']in ('article','preprint')],n,atlas)
+    for old,current in read(CONFIG/'redirects.json',{}).items():
+        assert int(old) not in atlas and current in atlas
+        target=f'../{current}/'
+        write_site(f'e/{old}/index.html',f'<!doctype html><meta charset="utf-8"><title>震例已合并</title><meta http-equiv="refresh" content="0;URL={target}"><a href="{target}">查看合并后的震例</a>')
+        write_site(f'e/{old}/feed.xml',(OUT/f'e/{current}/feed.xml').read_text())
+    rss('震例文库 · 新增震例','订阅新加入追踪的震例。','','events.xml',[
+        (ev['z']+' · '+ev['mt']+' '+str(ev['m']),SITE+'e/'+str(i)+'/',f'quakeatlas:event:{i}',ev['d'],ev['d']+' · '+ev['e'])for i,ev in sorted(atlas.items(),reverse=True)[:50]])
+    write_site('404.html','<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>未找到震例</title><p>未找到这个地址，请回到<a href="'+safe(SITE)+'">震例文库</a>按日期或地名查找。</p></html>')
+    write_site('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/1.0">'+''.join('<url><loc>'+SITE+f+'</loc></url>' for f in ['']+[f'e/{i}/'for i in atlas])+'</urlset>')
+if __name__=='__main__':build()
