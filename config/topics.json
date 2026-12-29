@@ -1,0 +1,18 @@
+[
+["source","震源反演","Source inversion","finite[- ]?fault|(?:rupture|source|fault slip|faulting|seismogenic|slip) (?:inversion|process|model|history|parameters|function|distribution|characteri[sz]ation|geometry|complexity|kinematics|time function|properties|mechanism)|rupture imaging|moment tensor|focal mechanism|seismic source|slip model|joint inversion|coseismic slip|kinematic (?:slip|rupture)|断层反演|有限断层|震源|滑动分布|破裂过程|矩张量|联合反演|同震滑动|断层几何"],
+["bp","反投影","Back-projection","back[ ‐–-]?projection|back[ ‐–-]?projecting|反投影|反向投影"],
+["multi","多点源","Multiple point sources","multi(?:ple)?[ -]?(?:point[ -]?)?(?:source|subevent)|multiple[ -]?(?:point|centroid)|sub[ -]?events|source multiplicity|多点源|子事件|多震源"],
+["tsunami","海啸与海洋观测","Tsunami","tsunami|海啸|海嘯|津波|deep.ocean assessment and reporting|海底压力计"],
+["swot","SWOT 与测高","Satellite altimetry","\\bswot\\b|satellite altimetr|ocean topography|干涉测高|卫星测高"],
+["geodesy","大地测量","Geodesy","geode(sy|tic)|gnss|\\bgps\\b|insar|sar interferomet|sentinel[- ]?1|alos[- ]?[12]|nitf|terrasar|coseismic deformation|surface deformation|earthquake deformation|crustal deformation|coseismic displacement|geodetic inversion|offset tracking|pixel offset|optical (?:correlation|image)|range offset|大地测量|形变|形變|同震位移|干涉测量|偏移量|合成孔径雷达|光学影像"],
+["waveform","地震波与波形","Seismic waveforms","waveform|seismic wave|teleseismic|near[ -]field wave|seismogram|array processing|seismic radiation|\\b[ps][ -]?waves?\\b|surface wave|strong.motion record|震相|远震|地震波|波形|面波|强震记录|台阵"],
+["rupture","破裂物理","Rupture physics","supershear|subshear|rupture|fault weakening|stress drop|asperit|frictional|fault slip|directivity|radiated energy|破裂|应力降|滑动速率|方向性|超剪切|强震动持续时间"],
+["aftershock","余震与定位","Aftershocks","foreshock|aftershock|relocat|hypocent|earthquake sequence|seismicity|earthquake catalog|seismic sequence|earthquake location|triggered seismic|seismic swarm|定位|地震序列|余震|震群|前震|震中分布|地震目录|地震活动"],
+["cycle","震后与应力","Stress & postseismic","post[- ]?seismic|interseismic|afterslip|coulomb|stress (?:transfer|change|evolution|interaction|triggering)|viscoelastic|seismic cycle|震后形变|震间|余滑|应力转移|库仑|黏弹"],
+["tectonics","发震构造","Seismotectonics","tectonic|seismogenic|surface faulting|active fault|fault zone|crustal structure|crustal density|tomograph|断裂带|活动断层|发震构造|地震构造|孕震|速度结构|深部结构|地壳密度|层析"],
+["ground","强震动与工程","Ground motion & engineering","ground motion|ground shaking|building|engineering|seismic response|resilien|spectral acceleration|strong motion|bridge |liquefaction|structural damage|site effects|ground failure|intensity map|early warning|建筑|工程|场地效应|反应谱|强震动|地震动|烈度|震害|液化|预警"],
+["landslide","地质灾害","Geohazards","landslide|rockfall|debris flow|debris-flow|avalanche|landslip|地质灾害|滑坡|崩塌|泥石流"],
+["synthesis","综合与综述","Synthesis","overview|systematic review|comprehensive|multi[- ]?(?:source|disciplinary|data)|review of|joint analysis|progress in|综述|综合|进展|概述"],
+["impact","灾害影响","Disaster impacts","losses|health|hospital|medical|survivor|housing|mental|nurs(?:e|ing)|stress disorder|vulnerabilit|child(?:ren)?|trauma|mortality|rescue|disaster (?:management|risk|response)|evacuation|social media|psycholog|relief|reconstruction|injur|emergency|damages?|seismic risk|灾损|救援|损失|影响评估|灾情|灾后|重建|风险评估"],
+["other","其他研究","Other research","(?!)"]
+]

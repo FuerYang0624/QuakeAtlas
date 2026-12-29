@@ -1,0 +1,35 @@
+name: Check feeds and bilingual reading
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        script: [preflight, cloud_notes]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r requirements.txt
+      - if: matrix.script == 'cloud_notes'
+        uses: actions/cache@v6
+        with:
+          key: quakeatlas-llm-b13792-qwen3-4b-7485fe6f-v1
+          path: .cache/models
+      - run: python -u tools/${{ matrix.script }}.py
+      - if: always() && matrix.script == 'cloud_notes'
+        run: test ! -f .cache/model.log || tail -n 8 .cache/model.log
+      - if: always() && matrix.script == 'preflight'
+        uses: actions/upload-artifact@v7
+        with:
+          name: source-status
+          path: .cache/preview.json
+          include-hidden-files: true
+          retention-days: 3

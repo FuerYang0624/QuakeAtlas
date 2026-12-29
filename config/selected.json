@@ -1,0 +1,556 @@
+[
+  {
+    "id": "ief-97690",
+    "kind": "report",
+    "title": "2026年12月14日甘肃白银市会宁县M5.8地震初步破裂模型",
+    "authors": [
+      "许月怡",
+      "张勇"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-15",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97690.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Preliminary rupture models for the 14 December 2026 Huining earthquake",
+    "tags": [
+      "source",
+      "waveform",
+      "rupture"
+    ],
+    "model": "整理",
+    "zh": "研究分别在两个逆冲节面上反演滑动。两个解都把主要滑动放在浅部，地震矩集中释放约 4–5 秒，但大滑动区的地表投影分处震中两侧。仅靠这组波形反演仍难确定哪个节面实际发生了滑动。",
+    "en": "The two nodal-plane solutions both concentrate slip at shallow depths within a few seconds. The high-slip patches project to opposite sides of the epicentre, leaving the active plane unresolved."
+  },
+  {
+    "id": "ief-97708",
+    "kind": "report",
+    "title": "甘肃会宁地震近场 GNSS 同震位移分析",
+    "authors": [
+      "佘雅文",
+      "孟国杰"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-17",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97708.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Near-field GNSS displacement predictions for the Huining earthquake",
+    "tags": [
+      "geodesy",
+      "source"
+    ],
+    "model": "整理",
+    "zh": "作者把两个候选节面分别简化为均匀滑动的矩形断层，计算 161 个 GNSS 站可能记录到的位移。离矩心最近的 G352 站最有判别力。两个模型对垂向位移的预测符号相反，相差 8.37 毫米。需要用实测序列检验这一差别。",
+    "en": "Forward modelling for 161 GNSS sites predicts opposite vertical motions at station G352 for the two candidate fault planes. The 8.37 mm difference is a model prediction that can be checked against observations."
+  },
+  {
+    "id": "ief-97703",
+    "kind": "report",
+    "title": "浅部软层对甘肃会宁地震同震位移的影响",
+    "authors": [
+      "张岚"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-16",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97703.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Effect of a shallow compliant layer on modelled coseismic displacements at Huining",
+    "tags": [
+      "geodesy",
+      "source"
+    ],
+    "model": "整理",
+    "zh": "研究改变浅层速度结构，比较不同震源模型下的同震位移。加入软沉积层后，一些近场位置的水平位移明显增大，另一些位置却减小。因此，在用少量 GNSS 站约束断层倾向前，需要检验分层结构带来的不确定性。",
+    "en": "The authors vary the shallow crustal structure in forward calculations. A compliant layer increases predicted displacement at some sites and decreases it at others, depending on source geometry."
+  },
+  {
+    "id": "ief-97709",
+    "kind": "report",
+    "title": "2026年12月14日甘肃会宁5.8级地震 潜在断裂三维智能建模初步结果",
+    "authors": [
+      "冯蔚",
+      "王武星",
+      "罗传俐"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-17",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97709.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Three-dimensional modelling of candidate fault surfaces around Huining",
+    "tags": [
+      "aftershock",
+      "tectonics",
+      "source"
+    ],
+    "model": "整理",
+    "zh": "团队把多个地震目录统一到同一坐标系并去重，对 570 个震源做聚类、主成分分析和曲面拟合。结果给出五个可能的断裂面。主震与其中一条曲面的投影位置接近，这提供了几何候选，仍需独立观测验证。",
+    "en": "Clustering and fitting surfaces to 570 hypocentres produced five candidate fault surfaces. Their spatial relation to the mainshock constrains possible geometry but does not uniquely identify the fault."
+  },
+  {
+    "id": "ief-97719",
+    "kind": "report",
+    "title": "2026年12月14日甘肃白银市会宁县5.8级地震发震构造初判",
+    "authors": [
+      "杨攀新"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-18",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97719.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Preliminary interpretation of possible seismogenic faults near Huining",
+    "tags": [
+      "tectonics"
+    ],
+    "model": "整理",
+    "zh": "作者从立体地形影像辨认出两条东北向陡边带，结合黄土地貌与两侧高差，提出两条候选断裂。这是地貌解释，精度受震中定位和地表覆盖影响，仍需余震分布及现场调查检验。",
+    "en": "Two northeast-trending geomorphic lineaments are interpreted as candidate faults. Hypocentre uncertainty and the surficial cover limit attribution, which requires seismic and field checks."
+  },
+  {
+    "id": "ief-97676",
+    "kind": "report",
+    "title": "甘肃会宁5.8级地震同震库仑应力变化初步结果",
+    "authors": [
+      "新技术室大震应急小组"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-14",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97676.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Preliminary coseismic Coulomb stress changes around Huining",
+    "tags": [
+      "cycle",
+      "source"
+    ],
+    "model": "整理",
+    "zh": "简报采用 USGS 矩张量解，假定东南倾的节面为主断层，并给接收断层指定相同几何。该假设下的静态库仑应力模型显示破裂段两端加载。图中的正负变化取决于断层设定，不能单独用于判断下一次地震。",
+    "en": "Under the assumed southeast-dipping fault geometry, the calculated static Coulomb stress increases near both ends of the rupture. The pattern is conditional on receiver-fault orientation."
+  },
+  {
+    "id": "ief-97686",
+    "kind": "report",
+    "title": "预测所产出甘肃会宁5.8级地震震前GNSS变率场结果",
+    "authors": [
+      "地震大地测量团队"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-15",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97686.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Pre-earthquake GNSS velocity and strain-rate fields near Huining",
+    "tags": [
+      "geodesy",
+      "cycle"
+    ],
+    "model": "整理",
+    "zh": "利用 GPS 水平速度和弹性薄板模型反演连续应变率场，比较震中与周围构造带的剪切和面应变。震中没有突出的剪切应变率峰值，较高值偏向西北侧。这里刻画的是多年背景变形。",
+    "en": "Horizontal GNSS velocities are inverted for a continuous regional strain-rate field. The largest shear strain rates occur northwest of the epicentre rather than at the epicentre itself."
+  },
+  {
+    "id": "ief-97693",
+    "kind": "report",
+    "title": "2026年12月14日甘肃会宁5.8级地震 震区背景应变率场分析",
+    "authors": [
+      "洪顺英"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-15",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97693.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Background crustal strain rates in the Huining source region",
+    "tags": [
+      "geodesy",
+      "cycle"
+    ],
+    "model": "整理",
+    "zh": "研究回看震前多年升降轨 Sentinel-1 雷达资料，使用永久散射体干涉测量估计视线向速度，分析震区处在怎样的区域应变环境。结果将震区置于水平伸展与挤压过渡区，读图时应区分长期速度和瞬时同震位移。",
+    "en": "The authors use pre-event Sentinel-1 interferometry to place the source region within a transition between contraction and extension. These multiyear velocities describe the background deformation field."
+  },
+  {
+    "id": "ief-97702",
+    "kind": "report",
+    "title": "2026年12月14日甘肃会宁5.8级地震 蕴震环境分析",
+    "authors": [
+      "王琼"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-16",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97702.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Seismogenic environment of the 2026 Huining earthquake",
+    "tags": [
+      "tectonics",
+      "waveform"
+    ],
+    "model": "整理",
+    "zh": "地震预测研究所把震源位置与区域 S 波速度模型叠加，比较震中两侧在不同深度的速度异常。震源区附近出现明显横向变化。速度模型提供了介质结构约束，不能直接给出破裂滑动量。",
+    "en": "Regional shear-wave velocity models show lateral contrasts around the source. They constrain the host crustal structure, while a slip distribution would require a separate inversion."
+  },
+  {
+    "id": "ief-97701",
+    "kind": "report",
+    "title": "2026年12月14日甘肃会宁5.8级地震高分遥感震害特征解译",
+    "authors": [
+      "王书民"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-16",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97701.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Interpreting earthquake damage at Huining using high-resolution remote sensing",
+    "tags": [
+      "ground",
+      "impact"
+    ],
+    "model": "整理",
+    "zh": "研究借助高分辨率影像识别建筑破坏和空间聚集特征，报告沟谷及坡脚等地的震害较为集中。影像主要反映地表受损情况，不能将受损区边界直接解释为地下破裂范围。",
+    "en": "High-resolution imagery reveals localized damage along valleys and slope toes. The observations describe the distribution of surface impacts and do not independently resolve the subsurface rupture."
+  },
+  {
+    "id": "ief-97720",
+    "kind": "report",
+    "title": "甘肃会宁5.8级地震孕震构造环境初析——非典型中强震的“地下推手”:藏在黄土高原下的低速层和隐伏断裂",
+    "authors": [
+      "孙安辉"
+    ],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-12-18",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97720.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Tectonic setting of the 2026 Huining earthquake on the northeastern Tibetan Plateau",
+    "tags": [
+      "tectonics",
+      "synthesis"
+    ],
+    "model": "整理",
+    "zh": "文章从青藏高原东北缘的块体运动和区域挤压背景切入，讨论黄土覆盖区识别发震构造的难点。可用它对照局地速度剖面、地貌解译和余震定位，核查各类资料对震源几何能提供哪些约束。",
+    "en": "The report describes regional shortening and the difficulty of tracing faults beneath loess. It provides context for comparing geomorphic, velocity-structure and seismicity constraints."
+  },
+  {
+    "id": "iem-4478",
+    "kind": "report",
+    "title": "我所快速估计甘肃会宁5.8级地震震源参数与破裂方向性",
+    "authors": [
+      "地震预警技术与实时地震减灾科技创新团队"
+    ],
+    "journal": "中国地震局工程力学研究所",
+    "date": "2026-12-16",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.iem.ac.cn/zxgl/info?id=4478",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Rapid source-parameter and rupture-directivity estimates for Huining",
+    "tags": [
+      "source",
+      "waveform",
+      "rupture"
+    ],
+    "model": "整理",
+    "zh": "团队分析 100 公里范围内 47 个台站的近源 P 波，自动拾取初至，再比较早、晚两个时间窗的波场。线源模型提示早期破裂向东南扩展，后期可能转为双侧破裂。这一方向性解释依赖于所采用的震源模型。",
+    "en": "P waves from 47 stations are compared across early and late time windows. A line-source model suggests an initial southeastward rupture followed by bilateral propagation."
+  },
+  {
+    "id": "iem-4482",
+    "kind": "report",
+    "title": "我所实现甘肃会宁5.8级地震高分辨率地震波场快速重构",
+    "authors": [
+      "地震预警技术与实时地震减灾科技创新团队"
+    ],
+    "journal": "中国地震局工程力学研究所",
+    "date": "2026-12-17",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.iem.ac.cn/zxgl/info?id=4482",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Rapid reconstruction of the seismic wavefield of the Huining earthquake",
+    "tags": [
+      "waveform",
+      "ground"
+    ],
+    "model": "整理",
+    "zh": "研究利用 543 个台站的三分量加速度记录，对幅值谱做空间插值，用等效群速度模型估计相位。由此重建连续地震动场并绘制仪器烈度和峰值加速度。无台站位置的波形属于重建结果。",
+    "en": "Three-component accelerograms from 543 stations constrain amplitude interpolation and phase reconstruction. The resulting ground-motion maps include estimates for unsampled locations."
+  },
+  {
+    "id": "gec-22006",
+    "kind": "report",
+    "title": "物探中心产出甘肃会宁5.8级地震深部地震构造结果",
+    "authors": [
+      "宋向辉"
+    ],
+    "journal": "中国地震局地球物理勘探中心",
+    "date": "2026-12-17",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.gec.ac.cn/index/view-22006.html",
+    "attach": [
+      "us7000u61t"
+    ],
+    "translation": "Deep crustal structure beneath the 2026 Huining earthquake",
+    "tags": [
+      "tectonics",
+      "waveform"
+    ],
+    "model": "整理",
+    "zh": "作者在二维地壳 P 波速度剖面上定位震源投影，指出其邻近上地壳的横向速度突变带，并讨论下伏低速层与变形的关系。投影位置与构造对应关系需要结合剖面走向和定位误差理解。",
+    "en": "The hypocentre projects near a lateral velocity contrast in a crustal P-wave section. The authors discuss possible deformation associated with an underlying low-velocity zone."
+  },
+  {
+    "id": "pku-20261023",
+    "kind": "report",
+    "title": "2026/10/22 西藏那曲市巴青县 Mw 7.1 地震初步破裂模型",
+    "authors": [
+      "许月怡",
+      "张勇"
+    ],
+    "journal": "北京大学 · 地球物理震源学术信息分享",
+    "date": "2026-10",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://pku-geophysics-source.group/htmls/20261023Xizangnaqu.html",
+    "attach": [
+      "us6000u43g"
+    ],
+    "translation": "Preliminary rupture model of the October 2026 Baqing earthquake",
+    "tags": [
+      "source",
+      "waveform",
+      "rupture"
+    ],
+    "model": "整理",
+    "zh": "研究先联合 P 波和 W 震相求矩张量，再结合地表破裂选择倾角约 37° 的节面。该模型把滑动集中在浅部，估计最大滑动约 1.8 米，主要地震矩在约 30 秒内释放。断层面上的模型滑动和野外量到的地表错距需分别比较。",
+    "en": "Joint P and W phase inversion and surface observations inform the fault-plane choice. The preferred model places peak slip of about 1.8 m at shallow depth, with most moment release within roughly 30 seconds."
+  },
+  {
+    "id": "cgs-872481",
+    "kind": "report",
+    "title": "中国地质科学院地质力学研究所活动构造团队初步查明巴青7.0级地震的地质构造成因",
+    "authors": [
+      "地质力学所巴青地震考察组"
+    ],
+    "journal": "中国地质科学院地质力学研究所",
+    "date": "2026-11-12",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.igm.cgs.gov.cn/kjdt/202611/t20261112_872481.html",
+    "attach": [
+      "us6000u43g"
+    ],
+    "translation": "Field assessment of the geological source of the 2026 Baqing earthquake",
+    "tags": [
+      "tectonics",
+      "rupture"
+    ],
+    "model": "整理",
+    "zh": "考察组综合地震记录、遥感影像、区域地质与现场调查，追踪同震地表破裂，并讨论它与已识别断裂的关系。可将这份地表证据与震源模型中选取的节面、滑动分布对照。",
+    "en": "The survey combines field observations, imagery, geological information and seismic records to trace surface ruptures and relate them to local faults. It provides geological constraints on candidate source geometries."
+  },
+  {
+    "id": "10.13203/j.whugis20260418",
+    "kind": "article",
+    "title": "西藏巴青7.0级地震震源区地壳密度结构及深部孕震环境",
+    "journal": "武汉大学学报（信息科学版）",
+    "authors": [
+      "庞琪沛",
+      "李好",
+      "周俊",
+      "张帆",
+      "潘帅岐",
+      "张毅",
+      "吴云龙"
+    ],
+    "sources": [
+      "期刊官网"
+    ],
+    "date": "2026-11-05",
+    "basis": "online",
+    "url": "https://ch.whu.edu.cn/article/doi/10.13203/j.whugis20260418",
+    "attach": [
+      "us6000u43g"
+    ],
+    "translation": "Analysis of Crustal Density Structure and Seismogenic Environment of the M 7.0 Earthquake in Baqing, Xizang, China",
+    "tags": [
+      "tectonics",
+      "source",
+      "aftershock"
+    ],
+    "model": "整理",
+    "zh": "研究用 XGM2019e 重力场做小波多尺度分析、均衡分析和三维密度反演。模型显示震源附近上地壳密度偏低，横向变化强于中下地壳。作者进一步结合地表破裂、震源机制和余震，推断事件以正断为主，兼有左旋分量。这个运动学判断用到了重力以外的证据。",
+    "en": "Gravity analysis and 3D density inversion indicate upper-crustal heterogeneity near the source. The proposed normal faulting with a left-lateral component also draws on surface breaks, focal mechanisms and aftershocks."
+  },
+  {
+    "id": "10.1360/csb-2026-1675",
+    "kind": "article",
+    "title": "Surface rupture characteristics and seismogenic structure of the Baqing MS7.0 earthquake, Xizang, 22 October 2026",
+    "authors": [
+      "Yanbao Li",
+      "An Li",
+      "Jun Ma",
+      "Gang Hu",
+      "Tao Li",
+      "Teng Wang",
+      "Zongkai Hu",
+      "Jianhong Xu",
+      "Jiangtao Qiu",
+      "Yan Li",
+      "Zhuoma Gongqiu",
+      "Yundan Gesang",
+      "Jianlong Zhang",
+      "Wenxing Yi",
+      "Xin Huang",
+      "Hongda Jia",
+      "Luwei Li",
+      "Chaolei Xu",
+      "Benyong Wei",
+      "Chuanyou Li",
+      "Huiping Zhang",
+      "Xinjian Shan",
+      "Peizhen Zhang"
+    ],
+    "journal": "Chinese Science Bulletin",
+    "date": "2026-11-27",
+    "basis": "online",
+    "sources": [
+      "Crossref",
+      "OpenAlex"
+    ],
+    "registered": "2026-11-27",
+    "events": [
+      3095
+    ],
+    "proof": [
+      "标题地名 · 年份 · 震级 · 日期"
+    ],
+    "tags": [
+      "tectonics",
+      "rupture"
+    ],
+    "attach": [
+      "us6000u43g"
+    ],
+    "translation": "2026 年 10 月 22 日西藏巴青 Ms 7.0 地震地表破裂特征与发震构造",
+    "model": "题录"
+  },
+  {
+    "id": "10.1016/j.eqrea.2026.100521",
+    "kind": "article",
+    "title": "Surface Rupture Characteristics and Tectonic Implications of the 22 October 2026 M 7.0 Baqing Earthquake, Eastern Qiangtang Block, Qinghai-Xizang Plateau",
+    "authors": [
+      "Qichao Jia",
+      "Feng Li",
+      "Huaguo Liu",
+      "Yanbo Zhang",
+      "Pan Zhang",
+      "Wei Lu",
+      "Yuan Wang",
+      "Hailong Gai",
+      "Jianlong Zhang",
+      "Danzeng Quzhu",
+      "Bangxin Long",
+      "Qinjian Tian"
+    ],
+    "journal": "Earthquake Research Advances",
+    "date": "2026-11",
+    "basis": "published",
+    "sources": [
+      "Crossref",
+      "OpenAlex"
+    ],
+    "registered": "2026-11-17",
+    "events": [
+      3095
+    ],
+    "proof": [
+      "标题地名 · 年份 · 震级 · 日期"
+    ],
+    "tags": [
+      "rupture",
+      "tectonics"
+    ],
+    "attach": [
+      "us6000u43g"
+    ],
+    "translation": "2026 年 10 月 22 日青藏高原羌塘地块东部巴青 M 7.0 地震的地表破裂特征与构造意义",
+    "model": "整理",
+    "zh": "野外调查与无人机测绘识别出总长约 21.7 公里的两支地表破裂。断层陡坎和张裂缝并不连续，沿走向呈雁列状排列。研究据此讨论羌塘地块东部伸展构造。这里统计的是可见地表破裂长度，深部滑动范围仍需由地震波或大地测量独立约束。",
+    "en": "Field and drone mapping identified two strands of discontinuous scarps and fissures totalling about 21.7 km. The authors relate their geometry to extension in eastern Qiangtang. Mapped surface length does not by itself determine rupture extent at depth."
+  }
+]

@@ -1,0 +1,174 @@
+"""Converters for public work metadata. No PDFs or source abstracts in the public database."""
+from __future__ import annotations
+from fetch import *
+import re, html, unicodedata, hashlib
+from xml.etree import ElementTree as xml
+
+BAD=re.compile(r'^(?:erratum|addendum|retraction|correction (to|for)|author correction|publisher correction|retracted[ :]|interactive comment|review of |supplementary (?:material|information|figure)|supporting (?:information|material)|additional file|editorial[ :]|preface[ :]|reviewer|referee|response to review|reply to|勘误|更正|撤稿)|\b(?:peer review|supplementary material|corrigendum|retracted|withdrawn manuscript|interactive comment)\b',re.I)
+PREPRINTS={'10.31223/':'EarthArXiv','10.22541/essoar.':'ESS Open Archive','10.1002/essoar.':'ESS Open Archive','10.22541/':'Authorea','10.5194/egusphere-':'EGUsphere','10.5194/':'Copernicus Discussions','10.21203/':'Research Square','10.2139/':'SSRN','10.20944/':'Preprints.org','10.31219/':'OSF Preprints','10.31224/':'engrXiv','10.48550/arxiv.':'arXiv','10.26434/':'ChemRxiv','10.1101/':'bioRxiv / medRxiv','10.35542/':'EdArXiv','10.5281/zenodo.':'Zenodo','10.22541/au.':'Authorea'}
+def text(s,limit=16000):
+    if not s:return ''
+    if isinstance(s,list):return text(s[0],limit)
+    x=str(s)[:limit*3]
+    for _ in range(3):
+        if '&' not in x:break
+        x=html.unescape(x)
+    x=re.sub(r'</?(?:jats:)?(?:div|p|br|sec|title|abstract|section|li)\b[^>]*>',' ',x,flags=re.I)
+    x=re.sub(r'</?[a-zA-Z][a-zA-Z0-9:.-]{0,25}\b[^>]{0,1100}>','',x)
+    x=unicodedata.normalize('NFKC',re.sub(r'[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\ufeff]','',x))
+    x=' '.join(x.split())
+    x=re.sub(r'^(?:abstract|摘要|summary)(?:[.：: ]+|\b)','',x,flags=re.I)
+    return x[:limit].strip()
+def fold(s):
+    x=unicodedata.normalize('NFKD',s.casefold().replace('ı','i').replace('đ','d').replace('ø','o'))
+    return re.sub('[^a-z0-9\u3400-\u9fff]+',' ',''.join(c for c in x if not unicodedata.combining(c))).strip()
+def doi(v):
+    if not v:return ''
+    a=re.sub(r'^(?:doi:\s*|https?://(?:dx\.)?doi\.org/)','',str(v).strip(),flags=re.I).casefold()
+    if not re.fullmatch(r'10\.\d{4,9}/[^\s\x00-\x1f<>"\\]{1,205}',a):return ''
+    return a
+def legal_url(s):
+    try:u=url.urlsplit(s)
+    except ValueError:return False
+    return u.scheme=='https' and bool(u.hostname) and not u.username and not u.password and not re.search(r'[\x00-\x20\\<>"]',s)
+def href(p):
+    if p.get('url') and legal_url(p['url']):return p['url']
+    return 'https://doi.org/'+url.quote(p['id'],safe='/:().-_')
+def chinese(v):
+    return len(re.findall('[\u3400-\u9fff]',v))>=5 and len(re.findall('[\u3400-\u9fff]',v))*5>=len(v)
+def valid_date(s):
+    if not s or not isinstance(s,str):return ''
+    z=re.match(r'^((?:19|20)\d\d(?:-\d\d(?:-\d\d)?)?)',s.strip())
+    if not z:return ''
+    d=z[1]
+    try:datetime.fromisoformat(d+'-01-01'[max(0,len(d)-4):])
+    except ValueError:return ''
+    return d
+def crdate(a,key):
+    try:
+        x=a[key]['date-parts'][0]
+        return valid_date('-'.join(f'{int(i):02}' for i in x[:3]))
+    except (KeyError,IndexError,TypeError,ValueError):return ''
+def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**more):
+    title=text(title,850);date=valid_date(date);abstract=text(abstract,10500)
+    if not key or not kind or not date or int(date[:4])<2010 or len(title)<9 or title.endswith('...'):return
+    if BAD.search(title) or re.search(r'(?:-(?:rc|ac|cc|ec|ar|ce)\d+|\.s\d+|\.supp\.\d+|/supp(?:lementary)?\w*|\.(?:s|suppl)\.\d+)$',key,re.I):return
+    if any(k in key for k in ['10.64628/','10.62481/','.figshare.','/geol.s.','/gsa.s.','/peerj-presso','10.13140/rg.','/data.s.','/peer-review.']):return
+    if kind=='preprint':
+        platform=next((v for k,v in PREPRINTS.items()if key.startswith(k)),'')
+        if src=='Crossref' and not platform:return
+        if key.startswith('10.5194/') and not re.match(r'10.5194/(?:egusphere|[a-z]+)-\d{4}-\d+$',key):return
+        if platform:journal=platform
+    if kind=='article' and (key.startswith(('10.31223/','10.2139/','10.22541/','10.21203/','10.1002/essoar.','10.48550/arxiv.','10.5281/','10.5194/egusphere-')) or not journal):return
+    auth=[text(z,105) for z in authors if z and len(str(z).strip())>1]
+    p=dict(id=key,kind=kind,title=title,authors=auth[:300],journal=text(journal,170),date=date,basis=basis,sources=[src])
+    if len(auth)>300:p['authorCount']=len(auth)
+    if abstract and len(abstract)>=50:p['_abstract']=abstract
+    links=sorted(set(k for k in (rel or []) if k and k!=key))
+    if links:p['related']=links
+    p.update({k:v for k,v in more.items()if v})
+    return p
+def crossref(a):
+    kind={'journal-article':'article','posted-content':'preprint','proceedings-article':'conference','report':'report'}.get(a.get('type'))
+    if not kind or a.get('update-to'):return
+    key=doi(a.get('DOI'))
+    journal=a.get('container-title')or(a.get('publisher') if kind!='article' else '')
+    if kind=='article' and re.search(r'\b(abstracts|conference series|procedia|meeting|proceedings|transactions of the .*conference|web of conferences)\b',text(journal),re.I):kind='conference'
+    if kind=='article' and re.search(r'\b(preprints|discussions|arxiv)\b',text(journal),re.I):kind='preprint'
+    links=[]
+    for type_,rel in (a.get('relation')or{}).items():
+        if type_ in ('is-preprint-of','has-preprint','is-version-of','has-version','is-identical-to'):
+            links.extend(doi(v.get('id'))for v in rel if v.get('id-type')=='doi')
+    for dt,name in [('posted','posted'),('published-online','online'),('published','published'),('created','registered')]:
+        if date:=crdate(a,dt):break
+    registered=crdate(a,'created')
+    if date>now().date().isoformat() and registered and name=='published':date=registered;name='registered'
+    auth=[(p.get('name') or (p.get('given','')+' '+p.get('family',''))).strip()for p in (a.get('author')or[])]
+    return record('Crossref',key,kind,a.get('title'),auth,journal,date,name,a.get('abstract'),links,registered=registered)
+def openalex(a):
+    if a.get('is_retracted'):return
+    kind={'article':'article','preprint':'preprint','conference-paper':'conference','report':'report','dataset':'data'}.get(a.get('type'))
+    if not kind:return
+    key=doi(a.get('doi'));loc=a.get('primary_location')or{};src=loc.get('source')or{}
+    if not key:return
+    name=src.get('display_name')
+    if kind=='article' and src.get('type')in('repository','book series'):return
+    if kind=='article' and (src.get('type')=='conference' or re.search('proceedings|conference series|web of conferences',name or '',re.I)):kind='conference'
+    ab=a.get('abstract_inverted_index')or{}
+    absstr=' '.join(w for _,w in sorted((i,w) for w,idx in ab.items() for i in idx if 0<=i<2000))
+    au=[(v.get('author')or{}).get('display_name')or v.get('raw_author_name') for v in a.get('authorships',[])]
+    return record('OpenAlex',key,kind,a.get('title'),au,name or ('Repository' if kind=='data' else ''),a.get('publication_date'),'indexed',absstr)
+def datacite(x):
+    a=x.get('attributes')or x
+    kind={'Preprint':'preprint','Dataset':'data','Report':'report','ConferencePaper':'conference'}.get(a.get('types',{}).get('resourceTypeGeneral'))
+    key=doi(a.get('doi'))
+    if not kind or not key or a.get('state','findable')!='findable':return
+    links=[doi(r.get('relatedIdentifier'))for r in a.get('relatedIdentifiers',[]) if r.get('relationType')in('IsVersionOf','HasVersion','IsIdenticalTo','IsPreprintOf','HasPreprint') and r.get('relatedIdentifierType')=='DOI']
+    dt=next((v['date']for v in a.get('dates',[])if v.get('dateType')=='Issued' and valid_date(v.get('date'))),None)
+    pub=str(a.get('publicationYear',''))
+    created=valid_date(a.get('created'))
+    dt=dt or (created if created[:4]==pub else pub)
+    basis='issued' if any(v.get('dateType')=='Issued' for v in a.get('dates',[])) else ('registered' if dt==created else 'published')
+    au=[v.get('name')for v in a.get('creators',[])]
+    ab=next((v.get('description') for v in a.get('descriptions',[]) if v.get('descriptionType')=='Abstract'),'')
+    return record('DataCite',key,kind,(a.get('titles')or[{}])[0].get('title'),au,a.get('publisher'),dt,basis,ab,links,registered=created)
+def arxiv(body):
+    root=xml.fromstring(body)
+    if not root.tag.endswith('feed'):raise ValueError('arXiv feed expected')
+    for x in root.findall('{*}entry'):
+        urlstr=x.findtext('{*}id')or''
+        id0=urlstr.split('/abs/')[-1]
+        if 'api/errors' in id0 or id0.startswith('http'):raise ValueError('arXiv error')
+        key=doi('10.48550/arXiv.'+re.sub(r'v\d+$','',id0))
+        yield record('arXiv',key,'preprint',x.findtext('{*}title'),[v.findtext('{*}name') for v in x.findall('{*}author')],'arXiv',x.findtext('{*}published'),'posted',x.findtext('{*}summary'),[doi(x.findtext('{*}doi'))],updated=valid_date(x.findtext('{*}updated')),url='https://arxiv.org/abs/'+id0)
+def merge(a,b):
+    if not a:return b
+    if not b:return a
+    def weight(r):
+        return max([{'编辑核对':10,'期刊官网':9,'arXiv':8,'Crossref':6,'DataCite':5,'OpenAlex':2}.get(k,3)for k in r['sources']])
+    if weight(a)<weight(b):a,b=b,a
+    r={**b,**a}
+    for key in ['_abstract','authors']:
+        if len(b.get(key)or'')>len(a.get(key)or''):r[key]=b[key]
+    for key in ('sources','related'):
+        u=sorted(set(a.get(key,[])+b.get(key,[])))
+        if u:r[key]=u
+    return r
+def family(k):
+    if k.startswith(('10.21203/','10.22541/')):return re.sub(r'/v\d+$','',k)
+    if k.startswith(('10.1002/essoar.',)):return re.sub(r'\.\d+$','',k)
+    if k.startswith(('10.20944/',)):return re.sub(r'\.v\d+$','',k)
+    return k
+class Families:
+    """Union only identified versions or unambiguous identical title / author."""
+    def __init__(self,works):
+        self.parents={};self.works=works;self.titles={};self.keys={}
+        for k,p in works.items():
+            self.union(k,family(k))
+            for d in p.get('related',[]):
+                if d in works and (works[d]['kind']=='data')!=(p['kind']=='data'):continue
+                self.union(k,d)
+            if p['kind'] not in ('article','preprint','data') or not p['authors']:continue
+            title=fold(p['title'])
+            if len(title)<26:continue
+            auth=fold(p['authors'][0]).split()
+            if not auth:continue
+            group='data' if p['kind']=='data'else'paper'
+            sign=(title,group)
+            for prior,other in self.titles.get(sign,[]):
+                same=auth==other or (set(auth)&set(other) and len(title)>50 and any(len(t)>2 for t in set(auth)&set(other)))
+                if same and (p['kind']!=works[prior]['kind'] or p['kind']!='article'):self.union(prior,k)
+            self.titles.setdefault(sign,[]).append((k,auth))
+    def find(self,k):
+        p=self.parents.setdefault(k,k)
+        if p!=k:self.parents[k]=self.find(p)
+        return self.parents[k]
+    def union(self,a,b):
+        x=self.find(a);y=self.find(b)
+        if x!=y:self.parents[y]=x
+    def groups(self):
+        groups={}
+        for k,p in self.works.items():groups.setdefault(self.find(k),[]).append(p)
+        for vv in groups.values():
+            vv.sort(key=lambda p:({'article':5,'preprint':4,'conference':3,'data':2,'report':1}[p['kind']],p.get('updated',p['date']),p.get('registered',''),p['id']),reverse=True)
+            yield vv

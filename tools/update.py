@@ -1,0 +1,236 @@
+"""Refresh public datasets. Independent checkpoints; never clear records on a source outage."""
+from __future__ import annotations
+from library import *
+from ocean import hazard
+from fetch import quakes as earthquake_query
+from china import ISSUES,IEF,whu_details,institute,institutional_list
+import concurrent.futures as cf
+from dataclasses import dataclass,field
+import argparse, traceback
+
+FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
+OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
+CR='https://api.crossref.org/works'
+SOURCES={
+    'usgs':('USGS · ComCat','https://earthquake.usgs.gov/earthquakes/search/'),
+    'emsc':('EMSC · Seismic Portal','https://www.seismicportal.eu/'),
+    'cenc':('中国地震台网','https://www.ceic.ac.cn/'),
+    'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
+    'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
+    'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
+    'earth':('EarthArXiv · Crossref','https://eartharxiv.org/'),
+    'oa':('OpenAlex','https://openalex.org/'),
+    'arxiv':('arXiv','https://arxiv.org/'),
+    'dc':('DataCite','https://commons.datacite.org/'),
+    **ISSUES,'ief':('中国地震局地震预测研究所',IEF),
+    'rotate':('重点震例回查 · Crossref','https://www.crossref.org/')}
+@dataclass
+class Probe:
+    key:str
+    previous:dict=field(default_factory=dict)
+    rows:list=field(default_factory=list)
+    total:int=0
+    calls:int=0
+    problems:list=field(default_factory=list)
+    queries:list=field(default_factory=list)
+    def accept(self,data,n=None):
+        data=[p for p in data if p]
+        self.total+=len(data) if n is None else n
+        self.rows.extend(data);self.calls+=1
+    def issue(self,exc):
+        if isinstance(exc,str):typ=exc
+        elif isinstance(exc,err.HTTPError):typ='HTTP '+str(exc.code)
+        elif isinstance(exc,RateLimited):typ='HTTP 429'
+        else:typ=type(exc).__name__
+        self.problems.append(typ)
+        print(self.key,'-',typ,flush=True)
+    def start(self,days=3):
+        # Revisit recent deposits and extend the window after missed runs.
+        then=now()-timedelta(days=days)
+        if self.previous.get('success'):
+            then=max(now()-timedelta(days=30),min(then,asdate(self.previous['success'])-timedelta(days=1)))
+        return then.date().isoformat()
+    def status(self):
+        stamp=iso(now())
+        state='ok' if self.calls and not self.problems else 'partial' if self.calls else 'failed'
+        out=dict(checked=stamp,status=state,received=self.total,calls=self.calls)
+        if state=='ok':out['success']=stamp
+        elif self.previous.get('success'):out['success']=self.previous['success']
+        if self.problems:out['errors']=sorted(set(self.problems))[:6]
+        if self.queries:out['queries']=self.queries
+        return out
+def seismic(probe):
+    if probe.key=='cenc':
+        rows=earthquake_query('cenc',None,None,0)
+        probe.accept([r for r in rows if float(r['magnitude'])>=4.5],len(rows));return
+    for m,cn in [(5.5,False),(4.5,True)]:
+        try:
+            data=earthquake_query(probe.key,probe.start(10),now().strftime('%Y-%m-%dT%H:%M:%S'),m,cn)
+            probe.accept(data)
+        except Exception as e:probe.issue(e)
+        if not cn:time.sleep(1.8)
+def ncei(p):
+    p.accept(hazard(p.key,now().year-1))
+def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
+    params={'rows':rows,'select':FIELDS}
+    if term:params['query.title']=term
+    if filters:params['filter']=filters
+    if cursor:params['cursor']='*'
+    p.queries.append(term or '10.31223')
+    for page in range(depth):
+        time.sleep(1.7)
+        res=get(CR,params,timeout=28,attempts=2)
+        a=res['message'];items=a['items']
+        p.accept([crossref(v)for v in items],len(items))
+        if not cursor or len(items)<rows or not a.get('next-cursor') or (page+1)*rows>=a['total-results']:break
+        params['cursor']=a['next-cursor']
+    else:p.issue('page limit')
+
+def cross_stream(probes,retros,deep):
+    for key in ('cr','earth','rotate'):
+        p=probes[key]
+        qs=[]
+        if key=='cr':
+            qs=[dict(term=q,filters='from-created-date:'+p.start(),depth=4)for q in
+                ('earthquake','earthquakes','tsunami','coseismic','aftershock','backprojection','postseismic')]
+            if deep:
+                qs.extend(dict(term=q,filters='from-update-date:'+p.start(2),depth=4)for q in ('earthquake','tsunami'))
+        if key=='earth':qs=[dict(filters='prefix:10.31223,from-created-date:'+p.start(7))]
+        if key=='rotate':qs=[dict(term=q,filters='from-pub-date:'+y,depth=1,rows=120,cursor=False)for q,y in retros]
+        for params in qs:
+            try:cross(p,**params)
+            except RateLimited as exc:
+                p.issue(exc);break
+            except Exception as exc:
+                p.issue(exc)
+                if len(p.problems)>=2:break
+        if 'HTTP 429'in p.problems:break
+def open_stream(p):
+    # A compact, keyless fall-back search across titles and abstracts.
+    for q in ['earthquake OR tsunami','coseismic OR aftershock OR postseismic']:
+        params={'filter':f'title.search:{q},from_publication_date:{p.start(10)},to_publication_date:{now().date()}',
+                'per_page':200,'select':OA_FIELDS,'sort':'publication_date:desc'}
+        for page in range(1,6):
+            a=get('https://api.openalex.org/works',{**params,'page':page},timeout=25,attempts=2)
+            p.accept([openalex(v)for v in a['results']],len(a['results']))
+            if page*200>=a['meta']['count'] or len(a['results'])<200:break
+            time.sleep(2)
+        else:p.issue('page limit')
+        time.sleep(1)
+def dc_stream(p):
+    expression='(titles.title:earthquake OR titles.title:earthquakes OR titles.title:tsunami OR titles.title:coseismic OR titles.title:aftershock OR titles.title:rupture)'
+    params={'query':expression+' AND created:['+p.start()+'T00:00:00Z TO *]','page[size]':100,'sort':'-created'}
+    for page in range(1,7):
+        a=get('https://api.datacite.org/dois',{**params,'page[number]':page},timeout=27,attempts=2)
+        p.accept([datacite(v)for v in a['data']],len(a['data']))
+        if page*100>=a['meta']['total'] or len(a['data'])<100:break
+        time.sleep(2)
+    else:p.issue('page limit')
+def arxiv_stream(p):
+    s='(ti:earthquake OR ti:tsunami OR ti:aftershock OR ti:coseismic OR ti:"seismic rupture") AND submittedDate:['+p.start(14).replace('-','')+'0000 TO '+now().strftime('%Y%m%d')+'2359]'
+    a=get('https://export.arxiv.org/api/query',{'search_query':s,'max_results':180,'sortBy':'submittedDate','sortOrder':'descending'},text=True,timeout=33,attempts=2)
+    p.accept(list(arxiv(a)))
+    if p.total>=180:p.issue('page limit')
+
+def journal(p,known):
+    rows=toc(get(ISSUES[p.key][1],text=True,timeout=25,attempts=2),p.key)
+    todo=[r for r in rows if FOCUS.search(r['title'])]
+    if p.key=='whu':
+        for r in [v for v in todo if v['id']not in known][:5]:
+            if 'url'not in r:continue
+            try:
+                time.sleep(3.5)
+                whu_details(r,get(r['url'],text=True,timeout=18,attempts=1))
+            except Exception as e:
+                p.issue(e);break
+    for r in todo:
+        if not r['date']:r.update(date=known.get(r['id'],{}).get('date') or now().date().isoformat(),basis=known.get(r['id'],{}).get('basis','seen'))
+    p.accept(todo,len(rows))
+
+def reports(p,known):
+    links=institutional_list(get(IEF,text=True,timeout=20,attempts=2))
+    p.accept([],len(links))
+    for h,title in list(links.items())[:18]:
+        if ('ief-'+h.split('/')[-1].split('.')[0]) in known:continue
+        try:
+            time.sleep(3.1)
+            r=institute(h,get(h,text=True,timeout=21,attempts=1))
+            if r:p.rows.append(r)
+        except Exception as e:
+            p.issue(e)
+            if len(p.problems)>1:break
+def safely(fn,probe,*args):
+    try:fn(probe,*args)
+    except Exception as exc:probe.issue(exc)
+    print(probe.key,probe.status()['status'],probe.total,flush=True)
+def retrospective(events,index,offset):
+    named=[e for e in events if e.get('key')in index.c]
+    named.sort(key=lambda e:e['id'])
+    if not named:return []
+    selected=[named[(offset+i)%len(named)]for i in range(3)]
+    for e in events[::-1]:
+        if len(selected)>=5:break
+        if e['id'] in index.special and e not in selected:selected.append(e)
+    return [(index.special[e['id']]['aliases'][0]+' '+e['t'][:4]+' earthquake',e['t'][:4]+'-01-01')for e in selected]
+def run_jobs(events,known,old,deep):
+    ix=Index(events)
+    tasks={k:Probe(k,old.get('checks',{}).get(k,{}))for k in SOURCES}
+    if not deep:
+        for k in ['waves','significant']:tasks.pop(k)
+    retros=retrospective(events,ix,int(old.get('offset',0)))
+    with cf.ThreadPoolExecutor(max_workers=8)as executor:
+        futures=[executor.submit(cross_stream,tasks,retros,deep)]
+        for k,p in tasks.items():
+            if k in ('cr','rotate','earth'):continue
+            task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
+                  {'oa':open_stream,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports}.get(k,journal))
+            futures.append(executor.submit(safely,task,p,*([known] if task in (reports,journal)else[])))
+        for f in futures:f.result()
+    checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
+    for k,p in tasks.items():
+        print('Check',k,checks[k]['status'],p.total,flush=True)
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','ief'))and not any(tasks[k].calls for k in ('cenc','usgs','emsc')):
+        raise RuntimeError('All sources unavailable. Keep previous deployment.')
+    pool=Pool(events)
+    for key in ('usgs','emsc','cenc'):
+        pool.add(key,tasks[key].rows)
+    for key in ('significant','waves'):
+        if key in tasks:pool.supplement(key,tasks[key].rows)
+    updated=pool.finish(cases())
+    rows=(p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','waves','significant') for p in t.rows)
+    fresh=Index(updated)
+    works=pinned(collect(rows,fresh,known.copy()),fresh)
+    added=sorted(set(works)-set(known))
+    for k in added:works[k]['added']=now().date().isoformat()
+    stamp=iso(now())
+    state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+(3 if checks['rotate']['status']=='ok' else 0),
+        added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
+    return updated,works,added,state
+
+def update(args):
+    old=read(DATA/'status.json',{})
+    events=list(jsonlines(DATA/'events.jsonl'));known=files()
+    if len(events)<100 or len(known)<100:raise ValueError('Seed a checked historical snapshot before incremental updates')
+    deep=args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)
+    updated,works,added,state=run_jobs(events,known,old,deep)
+    if len(updated)<len(events) or len(works)<len(known)-len(read(CONFIG/'exclude.json',{})):
+        raise RuntimeError('Unexpected deletion')
+    if len(added)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
+    print('New IDs',len(added),'new events',len(updated)-len(events),flush=True)
+    if args.ai:
+        from cloud_notes import enrich
+        try:state['ai']=enrich(works,added,updated,args.ai)
+        except Exception as e:
+            print('Summary step skipped:',type(e).__name__)
+            state['ai']=dict(at=iso(now()),state='skipped',completed=0)
+    if not args.dry:
+        save(DATA/'events.jsonl',updated)
+        commit_works(works)
+        write(DATA/'status.json',json.dumps(state,ensure_ascii=False,indent=2))
+    else:write(CACHE/'preview.json',state)
+if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--deep',action='store_true')
+    parser.add_argument('--dry',action='store_true')
+    parser.add_argument('--ai',type=int,default=0)
+    update(parser.parse_args())
