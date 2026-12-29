@@ -28,6 +28,33 @@ class Associations(unittest.TestCase):
           ('2019 Mw 4.9 Le Teil earthquake',[1966]),
           ('The 2011 Tohoku earthquake and tsunami',[277])]:
             with self.subTest(title=title):self.assertEqual(self.assign(title),want)
+    def test_date_and_location(self):
+        from associate import explicit_dates,day_variants
+        self.assertFalse(explicit_dates('The Mw 6.8 March 2011 Tarlay earthquake'))
+        self.assertFalse(explicit_dates('The 2025-02-31 earthquake'))
+        self.assertEqual(explicit_dates('24 August and 30 October 2016'),{'2016-08-24','2016-10-30'})
+        self.assertEqual(explicit_dates('2014年5月30日盈江6.1级地震'),{'2014-05-30'})
+        self.assertIn('2016-11-14',day_variants(self.ix.e[1350]))
+        for title,ids in [
+            ('The 17 December 2016 Solomon Islands Mw 7.9 earthquake',[1379]),
+            ('The 8 December 2016 Solomon Islands Mw 7.8 earthquake',[1374]),
+            ('The 19 October 2020 Mw 7.6 Shumagin earthquake',[2125]),
+            ('The 29 May 2012 Emilia earthquake',[527]),
+            ('The 4 February 2018 Hualien earthquake in Taiwan',[1578]),
+            ('2014年5月30日盈江6.1级地震波研究',[944]),
+            ('The 21 August 2021 Guizhou earthquake',[2291]),
+            ('The 10 August 2025 Sındırgı earthquake',[3154]),
+            ('The 10 August 2025 and 27 October 2025 Sındırgı earthquakes',[3154,3199]),
+            ('Earthquakes of 24 August and 30 October 2016 in Central Italy',[1310,1342]),
+            ('The 26 and 30 October 2016 Central Italy earthquakes',[1341,1342]),
+            ('Seismic data after the 6 February 2023 earthquakes in Hatay',[2609,2612]),
+            ('The 20 February 2023 Defne aftershock in Turkey',[2620]),
+            ('Urban damage in Hatay after the 2023 Turkish earthquake doublet',[2609,2612]),
+            ('Geomagnetic effect of the earthquakes with Mw = 7.5–7.8 in Turkey on February 6, 2023',[2609,2612]),
+            ('The 2023年2月6日MW7.5 Elbistan地震地表破裂带分布特征',[2612]),
+            ('Landslide-induced tsunami in Alaska on 10 August 2025',[])]:
+            with self.subTest(title=title):self.assertEqual(set(self.assign(title)),set(ids))
+
     def test_doublets(self):
         self.assertEqual(set(self.assign('Backprojection of the 2023 Kahramanmaras earthquake doublet')),{2609,2612})
         self.assertEqual(set(self.assign('2026 Venezuela earthquakes')),{3309,3310})

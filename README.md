@@ -21,6 +21,7 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 - [一周震例文献](https://fueryang0624.github.io/QuakeAtlas/weekly/)可选择截止日期，回看连续七天公开的论文。按震例分组，可复制带震例链接的分享文案或复制本期链接。日期相同的简报会反映后来补录的论文。
 - 从[近 7 天新论文](https://fueryang0624.github.io/QuakeAtlas/?tab=library&days=7&kind=research)或[近 30 天震源与观测专题](https://fueryang0624.github.io/QuakeAtlas/?tab=library&days=30&kind=research&method=core)开始。按发表时间订阅[近期论文](https://fueryang0624.github.io/QuakeAtlas/recent.xml)或[震源与观测专题](https://fueryang0624.github.io/QuakeAtlas/sources.xml)，可避免早期文章补录时进入新发表列表。
 - 每个有论文的震例都能点开「研究概览」，按年度和交叉方法查看匹配列表。试试[堪察加研究概览](https://fueryang0624.github.io/QuakeAtlas/e/3145/#overview)、[海啸与 SWOT](https://fueryang0624.github.io/QuakeAtlas/e/3145/?term=SWOT&method=tsunami&kind=research)和[茨城强余震四种观测与反演](https://fueryang0624.github.io/QuakeAtlas/e/285/#compare)。
+- [新爱尔兰近海的两种破裂模型](https://fueryang0624.github.io/QuakeAtlas/e/1379/#compare)展示按论文对照的读法，对比板片内部与板间界面起裂假设，以及卫星重力观测能分辨的尺度。
 - [新增震例](https://fueryang0624.github.io/QuakeAtlas/events.xml) 和 [论文与预印本](https://fueryang0624.github.io/QuakeAtlas/feed.xml) 分开订阅。也可在站内复制某次地震或某个研究方向的 RSS，粘贴到 NetNewsWire 等阅读器。
 - 按文献类型分别订阅[期刊论文](https://fueryang0624.github.io/QuakeAtlas/journals.xml)或[独立预印本](https://fueryang0624.github.io/QuakeAtlas/preprints.xml)。入库日期与出版日期分开，RSS 中会出现补录和版本更新。
 - 查看[堪察加海啸观测](https://fueryang0624.github.io/QuakeAtlas/e/3145/#compare)、[巴青地表破裂](https://fueryang0624.github.io/QuakeAtlas/e/3387/#compare)和[会宁候选断层面](https://fueryang0624.github.io/QuakeAtlas/e/3417/#compare)的对照阅读，点击任一条进入该研究的双语说明。
@@ -36,6 +37,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 [站点工作流](.github/workflows/site.yml) 计划每 2 小时触发一次，对应北京时间偶数小时的第 17 分钟。它并行检查多家地震和书目来源，合并版本，生成有依据的导读，验证每份页面与订阅，再发布到 GitHub Pages。每日追加 NOAA 与历史元数据检查，每轮另轮换一批震例回查。调度可能排队，数据库也有索引延迟。
 
 数据、编号与最后成功时间都随仓库保存，电脑休眠不影响任务。单一来源故障保留已有资料，完整校验失败时不发布新站点。任务无须个人 AI 密钥。模型不可用时先发布可核对的题录，未完成的导读进入有上限的候选列表。长时间打开页面时，浏览器会检查是否已有新版，保留当前检索和阅读位置。没有配置微信、邮件或其他站外消息。
+
+新地震归并完成后即可进入单场补查，随后在第 1、3、7、14、30、60、90 天分阶段补查地名与年份。震例页可展开「自动检索记录」，查看全库检查时间和已有的单场检索词。各阶段按额度与优先级排队。长期仍参与全库匹配。
 
 如须立即刷新，在 [Actions](https://github.com/FuerYang0624/QuakeAtlas/actions/workflows/site.yml) 选择 **Run workflow**，保留 `refresh` 勾选。`deep` 强制执行每日补查。推送代码只重建网站，避免开发时反复请求数据库。
 

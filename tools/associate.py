@@ -81,11 +81,40 @@ def day_variants(e):
     if abs(e['lon'])>162 and e['lat']<0:
         from zoneinfo import ZoneInfo
         place=' '.join(x.get('place','')for x in e['solutions'].values())
-        for key,zone in (('Tonga|汤加','Pacific/Tongatapu'),('Fiji|斐济','Pacific/Fiji'),('Kermadec|克马德克','Pacific/Auckland')):
+        for key,zone in (('Tonga|汤加','Pacific/Tongatapu'),('Fiji|斐济','Pacific/Fiji'),('Kermadec|克马德克|New Zealand|新西兰','Pacific/Auckland')):
             if re.search(key,place,re.I):
                 local=utc.astimezone(ZoneInfo(zone));break
     times=[utc,local]
     return sorted(set(t.date().isoformat() for t in times))
+MONTHS={datetime(2000,m,1).strftime('%b').lower():m for m in range(1,13)}
+_MONTH='(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
+_FULL_DATES=re.compile(rf'(?<!\d)(?<!\d\.)(?:(20\d\d)\s*[./年-]\s*(\d{{1,2}})\s*[./月-]\s*(\d{{1,2}})日?|(\d{{1,2}})(?:st|rd|th|nd)?[\s-]+({_MONTH})[.,\s-]+(20\d\d)|(?<![a-z])({_MONTH})[.\s-]+(\d{{1,2}})(?:st|rd|th|nd)?[,\s-]+(20\d\d))(?!\d)',re.I)
+def explicit_dates(title):
+    values=set()
+    # Expand dates such as "26 and 30 October 2016" and "24 August and 30 October 2016".
+    earlier=re.compile(r'(?<![\d.])(\d{1,2})(?:st|nd|rd|th)?(?:\s+('+_MONTH+r'))?\s*(?:[-‐–—]|and|&)\s*(\d{1,2})(?:st|nd|rd|th)?\s+('+_MONTH+r')[,\s]+(20\d\d)',re.I)
+    for d,m,_,mo,y in earlier.findall(title):
+        try:values.add(datetime(int(y),MONTHS[(m or mo).lower()[:3]],int(d)).date().isoformat())
+        except (ValueError,KeyError):continue
+    for yy,mm,dd,d1,m1,y1,m2,d2,y2 in _FULL_DATES.findall(title):
+        try:
+            year=int(yy or y1 or y2);day=int(dd or d1 or d2)
+            month=int(mm) if mm else MONTHS[(m1 or m2).lower()[:3]]
+            values.add(datetime(year,month,day).date().isoformat())
+        except (ValueError,KeyError):continue
+    return values
+
+# Use a full origin date with a specific place before resolving an ambiguous
+# same-year name. Images, field visits and comparison studies can describe
+# dates other than the event, so never reject on a bare date alone.
+def shared_date(title):
+    return re.search(r'\d\s*(?:[-‐–—]|and|与|和|、|&)\s*\d{1,2}(?:st|nd|rd|th)?\s*(?:'+_MONTH+r'\b|日)|\b(?:and|or)\s+(?:'+_MONTH+r')\s+\d{1,2}\b',title,re.I)
+
+def direct_date(title,dates):
+    if len(dates)!=1 or shared_date(title):return False
+    if re.search(r'triggered by|comparison|comparing|compare|following the|interaction|implications? for|from .{1,30} to |catalog(?:ue)?|data taken|photogrammetric|imagery|对比|比较|触发|诱发|发震前后|期间|影像',title,re.I):return False
+    return True
+
 @lru_cache(8000)
 def _calendar_pattern(day):
     y,m,d=map(int,day.split('-'));mo=datetime(y,m,d).strftime('%b').lower()
@@ -135,6 +164,14 @@ class Index:
                     and (a in cn or (len(a)>=5 and a in pinyin(cn)))):
                     self.local[a].add(i)
             for a in region_aliases(e):self.byname[a].setdefault(i,'region')
+        self.dated=defaultdict(set)
+        for agency_id,labels in read(CONFIG/'dated.json',{}).items():
+            i=self.bykey.get(agency_id)
+            if not i:continue
+            for label in labels.split('|'):
+                a=fold(label)
+                self.dated[a].add(i)
+                self.byname[a].setdefault(i,'dated')
         import ahocorasick
         self.trie=ahocorasick.Automaton()
         for a,v in self.byname.items():
@@ -155,6 +192,13 @@ class Index:
         names=set(self.candidates(ts));ba=set(self.candidates(body))
         if not(names or ba):return {}
         ty=set(map(int,YEAR.findall(title)));tm=mags(title)
+        exact=explicit_dates(title)
+        # A magnitude range can denote two shocks even when only the first
+        # value carries a scale, e.g. Mw 7.5–7.8.
+        if tm:
+            for x,y in re.findall(r'(?:m(?:w|s|b|agnitude)?\s*[=:]?\s*)([4-9]\.\d)\s*[-‐–—/]\s*([4-9]\.\d)(?!\d)',title,re.I):
+                if float(x)in tm:tm.add(float(y))
+        focus=direct_date(title,exact)
         year=int(p['date'][:4])
         result={};evidence={};priority={}
         for key in sorted(names|ba,key=lambda a:(-len(a),a)):
@@ -165,6 +209,15 @@ class Index:
                 event=self.e[i];days=self.days[i];y=int(days[0][:4])
                 if year<y or p['date']<days[0][:len(p['date'])]:continue
                 if ty and y not in ty and (in_t or not names):continue
+                fixed=in_t and i in self.dated.get(key,()) and bool(exact.intersection(days))
+                if level=='dated' and not fixed:continue
+                if fixed:
+                    level='specific'
+                    # On the same day, a named, clearly distinct second
+                    # shock must not be overridden by a broad country alias.
+                    if 'turkiye'==self.special.get(i,{}).get('series') and len(tm)==1:
+                        other=[n for n in self.series['turkiye'] if n!=i]
+                        if any(abs(self.e[n]['m']-next(iter(tm)))<.06 and abs(event['m']-next(iter(tm)))>.2 for n in other):continue
                 if not in_t and names and any(k in self.byname and any(t in ('broad','specific')for t in self.byname[k].values())for k in names):continue
                 yr=(y in ty if in_t else False)or near_year(body,key,y)or (in_t and str(y) in body[:240])
                 if ty and len(ty)>1 and in_t and not near_year(ts,key,y):continue
@@ -177,7 +230,8 @@ class Index:
                 if level=='broad' and not in_t and (parts.find(key)>300 or not FOCUS.search(title)):continue
                 if level=='broad' and in_t and not ty and key not in ba and not tm:continue
                 if level=='specific' and not yr and not FOCUS.search(title)and not tm:continue
-                day=dayMatch(title,days) or dayMatch(ab[:340],days)
+                title_day=fixed or dayMatch(title,days)
+                day=title_day or dayMatch(ab[:340],days)
                 mag=matchesmag(event,tm)
                 if tm and not mag and not day and not (level=='specific' and yr and any(abs(event['m']-m)<.46 for m in tm)):continue
                 if level=='auto' and not (mag or day):
@@ -199,10 +253,23 @@ class Index:
                 if level=='specific' and (key in ('fukushima','福岛','japan trench','sanriku','sagaing','east anatolian','石川','bogo','ciudad')) and not yr:continue
                 if not yr and len({self.e[z]['t'][:4]for z in self.byname[key]if z in self.special and self.byname[key][z]=='specific' and int(self.e[z]['t'][:4])<=year})>1 and not (mag or day):continue
                 if not yr and not mag and not day and (len(key)<=2 and not re.search(re.escape(key)+'.{0,14}(?:震|断裂)',title)):continue
-                score=(5 if in_t else 2)+(3 if level=='specific' else 1 if level=='broad' else 0)+3*yr+4*day+3*mag
+                score=5*fixed+2*title_day+(5 if in_t else 2)+(3 if level=='specific' else 1 if level=='broad' else 0)+3*yr+4*day+3*mag
                 matches.append((score,i,('标题' if in_t else '摘要')+'地名'+(' · 年份' if yr else '')+(' · 震级' if mag else '')+(' · 日期' if day else '')))
             if not matches:continue
             matches.sort(reverse=True)
+            if in_t and len(exact)>1:
+                # Two dates sharing one name often denote distinct shocks.
+                # Do not break a same-day tie by internal catalogue ID.
+                dated={}
+                for score,n,why in matches:
+                    if n in self.dated.get(key,()):
+                        for d in exact.intersection(self.days[n]):dated.setdefault(d,[]).append((score,n,why))
+                if len(dated)>=2:
+                    for group in dated.values():
+                        score,n,why=group[0]
+                        if len(group)>1 and group[1][0]==score:continue
+                        if score>priority.get(n,0):priority[n]=score;result[n]=why;evidence[n]=key
+                    continue
             value,i,how=matches[0]
             if len(matches)>1 and matches[1][0]==value:
                 # Include all identified members only for explicit series studies with a unique sequence name.
@@ -223,6 +290,19 @@ class Index:
             if value>priority.get(i,0):
                 priority[i]=value;result[i]=how;evidence[i]=key
         if not result:return {}
+        if (focus or (len(exact)==1 and re.search('(?:for|of) the .{0,45}earthquake',title,re.I))) and len(ty)==1:
+            anchored={i for i in result if exact.intersection(self.days[i])}
+            if anchored:
+                # An identical place can refer to the area damaged by an
+                # earlier earthquake or to a later earthquake in that area.
+                result={i:how for i,how in result.items() if i in anchored}
+                evidence={i:key for i,key in evidence.items() if i in anchored}
+            elif p.get('kind') not in ('data','report') and not any(dayMatch(title,self.days[i]) for i in result):
+                # Discard strongly conflicting dates, keeping one day of
+                # tolerance for older metadata with uncertain time zones.
+                day=datetime.fromisoformat(next(iter(exact)))
+                if all(abs((day-datetime.fromisoformat(d)).days)>1 for i in result for d in self.days[i]) and re.search(r'(?:earthquake|tsunami|mainshock|aftershock|地震|余震|海啸)',title,re.I):
+                    return {}
         # A broad doublet reference without a single focal magnitude indexes both events.
         for i in list(result):
             series=self.special.get(i,{}).get('series')
@@ -230,9 +310,34 @@ class Index:
                 evs=self.series[series]
                 group=bool(re.search(r'doublet|twin |sequence|earthquakes|双震|地震序列|([两双]次)',title,re.I))
                 broad=evidence[i] in BROAD or evidence[i] in ('kahramanmaras','turkey syria','turkiye syria','土叙','卡赫拉曼马拉什','wharton basin','liuzhou','liunan','柳州','柳南','ahar','varzaghan','ahar varzaghan')
+                if series=='turkiye' and evidence[i] in ('hatay','antakya','antioch','哈塔伊') and exact.intersection(self.days[i]):
+                    broad=True
                 if (group and (broad or len(tm)>1))or (broad and not tm and i==min(evs)):
                     for other in evs:
                         if other not in result:result[other]='双震序列 · 共同研究'
+        # In 2023 Hatay was both an area affected on 6 February and the
+        # source of a separate earthquake on 20 February. Do not infer the
+        # latter merely from where a damage survey was conducted.
+        hatay=self.bykey.get('us6000jqcn')
+        turkiye=self.series.get('turkiye',[])
+        if hatay in result and len(turkiye)==2:
+            lead,second=sorted(turkiye)
+            context=title+' '+ab[:900]
+            dates=fold(context)
+            sizes=mags(context)
+            early=dayMatch(context,self.days[lead]) or bool(sizes&{7.4,7.5,7.6,7.7,7.8,7.9}) or re.search(r'kahramanmaras|pazarcik|elbistan|(?<!\d)0?6 subat\b|卡赫拉曼马拉什|双震',dates)
+            late=dayMatch(context,self.days[hatay]) or bool(sizes&{6.3,6.4,6.5}) or re.search(r'\b20 subat\b|\bdefne earthquake\b',dates)
+            if early and not late:
+                result.pop(hatay)
+                if not set(turkiye).intersection(result):
+                    result[lead]='双震序列 · 共同研究';result[second]='双震序列 · 共同研究'
+            elif not early and not late:
+                result.pop(hatay)
+                if not set(turkiye).intersection(result):
+                    result[lead]='双震序列 · 灾区关联';result[second]='双震序列 · 灾区关联'
+            elif late and not early and not re.search('sequence|trigger|序列|触发',title,re.I):
+                for n in turkiye:result.pop(n,None)
+            evidence={i:k for i,k in evidence.items() if i in result}
         if len(result)>7:return {}
         # Drop weak regional matches if a more specific case already explains a single event.
         if len(result)>1 and len(ty)<=1 and not re.search('sequence|earthquakes|doublet|twin|series|双震|序列|多次',title,re.I):

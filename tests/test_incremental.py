@@ -127,6 +127,44 @@ class Versions(unittest.TestCase):
         self.assertEqual(merged[0]['versions'][0]['inferred'],b['id'])
 
 class Recovery(unittest.TestCase):
+    def test_recent_event_backcheck(self):
+        import update,sweeps
+        t=asdate('2026-12-29T05:11:02Z')
+        event=next(p for p in jsonlines(DATA/'events.jsonl')if p['id']==3417)
+        event['t']=iso(t-timedelta(hours=2))
+        ix=Index([event])
+        jobs,targets=sweeps.planned([event],ix,{},t)
+        self.assertEqual(len(jobs),1)
+        self.assertTrue('Huining' in jobs[0][0] or '会宁'in jobs[0][0])
+        history={}
+        sweeps.stamp_success(history,targets,[],t)
+        self.assertFalse(history)
+        probes={k:update.Probe(k)for k in ('earth','cr','rotate')}
+        probes['cr'].calls=1
+        with patch('update.get',return_value={'message':{'total-results':0,'items':[]}})as request,patch('time.sleep'):
+            history=update.catch_up_events([event],probes,{}, {},t)
+            request.assert_called_once()
+        self.assertEqual(history['3417']['query'],jobs[0][0])
+        self.assertEqual(history['3417']['round'],1)
+        self.assertFalse(sweeps.planned([event],ix,history,t+timedelta(hours=2))[0])
+        next_query=sweeps.planned([event],ix,history,t+timedelta(days=1))[0]
+        self.assertTrue(next_query)
+        self.assertNotEqual(jobs[0],next_query[0])
+        self.assertFalse(sweeps.planned([event],ix,history,t+timedelta(days=160))[0])
+        probes['rotate']=update.Probe('rotate')
+        probes['cr'].problems=['HTTP 429']
+        with patch('update.get')as request:
+            self.assertEqual(update.catch_up_events([event],probes,{}, {},t),{})
+            request.assert_not_called()
+
+    def test_target_coverage_is_response_based(self):
+        import sweeps
+        history={}
+        now=asdate('2026-12-29T03:11:20Z')
+        sweeps.stamp_success(history,{'same query':{2609,2612},'timed out':{277}},['same query'],now)
+        self.assertEqual(set(history),{'2609','2612'})
+        self.assertEqual(history['2612']['checked'],'2026-12-29T03:11:20Z')
+
     def test_short_crossref_page(self):
         from update import Probe,cross
         pages=[{'message':{'total-results':2,'items':[dict(DOI='10.8888/a')],'next-cursor':'x'}},

@@ -584,7 +584,19 @@ function productLinks(full){
  ${record.products.filter(v=>Object.hasOwn(names,v)).map(v=>linkOut(agencyUrl('usgs',record)+'/'+v,names[v]+ic('upRight',13),'product')).join('')}
  <small>${t('机构数据产品，单独列出，不计入论文数。','Agency products are separate from publications.')}</small></div>`
 }
-function eventHead(e,full,comparison){
+function lookupInfo(lookup){
+ const last=lookup?beijing(lookup.checked):'';
+ return `<details class="lookup-info">
+ <summary>${t('自动检索记录','Search history')}</summary>
+ <p>${t('全库最近检查','Index checked')}<br><time>${beijing(meta.at)} · UTC+8</time></p>
+ ${lookup?`<p>${t('最近按震例补查','Last event search')}<br><time>${last} · UTC+8</time></p>
+ <p>Crossref · ${t('题名检索','Title search')}<br><span>${esc(lookup.query)}</span></p>
+ <p>${t('仅记录收到检索结果的时间。仍需核对地名、日期和震级。','This timestamp records a response. Location, date and magnitude are checked separately.')}</p>`:
+ `<p>${t('全库新文献会与本震例比对，尚无单独检索的成功记录。','New records are checked against this event. No completed event-specific search is logged yet.')}</p>`}
+ <a href="${base(paths.about)}#checks">${t('查看各来源状态','Source status')} ↗</a>
+ </details>`;
+}
+function eventHead(e,full,comparison,lookup){
  const c=full.solutions;
  const list=[full.src,...Object.keys(c).filter(k=>k!==full.src)];
  const links=list.map(k=>`<div class="solution"><span>${linkOut(agencyUrl(k,c[k]),agency(k)+ic('upRight',12))}</span>
@@ -609,6 +621,7 @@ function eventHead(e,full,comparison){
  ${full.retiredWitness?`<p class="caption">${t('原补录依据已撤下，保留台网记录和震例编号。','The original study has been withdrawn. The catalogue event keeps its ID.')}</p>`:''}
  ${full.discovered?`<p class="caption found-paper">${t('由论文回查台网目录后补录。','Identified by matching a publication to a seismic bulletin. ')}<a href="${esc(eventURL(e.i,full.discovered))}">${t('查看依据文献','View the matching work')} ${ic('arrow',12)}</a></p>`:''}
  ${productLinks(full)}
+ ${lookupInfo(lookup)}
  ${full.wave?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/tsunami/event-more-info/'+full.wave.id,ic('tsunami',16)+' NOAA '+(full.wave.valid===4?t('海啸记录','tsunami record'):t('可能海啸记录','probable tsunami'))+' '+ic('upRight',13),'noaa'):''}
  ${full.ncei&&full.src!=='noaa'?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/earthquake/event-more-info/'+full.ncei,'NOAA '+t('显著地震记录','earthquake data')+' '+ic('upRight',13),'noaa'):''}
  </section>
@@ -630,7 +643,7 @@ async function detail(){
  current=byId.get(active);if(!current)throw Error('missing event');
  const [data,rows]=await Promise.all([read('e/'+active+'/info.json'),current.n?loadPaperList(active):Promise.resolve([])]);
  evInfo=data.event;evPapers=rows;
- $('#main').innerHTML=eventHead(current,evInfo,data.compare);
+ $('#main').innerHTML=eventHead(current,evInfo,data.compare,data.lookup);
  if(location.hash==='#overview'&&paperCount(current)&&!query.get('paper'))overview();
  if(location.hash==='#compare')requestAnimationFrame(()=>$('#compare')?.scrollIntoView());
  observeMap($('#detail-map'),atlas,current,'event');
@@ -691,7 +704,7 @@ function noteBody(p){
  ${button('share','share',t('复制分享链接','Share'),`data-link="${esc(eventURL(active||p.events[0],p.id))}"`)}
  ${star(p.id,true)}</div></div>`;
 }
-function proofEN(z){return String(z||'').replaceAll('团队发布页','Research group').replaceAll('时刻核对','Matched origin time').replaceAll('标题地名','Title location').replaceAll('摘要地名','Abstract location').replaceAll('年份','year').replaceAll('震级','magnitude').replaceAll('日期','date').replaceAll('双震序列 · 共同研究','Sequence study').replaceAll('震例核对','Source review').replaceAll('版本关联','Linked version')}
+function proofEN(z){return String(z||'').replaceAll('灾区关联','Affected area').replaceAll('团队发布页','Research group').replaceAll('时刻核对','Matched origin time').replaceAll('标题地名','Title location').replaceAll('摘要地名','Abstract location').replaceAll('年份','year').replaceAll('震级','magnitude').replaceAll('日期','date').replaceAll('双震序列 · 共同研究','Sequence study').replaceAll('震例核对','Source review').replaceAll('版本关联','Linked version')}
 function findWork(v,key){return v.find(p=>p.id===key||p.versions?.some(k=>(k.id||k)===key))}
 async function showWork(key,historyUpdate=true){
  let p=findWork(evPapers,key);

@@ -181,6 +181,7 @@ def build():
         summary=f"{ev['d']}（北京时间）{ev['e']} · 已收录期刊论文 {ev['k'].get('article',0)} 篇、预印本 {ev['k'].get('preprint',0)} 篇。查看研究方法、双语导读与原始来源。"
         write_site(path+'index.html',page(frame,title,summary,path,version,preview(title,rows)))
         info=dict(event=e,display=ev)
+        if lookup:=state.get('lookups',{}).get(str(i)):info['lookup']=lookup
         if route:=routes.get(str(i)):
             visible={v['id'] for p in rows for v in [p]+p.get('versions',[])}
             retired=state.get('withdrawn',{})

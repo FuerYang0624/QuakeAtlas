@@ -283,5 +283,30 @@
     "translation": "自然灾害触发的技术事故与应急响应：从 1999 年伊兹密特地震和 2011 年东日本大地震评估未来准备程度",
     "zh": "作者根据二手资料对比两场地震导致的工业和技术系统事故，重点检查厂区应急预案依赖的条件。多处同时出事、供电供水受损或交通中断时，单一场地的资源假设可能失效。这是基于两个案例的结构化分析。",
     "en": "Two earthquake case studies examine emergency planning when multiple industrial sites are affected and essential infrastructure is disrupted. The analysis identifies vulnerable assumptions in single-site plans rather than estimating statistical frequencies."
+  },
+  "10.1002/2017gl072539": {
+    "translation": "2016 年 12 月 17 日所罗门群岛 Mw 7.9 地震中，板内破裂如何触发板间巨型逆冲破裂",
+    "zh": "地震发生在新爱尔兰岛以东。作者用远震体波拟合和余震重定位，提出两个相交断层面先后破裂。前约 30 秒的破裂位于俯冲板片内部，深约 90–120 千米，断层向西南倾。随后约 50 秒，破裂转到上方的板间逆冲断层，深约 32–47 千米，向东北倾。两段破裂的空间衔接支持触发解释，断层几何来自反演。",
+    "en": "Teleseismic body waves and relocated aftershocks support a two-plane model. Rupture starts inside the slab at 90–120 km depth on a southwest-dipping fault. After about 30 s, slip shifts to a northeast-dipping megathrust at 32–47 km depth for roughly 50 s. The inferred geometry underlies the triggering interpretation."
+  },
+  "10.1002/2017gl076347": {
+    "translation": "2016 年所罗门群岛地震从深部板间界面延伸至海沟的复合逆冲破裂",
+    "zh": "论文研究的是 12 月 17 日的 Mw 7.9 地震。作者构建有限断层模型，把起始破裂放在约 100 千米深处的板间界面上，随后破裂沿倾向向上扩展，经过中等深度的大滑动区并延伸至海沟。这一模型允许通常视为难以发生强震的深部界面参与破裂。与板内起裂模型对读时，关键在于最初的滑动位于板片内部还是界面上。",
+    "en": "A finite-fault model places the onset near 100 km depth on the plate interface. In this solution the rupture propagates updip through a large middle-depth slip patch toward the trench. The key issue is whether the deep onset occurred on the plate boundary or inside the downgoing slab."
+  },
+  "10.1029/2023jb028362": {
+    "translation": "GRACE 和 GRACE Follow-On 观测到的中源地震重力变化与浅源地震有何不同",
+    "zh": "作者用月尺度卫星重力场比较两组中源地震。巴布亚新几内亚 2016 年 12 月与 2017 年 1 月的两次逆冲事件合计产生约 5–6 微伽的正异常，2019 年 5 月秘鲁正断层地震约为 3–4 微伽的负异常。模型显示，中源震例中垂向形变的贡献更大，体积变化较弱。前两场地震的重力信号是合并估计，不能据此分别确定每场的滑动量。",
+    "en": "Monthly GRACE and GRACE Follow-On fields show a combined positive anomaly of about 5–6 μGal for the December 2016 and January 2017 thrust earthquakes in Papua New Guinea, and a negative anomaly of about 3–4 μGal for the May 2019 Peruvian normal-fault earthquake. The models favour vertical deformation over volumetric strain at intermediate depths. The Papua New Guinea pair is not resolved separately."
+  },
+  "10.1785/0220250084": {
+    "translation": "2018 年 2 月 4 日台湾花莲 Mw 6.2 地震的大地测量有限断层模型及其对 2 月 6 日 Mw 6.4 地震的潜在影响",
+    "zh": "作者反演 GNSS 时间序列，并正演体应变变化，研究 2 月 4 日花莲外海地震。结果指向一条向东北缓倾、以右旋走滑为主的断层，主要滑动集中在约 10–15 千米深处。体应变模拟给出的破裂持续时间约为 15 秒。模型估计，2 月 6 日地震的震源附近库仑应力增量最大约为 0.1 兆帕。这个量级与促进后一次破裂的解释相容，单凭该结果无法证明触发关系。",
+    "en": "The study combines GNSS time-series inversion with forward modelling of dilatation. The preferred 4 February rupture is predominantly right-lateral on a gently northeast-dipping plane, with a patch at 10–15 km depth. The simulated duration is about 15 s. A modelled Coulomb stress increase of up to 0.1 MPa near the later hypocentre is consistent with possible advancement of the 6 February event."
+  },
+  "10.1785/0220250346": {
+    "translation": "利用地质、地震学和 InSAR 数据分析土耳其西安纳托利亚伸展区 2025 年 8 月 10 日和 10 月 27 日两次 Mw 6.1 Sındırgı 地震的震源",
+    "zh": "研究把野外地质、震源机制、余震分布和 InSAR 形变结合起来，检验两次相距约 13 千米的地震是否沿已有断层图所标示的右旋走滑构造破裂。两场主震以正断分量为主，余震机制更复杂。作者提出破裂在断层端部起始，随后余震沿新识别的次级断层向东南东方向迁移，并用库仑应力模型检验两次破裂的相互影响。",
+    "en": "Geological observations, earthquake locations, focal mechanisms and InSAR constrain the August and October events about 13 km apart. The normal and oblique-normal mechanisms contrast with the previously mapped strike-slip segment. The authors interpret east-southeastward aftershock migration along newly mapped secondary faults and use Coulomb modelling to examine interactions."
   }
 }

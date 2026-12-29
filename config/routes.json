@@ -94,5 +94,38 @@
       ["10.1038/s41467-025-56350-7","震后余滑","Postseismic slip","区分同震矩、余滑矩和余震释放的份额。","Distinguish coseismic moment, afterslip and aftershock contributions."],
       ["10.1038/s41467-025-56466-w","断层外变形","Off-fault deformation","在多宽的带内测量位移才接近总滑动？","How much displacement lies beyond the primary trace?"]
     ]
+  },
+  "1379": {
+    "title": [
+      "最先破裂的是板片内部，还是板间界面？",
+      "Did rupture start inside the slab or on the interface?"
+    ],
+    "intro": [
+      "两种模型都把起裂位置放在约 100 千米深处，分歧集中在起裂断层面和后续扩展路径。最后用月尺度卫星重力结果检验哪些信息可以独立约束。",
+      "Two models agree on a deep onset near 100 km but disagree about the initial plane and the rupture path. The gravity study samples a different spatial and temporal scale."
+    ],
+    "items": [
+      [
+        "10.1002/2017gl072539",
+        "两个断层面",
+        "Two fault planes",
+        "远震体波和余震位置如何约束两段破裂的先后顺序？",
+        "What do body waves and aftershock locations say about the order of faulting?"
+      ],
+      [
+        "10.1002/2017gl076347",
+        "沿界面向上",
+        "Updip propagation",
+        "有限断层模型如何把深部滑动和近海沟破裂联系起来？",
+        "How does the finite-fault solution connect deep slip with the trench?"
+      ],
+      [
+        "10.1029/2023jb028362",
+        "卫星重力",
+        "Satellite gravity",
+        "两场地震的月尺度合并信号能检验整体形变，难以区分起裂面。",
+        "The monthly signal combines two events, limiting discrimination between the two initial planes."
+      ]
+    ]
   }
 }

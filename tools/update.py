@@ -7,7 +7,7 @@ from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,
 import concurrent.futures as cf
 from dataclasses import dataclass,field
 import argparse
-import supplement,bulletin,discover
+import supplement,bulletin,discover,sweeps
 
 FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
 OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
@@ -38,6 +38,7 @@ class Probe:
     problems:list=field(default_factory=list)
     queries:list=field(default_factory=list)
     notices:dict=field(default_factory=dict)
+    completed:list=field(default_factory=list)
     def accept(self,data,n=None):
         data=[p for p in data if p]
         self.total+=len(data) if n is None else n
@@ -114,6 +115,7 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
             p.issue('incomplete page');break
         params['cursor']=a['next-cursor']
     else:p.issue('page limit')
+    if not cursor and term:p.completed.append(term)
 
 def cross_stream(probes,retros,deep):
     stop=time.monotonic()+270
@@ -241,7 +243,7 @@ def safely(fn,probe,*args):
     try:fn(probe,*args)
     except Exception as exc:probe.issue(exc)
     print(probe.key,probe.status()['status'],probe.total,flush=True)
-def retrospective(events,index,offset):
+def retrospective(events,index,offset,targets=None):
     """Bounded case sweep distinct from the date and source streams."""
     named=sorted((e for e in events if e.get('key')in index.c),key=lambda e:e['id'])
     jobs=[];turn=offset//3
@@ -255,6 +257,7 @@ def retrospective(events,index,offset):
         query=(clue+' '+y+' 地震' if re.search('[\u3400-\u9fff]',clue) else clue+' '+y+' earthquake')
         pair=(query,y+'-01-01')
         if pair not in jobs:jobs.append(pair)
+        if targets is not None:targets.setdefault(query,set()).add(e['id'])
     # One twelve-turn edition per day at the planned cadence, with two recent event searches.
     priority=read(CONFIG/'watch.json',[])
     if priority:
@@ -277,6 +280,27 @@ def retrospective(events,index,offset):
             if len(jobs)>=8:break
             add(auto[n%len(auto)])
     return jobs[:8]
+def catch_up_events(events,tasks,prior,targets,at):
+    """Check newly admitted events on this run, after all origin feeds have merged."""
+    probe=tasks['rotate']
+    history=prior.get('lookups',{}).copy()
+    sweeps.stamp_success(history,targets,probe.completed,at)
+    if any('HTTP 429'in tasks[k].problems for k in ('cr','earth','rotate')) or probe.problems:
+        return history
+    if not tasks['cr'].calls and not probe.calls:return history
+    choices,recent=sweeps.planned(events,Index(events),history,at)
+    done=len(probe.completed)
+    for term,start in choices:
+        if term in probe.completed:
+            sweeps.stamp_success(history,recent,[term],at)
+            continue
+        try:cross(probe,term,'from-pub-date:'+start,depth=1,rows=120,cursor=False)
+        except Exception as exc:
+            probe.issue(exc);break
+    sweeps.stamp_success(history,recent,probe.completed[done:],at)
+    print('Event searches',len(probe.completed),'including recent checks',len(probe.completed)-done,flush=True)
+    return history
+
 def related_records(works,probe,offset):
     """Hydrate explicit publication links in small batches, never arbitrary upstream URLs."""
     ids=sorted({v for p in works.values() if p['kind'] in ('article','preprint','conference')
@@ -311,7 +335,8 @@ def run_jobs(events,known,old,deep):
     tasks={k:Probe(k,old.get('checks',{}).get(k,{}))for k in SOURCES}
     if not deep:
         for k in ['waves','significant']:tasks.pop(k)
-    retros=retrospective(events,ix,int(old.get('offset',0)))
+    targets={}
+    retros=retrospective(events,ix,int(old.get('offset',0)),targets)
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
         futures=[executor.submit(cross_stream,tasks,retros,deep),executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)))]
         for k,p in tasks.items():
@@ -333,13 +358,15 @@ def run_jobs(events,known,old,deep):
     for key in ('significant','waves'):
         if key in tasks:pool.supplement(key,tasks[key].rows)
     updated=pool.finish(cases())
+    lookups=catch_up_events(updated,tasks,old,targets,now())
+    checks['rotate']=tasks['rotate'].status()
     rows=[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant') for p in t.rows]
     waiting=discover.candidates(pool)
     promoted=discover.promote(updated,waiting,rows,known)
     reserve=discover.persist(waiting)
     fresh=Index(updated)
     works=pinned(collect(rows,fresh,known.copy()),fresh)
-    if deep and tasks['cr'].calls and not tasks['cr'].problems:
+    if deep and tasks['cr'].calls and not tasks['cr'].problems and 'HTTP 429'not in tasks['rotate'].problems:
         more=related_records(works,tasks['cr'],int(old.get('offset',0)))
         if more:works=pinned(collect(more,fresh,works),fresh)
         checks['cr']=tasks['cr'].status()
@@ -383,12 +410,13 @@ def run_jobs(events,known,old,deep):
     old_ids={e['id']for e in events}
     for event in updated:
         if event['id']not in old_ids:event['indexedAt']=stamp
-    state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+(3 if checks['rotate']['calls'] else 0),
+    state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+(3 if checks['rotate']['status']=='ok' else 0),
         added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
     state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn
     state['candidateEvents']=len(reserve)
+    state['lookups']=lookups
     return updated,works,added,state,reserve
 
 def update(args):
