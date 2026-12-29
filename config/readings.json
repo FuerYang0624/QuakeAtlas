@@ -1632,5 +1632,152 @@
     "en": "The dataset combines three interseismic GNSS velocity solutions by fitting rotation parameters at common stations. It also provides coseismic deformation products. The accompanying documentation specifies column definitions and units for reuse.",
     "sourceTitle": "Interseismic GNSS Velocity Field in SE Türkiye and Coseismic Deformation Fields (InSAR, POT, and GNSS) of the 2023 Türkiye Earthquake Doublet",
     "sourceRevision": 0
+  },
+  "10.3906/yer-1410-13": {
+    "translation": "2012 年伊朗瓦尔扎甘 Mw 6.5 地震前地震活动的时空分析",
+    "zh": "作者用昼夜事件比筛除疑似爆破，分析区域地震目录。研究识别出主震前约三年开始的地震活动减弱，并观察到震中空间分布的分形特征发生变化。",
+    "en": "After screening likely explosions using day and night event counts, the authors found reduced seismicity beginning about three years before the mainshock and changes in epicentre clustering.",
+    "sourceTitle": "Spatial-temporal analysis of seismicity before the 2012 Varzeghan, Iran, Mw 6.5 earthquake",
+    "sourceRevision": 0
+  },
+  "10.22071/gsj.2015.42002": {
+    "translation": "伊朗西北部阿哈尔–瓦尔扎甘地震的 a 值和 b 值",
+    "zh": "作者从震中分布和震级频度关系分析阿哈尔地区的地震活动。研究发现 b 值显著下降，随后在第二个相对平静期逐渐回升。作者将这一变化与震源区应力演化联系起来。",
+    "en": "The study tracks earthquake locations and magnitude frequencies near Ahar. A marked drop in the b value and a later recovery during the second quiet interval are interpreted as evidence of changing stress.",
+    "sourceTitle": "A-B VALUES FOR THE AHAR-VARZAGHAN EARTHQUAKE, NORTHWESTERN IRAN",
+    "sourceRevision": 0
+  },
+  "10.4401/ag-8338": {
+    "translation": "伊朗强震余震序列的时间特征与 Ezgeleh 序列的一次、二次余震分析",
+    "zh": "作者用相同的时空窗方法选取伊朗多组余震，比较不同衰减模型。修正大森定律对阿哈尔–瓦尔扎甘和 Ezgeleh 两个序列的拟合最好。",
+    "en": "The authors selected aftershocks using common space and time windows. Among the tested decay models, the modified Omori law fitted both the Ahar–Varzaghan and Ezgeleh sequences best.",
+    "sourceTitle": "Temporal properties of aftershock sequences of large earthquakes in Iran - Analysis of primary and secondary aftershocks of the Ezgeleh sequence",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggt379": {
+    "translation": "2012 年 8 月 11 日阿哈尔地震对土耳其–伊朗高原构造与地震危险性的启示",
+    "zh": "研究结合断层填图、光学卫星影像互相关和地震波形反演。第一次地震以走滑为主，第二次兼有逆冲和走滑。作者据此认为阿哈尔地区的构造变形包含水平缩短分量。",
+    "en": "Field mapping, optical image correlation and seismic waveform inversion indicate mainly strike-slip motion in the first event and oblique thrusting in the second. The authors infer regional shortening.",
+    "sourceTitle": "The 2012 August 11 Ahar earthquakes: consequences for tectonics and earthquake hazard in the Turkish–Iranian Plateau",
+    "sourceRevision": 0
+  },
+  "10.30495/ijes.2021.685393": {
+    "translation": "2012 年阿哈尔–瓦尔扎甘双震（Mw 6.4 和 6.2）的深部形变模式与运动学特征及其地震构造新解释",
+    "zh": "作者结合库仑应力变化、b 值分布和 Fry 分析研究深部形变。模型指示首震可能发生在近东西向右旋断层上，第二震则可能沿北北东向断层发生左旋兼逆冲滑动。",
+    "en": "Coulomb stress modelling, b-value maps and Fry analysis suggest right-lateral slip on an east–west fault in the first event and left-lateral reverse motion on a north-northeast fault in the second.",
+    "sourceTitle": "The Pattern and Kinematics of Deep Deformation of 2012 Ahar-Varzaghan Earthquake Doublet (MW 6.4 and 6.2), a New Seismotectonic Interpretation",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggv306": {
+    "translation": "伊朗瓦尔扎甘–阿哈尔双震（Mw 6.4 和 6.2）对伊朗西北部地球动力学的启示",
+    "zh": "作者联合分析余震重定位、震源机制和野外构造观测。首震沿近东西向断层右旋走滑，第二震的断层走向转为东东北向，向西北倾斜。",
+    "en": "Relocated aftershocks, focal mechanisms and field observations favour a nearly east–west right-lateral fault for the first shock and an east-northeast fault dipping northwest for the second.",
+    "sourceTitle": "The Varzaghan–Ahar, Iran, Earthquake Doublet ( M w 6.4, 6.2): implications for the geodynamics of northwest Iran",
+    "sourceRevision": 0
+  },
+  "10.1080/13632469.2015.1058305": {
+    "translation": "2012 年伊朗西北部瓦尔扎甘–阿哈尔双震地震动衰减的对比研究",
+    "zh": "作者将双震的实测加速度反应谱与 NGA-West2、NGA08 和区域衰减关系的预测结果对比。震源距小于 50 km 时，所有受评模型都低估了第二震在 0.2 s 周期处的谱加速度。",
+    "en": "The authors compared observed spectra with NGA-West2, NGA08 and regional predictions. Within 50 km of the source, every model underestimated spectral acceleration at 0.2 s for the second earthquake.",
+    "sourceTitle": "A Comparative Study on Ground Motion Attenuation in the 2012 Varzaghan-Ahar Doublet Event, Northwest of Iran",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu2020-10432": {
+    "translation": "利用 InSAR、GNSS 数据与地震波形联合优化 2012 年伊朗阿哈尔双震（Mw 6.4 和 6.3）的两个震源模型",
+    "zh": "InSAR 和 GNSS 主要记录两次地震的累积位移，区域地震波形可分开识别两次到时。作者联合优化两个有限断层模型，改善了对第二次地震震源的约束。",
+    "en": "InSAR and GNSS record the combined displacement, whereas regional seismograms separate the arrivals. Joint finite-fault modelling improved constraints on the second earthquake in particular.",
+    "sourceTitle": "Simultaneous optimisation of two sources of the 2012 Ahar earthquake doublet (Mw 6.4 and 6.3, Iran) based on InSAR data, GNSS data and seismic waveforms",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggz100": {
+    "translation": "2012 年阿哈尔–瓦尔扎甘复杂双震（Mw 6.5 和 Mw 6.3）的破裂运动学",
+    "zh": "破裂模型显示，首震的右旋滑动集中在一个斑块并延伸到地表。第二震沿不同断层面向西、向浅部扩展，先后破裂的两个斑块分别以走滑和逆冲为主。",
+    "en": "The first rupture model places right-lateral slip on a single patch extending to the surface. The second rupture propagated westward and updip across separate strike-slip and reverse-slip patches.",
+    "sourceTitle": "Kinematics of the 2012 Ahar–Varzaghan complex earthquake doublet (Mw6.5 and Mw6.3)",
+    "sourceRevision": 0
+  },
+  "10.1785/0120140241": {
+    "translation": "2012 年伊朗西北部阿哈尔–瓦尔扎甘双震强震动记录的随机模拟",
+    "zh": "研究利用 S 波振幅谱反演场地响应和衰减特征，模拟两次地震的强震动。与经验方程相比，随机模拟得到的峰值加速度和峰值速度在 30 km 以内偏高，在更远处偏低。",
+    "en": "The study estimates site response and attenuation from S-wave spectra. Simulated peak accelerations and velocities exceed empirical predictions within 30 km and fall below them at greater distances.",
+    "sourceTitle": "Stochastic Simulation of Strong‐Motion Records from the 2012 Ahar–Varzaghan Dual Earthquakes, Northwest of Iran",
+    "sourceRevision": 0
+  },
+  "10.4236/ijg.2018.92007": {
+    "translation": "2012 年 8 月 11 日伊朗西北部阿哈尔–瓦尔扎甘双震的余震统计特征及大不里士北断层的地震活动性",
+    "zh": "研究利用伊朗宽频带台网记录和最大似然法估计余震衰减参数。修正大森定律也能描述一次较强余震引发的次级余震序列。作者还分析了大不里士北断层附近 b 值的时空变化。",
+    "en": "Broadband records and maximum likelihood estimates show that a secondary aftershock sequence also followed modified Omori decay. The authors examined spatial and temporal variations in b near the North Tabriz fault.",
+    "sourceTitle": "Statistical Properties of Aftershocks for Ahar-Varzeghan Twin Earthquakes on 11 August 2012, NW Iran, and Investigation of Seismicity of North Tabriz Fault",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggv491": {
+    "translation": "2012 年 8 月 11 日伊朗西北部阿哈尔–瓦尔扎甘地震（Mw 6.5 和 6.4）的余震序列分析与地震活动迁移证据",
+    "zh": "余震重定位结果勾勒出长约 25 km、宽约 10 km 的复杂地震带。主震约三个月后，地震次数和震级再次增加，活动范围向主震区以西扩展。",
+    "en": "Relocated aftershocks outline a complex zone about 25 km long and 10 km wide. A renewed increase in earthquake numbers and magnitudes about three months later extended activity westward.",
+    "sourceTitle": "The 2012 August 11MW6.5, 6.4 Ahar-Varzghan earthquakes, NW Iran: aftershock sequence analysis and evidence for activity migration",
+    "sourceRevision": 0
+  },
+  "10.17265/1934-7359/2015.07.013": {
+    "translation": "2012 年 8 月 11 日阿哈尔–瓦尔扎甘地区的强震与余震集群",
+    "zh": "研究利用地震目录讨论双震和余震的空间聚集。震群靠近 Gosha-Dagh 断层，但作者指出初步资料并不支持直接把这条断层认定为发震断层。",
+    "en": "The catalogue shows clustering near the Gosha-Dagh fault. The authors caution that the preliminary observations do not support identifying it as the fault that ruptured.",
+    "sourceTitle": "Cluster of Strong Earthquakes and Aftershocks in Ahar-Varzeghan Area on August 11, 2012",
+    "sourceRevision": 0
+  },
+  "10.1785/0120130302": {
+    "translation": "NGA 地震动预测方程对 2012 年伊朗西北部阿哈尔–瓦尔扎甘双震强震动的预测效果检验",
+    "zh": "作者用强震动记录检验 NGA 预测方程，并比较岩石和土层场地的事件内残差。岩石场地的预测表现较好，土层场地的长周期谱加速度则有被高估的倾向。",
+    "en": "Within-event residuals from strong-motion records show better NGA predictions at rock sites. At soil sites, the equations tend to overpredict spectral acceleration at longer periods.",
+    "sourceTitle": "Test of Goodness of the NGA Ground-Motion Equations to Predict the Strong Motions of the 2012 Ahar-Varzaghan Dual Earthquakes in Northwestern Iran",
+    "sourceRevision": 0
+  },
+  "10.1785/0120170291": {
+    "translation": "2016 年凯库拉 Mw 7.8 地震中 Hundalee 断层的地表破裂",
+    "zh": "野外调查记录了 Hundalee 断层不同走向段上的斜滑。结合海床调查与 InSAR 结果，作者估计破裂总长至少 23 km，其中部分地段在地表未见连续破裂。",
+    "en": "Field observations document changes in oblique slip along the Hundalee fault. Offshore surveys and InSAR imply at least 23 km of rupture, including segments without a continuous visible surface break.",
+    "sourceTitle": "Surface Rupture of the Hundalee Fault during the 2016 Mw 7.8 Kaikōura Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1002/2015gl063881": {
+    "translation": "用于地震预警系统的自动地震事件确认方法",
+    "zh": "AGREEs 算法用震中附近的实测地震动复核预警。回放检验中，风暴、远震和台网传感器故障各引起一次误触发，算法识别出了这三次误触发。",
+    "en": "AGREEs checks alerts against shaking near the epicentre. Retrospective tests identified three false triggers caused by a storm, a distant earthquake and faulty sensors.",
+    "sourceTitle": "Automatic earthquake confirmation for early warning system",
+    "sourceRevision": 0
+  },
+  "10.1785/0220230426": {
+    "translation": "2023 年土耳其卡赫拉曼马拉什 Mw 7.8 地震序列的快速有限断层模型",
+    "zh": "研究回放强震动记录，用 FinDer 匹配加速度分布，再反投影位移振幅估计沿断层的滑动。回放中数十秒内得到的破裂范围和滑动剖面与事后模型较为一致。",
+    "en": "In waveform replays, FinDer matched acceleration patterns to estimate rupture extent. Backprojected displacement amplitudes constrained slip profiles. The results available within tens of seconds agreed with later models.",
+    "sourceTitle": "Rapid Finite-Fault Models for the 2023 Mw 7.8 Kahramanmaraş, Türkiye, Earthquake Sequence",
+    "sourceRevision": 0
+  },
+  "10.5194/nhess-17-1885-2017": {
+    "translation": "简报——局部 GNSS 台网记录的 2016 年 10 月 26 日和 30 日意大利中部地震（Mw 5.9 和 6.5）同震位移",
+    "zh": "两期 GNSS 观测跨越了意大利中部十月的两次地震，记录了同震及震后初期的累积形变。作者将近断层测点位移与较大范围的差分雷达干涉结果进行了对比。",
+    "en": "Two GNSS campaigns bracketed both October earthquakes in central Italy, recording cumulative coseismic and early postseismic motion. The authors compared near-fault displacements with regional differential radar interferometry.",
+    "sourceTitle": "Brief communication: Co-seismic displacement on 26 and 30 October 2016 ( M w = 5.9 and 6.5) – earthquakes in central Italy from the analysis of a local GNSS network",
+    "sourceRevision": 0
+  },
+  "10.1785/0120200021": {
+    "translation": "PLUM 地震预警方法在 2019 年加利福尼亚州里奇克莱斯特 M 6.4 和 7.1 地震中的实时表现",
+    "zh": "作者回放里奇克莱斯特地震记录，比较三种预警区域划分方法。PLUM 在两次主震发震后分别用 5 s 和 6 s 给出首份地震动预测，预警覆盖面积随区域划分而变。",
+    "en": "A retrospective test compared three regional alerting strategies. PLUM issued its first shaking forecasts 5 s and 6 s after the respective origins. Alert coverage depended on the regional boundaries.",
+    "sourceTitle": "Real-Time Performance of the PLUM Earthquake Early Warning Method during the 2019 M 6.4 and 7.1 Ridgecrest, California, Earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1785/0120240017": {
+    "translation": "基于人工智能的震相拾取与事件关联方法在 2023 年土耳其 Mw 7.8 和 7.6 双震后的表现",
+    "zh": "研究比较土耳其双震后五天的余震目录。GaMMA 和 GENIE 都比常规目录检出更多事件。GENIE 平均为单个事件关联了更多震相，能够可靠定位的事件也更多。",
+    "en": "In the first five days after the doublet, both GaMMA and GENIE recovered more events than the routine catalogue. GENIE associated more phases per event and produced more reliable locations.",
+    "sourceTitle": "Performance of AI-Based Phase Picking and Event Association Methods after the Large 2023 Mw 7.8 and 7.6 Türkiye Doublet",
+    "sourceRevision": 0
+  },
+  "oa-w2234904839": {
+    "translation": "Medium-term, short-term and imminent anomalies before the 2014 M 5.6 and 6.1 earthquakes in Yingjiang, Yunnan",
+    "zh": "作者回顾滇西地震预报实验场在盈江震群前提交的预报意见，并将预报范围与随后发生的两次地震比较。文中报告的是这次个例的回顾结果，不能据此估计其他震例的预报成功率。",
+    "en": "The authors compare a prior forecast for Yingjiang with two subsequent earthquakes. This retrospective case report does not establish how frequently comparable forecasts succeed across other sequences.",
+    "sourceTitle": "2014年云南盈江5.6和6.1级地震前中短临异常特征",
+    "sourceRevision": 0
   }
 }

@@ -1178,5 +1178,225 @@
     "translation": "2023 年土耳其卡赫拉曼马拉什 Mw 7.8 地震序列的快速有限断层模型",
     "sourceTitle": "Rapid Finite-Fault Models for the 2023 Mw 7.8 Kahramanmaraş, Türkiye, Earthquake Sequence",
     "sourceRevision": 0
+  },
+  "10.1126/science.1206731": {
+    "translation": "2011 年日本东北近海 9.0 级地震——从数秒到数百年尺度拼合巨型逆冲断层的破裂图景",
+    "sourceTitle": "The 2011 Magnitude 9.0 Tohoku-Oki Earthquake: Mosaicking the Megathrust from Seconds to Centuries",
+    "sourceRevision": 0
+  },
+  "10.2139/ssrn.4997840": {
+    "translation": "2011 年日本东北近海 9.0 级地震前后的地震活动、能量释放率与前兆性地震活动",
+    "sourceTitle": "Seismic Activities Before and after the 2011magnitude 9.0 Tohoku-Oki Earthquake: Energy Release Rate and Precursory Seismicity",
+    "sourceRevision": 0
+  },
+  "10.1029/2011gl049045": {
+    "translation": "用旋转传感器观测 2011 年日本东北近海 9.0 级地震激发的地球环形自由振荡",
+    "sourceTitle": "Observations of Earth's toroidal free oscillations with a rotation sensor: The 2011 magnitude 9.0 Tohoku-Oki earthquake",
+    "sourceRevision": 0
+  },
+  "10.1785/gssrl.83.2.287": {
+    "translation": "聆听 2011 年日本东北近海 9.0 级地震",
+    "sourceTitle": "Listening to the 2011 Magnitude 9.0 Tohoku-Oki, Japan, Earthquake",
+    "sourceRevision": 0
+  },
+  "oa-w2234904839": {
+    "translation": "Medium-term, short-term and imminent anomalies before the 2014 M 5.6 and 6.1 earthquakes in Yingjiang, Yunnan",
+    "sourceTitle": "2014年云南盈江5.6和6.1级地震前中短临异常特征",
+    "sourceRevision": 0
+  },
+  "10.1029/2024jb030699": {
+    "translation": "2017 年墨西哥特万特佩克 Mw 8.2 地震的双段断层破裂与持续的板片内余震活动",
+    "sourceTitle": "Bi‐Segment Fault Rupture and Long‐Lasting Intraslab Aftershock Activity During the 2017 Mw 8.2 Tehuantepec, Mexico Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s10346-019-01168-w": {
+    "translation": "2017 年米林 Ms 6.9 地震在雅鲁藏布江峡谷诱发的滑坡与堰塞湖",
+    "sourceTitle": "Landslides and dammed lakes triggered by the 2017 Ms6.9 Milin earthquake in the Tsangpo gorge",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jseaes.2011.12.021": {
+    "translation": "利用远震 P 波反演重新评估 2010 年台湾甲仙 ML 6.4 地震的震源参数",
+    "sourceTitle": "Reexamining the source parameters of the 2010 ML 6.4 JiaSian (Taiwan) earthquake using the inversion of teleseismic P-waves",
+    "sourceRevision": 0
+  },
+  "10.1785/0120190064": {
+    "translation": "小型山丘的地震动放大效应——以 2017 年韩国浦项 ML 5.4 地震序列中的 Gokgang-ri 为例",
+    "sourceTitle": "Ground‐Motion Amplifications in Small‐Size Hills: Case Study of Gokgang‐ri, South Korea, during the 2017 ML 5.4 Pohang Earthquake Sequence",
+    "sourceRevision": 0
+  },
+  "10.1785/0120170104": {
+    "translation": "2016 年 9 月 12 日韩国庆州 ML 5.8 地震早期余震的高精度定位揭示深部断层面",
+    "sourceTitle": "Deep Fault Plane Revealed by High‐Precision Locations of Early Aftershocks Following the 12 September 2016 ML 5.8 Gyeongju, Korea, Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1002/2016jb013925": {
+    "translation": "2010 年甲仙 ML 6.4 地震前后台湾南部构造震颤活动的时间变化",
+    "sourceTitle": "Temporal variation of tectonic tremor activity in southern Taiwan around the 2010 M L 6.4 Jiashian earthquake",
+    "sourceRevision": 0
+  },
+  "10.1785/0320250023": {
+    "translation": "基于深度学习的实时地震监测——以台湾西南部 2025 年大埔 ML 6.4 地震及其断层系统为例",
+    "sourceTitle": "Real-Time Earthquake Monitoring with Deep Learning: A Case Study of the 2025 ML 6.4 Dapu Earthquake and Its Fault System in Southwestern Taiwan",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-6134": {
+    "translation": "2016 年庆州 ML 5.8 地震引起的同震地下水位响应及其对国家地下水监测网的启示",
+    "sourceTitle": "Assessing Coseismic Groundwater-Level Responses to the 2016 ML 5.8 Gyeongju Earthquake: Implications for National Groundwater Monitoring Networks",
+    "sourceRevision": 0
+  },
+  "10.1080/08123985.2019.1576520": {
+    "translation": "2016 年 9 月 12 日庆州 ML 5.8 地震序列的竖向与水平向反应谱特征",
+    "sourceTitle": "Characteristics of the vertical and horizontal response spectra of the Gyeongju earthquake (12 September 2016, ML = 5.8) series",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-3754": {
+    "translation": "地震与重力数据联合反演揭示 2025 年台湾大埔 ML 6.4 地震的发震构造及波速随时间的变化",
+    "sourceTitle": "Seismogenic Structure and Temporal Velocity Variations of the 2025 ML 6.4 Dapu Earthquake (Taiwan): Insights from Joint Inversion of Seismic and Gravity Data",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggu361": {
+    "translation": "2010 年台湾南部甲仙 ML 6.4 地震早期余震的时空演化",
+    "sourceTitle": "Spatial-temporal evolution of early aftershocks following the 2010 ML 6.4 Jiashian earthquake in southern Taiwan",
+    "sourceRevision": 0
+  },
+  "10.1002/2016gl070633": {
+    "translation": "2010 年台湾甲仙 ML 6.4 地震前地震活动与库仑应力变化的时空特征",
+    "sourceTitle": "Spatiotemporal investigation of seismicity and Coulomb stress variations prior to the 2010 ML 6.4 Jiashian, Taiwan earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s11069-025-07179-2": {
+    "translation": "利用 Newmark 位移和遥感开展地震滑坡概率评估——以东喜马拉雅构造结 2017 年米林 Ms 6.9 地震为例",
+    "sourceTitle": "Seismic landslide probabilistic assessment using Newmark displacement and remote-sensing: insights from 2017 Milin Ms 6.9 earthquake, eastern Himalayan Syntaxis",
+    "sourceRevision": 0
+  },
+  "10.1007/s10064-022-02901-x": {
+    "translation": "结合逻辑回归–信息量模型与 Newmark 位移模型评估 2017 年中国西藏米林 Ms 6.9 地震的同震滑坡危险性",
+    "sourceTitle": "Co-seismic landslide hazard assessment of the 2017 Ms 6.9 Milin earthquake, Tibet, China, combining the logistic regression–information value and Newmark displacement models",
+    "sourceRevision": 0
+  },
+  "10.1002/2015gl066044": {
+    "translation": "2015 年尼泊尔廓尔喀 Mw 7.9 地震的破裂过程及其对喜马拉雅巨型逆冲断层分段性的启示",
+    "sourceTitle": "Rupture process of theMw = 7.9 2015 Gorkha earthquake (Nepal): Insights into Himalayan megathrust segmentation",
+    "sourceRevision": 0
+  },
+  "10.1785/0220170011": {
+    "translation": "波尼（Pawnee）Mw 5.8 地震序列中的库仑应力相互作用",
+    "sourceTitle": "Coulomb Stress Interactions during theMw 5.8 Pawnee Sequence",
+    "sourceRevision": 0
+  },
+  "10.1007/s10950-017-9659-z": {
+    "translation": "2014 年中国云南鲁甸 Ms 6.5 地震中龙头山镇建筑震害集中的成因及启示——基于地震动和易损性分析",
+    "sourceTitle": "Building damage concentrated in Longtoushan town during the 2014 Ms. 6.5 Ludian earthquake, Yunnan, China: examination of cause and implications based on ground motion and vulnerability analyses",
+    "sourceRevision": 0
+  },
+  "10.1029/2024jb029017": {
+    "translation": "2016 年凯库拉 Mw 7.8 地壳地震对流变结构及应力触发的巨型逆冲断层滑动的约束",
+    "sourceTitle": "Rheological Structure and Stress Triggered Megathrust Slip Constrained From the 2016 Mw 7.8 Kaikōura Crustal Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1016/j.tecto.2018.12.026": {
+    "translation": "2017 年九寨沟 Ms 7.0 地震震源区层析成像及其对青藏高原东北部物质挤出的启示",
+    "sourceTitle": "Tomographic imaging of the 2017 Ms7.0 Jiuzhaigou earthquake source region and its implications on material extrusion in the northeast Tibetan plateau",
+    "sourceRevision": 0
+  },
+  "ief-93492": {
+    "translation": "Preliminary interpretation of surface ruptures and major damage near the epicentre of the M 7.9 Mandalay earthquake, Myanmar",
+    "sourceTitle": "【缅甸7.9级地震】缅甸曼德勒M7.9级地震震中附近地表破裂及主要震害初步解译",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-19796": {
+    "translation": "2025 年藏南定日 Mw 7.1 地震的多段破裂、同震触发的无震滑动及浅部滑动角的旋转",
+    "sourceTitle": "Multi-segmented rupture, coseismically-triggered aseismic slip, and shallow rake rotation during the 2025 Mw 7.1 Tingri, South Tibet, earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s00024-022-03072-2": {
+    "translation": "2021 年 4 月 28 日印度东北部阿萨姆谷地科皮利断层地震（Mw 6.1）的地震构造评估",
+    "sourceTitle": "The 28 April 2021 Kopili Fault Earthquake (Mw 6.1) in Assam Valley of North East India: Seismotectonic Appraisal",
+    "sourceRevision": 0
+  },
+  "10.1007/s44195-023-00059-x": {
+    "translation": "2022 年 9 月 17 日台湾关山 ML 6.4 地震后最初 30 分钟内的隐匿余震及其地震学意义",
+    "sourceTitle": "The first 30 min hidden aftershocks of the 2022 September 17, ML 6.4, Guanshan, Taiwan earthquake and its seismological implications",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.14700835": {
+    "translation": "2022 年 Costa Marchigiana-Pesarese Mw 5.5 地震后意大利安科纳 EMERSITO INGV 应急观测期间 6N 台网环境噪声的旋转水平垂直谱比（HVNSR rot）",
+    "sourceTitle": "Rotated horizontal to vertical spectral ratios on ambient noise (HVNSR rot) recordings of stations of the 6N network during the activities of the EMERSITO INGV emergency group in Ancona (Italy) following the 2022 MW 5.5 Costa Marchigiana-Pesarese earthquake",
+    "sourceRevision": 0
+  },
+  "10.1029/2021ea001995": {
+    "translation": "2021 年拜城 Mw 5.3 地震的浅部左旋走滑破裂及其对南天山弥散变形的启示",
+    "sourceTitle": "A Shallow and Left‐Lateral Rupture Event of the 2021 Mw 5.3 Baicheng Earthquake: Implications for the Diffuse Deformation of Southern Tianshan",
+    "sourceRevision": 0
+  },
+  "10.5066/p13zzbpd": {
+    "translation": "经复核的意大利地震诱发地面失稳数据库——2016 年 8 月 24 日诺尔恰 M 6.2 地震",
+    "sourceTitle": "Earthquake-induced ground failures in Italy from a reviewed database - 2016-08-24 Norcia, Italy M 6.2",
+    "sourceRevision": 0
+  },
+  "10.5066/p16gjlzq": {
+    "translation": "经复核的意大利地震诱发地面失稳数据库——2016 年 10 月 26 日维索 M 6.1 地震",
+    "sourceTitle": "Earthquake-induced ground failures in Italy from a reviewed database - 2016-10-26 Visso, Italy M 6.1",
+    "sourceRevision": 0
+  },
+  "10.1007/s11770-023-1072-5": {
+    "translation": "2020 年新疆伽师 Ms 5.4 和 Ms 6.4 两次中强地震的发震构造",
+    "sourceTitle": "Seismogenic structure of the 2020 Jiashi, Xinjiang Ms 5.4 and Ms 6.4 moderate earthquakes",
+    "sourceRevision": 0
+  },
+  "10.31223/osf.io/xzg9c": {
+    "translation": "空间大地测量揭示东安纳托利亚断裂带上 2020 年 1 月 24 日土耳其 Doğanyol–Sivrice Mw 6.7 地震的破裂运动学特征",
+    "sourceTitle": "Rupture Kinematics of January 24, 2020 Mw 6.7 Doğanyol-Sivrice, Turkey Earthquake on the East Anatolian Fault Zone Imaged by Space Geodesy",
+    "sourceRevision": 1
+  },
+  "10.3390/rs17061096": {
+    "translation": "2025 年定日 Mw 7.0 地震的大地测量观测与发震构造——藏南裂谷中最大的正断层型地震",
+    "sourceTitle": "Geodetic Observations and Seismogenic Structures of the 2025 Mw 7.0 Dingri Earthquake: The Largest Normal Faulting Event in the Southern Tibet Rift",
+    "sourceRevision": 0
+  },
+  "10.4401/ag-7166": {
+    "translation": "阿马特里切 ML 6 地震前氡时间序列的初步分析及其对流体迁移的启示",
+    "sourceTitle": "Preliminary analysis of radon time series before the Ml=6 Amatrice earthquake: possible implications for fluid migration",
+    "sourceRevision": 0
+  },
+  "10.1016/j.tecto.2022.229660": {
+    "translation": "2019 年 1 月 20 日科金博–拉塞雷纳 Mw 6.7 地震的余震分析揭示板片内异常结构",
+    "sourceTitle": "Anomalous intraslab structure revealed by the analysis of aftershocks of the Mw 6.7 Coquimbo-La Serena earthquake of 20 January 2019",
+    "sourceRevision": 0
+  },
+  "10.1029/2019gl082780": {
+    "translation": "余震重定位约束的 2016 年凯库拉 Mw 7.8 地震地壳断层连通性",
+    "sourceTitle": "Crustal Fault Connectivity of the M w 7.8 2016 Kaikōura Earthquake Constrained by Aftershock Relocations",
+    "sourceRevision": 0
+  },
+  "10.1785/0220210261": {
+    "translation": "2020 年波多黎各 Mw 6.4 地震在弥散板块边界带内的张扭性破裂",
+    "sourceTitle": "Transtensional Rupture within a Diffuse Plate Boundary Zone during the 2020 Mw 6.4 Puerto Rico Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1029/2022gl100814": {
+    "translation": "水镁石和叶蛇纹石脱水产生的流体使断层重新活动，触发 9 月 19 日墨西哥普埃布拉–莫雷洛斯 Mw 7.1 中源地震",
+    "sourceTitle": "Fluid‐Induced Fault Reactivation Due To Brucite + Antigorite Dehydration Triggered the Mw7.1 September 19th Puebla‐Morelos (Mexico) Intermediate‐Depth Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1080/00206814.2019.1594410": {
+    "translation": "2015 年 11 月至 2016 年 4 月多庆错异常消失——2015 年尼泊尔 Ms 8.1 地震触发西藏亚东–谷露裂谷南段远场无震蠕滑的影响",
+    "sourceTitle": "Abnormal disappearance of Duoqing Co lake between November 2015 and April 2016, due to far-field aseismic creeping of the southern Yadong-Gulu rift of Tibet, triggered by the 2015 Ms 8.1 Nepal earthquake",
+    "sourceRevision": 0
+  },
+  "10.1130/abs/2019am-342023": {
+    "translation": "2019 年里奇克莱斯特 Mw 7.1 地震对墨西哥地震和构造震颤的远程触发",
+    "sourceTitle": "REMOTE TRIGGERING OF EARTHQUAKES AND TECTONIC TREMOR IN MEXICO BY THE 2019 MW7.1 RIDGECREST EARTHQUAKE",
+    "sourceRevision": 0
+  },
+  "10.17632/c9smbm7ycn.3": {
+    "translation": "2020 年伽师 Ms 6.4 地震前的岩石地热异常及其与电离层的耦合",
+    "sourceTitle": "Rock Geothermal Anomalies and Coupling with the Ionosphere before the 2020 Jiashi Ms6.4 Earthquake",
+    "sourceRevision": 0
+  },
+  "oa-w240890479": {
+    "translation": "The Badong Ms 5.1 earthquake, a new type of reservoir-induced earthquake",
+    "sourceTitle": "巴东Ms5.1地震——一种新的水库地震类型",
+    "sourceRevision": 0
   }
 }
