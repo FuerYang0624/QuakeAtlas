@@ -44,6 +44,14 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 
 如须立即刷新，在 [Actions](https://github.com/FuerYang0624/QuakeAtlas/actions/workflows/site.yml) 选择 **Run workflow**，保留 `refresh` 勾选。`deep` 强制执行每日补查。推送代码只重建网站，避免开发时反复请求数据库。
 
+## 添加一场要追踪的地震
+
+1. 维护者打开 [Actions → Run workflow](https://github.com/FuerYang0624/QuakeAtlas/actions/workflows/site.yml)，保留 `main` 和 `refresh`。
+2. 在 `track` 填一个编号，例如 `QA-03387`，也可以粘贴 USGS 事件页链接。已入库或候选目录里的台网 ID 也能识别。可在 `place` 填一个具体地名或译名，例如 `Baqing`。不用填年份和震级。
+3. 点击绿色 **Run workflow**。核实后已有事件沿用原编号，符合要求的新事件分配下一个编号。系统尝试立即检索一次，再将地名加入重点轮查。可在网站按最新编号或名称查找，展开「自动检索记录」查看。遇到外部限流时以实际成功记录为准。
+
+每次只处理一场。重复提交同一地名不增加轮查次数，增加不同语言的地名会保留原词。地名仅用于检索，归属仍须独立匹配。若要调整名称或移除额外回查词，见[方法与边界](docs/methods.md#手动补录与质量控制)。读者可[建议补录震例](https://github.com/FuerYang0624/QuakeAtlas/issues/new?template=event.yml)或[提交文献与纠错](https://github.com/FuerYang0624/QuakeAtlas/issues/new?template=paper.yml)，均需维护者核对。
+
 ## 收录与证据
 
 [方法与边界](docs/methods.md) 说明震例选择、检索范围、版本归并、双语导读和纠错方式。发现漏收或误配，可通过 [Issues](https://github.com/FuerYang0624/QuakeAtlas/issues) 提供震例编号、DOI、出版者或机构的公开链接。请勿上传受限论文全文或个人凭据。

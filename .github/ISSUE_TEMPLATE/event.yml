@@ -1,0 +1,23 @@
+name: 建议补录震例 · Add an event
+description: 提供公共台网或已有研究的线索。请勿上传个人信息及受限全文。
+title: "补录震例 · "
+body:
+  - type: input
+    id: place
+    attributes:
+      label: 日期与地点 · Origin date and location
+      description: 请注明时区，可附常用译名、震级及序列名。
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 机构链接或论文 DOI · Catalogue reference or DOI
+      description: 如 USGS、CENC、EMSC 事件链接或台网编号。若同时有文献，请列出 DOI 或预印本链接。
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 核查提示 · Notes
+      description: 多震序列请指出主震、余震或共同归属的根据。

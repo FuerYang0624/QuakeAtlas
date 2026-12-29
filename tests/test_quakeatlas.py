@@ -95,7 +95,7 @@ class Associations(unittest.TestCase):
         items=list(jsonlines(DATA/'events.jsonl'))
         q0=update.retrospective(items,self.ix,0)
         self.assertNotEqual(q0,update.retrospective(items,self.ix,3))
-        self.assertTrue(5<=len(q0)<=8)
+        self.assertTrue(5<=len(q0)<=11)
         self.assertEqual(len(set(q0)),len(q0))
         queries={name for t in range(12) for name,y in update.retrospective(items,self.ix,t*3)}
         for text in ['Baqing','Huining','会宁','巴青','Kamchatka','Venezuela']:
@@ -108,6 +108,40 @@ class Associations(unittest.TestCase):
         self.assertEqual(len(after),1)
         self.assertEqual(after[p['id']]['events'],[3387])
         self.assertEqual(after[p['id']]['added'],'2026-12-11')
+
+class ManualTracking(unittest.TestCase):
+    def test_track_is_idempotent_and_preserves_rotations(self):
+        import focus
+        pool=Pool(list(jsonlines(DATA/'events.jsonl')))
+        first=focus.select(pool,'QA-03387')
+        same=focus.select(pool,'https://earthquake.usgs.gov/earthquakes/eventpage/us6000u43g/executive')
+        self.assertIs(first,same)
+        watch=[['us6000u43g','Baqing'],['us7000u61t','Huining']]
+        (query,since,n),new=focus.prepare(pool,first,'巴青',watch)
+        self.assertEqual((query,since,n),('巴青 2026 地震','2026-01-01',3387))
+        self.assertEqual(new,watch+[['us6000u43g','巴青']])
+        self.assertEqual(focus.prepare(pool,same,'巴青',new)[1],new)
+        self.assertEqual(focus.prepare(pool,same,'',new)[1],new)
+        with self.assertRaises(ValueError):focus.prepare(pool,same,'Baqing&other')
+    def test_verify_agency_before_admitting_small_events(self):
+        import focus
+        pool=Pool()
+        row=dict(type='Feature',id='us12345678',geometry={'coordinates':[103.,36.,11.]},
+                 properties=dict(type='earthquake',mag=4.2,time=1768000000000,place='12 km W of Example, China'))
+        with patch.object(focus,'get',return_value=row)as call:
+            for ref in ['https://example.org/eventpage/us12345678','QA-123','us1234567&format=json']:
+                with self.assertRaises(ValueError):focus.select(pool,ref)
+            call.assert_not_called()
+            with self.assertRaises(ValueError):focus.select(pool,'us12345679')
+            with patch.object(focus,'get',return_value={**row,'properties':{**row['properties'],'type':'explosion'}}):
+                with self.assertRaises(ValueError):focus.select(pool,'us12345678')
+            t=focus.select(pool,row['id'])
+            (_,_,n),new=focus.prepare(pool,t,'Example',[])
+            self.assertEqual(new,[['us12345678','Example']])
+            self.assertEqual([e['id']for e in pool.finish([])],[n])
+            self.assertIs(t,focus.select(pool,'QA-00001'))
+            self.assertEqual(call.call_count,2)
+            self.assertEqual(call.call_args.args[0],focus.USGS)
 
 class Identity(unittest.TestCase):
     def test_new_and_revised_events(self):

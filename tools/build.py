@@ -120,6 +120,11 @@ def build():
         for i in p['events']:by[i].append(p)
     events.sort(key=lambda e:(e['t'],e['id']),reverse=True)
     atlas={e['id']:summary_event(e,ix,by[e['id']])for e in events}
+    for key,clue in read(CONFIG/'watch.json',[]):
+        if key in ix.bykey:
+            e=atlas[ix.bykey[key]]
+            e['f']=1
+            e.setdefault('tracked',[]).append(clue)
     state=read(DATA/'status.json',{})
     totals=Counter(p['kind']for p in papers)
     frame=(ROOT/'site'/'index.html').read_text()

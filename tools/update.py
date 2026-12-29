@@ -7,7 +7,7 @@ from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,
 import concurrent.futures as cf
 from dataclasses import dataclass,field
 import argparse
-import supplement,bulletin,discover,sweeps
+import supplement,bulletin,discover,sweeps,focus
 
 FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
 OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
@@ -284,9 +284,11 @@ def retrospective(events,index,offset,targets=None):
         if targets is not None:targets.setdefault(query,set()).add(e['id'])
     # One twelve-turn edition per day at the planned cadence, with two recent event searches.
     priority=read(CONFIG/'watch.json',[])
+    take=min(4,max(1,(len(priority)+11)//12))
     if priority:
-        key,name=priority[turn%len(priority)]
-        if key in index.bykey:add(index.e[index.bykey[key]],name)
+        for n in range(take):
+            key,name=priority[(turn*take+n)%len(priority)]
+            if key in index.bykey:add(index.e[index.bykey[key]],name)
     if named:
         for n in range(3):add(named[(offset+n)%len(named)])
     auto=[];china=[];world=[]
@@ -301,9 +303,9 @@ def retrospective(events,index,offset,targets=None):
         if group:add(group[0])
     if auto:
         for n in (turn,turn+len(auto)//2,turn+1,turn+2,turn+3):
-            if len(jobs)>=8:break
+            if len(jobs)>=7+take:break
             add(auto[n%len(auto)])
-    return jobs[:8]
+    return jobs[:7+take]
 def catch_up_events(events,tasks,prior,targets,at):
     """Check newly admitted events on this run, after all origin feeds have merged."""
     probe=tasks['rotate']
@@ -354,13 +356,22 @@ def screen_notices(works,probes,old,day):
         if p.get('inferred') in notices:p.pop('inferred',None)
     return notices
 
-def run_jobs(events,known,old,deep):
+def run_jobs(events,known,old,deep,track='',place=''):
+    if place and not track:raise ValueError('填写检索地名时请同时指定震例编号。')
+    pool=Pool([*events,*jsonlines(discover.RESERVE)])
     ix=Index(events)
     tasks={k:Probe(k,old.get('checks',{}).get(k,{}))for k in SOURCES}
     if not deep:
         for k in ['waves','significant']:tasks.pop(k)
     targets={}
     retros=retrospective(events,ix,int(old.get('offset',0)),targets)
+    watch=None
+    if track:
+        (query,since,n),watch=focus.prepare(pool,focus.select(pool,track),place)
+        # Permit a historical or smaller case to enter the first pass immediately.
+        retros=list(dict.fromkeys([(query,since),*retros]))
+        targets.setdefault(query,set()).add(n)
+        print('Requested event QA-%05d'%n,flush=True)
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
         futures=[executor.submit(cross_stream,tasks,retros,deep),executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)))]
         for k,p in tasks.items():
@@ -375,7 +386,6 @@ def run_jobs(events,known,old,deep):
         print('Check',k,checks[k]['status'],p.total,flush=True)
     if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','geoatom','whu','dd','dz','zg','ief','iem','pku','core','domestic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
-    pool=Pool([*events,*jsonlines(discover.RESERVE)])
     for key in ('usgs','emsc','cenc'):
         pool.add(key,tasks[key].rows)
     pool.add('cenc',tasks['nedc'].rows)
@@ -443,6 +453,7 @@ def run_jobs(events,known,old,deep):
     state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn
+    if watch is not None:state['_watch']=watch
     state['candidateEvents']=len(reserve)
     state['lookups']=lookups
     return updated,works,added,state,reserve
@@ -452,7 +463,8 @@ def update(args):
     events=list(jsonlines(DATA/'events.jsonl'));known=files()
     if len(events)<100 or len(known)<100:raise ValueError('Seed a checked historical snapshot before incremental updates')
     deep=args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)
-    updated,works,added,state,reserve=run_jobs(events,known,old,deep)
+    updated,works,added,state,reserve=run_jobs(events,known,old,deep,args.track.strip(),args.place.strip())
+    watch=state.pop('_watch',None)
     if len(updated)<len(events) or (set(known)-set(works))-set(state['withdrawn'])-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
         raise RuntimeError('Unexpected deletion')
     if len(added)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
@@ -467,6 +479,7 @@ def update(args):
             print('Summary step skipped:',type(e).__name__)
             state['ai']=dict(at=iso(now()),state='skipped',completed=0)
     if not args.dry:
+        if watch is not None:focus.commit(watch)
         save(DATA/'events.jsonl',updated)
         save(discover.RESERVE,reserve)
         commit_works(works)
@@ -474,6 +487,8 @@ def update(args):
     else:write(CACHE/'preview.json',state)
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
+    parser.add_argument('--track',default='',help='QA number, catalogue ID or USGS event URL')
+    parser.add_argument('--place',default='',help='Optional single place name for a targeted search')
     parser.add_argument('--deep',action='store_true')
     parser.add_argument('--dry',action='store_true')
     parser.add_argument('--stage-notes',type=int,default=0)

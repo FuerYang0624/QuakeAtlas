@@ -1,0 +1,24 @@
+name: 补充文献与纠错 · Add a work or correct a record
+description: 反馈漏收、震例归属、版本、译题与导读问题。
+title: "文献核查 · "
+body:
+  - type: input
+    id: event
+    attributes:
+      label: 震例编号或震例链接 · Event ID or link
+    validations:
+      required: true
+  - type: textarea
+    id: link
+    attributes:
+      label: DOI、预印本或机构链接 · Evidence
+      description: 仅提供公开链接或标识，不要上传受限论文、私人数据或密钥。
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 需要核查的内容 · What should change?
+      description: 可附页码、图号、表号，指出涉及的观测、模型或原文结论。
+    validations:
+      required: true

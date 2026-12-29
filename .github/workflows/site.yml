@@ -10,6 +10,14 @@ on:
         description: Check upstream catalogues and publications
         type: boolean
         default: true
+      track:
+        description: "可选 · 重点追踪震例，填 QA 编号、机构事件 ID 或 USGS 事件页链接"
+        type: string
+        required: false
+      place:
+        description: "可选 · 上述震例的检索地名，如 Baqing 或 巴青。留空自动选择"
+        type: string
+        required: false
       deep:
         description: Include daily historical and tsunami checks
         type: boolean
@@ -27,7 +35,7 @@ jobs:
     permissions:
       contents: write
     env:
-      UPDATE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.refresh) }}
+      UPDATE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.refresh || inputs.track != '' || inputs.place != '')) }}
       DEEP: ${{ inputs.deep }}
     steps:
       - uses: actions/checkout@v7
@@ -44,8 +52,11 @@ jobs:
           python -m unittest discover -s tests -v
       - name: Refresh earthquake catalogue and publication metadata
         if: env.UPDATE == 'true'
+        env:
+          TRACK_EVENT: ${{ inputs.track }}
+          TRACK_PLACE: ${{ inputs.place }}
         run: |
-          flags=()
+          flags=(--track="$TRACK_EVENT" --place="$TRACK_PLACE")
           if [ "$DEEP" = "true" ]; then flags+=(--deep); fi
           timeout --kill-after=15s 900s python -u tools/update.py --stage-notes 10 "${flags[@]}"
       - name: Restore the optional model
@@ -72,7 +83,7 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add -- data/events.jsonl data/reserve.jsonl data/works/*.jsonl data/status.json
+          git add -- config/watch.json data/events.jsonl data/reserve.jsonl data/works/*.jsonl data/status.json
           if ! git diff --cached --quiet; then
             git commit -m "Update public earthquake and literature records $(date -u +'%Y-%m-%d %H:%M UTC')"
             git push origin HEAD:main
