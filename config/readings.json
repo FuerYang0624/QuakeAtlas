@@ -353,5 +353,15 @@
     "translation": "Strong-motion observations of the 14 December 2026 Huining earthquake in Gansu",
     "zh": "简报整理了震中 150 千米内的 543 组记录，其中实时强震仪 113 组、烈度仪 430 组。最近的 GS.DH002 台距震中 5.9 千米，仪器烈度为 6.8 度。仪器烈度最高的 GS.D0005 台距震中 13.2 千米，达 7.5 度。最近台站和最强台站并不重合。要分辨破裂方向性、路径或场地效应，需要结合更多台站和震源模型。",
     "en": "The institute collected 543 records within 150 km from 113 accelerographs and 430 intensity meters. The nearest station, GS.DH002 at 5.9 km, recorded an instrumental intensity of 6.8. The maximum, 7.5, was recorded at GS.D0005 at 13.2 km. Separating directivity, path and site effects requires more than this pair of observations."
+  },
+  "10.1029/2012jb009711": {
+    "translation": "2011 年北克马德克双震及俯冲带断层间的相互作用",
+    "zh": "两次强震都位于海沟外侧俯冲的太平洋板块内。7 月 6 日 Mw 7.6 事件以正断层破裂为主，10 月 21 日 Mw 7.4 事件则在较深处逆冲，矩心深度分别约为 24 和 45 km。作者用远震体波反演首震的有限断层滑移，结合余震分布计算库仑应力变化。模型显示，两次破裂对板间逆冲的短期作用方向不同，合计仍可能增加驱动应力。该计算无法给出下一场大震的发生时间。",
+    "en": "A shallower normal-faulting event in July and a deeper thrust in October ruptured inside the subducting Pacific plate. A teleseismic finite-fault model and Coulomb calculations imply opposite short-term effects on the megathrust, with a possible net increase in driving stress. This does not determine when a later earthquake will occur."
+  },
+  "10.1007/s11069-026-08352-x": {
+    "translation": "评估货船 GNSS 观测网对所罗门群岛区域海啸的探测能力",
+    "zh": "研究的问题是，在验潮站和 DART 浮标稀少的海域，航行中的货船能否补充海面高度观测。论文回顾了 2016 年 12 月 8 日基拉基拉附近地震引发的海啸，利用已有资料模拟海啸传播，再沿移动船位估计波到时和振幅，检验航向、水深及船舶运动的影响。结果支持把搭载测地级 GNSS 的船舶作为补充观测平台。这是对潜在探测能力的评估，不能把模拟船位处的波形当作当时的实测记录。",
+    "en": "The study asks how shipborne geodetic GNSS might complement sparse coastal gauges and DART stations. Using the 2016 Solomon Islands tsunami as a case, the authors model wave arrivals and amplitudes along moving ship tracks. Results support the potential value of ship observations. The predicted waveforms at ship locations are not measurements from an operational fleet."
   }
 }

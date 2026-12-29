@@ -12,11 +12,12 @@ def prompt(p,gloss=''):
     hint='译名（只用于地名对应）：'+gloss+'\n' if gloss else ''
     sample=hint+'原题：'+p['title'][:680]+('\n摘要：'+ab if ab else '')
     return [{'role':'system','content':SYSTEM+(FULL if ab else SHORT)},{'role':'user','content':sample}]
-def repair_prompt(p,kind):
+def repair_prompt(p,kind,gloss=""):
     if kind=='title':
         purpose='把论文题名译成自然准确的'+('英文' if chinese(p['title']) else '简体中文')+'。严格参照题名，绝不增删数字，保留原有单位与缩写。仅一行译文，无解释，无标签。'
-        return [{'role':'system','content':SYSTEM+purpose},{'role':'user','content':p['title'][:720]}]
-    x=prompt(p)
+        hint='仅供译名参考，不增补原题没有的地名：'+gloss+'\n' if gloss else ''
+        return [{'role':'system','content':SYSTEM+purpose},{'role':'user','content':hint+'原题：'+p['title'][:720]}]
+    x=prompt(p,gloss)
     x[0]['content']=SYSTEM+'只输出两行，不翻译题名。第一行写两句中文，说明研究采用的资料、方法和核心结论，约60字。第二行用25个英文单词简要概括相同内容。用句号结尾。不写震级和年份。不加项目符号，不照搬原文，不写研究者未得出的结论。'
     return x
 
@@ -209,7 +210,7 @@ def run_mlx(args):
     for index in range(0,len(selected),args.batch):
         if time.monotonic()-start>args.seconds:break
         batch=selected[index:index+args.batch]
-        def messages(p):return prompt(p,glossary(p,ix)) if args.mode=='new' else repair_prompt(p,args.mode)
+        def messages(p):return prompt(p,glossary(p,ix)) if args.mode=='new' else repair_prompt(p,args.mode,glossary(p,ix))
         promp=[tokenizer.apply_chat_template(messages(p),tokenize=True,return_dict=False,enable_thinking=False,add_generation_prompt=True)for p in batch]
         r=mlx_lm.batch_generate(model,tokenizer,prompts=promp,max_tokens=[138 if args.mode=='title' or not p.get('_abstract') else 232 if args.mode=='abstract' else 316 for p in batch])
         for p,out in zip(batch,r.texts):

@@ -13,6 +13,8 @@
 
 ## 论文与预印本
 
+震例页的「跨库核查」提供按发震时刻检索的外链，参考 International Seismological Centre (2026), [On-line Event Bibliography](https://doi.org/10.31905/EJ3B5LV6)。同一时段可能有多场地震，请同时检查震中位置及震级。另有可复制的中英文地名查询。两者仅在读者主动打开时访问，检索返回数不计入本库。
+
 元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html) 检索与 [physics.geo-ph 逐日公告](https://rss.arxiv.org/atom/physics.geo-ph)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。
 
 中文补充来源包括[中国地震局工程力学研究所](https://www.iem.ac.cn/zxgl/zhxw)、[地震预测研究所](https://www.ief.ac.cn/kydts/index.html)和[地球物理震源学术信息分享](https://pku-geophysics-source.group/)的公开简报。另以 OpenAlex 期刊标识查询地球物理学报、地震学报、地震地质、地震、国际地震动态、大地测量与地球动力学、武汉大学学报（信息科学版）和地球科学的书目。未返回 DOI 的期刊索引记录保留 OpenAlex 标识和索引链接。对[《中国地震》](https://zgdz.ijournals.cn/)校验官网文章编号和题名，保留在线发表日期与期刊提供的英文标题。没有 DOI 时直接链接期刊页面。对《地震》和《地震地质》尝试核对期刊的 DOI、出版日期、中英文题名与公开摘要。在有多个完整日期时取较早的可验证日期，并区分上线与出版。目录覆盖取决于各期刊向数据库提交的记录。少数来源只在页面标出地震发生时间，不能据此判断文章何时发表。

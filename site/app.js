@@ -68,7 +68,7 @@ const dateTime=time=>time?new Date(time).toISOString().slice(0,16).replace('T','
 const beijing=time=>time?dateTime((typeof time==='number'?time:Date.parse(time))+8*3600000):'—';
 const normalize=s=>(s||'').toString().normalize('NFKD').toLowerCase().replace(/\u0131/g,'i').replace(/[\u0300-\u036f]/g,'').replace(/[\s\-–—_.，,()（）·:/\\]/g,'');
 const numberId=s=>/^(?:qa[- ]?|#)0*\d+$/i.test(s.trim())?parseInt(s.match(/\d+/)[0],10):null;
-let atlas=[],meta={},current=null,evInfo=null,evPapers=[],recentRows=[],newRows=[],showNew=false,topics={},byId=new Map();
+let extraNames=[],atlas=[],meta={},current=null,evInfo=null,evPapers=[],recentRows=[],newRows=[],showNew=false,topics={},byId=new Map();
 let allRows=[],paperMap=new Map(),loading=null,ready=false,fetchError=false;
 const savedList=k=>{let items=storage.get(k,[]);return new Set(Array.isArray(items)?items:[])};
 const saves=savedList('stars'),savedPapers=savedList('articles');
@@ -709,7 +709,7 @@ function eventHead(e,full,comparison,lookup){
  <section class="case-main" id="catalog">
  <div id="changes">${deltaBar(e)}</div>
  <div class="ttl case-title"><h2>${t('相关文献','Related works')}</h2><span class="count">${fmt(e.n)}</span>${paperCount(e)?`<button data-act="overview" class="overview-button">${ic('graph',16)}${t('研究概览','Overview')}</button>`:''}</div>
- <p class="caption case-caption">${fmt(e.k.article)} ${t('篇期刊论文','journal articles')} · ${fmt(e.k.preprint)} ${t('篇独立预印本','standalone preprints')} · ${fmt(e.n-paperCount(e))} ${t('份其他资料','other items')}<span class="count-note">${t('同一研究的不同版本合并计数。序列研究也会出现在相关震例下。','Versions count once. Sequence studies can appear under multiple events.')}</span></p>
+ <p class="caption case-caption">${fmt(e.k.article)} ${t('篇期刊论文','journal articles')} · ${fmt(e.k.preprint)} ${t('篇独立预印本','standalone preprints')} · ${fmt(e.n-paperCount(e))} ${t('份其他资料','other items')} <button class="cross-query" data-act="cross">${ic('search',13)}${t('跨库核查','Cross-check')}</button><span class="count-note">${t('同一研究的不同版本合并计数。序列研究也会出现在相关震例下。','Versions count once. Sequence studies can appear under multiple events.')}</span></p>
  ${e.finite?linkOut(agencyUrl('usgs',full.solutions.usgs)+'/finite-fault',ic('waves',15)+' USGS · '+t('有限断层模型','Finite-fault model')+ic('upRight',12),'quick-product'):''}
  ${readingRoute(comparison)}
  ${e.n?searchBox(t('搜题名、作者、方法或 DOI','Search within this event')):''}
@@ -719,7 +719,7 @@ function eventHead(e,full,comparison,lookup){
 async function detail(){
  current=byId.get(active);if(!current)throw Error('missing event');
  const [data,rows]=await Promise.all([read('e/'+active+'/info.json'),current.n?loadPaperList(active):Promise.resolve([])]);
- evInfo=data.event;evPapers=rows;
+ evInfo=data.event;evPapers=rows;extraNames=data.searchNames||[];
  $('#main').innerHTML=eventHead(current,evInfo,data.compare,data.lookup);
  if(location.hash==='#overview'&&paperCount(current)&&!query.get('paper'))overview();
  if(location.hash==='#compare')requestAnimationFrame(()=>$('#compare')?.scrollIntoView());
@@ -794,6 +794,30 @@ async function showWork(key,historyUpdate=true){
  activePaper=p;
  if(historyUpdate){const u=new URL(location.href);u.searchParams.set('paper',p.id);history.pushState({paper:p.id},'',u)}
  showDialog(noteBody(p),'reading');
+}
+function crossLookup(){
+ const e=current, origin=Date.parse(evInfo.t);
+ const [a,b]=[-1,1].map(k=>new Date(origin+k*300000).toISOString());
+ const params=new URLSearchParams({searchshape:'POLY',coordvals:'',start_year:a.slice(0,4),start_month:a.slice(5,7),start_day:a.slice(8,10),stime:a.slice(11,19),
+    end_year:b.slice(0,4),end_month:b.slice(5,7),end_day:b.slice(8,10),etime:b.slice(11,19),minyear:'',maxyear:'',sortby:'day',publisher:'',authors:''});
+ const isc='https://www.isc.ac.uk/cgi-bin/bibsearch.pl?'+params;
+ const names=[...e.tracked||[],...extraNames,e.z,e.e].filter(Boolean);
+ const zh=names.find(n=>/[\u3400-\u9fff]/.test(n));
+ const en=names.find(n=>!(/[\u3400-\u9fff]/.test(n))&&/[a-zA-Z]/.test(n));
+ const queries=[en&&e.u.slice(0,4)+' '+en+' earthquake',zh&&e.d.slice(0,4)+' '+zh+' 地震'].filter(Boolean);
+ const xlink=ic('upRight',13);
+ showDialog(`<p class="eyebrow">${abbr(e.i)} · ${e.u}</p><h2 id="dialog-title">${t('跨库核查','Cross-check sources')}</h2>
+ <p class="dialog-intro">${esc(label(e))} · ${dateTime(evInfo.t)} UTC<br>${t('先用发震时刻查事件书目，再用地名补查不同译名的论文。外站结果需核对后才计入本库。','Search by origin time, then by place. External results still require event verification.')}</p>
+ <div class="xref">
+ <h3>${linkOut(isc,t('国际地震中心 · 事件书目','ISC Event Bibliography')+xlink)}</h3>
+ <p>${t('发震前后各 5 分钟，全球范围。请比对经纬度和震级。','Within five minutes of the origin worldwide. Check coordinates and magnitude.')} ${coord(e.lat,true)} ${coord(e.lon,false)} · ${esc(e.mt)} ${f1(e.m)}</p>
+ <p>${linkOut('https://doi.org/10.31905/EJ3B5LV6','ISC · 10.31905/EJ3B5LV6')}</p>
+ </div>
+ <div class="xref"><h3>${t('中英文检索词','Search terms')}</h3>
+ <div class="feeds">${queries.map(q=>`<div><a href="https://scholar.google.com/scholar?q=${enc(q)}" target="_blank" rel="noopener noreferrer">${esc(q)} ${xlink}</a>
+ <button class="line" data-act="copy" data-link="${esc(q)}">${ic('copy',14)} ${t('复制','Copy')}</button></div>`).join('')}</div>
+ <p>${t('点检索词打开 Google Scholar，也可复制到学校数据库。','Open a query in Google Scholar or copy it to a university database.')}</p></div>
+ <div class="actions">${linkOut(repo+'/issues/new?template=paper.yml&event='+enc(abbr(e.i)),t('补充文献与纠错','Suggest a correction')+xlink,'line')}</div>`,'subscriptions');
 }
 function rssDialog(){
  const all=[...(active?[[t('本震例 · 论文和预印本','This event · papers and preprints'),'e/'+active+'/papers.xml'],[t('本震例 · 全部资料','This event · all records'),'e/'+active+'/feed.xml']]:[]),[t('近 30 天新发表 · 按发表日期','Past 30 days · publication date'),'recent.xml'],[t('震源与观测专题 · 近 30 天','Source studies · Past 30 days'),'sources.xml'],[t('全部论文与预印本 · 按收录日期','All papers · date indexed'),'feed.xml'],[t('仅独立预印本','Standalone preprints'),'preprints.xml'],[t('仅期刊论文','Journal articles'),'journals.xml'],[t('会议摘要与会议论文','Meetings and proceedings'),'conferences.xml'],[t('新增震例','New earthquakes'),'events.xml'],...methods().map(([k,v])=>[v,'feeds/'+k+'.xml'])];
@@ -1112,6 +1136,7 @@ document.addEventListener('click',async evt=>{
  if(act==='weekly-link'){await copy(weeklyURL);return}
  if(act==='rss'){rssDialog();return}
  if(act==='map'){worldMap();return}
+ if(act==='cross'&&active){crossLookup();return}
  if(act==='paper'){await showWork(key);return}
  if(act==='close'){closeDialog();return}
  if(act==='reviewed'&&active&&saves.has(active)){

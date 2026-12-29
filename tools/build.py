@@ -4,6 +4,7 @@ from library import *
 from catalogue import REGIONS,magnitude
 from associate import pinyin
 from update import SOURCES
+from sweeps import label_list
 from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
@@ -195,7 +196,7 @@ def build():
         title=f"{year} {ev['z']} · {magnitude(e)} · 震例文库"
         summary=f"{ev['d']}（北京时间）{ev['e']} · 已收录期刊论文 {ev['k'].get('article',0)} 篇、预印本 {ev['k'].get('preprint',0)} 篇。查看研究方法、双语导读与原始来源。"
         write_site(path+'index.html',page(detail_template,title,summary,path,version,preview(title,rows)))
-        info=dict(event=e,display=ev)
+        info=dict(event=e,display=ev,searchNames=label_list(e,ix.special)[:5])
         if lookup:=state.get('lookups',{}).get(str(i)):info['lookup']=lookup
         if route:=routes.get(str(i)):
             visible={v['id'] for p in rows for v in [p]+p.get('versions',[])}
