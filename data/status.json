@@ -364,7 +364,7 @@
   "domesticPosition": 2,
   "withdrawn": {},
   "leadReview": {
-    "pending": 265,
+    "pending": 271,
     "queried": 0,
     "included": 0
   },
@@ -443,7 +443,7 @@
     },
     "pending": {}
   },
-  "candidateEvents": 31404,
+  "candidateEvents": 31403,
   "lookups": {
     "2609": {
       "checked": "2026-12-29T05:53:17Z",

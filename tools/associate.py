@@ -34,6 +34,15 @@ STRICT_DATE=set(map(fold,('Drake Passage','德雷克海峡','Banda Sea','班达�
 # A place name may identify the study area rather than a particular rupture.
 # For titles without dates or magnitudes, require an actual named event.
 NAMED_HAZARD=r'(?:earth ?quakes?|quakes?|aftershocks?|foreshocks?|main ?shocks?|seismic sequence|tsunamis?|doublet|tremor|temblor|terremot[oi]|sism[oa]|deprem(?:ler)?i?|gempa(?: bumi)?|seisme|disaster)'
+def volcano_only(event,p):
+    """The May 4 south-flank quake and later summit collapses share a name/year.
+    Require affirmative evidence of the flank earthquake at this one location."""
+    if event.get('solutions',{}).get('usgs',{}).get('id')!='hv70116556':return False
+    source=' '.join(p.get(k,'') or '' for k in ('title','_abstract'))
+    return not re.search(r'(?<!\d)6\.[89](?!\d)|(?:0?4(?:th)?[ ,–-]*May|May[ ,–-]*0?4\b|2018[-/]05[-/]04|5月4日)|'
+                         r'(?:hawai.?i|kalapana|south(?:ern)?[- ]flank|k.lauea)\s+(?:island\s+)?(?:earthquake\b|rupture\b)|'
+                         r'(?:earthquake|rupture) (?:of|on) (?:the )?south(?:ern)? flank|夏威夷.{0,3}地震',source,re.I)
+
 @lru_cache(maxsize=2000)
 def _name_pattern(key):
     name=re.escape(key)
@@ -246,6 +255,9 @@ class Index:
             matches=[]
             for i,level in self.byname[key].items():
                 event=self.e[i];days=self.days[i];y=int(days[0][:4])
+                if volcano_only(event,p):
+                    leads.consider(self.leads,p,event)
+                    continue
                 if year<y or p['date']<days[0][:len(p['date'])]:continue
                 if ty and y not in ty and (in_t or not names):continue
                 fixed=in_t and i in self.dated.get(key,()) and bool(exact.intersection(days))

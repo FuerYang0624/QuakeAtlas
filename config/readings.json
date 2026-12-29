@@ -513,5 +513,50 @@
     "translation": "评估韩国浦项 2017 年 Mw 5.4 地震是否属于诱发地震",
     "zh": "研究将地质与地球物理资料同增强型地热系统的注水位置对照，提出流体可能进入已接近失稳的断层带并触发地震。标题中的震级沿用原文，同一地震的其他研究给出不同估值。",
     "en": "Geological and geophysical evidence suggests geothermal injection reached a fault close to failure. The authors favour an induced origin for the event, reported here as Mw 5.4."
+  },
+  "10.5194/nhess-15-1371-2015": {
+    "roles": {
+      "usc000f1s0": "图 1 · 主震",
+      "usc000f1se": "图 1 · 余震机制",
+      "usc000f1ts": "图 1 · 余震机制"
+    },
+    "translation": "2013 年 2 月 6 日圣克鲁斯群岛 Mw 8.0 地震的海啸源",
+    "zh": "这场地震的不同滑动模型对震源东南部的解释有分歧。作者依据地震活动分布建立三维断层面，再用 DART 海底压力记录和验潮站波形反演海啸源。模型中的主滑动区位于起破点东南方，向上延伸至海沟，峰值约 11 米，指断层面上的滑动量。它与先前推测的无震滑动区部分重合，提示该处可能有同震滑动。论文讨论的滑动方向与板块斜向汇聚有关。图 1 还标出了两次大余震的机制，文中的海啸源模型只针对主震。",
+    "en": "Seismicity constrains a 3-D fault surface for inversion of DART and tide-gauge waveforms. Modelled slip peaks near 11 m southeast of the hypocentre and extends to the trench. Overlap with a proposed aseismic patch allows some coseismic slip there. The aftershock mechanisms in Figure 1 provide context for the mainshock tsunami inversion."
+  },
+  "10.1002/2017gl072913": {
+    "translation": "2014 年墨西哥帕帕诺亚 Mw 7.3 地震相关 GPS 形变揭示格雷罗地震空区的无震滑动特征",
+    "zh": "这场地震发生时，板块界面已经在经历慢滑移。作者用连续 GPS 序列的独立成分分析分离慢滑移与震后形变，再反演同震、震后和慢滑移三部分的空间分布。分开计算后，板块浅部原本归给慢滑移的量有所减小。作者估计余滑和余震释放的总地震矩相当于主震的约 71%，其中超过 88% 通过无震滑动释放。余滑区与格雷罗地震空区的对应关系支持稳定滑动的解释。",
+    "en": "Independent component analysis of GPS time series separates postseismic motion from a slow slip event already under way. Aftershocks and afterslip released an estimated 71% of the mainshock moment, over 88% of that postseismic release being aseismic. The overlap of afterslip with the Guerrero gap suggests stable sliding."
+  },
+  "10.1785/0220190348": {
+    "translation": "利用地方地震台网分析 2018 年印度尼西亚龙目岛地震序列的余震位置与震级",
+    "zh": "20 个台站记录了龙目岛震群。研究者从 P、S 波到时识别出 3259 个事件，先进行非线性定位，再用双差法调整相对位置，并用 Brune 型位移谱估算矩震级。弗洛雷斯洋壳内的三个地震簇与四次较大地震的位置对应，作者据此推测主要破裂区。林贾尼火山附近目录中的地震稀疏，作者同时讨论了地壳温度、破碎程度和台网探测门槛的影响。",
+    "en": "The team relocated 3,259 earthquakes with differential travel times and estimated moment magnitudes from displacement spectra. Three clusters align with the larger shocks. The authors discuss fractured, hot crust and detection limits when interpreting the apparent gap near Rinjani."
+  },
+  "10.4294/zisin.2017-8": {
+    "translation": "利用匹配滤波检测日本东北近海大地震后早期的小地震",
+    "zh": "主震后大震密集，常规目录容易漏掉小事件。作者用釜石近海重复地震作模板，在日本防灾科研所 Hi-net 与东北大学台网的连续波形中检索到 25 场地震，其中 18 场未列入日本气象厅目录。他们用重复地震的累积滑动估计，该区域从主震后 1 小时到第 34 天的余滑约为 1.0 至 1.4 米。这是由重复地震推算的局部结果，不能等同于整个俯冲带的平均余滑。",
+    "en": "Matched filtering of Hi-net and Tohoku University waveforms identified 25 events off Kamaishi, including 18 absent from the JMA catalogue. The authors inferred about 1.0–1.4 m of local afterslip between one hour and 34 days after the mainshock from cumulative slip of repeaters."
+  },
+  "10.1093/gji/ggag396": {
+    "translation": "意大利亚平宁山脉北段与中段交界区的震间地震活动和震群演化",
+    "zh": "作者把研究时段放在阿马特里切等强震序列之后，用 2018–2024 年目录重新定位地震，再通过去丛集算法分出背景地震与震群。多数事件沿厚约 2 至 3 千米的缓倾带分布，向东南方向加深，震群体积则减小。作者推断多数震群受到无震过程驱动，并讨论了既有构造对震间变形的控制。这里分析的是震间背景，不涉及对单次主震的破裂反演。",
+    "en": "Relocation and declustering of the 2018–2024 catalogue reveal a gently dipping seismic layer about 2–3 km thick. Clusters deepen and shrink to the southeast. The authors infer aseismic driving for most clusters and discuss the role of inherited structure during the interseismic interval."
+  },
+  "10.20000/j.1000-0844.20250414001": {
+    "translation": "Seismic damage analysis of the Yinchuan M4.8 and M4.6 earthquakes through simulation and field investigation",
+    "zh": "研究把永宁 4.8 级和金凤 4.6 级地震放在一起，考察银川盆地内哪些建筑更容易受损。作者将地震动、地质结构及三维建筑模型结合，做建筑群非线性弹塑性时程分析，并对照现场调查。损伤主要集中在震中约 5 千米范围内的老旧建筑及自建房，以轻微破坏为主。作者讨论了沉积层放大地震动的可能作用。这篇文章适合查震害分布和场地响应，文中给出的烈度与震级是不同量。",
+    "en": "The study combines ground-motion, geological and three-dimensional building models with nonlinear structural response analysis and field investigation. Damage clustered within about 5 km of the epicentres, mainly slight damage to older or self-built housing. The authors discuss sediment amplification in the Yinchuan basin."
+  },
+  "10.1038/s41467-024-54153-w": {
+    "translation": "利用深度学习研究地震周期中断层性质的演化",
+    "zh": "波穿过震源区时，介质性质的变化可能在波形里留下痕迹。作者选取穿过意大利诺尔恰地震震源区的地震波，用七层卷积神经网络对原始记录分类，比较主震前后及距主震不同时间的波形。模型能够区分测试集中的多种时段。这个结果来自已知震例的回顾性分类，不能据此推断它能够预报另一场地震的发震时间。",
+    "en": "A seven-layer convolutional network classifies raw waveforms crossing the Norcia source region by their timing relative to the mainshock. The performance suggests changes in the medium sampled by those paths. Retrospective classification within a known sequence does not establish prospective prediction skill."
+  },
+  "10.5194/nhess-26-2151-2026": {
+    "translation": "利用空间加权非负张量分解提取震前地磁融合异常",
+    "zh": "作者用 2021 年青海玛多地震前 90 天到震后 30 天的七台地磁垂直分量记录，把台站与震中的距离关系纳入非负张量分解。融合后的异常指标在震前出现两段加速增长。这里的异常是对这段已知时间窗的回顾性提取，观测量是地磁场。能否在其他震例、不同外源磁扰条件下复现，仍需独立样本检验。",
+    "en": "For the Madoi sequence, spatially weighted non-negative tensor factorization combines vertical magnetic recordings from seven stations. The derived anomaly shows two growth phases before the mainshock. The signal comes from a retrospective time window. Its generalizability requires independent tests."
   }
 }

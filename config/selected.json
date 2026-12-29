@@ -1051,5 +1051,111 @@
     ],
     "zh": "作者使用区域宽频带波形，以 gCAP 方法分别反演 2010 年 2 月和 2011 年 5 月两次中俄边境深震的矩张量，并与全球解对照。后一次地震有显著的非双力偶分量。文中把日本东北大震后的板块应力调整列为一种可能解释。波形拟合约束的是矩张量，两次事件之间是否存在触发关系仍需其他证据。",
     "en": "Regional gCAP waveform inversions compare two deep earthquakes near the China–Russia border. The May 2011 solution contains a substantial CLVD component. A connection with stress adjustment following Tohoku is proposed, with causal triggering still uncertain."
+  },
+  {
+    "id": "10.1002/2016ja023511",
+    "kind": "article",
+    "title": "Vertical midscale ionospheric disturbances caused by surface seismic waves based on Irkutsk chirp ionosonde data in 2011–2016",
+    "authors": [
+      "O. I. Berngardt",
+      "N. P. Perevalova",
+      "A. V. Podlesnyi",
+      "V. I. Kurkin",
+      "G. A. Zherebtsov"
+    ],
+    "journal": "Journal of Geophysical Research: Space Physics",
+    "date": "2017-04-25",
+    "basis": "online",
+    "sources": [
+      "Crossref",
+      "期刊官网"
+    ],
+    "url": "https://doi.org/10.1002/2016JA023511",
+    "attach": [
+      "official20110311054624120_30",
+      "usp000jfdj",
+      "official20120411083836720_20",
+      "usp000jhjb",
+      "usp000jwjn",
+      "usc000f76f",
+      "usb000g7x7",
+      "usb000gcdd",
+      "usb000h4jh",
+      "usb000jyiv",
+      "usb000k1gb",
+      "usc000kn4n",
+      "usc000phx5",
+      "usb000tpvj",
+      "us200027ps",
+      "us20002926",
+      "us200029bt",
+      "us20002ejl",
+      "us20003k7a",
+      "us20003k7w",
+      "us10003re5",
+      "us10003y71",
+      "us100044k6",
+      "us20004vvx",
+      "us10004u1y",
+      "us20005iis",
+      "us20005j32",
+      "us100068jg"
+    ],
+    "sampleTable": "表 1",
+    "translation": "地震面波激发的中尺度垂向电离层扰动——伊尔库茨克扫频测高仪的 2011–2016 年观测",
+    "tags": [
+      "waveform"
+    ],
+    "model": "整理",
+    "zh": "瑞利波抵达远处台站时，地面的上下运动会向大气辐射声波。作者将伊尔库茨克电离层测高图与 TLY 台记录的地震波对照，用地面振动的峰值谱功率构造指标 K_W，估计这种耦合的强弱。表 1 列出的 28 场中，有 9 场在测高图上出现多尖峰结构，主要见于白天且 K_W 较高时。以鄂霍次克海深震为例，远处测高图的扰动可以很强，近震中 GPS 观测到的响应却很弱。两套观测的时间尺度不同，入选样本也不等于每一场都检出了扰动。",
+    "en": "The study contrasts TLY seismograms and Irkutsk ionograms for 28 earthquakes. Nine showed a multicusp signature associated with passing Rayleigh waves, chiefly by day at high values of a spectral proxy for acoustic forcing. The deep Okhotsk event illustrates how a strong far-field response can coexist with a weak GPS signature near the epicentre. Table 1 lists all tested events, including non-detections."
+  },
+  {
+    "id": "10.1093/gji/ggz081",
+    "kind": "article",
+    "title": "Arrival angles of teleseismic fundamental mode Rayleigh waves across the AlpArray",
+    "authors": [
+      "Petr Kolínský",
+      "Götz Bokelmann",
+      "the AlpArray Working Group"
+    ],
+    "journal": "Geophysical Journal International",
+    "date": "2019-02-11",
+    "basis": "online",
+    "sources": [
+      "Crossref",
+      "期刊官网"
+    ],
+    "url": "https://doi.org/10.1093/gji/ggz081",
+    "attach": [
+      "ak01613v15nv",
+      "us20004vvx",
+      "us10004u1y",
+      "us20005j32",
+      "us10005i9n",
+      "us20005ysu",
+      "us100068jg",
+      "us10006exl",
+      "us20006uy6",
+      "us20007eec",
+      "us10007b88",
+      "us10007ca5",
+      "us10007mn3",
+      "us10007uph",
+      "us10008w1z",
+      "us20009jd6",
+      "us20009mbt",
+      "us20009x42",
+      "us2000ahv0",
+      "us1000apql"
+    ],
+    "sampleTable": "表 1",
+    "translation": "远震基阶瑞利波在 AlpArray 台阵的入射方位",
+    "tags": [
+      "waveform"
+    ],
+    "model": "整理",
+    "zh": "如果地球结构水平分层，面波应当沿震中与台站之间的大圆路径传播。作者用 20 场远震检验实际到达方向，结合台站对的相位相关和子阵列波束形成，在阿尔卑斯地区估计相速度矢量，并比较不同周期下入射方位的空间变化。高斯波束正演表明，波经过局部异常体后产生的干涉可以解释相当一部分偏转。对使用台阵成像的人，这提示要先评估传播路径对波前的影响，不能把接收端的方向差直接解释为震源破裂方向。",
+    "en": "Using 20 earthquakes as sources, the authors combine interstation phase correlations with beamforming to estimate phase-velocity vectors over the Alps. Deviations from great-circle arrival vary with period and source location. A Gaussian-beam experiment suggests that interference behind an anomaly can produce much of the observed complexity. The mapped angles describe propagation at the receiver array and do not directly measure rupture direction."
   }
 ]

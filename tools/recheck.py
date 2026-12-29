@@ -1,6 +1,7 @@
 """Replay weak historical associations. Print differences unless explicitly applied."""
 from __future__ import annotations
 import argparse
+from associate import volcano_only
 from library import DATA, CACHE, Index, Families, files, commit_works, jsonlines, save, leads, read
 
 def replay(works, index, raw=None):
@@ -12,12 +13,13 @@ def replay(works, index, raw=None):
         out[k]=p
         if p.get('model')=='整理' or k in index.associations:continue
         pairs=list(zip(p['events'],p['proof']))
-        if not any(h=='标题地名' or (index.e[n].get('discovered') and h in ('标题地名 · 年份','摘要地名 · 年份'))
+        if not any(volcano_only(index.e[n],raw.get(k,p)) for n,h in pairs) and not any(h=='标题地名' or (index.e[n].get('discovered') and h in ('标题地名 · 年份','摘要地名 · 年份'))
                    for n,h in pairs):continue
         evidence=raw.get(k,{})
         if evidence.get('title')!=p['title']:evidence=p
         found=index.assign(evidence)
         for n,h in pairs:
+            if volcano_only(index.e[n],evidence):continue
             if h not in ('标题地名','双震序列 · 共同研究','双震序列 · 灾区关联','版本关联') and not (
                     index.e[n].get('discovered') and h in ('标题地名 · 年份','摘要地名 · 年份')):
                 found.setdefault(n,h)

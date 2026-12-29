@@ -3,7 +3,7 @@ from __future__ import annotations
 from library import *
 from ocean import hazard
 from fetch import quakes as earthquake_query
-from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
+from china import HEP,ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
 import concurrent.futures as cf
 import fieldnotes
 import earth_archive
@@ -274,7 +274,10 @@ def journal(p,known,index=None):
         return bool(previous or YEAR.search(title) or mags(title) or (index and (any(index.candidates(fold(title))) or
                   (row.get('_abstract') and row['date'] and index.assign(row)))))
     detail={'whu':whu_details,'zg':zg_details}.get(p.key,publisher_details)
-    for r in [v for v in todo if v.get('url') and relevant(v)][:5]:
+    queue=[v for v in todo if v.get('url') and relevant(v)]
+    if p.key in HEP:
+        queue.sort(key=lambda r:(r['id'] in known,r['basis']!='seen',not index or not index.assign(r)))
+    for r in queue[:5]:
         try:
             time.sleep(4)
             h=r['url'].replace('/article/doi/','/cn/article/doi/')if p.key=='whu'else r['url']
@@ -283,8 +286,19 @@ def journal(p,known,index=None):
             p.issue(e)
             if not isinstance(e,ValueError) or len(p.problems)>1:break
     for r in todo:
-        if not r['date']:r.update(date=known.get(r['id'],{}).get('date') or now().date().isoformat(),basis=known.get(r['id'],{}).get('basis','seen'))
+        if not r['date'] or r['basis']=='seen':r.update(date=known.get(r['id'],{}).get('date') or now().date().isoformat(),basis=known.get(r['id'],{}).get('basis','seen'))
     p.accept(todo,len(rows))
+
+def hep_stream(tasks,known,index):
+    """Two HEP journals share one origin. Keep requests sequential."""
+    limited=False
+    for n,key in enumerate(HEP):
+        p=tasks[key]
+        if limited:
+            p.issue('HTTP 429');continue
+        if n:time.sleep(4)
+        safely(journal,p,known,index)
+        limited='HTTP 429'in p.problems
 
 def reports(p,known):
     links=institutional_list(get(IEF,text=True,timeout=20,attempts=2))
@@ -429,7 +443,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         direct.update(earth_archive.monitor(probe,direct,deep))
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
         futures=[executor.submit(cross_stream,tasks,retros,deep),executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)))]
+        futures.append(executor.submit(hep_stream,tasks,known,ix))
         for k,p in tasks.items():
+            if k in HEP:continue
             if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
@@ -454,7 +470,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','arxiv','egujournals','eadirect','geoatom','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant') for p in t.rows]
     waiting=discover.candidates(pool)

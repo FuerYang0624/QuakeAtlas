@@ -26,7 +26,7 @@ usp000jrsw	哥斯达黎加尼科亚	Nicoya, Costa Rica	Nicoya|Costa Rica|尼科�
 usp000jrwu	云南彝良	Yiliang, Yunnan	Yiliang|彝良
 usp000juhz	加拿大海达瓜依	Haida Gwaii, Canada	Haida Gwaii|Queen Charlotte|海达瓜依
 ak0138esnzr	美国阿拉斯加克雷格	Craig, Alaska	Craig Alaska|Craig earthquake|克雷格
-usc000f1s0	圣克鲁斯群岛	Santa Cruz Islands	Santa Cruz Islands|Solomon Islands|圣克鲁斯
+usc000f1s0	圣克鲁斯群岛	Santa Cruz Islands	Santa Cruz Islands|Solomon Islands|圣克鲁斯	santacruz2013
 usb000g7x7	伊朗萨拉万	Saravan, Iran	Saravan|Khash|萨拉万
 usb000gcdd	四川芦山	Lushan, Sichuan	Lushan|Ya'an|Yaan|芦山|雅安
 usb000h4jh	鄂霍次克海深震	Sea of Okhotsk	Sea of Okhotsk|Okhotsk Sea|鄂霍次克海
@@ -233,7 +233,8 @@ usp000hgnj	菲律宾莫罗湾深震 Ⅳ	Moro Gulf IV, Philippines	Moro Gulf|莫�
 usp000j48h	克马德克群岛双震 Ⅰ	Northern Kermadec doublet I	Kermadec|Northern Kermadec|克马德克	kerm2011
 usp000j9nm	克马德克群岛双震 Ⅱ	Northern Kermadec doublet II	Kermadec|Northern Kermadec|克马德克	kerm2011
 usp000hrw0	瓦努阿图伊桑格尔以西海域	West of Isangel, Vanuatu	Isangel|伊桑格尔|Vanuatu|瓦努阿图
-usc000f1se	圣克鲁斯群岛拉塔西南偏西海域	WSW of Lata, Santa Cruz Islands	Lata aftershock|拉塔余震
+usc000f1se	圣克鲁斯群岛拉塔西南偏西海域	WSW of Lata, Santa Cruz Islands	Lata aftershock|拉塔余震	santacruz2013
+usc000f1ts	圣克鲁斯群岛拉塔西北海域	NW of Lata, Santa Cruz Islands	Lata strike-slip aftershock|拉塔走滑余震	santacruz2013
 usb000h3k3	汤加以南海域	South of Tonga	South of Tonga|汤加以南
 us10006exl	南乔治亚岛地区	South Georgia Island region	South Georgia Island|South Georgia|南乔治亚岛
 us20007z80	所罗门群岛马基拉岛近海	Kirakira, Makira Island, Solomon Islands	Kirakira|Makira Island|基拉基拉|马基拉岛
@@ -295,3 +296,4 @@ usp000jamz	土耳其埃德雷米特	Edremit, Van, Türkiye	Edremit earthquake|Va
 us7000l9ef	新疆阿图什（11 月）	Artux, Xinjiang (November)	Artux|Atushi|Artush|阿图什	artux2023
 us7000ljyw	新疆阿图什（12 月）	Artux, Xinjiang (December)	Artux|Atushi|Artush|阿图什	artux2023
 us60007anp	新疆喀什伽师	Jiashi, Xinjiang	Jiashi|Payzawat|伽师
+us20007eec	希腊约阿尼纳	Ioannina, Greece	Ioannina|Asprangeloi|Asprángeloi|Kalpaki|约阿尼纳

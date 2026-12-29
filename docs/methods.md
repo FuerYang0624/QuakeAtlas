@@ -40,9 +40,21 @@ EarthArXiv 每轮读取原站新稿，每日加查地球物理与地震学、构
 
 [arXiv 公告](https://info.arxiv.org/help/atom_specifications.html)和跨学科 API 搜索分别检测。两路按相同 arXiv 编号归并，以较高版本为准。更新公告中的日期仅表示修订被公布，缺少首发时间时标作发现日期。版本变化进入按收录排序的列表，不重置已经核实的首发日期。
 
+[地震工程学报](https://cjournal.hep.com.cn/1000-0844/CN/current)和[世界地震工程](https://cjournal.hep.com.cn/1007-6069/CN/current)按当期目录检查。逐篇核对刊名、题名和 DOI，优先采用已到达的网络上线日期，不用稿号推断发表年份。同一个站点的两刊按顺序访问，遇到限流则留到下轮。回溯只访问公开目录和题录，不发布原文或完整摘要。
+
 ### 期刊目录补查
 
 [60 种期刊的 ISSN 清单](../config/journals.tsv)包括地震学、震源物理、大地测量、遥感、海洋、海啸及部分中英文区域期刊。每轮向 Crossref 按 ISSN 分组请求最近登记的论文，不要求题名出现地震名称。深度检索也复查最近更新的元数据，补充上线日期、摘要与版本关系。期刊名称和 ISSN 依据 OpenAlex 期刊记录整理，排除校验位错误的号码。ISSN 仅用于取得候选，收录仍须满足震例匹配规则。期刊可能没有为个别文章注册 Crossref DOI，或尚未交付完整元数据。
+
+### 论文里的震例扮演什么角色
+
+有些多震例研究把地震列在样本表中，标题只写区域或方法。逐行核对后，这些研究也会出现在相应震例下。原表的数据行从 1 开始计数，不含表头。详情中先列出当前震例，行号始终按原表显示。
+
+- [Berngardt 等的表 1](https://doi.org/10.1002/2016JA023511) 列出 28 场地震。核对发震时刻、震级和位置。没有检出电离层扰动的样本也包含在内。
+- [Kolínský 等的表 1](https://academic.oup.com/view-large/136097941) 列出 20 场地震。按 UTC 时间、震级和深度核对，结合地点确认。论文用多场远震考察面波的传播方向。
+- [圣克鲁斯群岛海啸研究的图 1](https://nhess.copernicus.org/articles/15/1371/2015/) 同时给出主震及两次余震的机制。对照 [Mw 7.1 正断层余震](https://earthquake.usgs.gov/earthquakes/eventpage/usc000f1se/moment-tensor) 与 [Mw 7.0 走滑余震](https://earthquake.usgs.gov/earthquakes/eventpage/usc000f1ts/moment-tensor) 的发震时间及矩张量。余震页标出“余震对照”，海啸滑动模型只对应主震。
+
+这类关联存放在 `config/selected.json` 的 `sampleTable` 和顺序排列的 `attach` 列表，或 `config/readings.json` 的逐震 `roles`。不按地区批量推断样本。合并版本后全库计一次，单场计数可以重叠。
 
 ## 反投影图解
 
@@ -56,7 +68,7 @@ EarthArXiv 每轮读取原站新稿，每日加查地球物理与地震学、构
 
 ## 运行方式
 
-[云端执行判断](../tools/cloud_plan.py)读取最新入库时间和线上版本。北京时间每小时第 11 分钟安排一次检查。距上次定时入库不足 45 分钟，或手动入库不足 25 分钟，且网站已反映同一轮数据时跳过。若入库成功但部署缺失，优先重建网站，无须重新请求书目库。首次检查、错过前一轮或没有近期数据时进行完整检索。上游仍可能延迟或错过调度，见 [GitHub 的调度说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。页面的刷新记录只列出已写入数据的检索任务，跳过、失败、重发和单独的代码推送另见 Actions。
+[云端执行判断](../tools/cloud_plan.py)读取最新入库时间和线上版本。北京时间每小时第 11 分钟安排一次检查，第 43 分钟另有[补查](../.github/workflows/recovery.yml)。两个入口共用同一 [Actions 工作流](../.github/workflows/site.yml) 和互斥队列，检查上一次实际入库时间。备用入口手动运行时只做离线校验和重新发布，需要查新时请使用主工作流的 refresh。距上次定时入库不足 45 分钟，或手动入库不足 25 分钟，且网站已反映同一轮数据时跳过。若入库成功但部署缺失，优先重建网站，无须重新请求书目库。首次检查、错过前一轮或没有近期数据时进行完整检索。上游仍可能延迟或错过调度，见 [GitHub 的调度说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。页面的刷新记录只列出已写入数据的检索任务，跳过、失败、重发和单独的代码推送另见 Actions。
 
 - 定时查询由 GitHub Actions 运行。常规轮次滚动检查地震目录、书目与预印本，并按 DOI 补查缺失元数据。专题轮换包括已整理的重点震例和由新地震地名自动生成的查询。每天另外核查 NOAA、较早的出版记录和部分国内期刊历史分段。
 - 先保存公开元数据，再用独立的限时步骤生成双语导读。每条通过格式、数字、术语和来源检查后才能写回。失败时保留题录。没有公开摘要、语言检查未通过或还在等待处理时，页面只显示能核实的部分。摘要原文、队列内容和未通过检验的个别输出不进入网站。模型不负责判断震例归属。

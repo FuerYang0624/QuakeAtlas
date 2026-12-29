@@ -12817,7 +12817,6 @@
 {"solutions":{"usgs":{"id":"us1000793v","t":"2016-10-13T20:45:38Z","lat":23.83,"lon":121.74,"z":53.5,"m":4.5,"type":"ml","place":"21 km SE of Hualien City, Taiwan"}}}
 {"solutions":{"usgs":{"id":"us20007e6x","t":"2016-10-14T18:29:04Z","lat":9.1253,"lon":125.6031,"z":40.32,"m":5.4,"type":"mb","place":"2 km NNE of Calamba, Philippines"}}}
 {"solutions":{"usgs":{"id":"us20007ebw","t":"2016-10-15T08:18:32Z","lat":42.2088,"lon":30.7242,"z":6.4,"m":5.1,"type":"mww","place":"117 km NNW of Ere?li, Turkey","products":["moment-tensor"]}}}
-{"solutions":{"usgs":{"id":"us20007eec","t":"2016-10-15T20:14:49Z","lat":39.8063,"lon":20.6463,"z":22.0,"m":5.5,"type":"mww","place":"7 km WSW of Asprángeloi, Greece","products":["moment-tensor","shakemap"]}}}
 {"solutions":{"usgs":{"id":"us20007efi","t":"2016-10-16T00:09:58Z","lat":39.7659,"lon":20.7143,"z":10.0,"m":5.0,"type":"mb","place":"6 km S of Asprángeloi, Greece"}}}
 {"solutions":{"usgs":{"id":"us20007efm","t":"2016-10-16T00:41:14Z","lat":39.8168,"lon":20.5912,"z":13.3,"m":5.2,"type":"mww","place":"8 km SSW of Kalpáki, Greece","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us20007egg","t":"2016-10-16T02:21:04Z","lat":39.7866,"lon":20.6113,"z":19.45,"m":5.0,"type":"mww","place":"10 km WSW of Asprángeloi, Greece","products":["moment-tensor"]}}}

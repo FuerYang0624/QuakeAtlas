@@ -5,6 +5,7 @@ from notes import note_path,reusable,audit_public_note
 from china import ISSUES, toc
 from catalogue import Pool,snapshot
 from collections import defaultdict
+import re
 def files(folder=DATA):
     return {p['id']:p for f in sorted((folder/'works').glob('*.jsonl')) for p in jsonlines(f)}
 def public(p):
@@ -32,6 +33,12 @@ def commit_works(items,day=None,folder=DATA):
         if key in titles and not p.get('publisherTitle'):p['translation']=titles[key]
         buckets[hashlib.sha256(key.encode()).hexdigest()[:1]].append(public(p))
     for name,rows in buckets.items():save(folder/'works'/(name+'.jsonl'),rows)
+def table_proof(table,events):
+    """Entries follow the publication's data rows. The header is never counted."""
+    if not re.fullmatch(r'表 [1-9][0-9]*',table) or not events or len(events)!=len(set(events)):
+        raise ValueError('Invalid table index or duplicate earthquake in sample list')
+    return [f'{table} · 样本行 {i}' for i in range(1,len(events)+1)]
+
 def pinned(items,ix):
     import ruptures
     samples=list(jsonlines(ruptures.FILE))
@@ -39,6 +46,7 @@ def pinned(items,ix):
         x=x.copy();x['events']=[ix.bykey[k]for k in x.pop('attach')]
         if x['id'] in (ruptures.ARTICLE,ruptures.DATASET):
             x['proof']=['补充表 S2 · 样本 '+str(v['sample']) for v in samples]
+        elif table:=x.pop('sampleTable',None):x['proof']=table_proof(table,x['events'])
         else:x['proof']=['震例核对']*len(x['events'])
         x['_pinned']=True
         old=items.get(x['id'],{})
@@ -54,6 +62,11 @@ def pinned(items,ix):
         if key not in items:continue
         p=items[key]
         p.update({k:note[k]for k in ('translation','en','zh')},model='整理')
+        if detail:=note.get('roles'):
+            positions={ix.bykey[ident]:why for ident,why in detail.items()}
+            if len(positions)!=len(detail) or set(positions)!=set(p['events']):
+                raise ValueError('Event roles do not match curated link set: '+key)
+            p['proof']=[positions[i]for i in p['events']]
     for secondary,primary in read(CONFIG/'mirrors.json',{}).items():
         if primary not in items or secondary not in items:continue
         dup=items.pop(secondary)

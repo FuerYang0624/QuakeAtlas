@@ -3,7 +3,10 @@ from __future__ import annotations
 from bs4 import BeautifulSoup
 from metadata import *
 
-ISSUES={'zg':('中国地震','https://zgdz.ijournals.cn/'),
+HEP={'hep':('地震工程学报','1000-0844',r'10\.20000/j\.1000-0844\.20\d{9}'),
+     'wee':('世界地震工程','1007-6069',r'10\.19994/j\.cnki\.wee\.20\d\d\.\d{4}')}
+ISSUES={**{k:(name,f'https://cjournal.hep.com.cn/{issn}/CN/current')for k,(name,issn,_)in HEP.items()},
+        'zg':('中国地震','https://zgdz.ijournals.cn/'),
         'nldz':('内陆地震','https://nldz.magtechjournal.com/CN/current'),
         'whu':('武汉大学学报（信息科学版）','https://ch.whu.edu.cn/cn/article/latest'),
         'dd':('地震地质','https://www.dzdz.ac.cn/CN/0253-4967/current.shtml'),
@@ -79,6 +82,14 @@ def toc(body,key):
         journal=ISSUES[key][0]
         item=dict(id=k,kind='article',title=title,journal=journal,authors=authors,
                   sources=['期刊官网'],date=year[1]if year else '',basis='published')
+        if key in HEP:
+            # The year inside this DOI can be submission, not publication.
+            if not re.fullmatch(HEP[key][2],k) or not year:continue
+            if doi(val(r,'.j-doi'))!=k:continue
+            full=url.urljoin(ISSUES[key][1],ref)
+            if full.casefold()!=url.urljoin(ISSUES[key][1],k).casefold():continue
+            if int(year[1])>now().astimezone(BJ).year:
+                item.update(date=now().astimezone(BJ).date().isoformat(),basis='seen')
         if key=='nldz':
             if not re.fullmatch(r'10\.16256/j\.issn\.1001-8956\.20\d\d\.\d{2}\.\d{3}',k):continue
             if url.urljoin(ISSUES[key][1],ref)!='https://nldz.magtechjournal.com/CN/'+k:continue
@@ -97,6 +108,16 @@ def toc(body,key):
     if not found:raise ValueError('Journal markup has changed')
     return list(found.values())
 
+def hep_authors(auth):
+    # Older deposits use a single comma-separated value, including full-width
+    # separators. Never split an English "Last, First" name on its comma.
+    names=[]
+    for a in auth:
+        parts=[v.strip()for v in re.split(r'[,，、;；]',a)if v.strip()]
+        if parts and all(re.search(r'[\u3400-\u9fff]',v)for v in parts):names.extend(parts)
+        elif a.strip():names.append(a.strip())
+    return names
+
 def publisher_details(p,body):
     """Read the abstract and bilingual metadata only after DOI verification."""
     b=soup(body)
@@ -105,13 +126,21 @@ def publisher_details(p,body):
     def first(name):
         return next(iter(values(name)),'')
     if not p.get('id') or doi(first('doi'))!=p['id']:raise ValueError('Publisher DOI mismatch')
+    hep=next((title for title,issn,pattern in HEP.values() if re.fullmatch(pattern,p['id'])),None)
+    if hep:
+        if first('journal_title')!=hep or fold(first('title'))!=fold(p['title']):raise ValueError('Journal title or article mismatch')
+        auth=hep_authors(values('author')) or hep_authors([val(b,'p.yicangdsjk_div_left_authe')])
+        if auth and all(0<len(a)<=90 and not re.search(r'@|https?://',a)for a in auth):
+            p['authors']=auth
+        ab=text(first('abstract'),5400)
+        if len(ab)>=100 and chinese(ab) and not re.search(r'@|https?://|关键词[:：]|参考文献',ab):p['_abstract']=ab
     dates=[(valid_date(first(k).replace('/','-')),label)for k,label in
         (('online_date','online'),('publication_date','published'),('date','published'))]
     choices=sorted((date,kind)for date,kind in dates if len(date)==10 and '2010-01-01'<=date<=now().astimezone(BJ).date().isoformat())
     if choices:p.update(date=choices[0][0],basis=choices[0][1])
     if chinese(p['title']):
         titles=[t for t in values('title')if not chinese(t) and len(re.findall('[A-Za-z]',t))>=10 and len(t)<510]
-        if p['id'].startswith('10.16256/j.issn.1001-8956.'):
+        if hep or p['id'].startswith('10.16256/j.issn.1001-8956.'):
             pair=[text(n.get_text('',strip=False)) for n in b.select('p.main_content_top_title')]
             if len(pair)==2 and fold(pair[0])==fold(p['title']) and not chinese(pair[1]) and 16<=len(pair[1])<=510 and not re.search('@|https?://',pair[1]):
                 titles.append(pair[1])
