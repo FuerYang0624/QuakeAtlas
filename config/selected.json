@@ -490,18 +490,28 @@
     "basis": "online",
     "sources": [
       "Crossref",
-      "OpenAlex"
+      "OpenAlex",
+      "期刊官网"
     ],
     "registered": "2026-11-27",
     "tags": [
+      "rupture",
+      "geodesy",
       "tectonics",
-      "rupture"
+      "aftershock"
     ],
     "attach": [
       "us6000u43g"
     ],
     "translation": "2026 年 10 月 22 日西藏巴青 Ms 7.0 地震地表破裂特征与发震构造",
-    "model": "题录"
+    "model": "整理",
+    "terms": [
+      "NISAR"
+    ],
+    "abstractAvailable": true,
+    "mirror": "https://www.sciengine.com/CSB/doi/10.1360/CSB-2026-1675",
+    "zh": "巴青地震的地表破裂延伸了多远？作者用 10 月 19 日和 31 日的 NISAR L 波段升轨影像测量雷达偏移，并与震前后高分辨率影像、无人机航测和野外调查相互核对。沿玛如正断层实地确认的地表破裂长约 20 千米，最大垂直位移约 2.8 米，破裂带自北向南分为直如曲、日阿曲和墩多曲三段。北端以外数千米仍有雷达形变信号，高分辨率影像上未见相应的地表破裂。作者结合余震分布等证据推断破裂主要向北传播。若将偏移场用于同震反演，需要考虑影像覆盖到震后第 9 天，可能包含余震和早期震后形变。",
+    "en": "The authors compared offsets from ascending NISAR L-band images acquired on 19 and 31 October with high-resolution imagery, drone surveys and field mapping. They mapped about 20 km of surface rupture in three segments along the Maru normal fault, with a maximum vertical displacement of about 2.8 m. Radar deformation continued several kilometres beyond the northern end without a corresponding visible surface break. The authors inferred predominantly northward propagation using evidence including the aftershock distribution. The radar pair spans nine days after the mainshock, so aftershocks and early postseismic deformation may contribute to the offsets."
   },
   {
     "id": "10.1016/j.eqrea.2026.100521",
