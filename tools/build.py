@@ -72,8 +72,11 @@ def rss(title,desc,page,link,items):
     write_site(link,'\n'.join(parts))
 def change_order(p):
     return p['changed'],p.get('changedAt',''),pub_day(p),p['id']
-def feed(path,rows,name,events,pathMore=''):
-    r=sorted(rows,key=change_order,reverse=True)
+def dated_science(rows,through,days=30):
+    first=(datetime.fromisoformat(through)-timedelta(days=days-1)).date().isoformat()
+    return [p for p in rows if p['kind']in ('article','preprint') and len(pub_day(p))==10 and first<=p['date']<=through]
+def feed(path,rows,name,events,pathMore='',published=False):
+    r=sorted(rows,key=sort_key if published else change_order,reverse=True)
     items=[]
     for p in r[:50]:
         e=events[p['events'][0]]
@@ -81,8 +84,8 @@ def feed(path,rows,name,events,pathMore=''):
         link=SITE+(pathMore or 'e/'+str(e['i'])+'/')+'?paper='+url.quote(p['id'],safe='')
         info=[p['title'],p.get('translation'),', '.join(p.get('authors',[])),p['journal']+' · '+p['date'],p.get('zh'),p.get('en')]
         text=''.join('<p>'+safe(z)+'</p>'for z in info if z)+'<p><a href="'+safe(href(p))+'">访问原文</a></p>'
-        items.append(('【'+NAMES[p['kind']]+'】'+(e['z']+' · ' if not pathMore else '')+cn,link,'quakeatlas:'+p['id'],p.get('changedAt',p['changed']),text))
-    rss(name+' · QuakeAtlas','按入库与版本更新排序，发表日期见条目正文。',pathMore,path,items)
+        items.append(('【'+NAMES[p['kind']]+'】'+(e['z']+' · ' if not pathMore else '')+cn,link,'quakeatlas:'+p['id'],p['date'] if published else p.get('changedAt',p['changed']),text))
+    rss(name+' · QuakeAtlas','近 30 天公开的期刊论文与独立预印本，按发表日期排序。' if published else '按入库与版本更新排序，发表日期见条目正文。',pathMore,path,items)
 def page(frame,title,desc,path,version,preview=''):
     root='../../' if path.startswith('e/') else ''
     vals=dict(ROOT=root,TITLE=safe(title),DESC=safe(desc),CANON=safe(SITE+path),VERSION=version,PREVIEW=preview,BASE=safe(SITE))
@@ -169,6 +172,9 @@ def build():
         write_site(path+'info.json',info)
         if rows:write_site(path+'papers.json',rows)
         feed(path+'feed.xml',rows,year+' '+ev['z']+'地震',atlas,path)
+    through=asdate(meta['at']).astimezone(BJ).date().isoformat()if meta.get('at')else day
+    feed('recent.xml',dated_science(papers,through),'最近 30 天发表',atlas,published=True)
+    feed('sources.xml',dated_science(recent,through),'震源与观测专题 · 最近 30 天',atlas,published=True)
     feed('preprints.xml',[p for p in papers if p['kind']=='preprint'],'独立预印本',atlas)
     feed('journals.xml',[p for p in papers if p['kind']=='article'],'期刊论文',atlas)
     feed('feed.xml',[p for p in papers if p['kind']in ('article','preprint')],'震例文库 · 论文与预印本',atlas)

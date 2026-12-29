@@ -99,12 +99,17 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
     if filters:params['filter']=filters
     if cursor:params['cursor']='*'
     p.queries.append(term or '10.31223')
+    seen=set()
     for page in range(depth):
         time.sleep(1.7)
         res=get(CR,params,timeout=28,attempts=2)
         a=res['message'];items=a['items']
         p.accept([crossref(v)for v in items],len(items))
-        if not cursor or len(items)<rows or not a.get('next-cursor') or (page+1)*rows>=a['total-results']:break
+        previous=len(seen)
+        seen.update(v.get('DOI')for v in items if v.get('DOI'))
+        if not cursor or len(seen)>=a['total-results']:break
+        if previous==len(seen) or not a.get('next-cursor'):
+            p.issue('incomplete page');break
         params['cursor']=a['next-cursor']
     else:p.issue('page limit')
 
@@ -165,17 +170,31 @@ def open_stream(p):
             time.sleep(2)
         else:p.issue('page limit')
         time.sleep(1)
+def oa_stream(tasks,deep,position):
+    # Keep the three OpenAlex requests sequential. A 429 pauses this provider for the run.
+    limited=False
+    for k,reader,args in [('oa',open_stream,()),('core',core_issues,()),('domestic',domestic_issues,(deep,position))]:
+        p=tasks[k]
+        if limited:
+            p.issue('HTTP 429');continue
+        safely(reader,p,*args)
+        limited='HTTP 429'in p.problems
+
 def dc_stream(p):
     expression='(titles.title:earthquake OR titles.title:earthquakes OR titles.title:tsunami OR titles.title:coseismic OR titles.title:aftershock OR titles.title:rupture)'
-    params={'query':expression+' AND created:['+p.start()+'T00:00:00Z TO *]','page[size]':100,'sort':'-created'}
-    for page in range(1,7):
-        a=get('https://api.datacite.org/dois',{**params,'page[number]':page},timeout=27,attempts=2)
+    fields='doi,titles,creators,publisher,publicationYear,types,descriptions,dates,relatedIdentifiers,container,created,state'
+    params={'query':expression+' AND created:['+p.start()+'T00:00:00Z TO *]','page[size]':50,'sort':'-created','fields[dois]':fields}
+    stop=time.monotonic()+180
+    for page in range(1,13):
+        if time.monotonic()>stop:
+            p.issue('transfer budget');break
+        a=get('https://api.datacite.org/dois',{**params,'page[number]':page},timeout=48,attempts=2)
         p.accept([datacite(v)for v in a['data']],len(a['data']))
-        if page*100>=a['meta']['total'] or len(a['data'])<100:break
+        if page*50>=a['meta']['total'] or len(a['data'])<50:break
         time.sleep(2)
     else:p.issue('page limit')
 def arxiv_stream(p):
-    s='(ti:earthquake OR ti:tsunami OR ti:aftershock OR ti:coseismic OR ti:"seismic rupture") AND submittedDate:['+p.start(14).replace('-','')+'0000 TO '+now().strftime('%Y%m%d')+'2359]'
+    s='(ti:earthquake OR ti:tsunami OR ti:aftershock OR ti:coseismic OR ti:"seismic rupture" OR cat:physics.geo-ph) AND submittedDate:['+p.start(14).replace('-','')+'0000 TO '+now().strftime('%Y%m%d')+'2359]'
     a=get('https://export.arxiv.org/api/query',{'search_query':s,'max_results':180,'sortBy':'submittedDate','sortOrder':'descending'},text=True,timeout=33,attempts=2)
     p.accept(list(arxiv(a)))
     if p.total>=180:p.issue('page limit')
@@ -259,12 +278,12 @@ def run_jobs(events,known,old,deep):
         for k in ['waves','significant']:tasks.pop(k)
     retros=retrospective(events,ix,int(old.get('offset',0)))
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
-        futures=[executor.submit(cross_stream,tasks,retros,deep)]
+        futures=[executor.submit(cross_stream,tasks,retros,deep),executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)))]
         for k,p in tasks.items():
-            if k in ('cr','rotate','earth'):continue
+            if k in ('cr','rotate','earth','oa','core','domestic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
-                  {'nedc':bulletin_cn,'oa':open_stream,'core':core_issues,'domestic':domestic_issues,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports,'pku':rapid.fetch}.get(k,journal))
-            params=[deep,int(old.get('domesticPosition',0))] if task==domestic_issues else [known,ix] if task==journal else [known] if task in (reports,rapid.fetch) else []
+                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports,'pku':rapid.fetch}.get(k,journal))
+            params=[known,ix] if task==journal else [known] if task in (reports,rapid.fetch) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
@@ -288,14 +307,14 @@ def run_jobs(events,known,old,deep):
         checks['cr']=tasks['cr'].status()
     # Fill missing abstracts by exact DOI. Keep the time and number of lookups bounded.
     queue=old.get('pending',{})
-    if tasks['oa'].calls and not tasks['oa'].problems:
+    if tasks['oa'].calls and not tasks['oa'].problems and not any('HTTP 429'in tasks[k].problems for k in ('oa','core','domestic')):
         needed=[k for k in queue if k in works and doi(k) and not works[k].get('_abstract') and not works[k].get('zh')
                 and not any(c in k for c in '|:,')]
         latest=list(supplement.candidates(p for k,p in works.items() if k not in known))
         older=sorted(supplement.candidates(works.values()))
         start=int(old.get('backfill',0))%max(1,len(older))
         sample=(older[start:]+older[:start])[:16]
-        batch=list(dict.fromkeys(latest+needed+sample))[:80]
+        batch=list(dict.fromkeys(latest+needed[:48]+sample+needed[48:]))[:80]
         if batch:
             try:
                 additional=supplement.lookup(batch)

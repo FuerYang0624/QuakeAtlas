@@ -75,6 +75,13 @@ class Future(unittest.TestCase):
         self.assertEqual(YEAR.findall('2026 M w 7.0 rupture at 2000 km'),['2026'])
         self.assertEqual(YEAR.findall('2025 M 8.8 mainshock 2010米'),['2025'])
         self.assertEqual(YEAR.findall('2024 m 6.8 mainshock 2000 m'),['2024'])
+    def test_recent_feed_never_uses_a_backfill_date(self):
+        from build import dated_science
+        p=fixture('10.8888/a','article','A recent analysis')
+        rows=[dict(p,date='2026-03-01',basis='registered'),dict(p,date='2026-03-01',basis='seen'),
+              dict(p,date='2026-03'),p,dict(p,date='2026-03-02'),dict(p,date='2026-02-01',kind='data'),
+              dict(p,date='2026-01-30'),dict(p,date='2026-01-31',kind='preprint')]
+        self.assertEqual([v['date']for v in dated_science(rows,'2026-03-01')],['2026-02-07','2026-01-31'])
     def test_discovery_order(self):
         from build import change_order
         p=fixture('10.8888/a','article','Tsunami record')
@@ -120,6 +127,26 @@ class Versions(unittest.TestCase):
         self.assertEqual(merged[0]['versions'][0]['inferred'],b['id'])
 
 class Recovery(unittest.TestCase):
+    def test_short_crossref_page(self):
+        from update import Probe,cross
+        pages=[{'message':{'total-results':2,'items':[dict(DOI='10.8888/a')],'next-cursor':'x'}},
+               {'message':{'total-results':2,'items':[dict(DOI='10.8888/b')]}}]
+        p=Probe('cr')
+        with patch('update.get',side_effect=pages),patch('time.sleep'):
+            cross(p,'earthquake',rows=5)
+        self.assertEqual(p.total,2)
+        self.assertEqual(p.status()['status'],'ok')
+        fail=Probe('cr')
+        with patch('update.get',side_effect=[pages[0],pages[0]]),patch('time.sleep'):
+            cross(fail,'earthquake',rows=5)
+        self.assertEqual(fail.status()['status'],'partial')
+    def test_rate_limit_does_not_repeat(self):
+        import update
+        tasks={k:update.Probe(k)for k in ('oa','core','domestic')}
+        with patch('update.get',side_effect=RateLimited('slow down'))as request:
+            update.oa_stream(tasks,True,0)
+        self.assertEqual(request.call_count,1)
+        for p in tasks.values():self.assertIn('HTTP 429',p.problems)
     def test_wall_clock(self):
         import fetch,threading,time
         stop=threading.Event()

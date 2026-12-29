@@ -706,3 +706,50 @@ dialog::backdrop{background:#071e31a6;backdrop-filter:blur(3px)}
 .usgs-products small{display:block;font-size:12px;color:var(--muted);line-height:1.6;margin-top:5px}
 .quick-product{display:none}
 @media(max-width:780px){.quick-product{display:inline-flex;margin:-4px 0 9px;font-size:13px}}
+
+/* Event-level counts share their filters with the bibliography. */
+.sr-only{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.case-title{flex-wrap:wrap}
+.overview-button{margin-left:auto;gap:6px;color:var(--teal);font-weight:600;font-size:14px;min-height:34px;border-bottom:1px solid transparent}
+.opml-link{margin-top:18px;color:var(--teal);font-size:14px;gap:7px;min-height:36px;justify-content:start}
+.period-label{display:flex;align-items:center;gap:8px;color:#31565f;background:var(--soft);font-size:13px;padding:9px 11px;margin-top:4px;border-radius:6px}
+.overview-button:hover{border-bottom-color:currentColor}
+.study-modal{width:min(calc(100% - 38px),705px)}
+.study-modal .eyebrow{padding-right:32px}
+.study-modal .dialog-intro{margin-bottom:22px}
+.study-modal h3{font-size:16px}
+.annual header,.analysis-bottom{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.annual header h3{margin-right:auto}
+.annual header span{display:inline-flex;gap:5px;align-items:center;font-size:12px;color:var(--body)}
+.annual header i{width:9px;height:9px;border-radius:2px;background:#08787b}
+.annual header span:last-child i,.bar-track i+i{background:#dc8341}
+.year-bars{margin:10px 0 8px}
+.year-bars button{display:grid;width:100%;grid-template-columns:42px 1fr 48px 34px 14px;align-items:center;gap:12px;font-size:14px;padding:9px 0;color:var(--body);text-align:left;border-bottom:1px solid var(--thin)}
+.year-bars b{text-align:right;font-size:14px;color:#006b6c}
+.year-bars b+b{color:#a85217}
+.year-bars .icon,.intersections .icon{color:var(--muted)}
+.bar-track{display:flex;align-items:stretch;background:#f2f5f5;height:11px;border-radius:2px;overflow:hidden}
+.bar-track i{display:block;background:#08787b}
+.bar-track i:not([style*="width:0.00%"]){min-width:2px}
+.analysis-block{margin-top:20px}
+.intersections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:6px}
+.intersections button{min-width:0;display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--thin);padding:10px 0;font-size:14px;color:var(--body);text-align:left}
+.intersections b{margin-left:auto;color:var(--teal)}
+.intersections em{font-size:15px;font-style:normal;color:var(--weak)}
+.year-bars button:hover,.intersections button:hover{color:var(--hover);background:#f4f8f8}
+.method-counts{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.method-counts button{display:inline-flex;gap:8px;border-radius:6px;font-size:13px;padding:7px 10px;color:#155d61;background:var(--sea)}
+.method-counts button:hover{background:#d3eeeb}
+.study-hint{margin-top:20px;line-height:1.7}
+.analysis-bottom{border-top:1px solid var(--line);padding-top:20px;margin-top:20px;justify-content:space-between;gap:8px}
+.analysis-bottom button{font-size:14px;gap:8px}
+@media(max-width:610px){
+ .overview-button{font-size:13px}
+ .study-modal{max-height:92dvh;width:100%;margin:auto 0 0;border-radius:16px 16px 0 0}
+ .annual header{gap:10px}
+ .year-bars button{grid-template-columns:36px 1fr 38px 26px 13px;gap:6px}
+ .year-bars b,.year-bars button{font-size:13px}
+ .intersections{grid-template-columns:1fr}
+ .analysis-bottom button{padding:8px 11px;gap:5px;font-size:13px}
+}
+@media(max-width:370px){.analysis-bottom button{flex-grow:1}}

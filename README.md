@@ -18,10 +18,12 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 | 缅甸曼德勒 | [QA-03086](https://fueryang0624.github.io/QuakeAtlas/e/3086/) | [RSS](https://fueryang0624.github.io/QuakeAtlas/e/3086/feed.xml) |
 | 委内瑞拉双震 | [第一震](https://fueryang0624.github.io/QuakeAtlas/e/3309/) · [第二震](https://fueryang0624.github.io/QuakeAtlas/e/3310/) | [第二震 RSS](https://fueryang0624.github.io/QuakeAtlas/e/3310/feed.xml) |
 
+- 从[近 7 天新论文](https://fueryang0624.github.io/QuakeAtlas/?tab=library&days=7&kind=research)或[近 30 天震源与观测专题](https://fueryang0624.github.io/QuakeAtlas/?tab=library&days=30&kind=research&method=core)开始。按发表时间订阅[近期论文](https://fueryang0624.github.io/QuakeAtlas/recent.xml)或[震源与观测专题](https://fueryang0624.github.io/QuakeAtlas/sources.xml)，可避免早期文章补录时进入新发表列表。
+- 每个有论文的震例都能点开「研究概览」，按年度和交叉方法查看匹配列表。试试[堪察加研究概览](https://fueryang0624.github.io/QuakeAtlas/e/3145/#overview)、[海啸与 SWOT](https://fueryang0624.github.io/QuakeAtlas/e/3145/?term=SWOT&method=tsunami&kind=research)和[茨城强余震四种观测与反演](https://fueryang0624.github.io/QuakeAtlas/e/285/#compare)。
 - [新增震例](https://fueryang0624.github.io/QuakeAtlas/events.xml) 和 [论文与预印本](https://fueryang0624.github.io/QuakeAtlas/feed.xml) 分开订阅。也可在站内复制某次地震或某个研究方向的 RSS，粘贴到 NetNewsWire 等阅读器。
 - 按文献类型分别订阅[期刊论文](https://fueryang0624.github.io/QuakeAtlas/journals.xml)或[独立预印本](https://fueryang0624.github.io/QuakeAtlas/preprints.xml)。入库日期与出版日期分开，RSS 中会出现补录和版本更新。
 - 查看[堪察加海啸观测](https://fueryang0624.github.io/QuakeAtlas/e/3145/#compare)、[巴青地表破裂](https://fueryang0624.github.io/QuakeAtlas/e/3387/#compare)和[会宁候选断层面](https://fueryang0624.github.io/QuakeAtlas/e/3417/#compare)的对照阅读，点击任一条进入该研究的双语说明。
-- 书签只存在本机当前浏览器。可在「我的关注」查看关注震例的新收录与已收藏文章，或导出 JSON 带到另一台设备。
+- 书签只存在本机当前浏览器。可在「我的关注」查看关注震例的新收录与已收藏文章，或导出 JSON 带到另一台设备。关注的震例也可以一次性导出为 OPML，在 NetNewsWire 等阅读器中导入。
 - 论文详情可复制引文，下载 RIS 和 BibTeX。震例页支持将当前筛选结果一次性导出为 RIS。元数据字段不全时，请核对期刊原文。
 - 期刊文章、独立预印本和其他资料的统计口径不同。共同研究会出现在多个震例下，全站按版本组去重。日期会说明是网页上线、出版、登记还是本站首次发现。
 

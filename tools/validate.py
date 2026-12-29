@@ -79,7 +79,7 @@ def check():
             path=urlsplit(link[len(SITE):]);i=int(path.path.split('/')[1])
             assert i in keys
             if 'paper='in path.query:assert parse_qs(path.query)['paper'][0] in by[i]
-    for path in ['index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','additions.json']:
+    for path in ['index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
     assert totalsize<900_000_000
