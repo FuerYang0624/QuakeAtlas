@@ -17,7 +17,7 @@
 
 元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的[原站新稿](https://eartharxiv.org/rss/preprints/)与 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html) 检索与 [physics.geo-ph 逐日公告](https://rss.arxiv.org/atom/physics.geo-ph)、[内陆地震](https://nldz.magtechjournal.com/CN/current)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。部分 Crossref 条目将机构地址写在作者列表中。存在个人署名且机构地址特征明确时，单独展示疑似机构行，作者检索和引文导出使用其余署名。集体作者和单独机构署名按原表保留。
 
-EarthArXiv 每轮读取原站新稿，每日加查地球物理与地震学、构造、海洋学、遥感四个主题的[更新索引](https://eartharxiv.org/sitemap.xml)，回看至少六天。先取题录和版本号，再按震例匹配。每轮最多读取 12 条详情，暂未读到的编号会留到后续轮次。原站明确指向正式发表版本时才提取该链接。相同 DOI 的版本更新沿用最早可核实的投稿日期，修订时间单列。原站与 DOI 登记互相补充，受收录延迟、分类和元数据完整度影响。
+EarthArXiv 每轮读取原站新稿，每日加查地球物理与地震学、构造、海洋学、遥感四个主题的[更新索引](https://eartharxiv.org/sitemap.xml)，回看至少六天。先取题录和版本号，再按震例匹配。每轮最多核对 18 份详情，优先查新稿，同时为积压与重试条目留位。到达时间预算或遇到限流时保留未读编号与原日期。原站明确指向正式发表版本时才提取该链接。相同 DOI 的版本更新沿用最早可核实的投稿日期，修订时间单列。原站与 DOI 登记互相补充，受收录延迟、分类和元数据完整度影响。
 
 [EGUsphere](https://egusphere.copernicus.org/) 与四刊 [Solid Earth](https://se.copernicus.org/)、[Natural Hazards and Earth System Sciences](https://nhess.copernicus.org/)、[Earth System Science Data](https://essd.copernicus.org/) 和 [Ocean Science](https://os.copernicus.org/) 每轮检查近期列表。短介绍用于筛选线索，导读以题录页摘要为据。核对出版者、期刊、文章地址和 DOI，区分公开讨论的预印本和正式文章。外部预印本在此开展讨论时，采用原预印本 DOI。若原始公开日期不详，使用首次发现日期，暂不列入按发表日期计算的周报。
 

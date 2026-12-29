@@ -106,6 +106,24 @@ def slim(p):
     q['versions']=[v['id']for v in p.get('versions',[])]
     if 'zh'in q:q['zh']=q['zh'][:132]
     return q
+def journal_bins(papers,counts):
+    """Keep exact journal lookups separate from the full text search path.
+
+    Each raw venue is in a single file. The client unions verified bilingual
+    names and print/online ISSNs before choosing the necessary files.
+    """
+    shelf=defaultdict(list)
+    slots={name:hashlib.sha256(name.encode()).digest()[0]%128 for name in counts}
+    for p in papers:
+        if p['kind']=='article':shelf[slots[p['journal']]].append(slim(p))
+    paths={}
+    for i,items in sorted(shelf.items()):
+        data=pack(items)
+        paths[i]='by-journal/'+hashlib.sha256(data.encode()).hexdigest()[:15]+'.json'
+        write_site(paths[i],data)
+    # Slots are parallel to the distinct, sorted raw publication titles.
+    return dict(slots=[slots[name]for name in sorted(counts)],paths=paths)
+
 def weighted(p):
     return (p['kind'] in ('article','preprint'),bool(set(p['tags'][:2]) & {'tsunami','bp','multi','swot','geodesy','source','waveform','rupture','aftershock'}))
 def build():
@@ -177,7 +195,7 @@ def build():
     opening=sorted((p for p in papers if p['basis'] not in ('seen','registered')),key=lambda p:p['date'],reverse=True)
     dated_articles=[p for p in opening if p['kind']=='article']
     cutoff=dated_articles[min(11,len(dated_articles)-1)]['date'] if dated_articles else '9999'
-    write_site('library-preview.json',dict(revision=meta['revision'],titles=sorted(journal_counts.items()),
+    write_site('library-preview.json',dict(revision=meta['revision'],titles=sorted(journal_counts.items()),bins=journal_bins(papers,journal_counts),
         rows=[slim(p) for p in opening if p['date']>=cutoff]))
     # A newly inserted work changes only its own content-addressed shard.
     blocks=defaultdict(list)

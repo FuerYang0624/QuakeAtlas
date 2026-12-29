@@ -5,7 +5,7 @@ const root=new URL(document.documentElement.dataset.root||'./',location.href);
 const repo='https://github.com/FuerYang0624/QuakeAtlas';
 const base=(file='')=>new URL(file,root).href;
 const mark=$('link[rel=icon]')?.href||base('mark.svg');
-const read=async (path,force=false)=>{const response=await fetch(base(path),{cache:force?'reload':path.startsWith('search/')?'default':'no-cache'});
+const read=async (path,force=false)=>{const response=await fetch(base(path),{cache:force?'reload':(path.startsWith('search/')||path.startsWith('by-journal/'))?'default':'no-cache'});
   if(!response.ok)throw Error('HTTP '+response.status);return response.json()};
 const esc=(s='')=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enc=encodeURIComponent,fmt=n=>Number(n||0).toLocaleString('en-US');
@@ -482,6 +482,27 @@ async function byIdentifier(keys){
 }
 // A restrictive event query has a complete answer in those event files.
 // Fall back to the full index on a mismatch, incomplete cache or prefix DOI.
+async function journalSubset(plan){
+ const directory=await previewRequest;
+ if(directory?.revision!==meta.revision||!directory?.bins||!directory?.titles)return null;
+ const {paths,slots}=directory.bins;
+ if(slots.length!==directory.titles.length)return null;
+ compileSearch.addTitles(directory.titles.map(([name])=>name));
+ const exact=compileSearch(plan.raw).parts.find(x=>x.journal)?.journal;
+ if(!exact?.ids.size)return null;
+ const chunks=new Set();
+ let expected=0;
+ directory.titles.forEach(([title,count],i)=>{
+   if(exact.ids.has(D.titleKey(title))){
+     expected+=count;chunks.add(paths[slots[i]])
+   }
+ });
+ if(!expected||chunks.size>8||[...chunks].some(path=>!/^by-journal\/[a-f0-9]{15}\.json$/.test(path)))return null;
+ const files=await Promise.all([...chunks].map(path=>read(path)));
+ const selected=files.flat().filter(p=>exact.ids.has(D.journalKey(p)));
+ if(selected.length!==expected||new Set(selected.map(p=>p.id)).size!==expected)return null;
+ return selected
+}
 let limitedTo=null;
 async function querySubset(q){
  if(!q||ready||loading)return null;
@@ -491,9 +512,9 @@ async function querySubset(q){
    return rows?.length===1?rows:null
  }
  const ids=plan.candidates;
- if(!ids)return null;
+ if(!ids)return journalSubset(plan);
  const events=ids.map(id=>byId.get(id)).filter(e=>e?.n);
- if(events.length>10||events.reduce((n,e)=>n+e.n,0)>1800)return null;
+ if(events.length>10||events.reduce((n,e)=>n+e.n,0)>1800)return journalSubset(plan);
  if(!events.length)return [];
  const pages=await Promise.all(events.map(e=>loadPaperList(e.i)));
  if(pages.some((rows,i)=>rows.length!==events[i].n))return null;
@@ -767,6 +788,27 @@ function paperRows(baseList,forPicker=false,forTypes=false){
  }
  return l
 }
+function noPapers(){
+ const fallback=()=>blank(t('没有符合条件的文献','No matching works'),t('试试地震的其他译名、英文关键词或更少的筛选条件。','Try another name, an English keyword or fewer filters.'),true);
+ if(!search||tab==='shelf')return fallback();
+ const plan=compileSearch(search);
+ if(plan.id){
+   const link=plan.id.split('/')[1]?linkOut('https://doi.org/'+plan.id.split('/').map(enc).join('/'),t('在 DOI 官网核查','Check at DOI.org')+ic('upRight',14),'line'):'';
+   return blank(t('没有符合条件的 DOI','No matching DOI'),t('可核对编号和筛选条件。文库只展示已关联到具体震例的资料。','Check the identifier and filters. Only event-linked works appear here.'),true)+(link?`<div class="empty-lookup">${link}</div>`:'')
+ }
+ if(!plan.candidates?.length||tab!=='library')return fallback();
+ const cases=plan.candidates.map(i=>byId.get(i)).filter(Boolean);
+ if(!cases.length)return fallback();
+ const total=cases.reduce((n,e)=>n+e.n,0);
+ const ordered=cases.sort((a,b)=>paperCount(b)-paperCount(a)||b.n-a.n||b.u.localeCompare(a.u)).slice(0,3);
+ const broad=plan.parts.filter(x=>x.date||x.place||x.hard).map(x=>x.label).join(' ');
+ const hint=total?t('震例已收录，当前关键词或筛选条件下没有找到匹配文献。','The earthquake is tracked. No works match these terms and filters.'):t('震例已开始追踪，尚无已核实归属的文献。可在震例页关注后续更新。','Tracking has started. Follow the event for publications once their association is verified.');
+ return `<div class="blank matched-events">${ic('book',26)}
+   <h3>${t('没有符合条件的文献','No matching works')}</h3><p>${hint}</p>
+   <div class="empty-cases">${ordered.map(e=>`<a href="${eventURL(e.i)}"><span><strong>${esc(label(e))}</strong><small>${esc(e.d)} · M ${f1(e.m)} · ${abbr(e.i)}</small></span><b>${fmt(e.n)} ${t('条资料','works')} ${ic('next',14)}</b></a>`).join('')}</div>
+   ${total&&broad&&(broad!==search||category||method||term||year||journal||cas||jcr)?`<button class="line" type="button" data-act="broaden" data-value="${esc(broad)}">${t('只查','Search only')} ${esc(short(broad,30))}</button>`:`<button class="line" data-act="reset">${t('清除筛选','Clear filters')}</button>`}
+ </div>`
+}
 function filterPanel(rows){
  pickerRows=rows;
  const byJournal=!!(journal||cas||jcr);
@@ -845,7 +887,7 @@ function filterPanel(rows){
  }
  const part=list.slice((pageNo-1)*size,pageNo*size);
  $('#results').innerHTML=part.length?part.map(pcard).join('')+pager(n,size):
- blank(t('没有符合条件的文献','No matching works'),t('试试地震的其他译名、英文关键词或更少的筛选条件。','Try another name, an English keyword or fewer filters.'),true)
+ noPapers()
 }
 
 function agencyUrl(key,s){
@@ -1453,6 +1495,9 @@ document.addEventListener('click',async evt=>{
  if(act==='import'){$('#import')?.click();return}
  if(act==='overview'){overview();return}
  if(act==='breakout'){breakout(node);return}
+ if(act==='broaden'){
+   reset();$('#q').value=value;runSearch();scrollToList();return
+ }
  if(act==='only-title'){
    const title=compileSearch(search).journal?.title;if(!title)return;
    search='';$('#q').value='';applyJournal(title);return

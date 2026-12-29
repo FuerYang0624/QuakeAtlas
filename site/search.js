@@ -69,7 +69,7 @@ function journalIndex(metrics){
     }
    }
    const quoted=/^《[^》]+》$/.test(word);
-   const title=word.replace(/^《(.+)》$/,'$1').replace(/^(?:e|p|print\s*|online\s*)?issn(?:-?l|[ -]?(?:print|online))?[\s:]*(?=\d{4}-?\d{3}[\dx]$)/i,''),key=D.titleKey(title),abbr=short.get(D.key(title));
+   const title=word.replace(/^《(.+)》$/,'$1').replace(/^(?:(?:e|p|print|online)[ \-‐‑–]*)?issn(?:-?l|[ -]?(?:print|online))?[\s:]*(?=\d{4}-?\d{3}[\dx]$)/i,''),key=D.titleKey(title),abbr=short.get(D.key(title));
    if(abbr)return {ids:new Set([abbr]),title:names.get(abbr)||abbr};
    if(/^\d{4}-?\d{3}[\dx]$/i.test(title))return {ids:serials.get(fold(title))||new Set(),issn:fold(title),title};
    if(names.has(key))return {ids:new Set([key]),title:names.get(key),optional:!quoted&&broad.has(key)};
@@ -98,12 +98,14 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
    }
  }
  function tokenize(raw){
-  let s=plain(raw).replace(usgs,'$1').replace(/^(?:usgs|cenc|emsc)(?:\s*:\s*|\s+(?=(?:us\w{6,}|NE\.|\d{8}_\d+)))/i,'')
+  let s=plain(raw).replace(usgs,'$1').replace(/^(?:usgs|cenc|emsc)(?:\s*:\s*|\s+(?=(?:[a-z]{2}\w{6,}|[A-Z]{2}\.|\d{8}_\d+)))/i,'')
     .replace(/\b(qa)[ -]+(?=\d)/ig,'$1-').replace(/\b(m[wbs]?)\s+(?=[4-9]\.\d)/ig,'$1')
+    .replace(/(20\d{2})\s+年/g,'$1年')
     .replace(/(20\d{2})年(\d{1,2})月(\d{1,2})日?/g,(_,y,m,d)=>[y,m.padStart(2,'0'),d.padStart(2,'0')].join('-'))
      .replace(/(20\d{2}[-/]\d\d[-/]\d\d)/g,' $1 ')
     .replace(/(20\d{2})年/g,' $1 ').replace(/(20\d{2})(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff])(20\d{2})/g,' $1$2 ')
     .replace(/([\u3400-\u9fff])(?=[A-Za-z])|([A-Za-z])(?=[\u3400-\u9fff])/g,'$1$2 ')
+    .replace(/(?<=[A-Za-z\u3400-\u9fff])\/(?=[A-Za-z\u3400-\u9fff])/g,' ')
     .replace(/[\s,，、;；+|]+/g,' ').trim();
   const words=s.split(' '),out=[];
   for(let i=0;i<words.length;i++){
@@ -179,6 +181,7 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
    function paper(p){
      if(id)return [p.id,...(p.versions||[]).map(v=>v.id||v)].some(v=>String(v).toLowerCase().startsWith(id));
      if(!parts.length)return true;
+     if(!strict.length&&/[a-z].*\d/i.test(raw)&&[p.id,...(p.versions||[]).map(v=>v.id||v)].some(v=>v===raw))return true;
      if(strict.length&&!p.events.some(i=>strict.every(x=>x.eventIds.has(i))))return false;
      if(!rest.length)return true;
      const {titles,text}=index(p);

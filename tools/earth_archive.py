@@ -1,6 +1,7 @@
 """First-party EarthArXiv records. Only metadata and public listing pages are read."""
 from __future__ import annotations
 import re,time
+from collections import deque
 from email.utils import parsedate_to_datetime
 from urllib.parse import urljoin
 from xml.etree import ElementTree as ET
@@ -83,7 +84,22 @@ def combine(queue,seen,refs,after=''):
         if stamp>=after and stamp>max(queue.get(k,''),seen.get(k,'')):
             queue[k]=stamp
 
-def monitor(probe,old,deep,limit=12):
+def inspection_order(pending,retry,limit):
+    """Prioritize new arrivals but allow delayed and failed lookups to catch up."""
+    if limit<=0:return []
+    date_key=lambda k:(pending[k],int(k))
+    fresh=deque(sorted((k for k in pending if k not in retry),key=date_key,reverse=True))
+    failed=deque(sorted((k for k in pending if k in retry),key=lambda k:(retry[k],*date_key(k))))
+    batch=[]
+    for n in range(min(len(pending),limit)):
+        # A retry or a large arrival batch must not starve the other queue.
+        if not fresh or (failed and n%6==3):key=failed.popleft()
+        elif n%6==5:key=fresh.pop()
+        else:key=fresh.popleft()
+        batch.append(key)
+    return batch
+
+def monitor(probe,old,deep,limit=18):
     """Each observation survives processing limits. Retry partial records on a later pass."""
     pending=dict(old.get('pending',{}))
     seen=dict(old.get('seen',{}))
@@ -106,10 +122,13 @@ def monitor(probe,old,deep,limit=12):
                 if isinstance(exc,RateLimited):stopped=True;break
     # A broken item should never keep younger or older submissions out.
     retry={k:int(n) for k,n in old.get('retry',{}).items() if k in pending and old.get('pending',{}).get(k)==pending[k]}
-    ordered=sorted(pending,key=lambda k:(-retry.get(k,0),pending[k],int(k)),reverse=True)
+    ordered=inspection_order(pending,retry,limit)
+    deadline=time.monotonic()+105
     failures=0
     if not stopped:
-        for key in ordered[:limit]:
+        for key in ordered:
+            if time.monotonic()+PAUSE>=deadline:
+                probe.issue('transfer budget');break
             time.sleep(PAUSE)
             try:
                 row,notices=detail(key,get(link(key),text=True,timeout=16,attempts=1,size=1600000))

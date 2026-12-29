@@ -11,7 +11,7 @@ const all=[main,old,twin,baqing];
 const search=create(all,meta,()=>['GRL','0094-8276']);
 const paper={kind:"article",id:'10.1029/2025gl123456',date:'2026-07-01',title:'Observations of a tsunami',translation:'海啸观测',authors:['N. García','F. Yang'],terms:['SWOT'],tags:['tsunami','swot'],journal:'Geophysical Research Letters',events:[3145],versions:[{id:'10.31223/x1(v2)'},'10.5194/egusphere-2025-1']};
 test('Chinese combinations, full-width delimiters, aliases and explicit techniques',()=>{
- for(const q of ['勘察加海啸SWOT','2025年堪察加地震 海啸ＳＷＯＴ','堪察加、海啸，SWOT','Kamchatka tsunami SWOT','2025年7月30日勘察加','2025-07-29 Kamchatka','Mw 8.8 堪察加','堪察加2025海啸']) {
+ for(const q of ['勘察加海啸SWOT','2025年堪察加地震 海啸ＳＷＯＴ','堪察加、海啸，SWOT','Kamchatka tsunami SWOT','2025 年堪察加海啸/SWOT','2025年7月30日勘察加','2025-07-29 Kamchatka','Mw 8.8 堪察加','堪察加2025海啸']) {
   assert.ok(search(q).paper(paper),q);assert.ok(search(q).event(main),q)
  }
  assert.ok(!search('SWOT').paper({...paper,terms:[]}));
@@ -40,6 +40,7 @@ test('QuakeAtlas redirects, source identifiers and public event URLs',()=>{
   assert.ok(search(q).paper(paper),q)
  }
  assert.ok(search('NE.20260102014234').event(baqing));
+ assert.ok(search('CENC NE.20260102014234').event(baqing));
  assert.ok(!search('https://other.example/earthquakes/eventpage/us7000abc1/').event(main));
 });
 test('DOI handles preserved version punctuation and attribution URLs',()=>{
@@ -62,7 +63,7 @@ test('catalogue journals, acronyms, ISSNs and everyday words have distinct meani
  const misleading={...paper,title:'Evaluation of GJI results in Science Advances'};
  const data=new Map([['geophysical journal international',{issn:['0956-540X']}],['science advances',{}]]);
  const q=create(all,meta,()=>[],data);
- for(const name of ['GJI','0956-540X','0956540x','eISSN: 0956-540X','ISSN：0956-540X','Geophysical Journal International','2025 堪察加 GJI']){
+ for(const name of ['GJI','0956-540X','0956540x','eISSN: 0956-540X','E-ISSN 0956-540X','P-ISSN:0956-540X','e‑ISSN 0956-540X','ISSN：0956-540X','Geophysical Journal International','2025 堪察加 GJI']){
    assert.ok(q(name).paper(gji),name);assert.ok(!q(name).paper(misleading),name);
    assert.ok(!q(name).paper({...gji,kind:'conference'}),name)
  }

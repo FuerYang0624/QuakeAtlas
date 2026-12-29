@@ -144,6 +144,18 @@ def check():
     preview=read(OUT/'library-preview.json')
     assert preview['revision']==meta['revision']
     assert dict(preview['titles'])==collections.Counter(p['journal']for p in search if p['kind']=='article')
+    bins=preview['bins']
+    assert len(bins['slots'])==len(preview['titles'])
+    expected_slots={name:slot for (name,_),slot in zip(preview['titles'],bins['slots'])}
+    expected_articles={p['id']:p for p in search if p['kind']=='article'}
+    for slot,path in bins['paths'].items():
+        assert re.fullmatch(r'by-journal/[0-9a-f]{15}\.json',path)
+        rows=read(OUT/path)
+        assert rows
+        for p in rows:
+            assert expected_slots[p['journal']]==int(slot)
+            assert expected_articles.pop(p['id'])==p
+    assert not expected_articles, 'journal lookup is incomplete'
     indexed={p['id']:p for p in search}
     assert all(indexed[p['id']]==p for p in preview['rows'])
     for path in ['weekly/index.html','index.html','style.css','app.js','globe.js','discovery.js','search.js','journals.js',

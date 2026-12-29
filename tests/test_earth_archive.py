@@ -26,6 +26,25 @@ def rss(*nums):
         f'<item><link>{ea.link(n)}</link><pubDate>Sat, 14 Jun 2025 08:00:00 +0000</pubDate></item>' for n in nums)+'</channel></rss>'
 
 class Preprints(unittest.TestCase):
+    def test_continuous_arrivals_keep_retry_and_old_records_moving(self):
+        pending={str(n):'2025-06-'+str(n).zfill(2) for n in range(1,30)}
+        order=ea.inspection_order(pending,{'6':3,'7':1},18)
+        self.assertEqual(len(set(order)),18)
+        self.assertEqual(order[:3],['29','28','27'])
+        self.assertEqual(order[3],'7')
+        self.assertIn('6',order)
+        self.assertIn('1',order)
+        self.assertEqual(ea.inspection_order(pending,{},0),[])
+        self.assertEqual(ea.inspection_order({'5':'2025-01-01'},{'5':1},4),['5'])
+        self.assertEqual(set(ea.inspection_order(pending,{},40)),set(pending))
+    @patch('earth_archive.time.sleep')
+    def test_budget_carries_unread_ids(self,_):
+        p=Probe('eadirect')
+        with patch('earth_archive.get',return_value=rss(72,73)),patch('earth_archive.time.monotonic',side_effect=[0,104]):
+            state=ea.monitor(p,{},False)
+        self.assertEqual(set(state['pending']),{'72','73'})
+        self.assertFalse(state['seen'])
+        self.assertIn('transfer budget',p.problems)
     def test_link_and_identity(self):
         self.assertEqual(ea.feed(rss(42)),{'42':'2025-06-14'})
         with self.assertRaises(ValueError):ea.feed(rss(42).replace('eartharxiv.org','eartharxiv.org.example.org'))
