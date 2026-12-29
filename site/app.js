@@ -376,6 +376,38 @@ function loadPaperList(i){
  if(!stored.has(i))stored.set(i,read('e/'+i+'/papers.json').then(reconcile).catch(e=>{stored.delete(i);throw e}));
  return stored.get(i)
 }
+// Fetch only the followed event files or the shards containing the saved DOIs.
+// A full index is still available for large collections and older browsers.
+let shelfRows=null,loadSequence=0;
+async function shelfSubset(view){
+ if(ready)return null;
+ if(view==='updates'){
+  const ids=[...saves].filter(i=>byId.get(i)?.n);
+  if(ids.length>12||ids.reduce((n,i)=>n+byId.get(i).n,0)>7200)return null;
+  const pages=await Promise.all(ids.map(loadPaperList));
+  if(pages.some((p,i)=>p.length!==byId.get(ids[i]).n))return null;
+  return [...new Map(pages.flat().map(p=>[p.id,p])).values()]
+ }
+ if(!savedPapers.size)return [];
+ if(savedPapers.size>32||!window.crypto?.subtle)return null;
+ const index=await read('bookmarks.json');
+ const parts=await Promise.all([...savedPapers].map(async id=>{
+  if(Object.hasOwn(index.versions,id))return index.versions[id];
+  const bytes=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(id));
+  return new Uint8Array(bytes)[2]%32
+ }));
+ const paths=[...new Set(parts)].map(i=>index.parts[i]);
+ if(paths.some(x=>!x)||paths.length>14)return null;
+ const rows=(await Promise.all(paths.map(p=>read(p)))).flat();
+ const wanted=rows.filter(p=>familyIds(p).some(id=>savedPapers.has(id)));
+ const found=new Set(wanted.flatMap(familyIds));
+ return [...savedPapers].every(key=>found.has(key))?wanted:null
+}
+function paperLookup(rows){
+ const index=new Map();
+ for(const p of rows)for(const id of familyIds(p))index.set(id,p);
+ return index
+}
 async function fullLibrary(){
  if(ready)return allRows;if(loading)return loading;
  fetchError=false;
@@ -391,8 +423,7 @@ async function fullLibrary(){
    await Promise.all(Array.from({length:Math.min(5,parts.length)},worker));
    return blocks.flat();
    }
-   allRows=reconcile(await fetchBlocks().catch(()=>fetchBlocks(true)));paperMap=new Map(allRows.map(p=>[p.id,p]));
-   for(let p of allRows)for(const k of (p.versions||[]))paperMap.set(k,p);
+   allRows=reconcile(await fetchBlocks().catch(()=>fetchBlocks(true)));paperMap=paperLookup(allRows);
    ready=true;return allRows
   }catch(e){fetchError=true;loading=null;throw e}
  })();return loading
@@ -417,12 +448,20 @@ function sideFilters(rows){
  +`<a href="${base(paths.about)}" class="methodlink">${ic('info',16)} ${t('日期与版本说明','Dates and versions')}</a>`;
 }
 async function library(shelf){
+ const generation=++loadSequence;shelfRows=null;
  if(shelf)scope='all';
  $('#main').innerHTML=libHeader(shelf);sideFilters([]);
  if(shelf&&mode==='list'){renderShelf();return}
  $('#results').innerHTML=`<div class="blank"><p>${t('载入文献索引','Loading index')} <strong id="progress">0%</strong></p></div>`;
- try{await fullLibrary();refresh()}
- catch(e){$('#results').innerHTML=blank(t('文献索引没有完整载入','Incomplete index'),t('请检查网络再试。','Please check your connection.'))+`<button class="line" data-act="retry">${t('重试','Retry')}</button>`}
+ try{
+  const rows=shelf?await shelfSubset(mode).catch(()=>null):null;
+  if(generation!==loadSequence)return;
+  if(rows&&!ready){
+   shelfRows=reconcile(rows);paperMap=paperLookup(shelfRows)
+  }else await fullLibrary();
+  if(generation===loadSequence)refresh()
+ }
+ catch(e){if(generation!==loadSequence)return;$('#results').innerHTML=blank(t('文献索引没有完整载入','Incomplete index'),t('请检查网络再试。','Please check your connection.'))+`<button class="line" data-act="retry">${t('重试','Retry')}</button>`}
 }
 function renderShelf(){
  sideFilters([]);
@@ -749,7 +788,7 @@ async function showWork(key,historyUpdate=true){
  let p=findWork(evPapers,key);
  if(!p){
    const slim=paperMap.get(key)||recentRows.find(w=>w.id===key);if(!slim)return notify(t('未找到这条文献','Work not found'));
-   try{p=findWork(await loadPaperList(slim.events[0]),key)}catch{notify(t('详情加载失败，正在打开震例页','Opening the event page'));location.href=eventURL(slim.events[0],key);return}
+   try{p=slim.proof?slim:findWork(await loadPaperList(slim.events[0]),key)}catch{notify(t('详情加载失败，正在打开震例页','Opening the event page'));location.href=eventURL(slim.events[0],key);return}
  }
  if(!p)return notify(t('这条记录可能发生调整，请刷新页面','Record changed. Please reload.'));
  activePaper=p;
@@ -926,7 +965,7 @@ function about(){
 }
 function inShelf(p){
  if(mode==='updates')return p.events.some(i=>saves.has(i));
- return savedPapers.has(p.id)||p.versions.some(k=>savedPapers.has(k))
+ return familyIds(p).some(k=>savedPapers.has(k))
 }
 function refresh(){
  if(tab==='home')renderEventDirectory();
@@ -935,7 +974,8 @@ function refresh(){
   for(const node of $$('.breakdown button'))node.setAttribute('aria-pressed',String(method===node.dataset.value))
  }
  if(tab==='shelf'&&mode==='list')renderShelf();
- else if(ready&&(tab==='shelf'||tab==='library'))filterPanel(tab==='shelf'?allRows.filter(inShelf):allRows);
+ else if(tab==='shelf'&&(ready||shelfRows))filterPanel((ready?allRows:shelfRows).filter(inShelf));
+ else if(ready&&tab==='library')filterPanel(allRows);
  setQuery();
 }
 function reset(){
@@ -1173,7 +1213,7 @@ async function init(){
    else if(tab==='about'){about();if(location.hash==='#checks')$('#checks').scrollIntoView()}
    else await library(tab==='shelf');
    if(query.get('paper')){
-    if(!ready&&!active)await fullLibrary();
+    if(!ready&&!active&&!paperMap.has(query.get('paper')))await fullLibrary();
     await showWork(query.get('paper'),false)
    }
    if(tab!=='home')document.title=($('h1')?.textContent||'QuakeAtlas')+' · QuakeAtlas';

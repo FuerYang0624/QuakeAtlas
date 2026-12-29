@@ -58,7 +58,15 @@ def check():
     meta=index['meta']; entries=index['events']
     assert {e['i']for e in entries}==set(keys)
     assert meta['events']==len(keys) and meta['identifiers']==len(works)
-    search=[p for part in read(OUT/'manifest.json')for p in read(OUT/part)]
+    manifest=read(OUT/'manifest.json')
+    lookup=read(OUT/'bookmarks.json')
+    assert len(manifest)==32 and lookup['parts']==manifest
+    search=[]
+    for i,part in enumerate(manifest):
+        for p in read(OUT/part):
+            assert hashlib.sha256(p['id'].encode()).digest()[2]%32==i
+            assert all(lookup['versions'].get(v)==i for v in p.get('versions',[]))
+            search.append(p)
     assert len(search)==meta['records']==sum(meta['counts'].values())
     by=collections.defaultdict(set);identifiers=set()
     for p in search:

@@ -166,6 +166,9 @@ def build():
         name='search/'+hashlib.sha256(data.encode()).hexdigest()[:15]+'.json'
         write_site(name,data);shards.append(name)
     write_site('manifest.json',shards)
+    write_site('bookmarks.json',dict(parts=shards,versions={
+        v['id']:i for i,part in blocks.items() for p in part for v in p.get('versions',[])
+    }))
     front='震例文库 · QuakeAtlas | 地震与海啸文献检索'
     desc='按震例查找 2010 年以来的地震和海啸研究，追踪期刊论文、预印本、机构简报与数据集。'
     write_site('index.html',page(frame,front,desc,'',version,preview('震例文库',recent)))
