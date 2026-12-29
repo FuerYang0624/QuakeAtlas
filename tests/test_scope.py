@@ -18,6 +18,47 @@ def work(title, journal='Example', key='10.1234/unit'):
                 date='2023-06-03',basis='online',sources=['Crossref'])
 
 class EarthScope(unittest.TestCase):
+    def test_remote_sensing_product_and_earth_observation_are_different(self):
+        for title in ('Multiclass post-earthquake building assessment integrating optical and SAR satellite imagery',
+                      'Block-based damage assessment of the 2012 Ahar-Varzaghan earthquake through SAR remote sensing',
+                      'GIS-based assessment of vulnerability to landslide hazards in Lushan earthquake-stricken areas',
+                      '基于全极化Radarsat-2影像的建筑物震害评估'):
+            p=work(title,'Remote Sensing')
+            p['terms']=['InSAR']
+            self.assertTrue(reason(p),title)
+            p['_abstract']='We classified building damage in satellite imagery from GNSS and SAR observations. Ground deformation was available from another study.'
+            assess_abstract(p)
+            self.assertTrue(reason(p))
+        for title in ('Classification of surface ruptures from InSAR ground deformation',
+                      'Earthquake building damage assessment and measured coseismic displacement from GNSS',
+                      'Integrating strong ground motion simulation with satellite observations for seismic damage assessment'):
+            self.assertFalse(reason(work(title,'Remote Sensing')),title)
+
+    def test_edition_link_requires_surviving_event_evidence(self):
+        source=dict(work('Rupture process of the 2023 earthquake'),events=[10],proof=['标题地名 · 年份'])
+        copied=dict(source,kind='preprint',id='10.1234/early',proof=['版本关联'],
+                    events=[20],related=[source['id']])
+        items={p['id']:p for p in (copied,source)}
+        intake.reconcile_versions(items)
+        self.assertEqual(items[copied['id']]['events'],[10])
+        self.assertEqual(copied['events'],[20])
+        del items[source['id']]
+        self.assertFalse(list(intake.documents(items)))
+        held={}
+        intake.reconcile_versions(items,held)
+        self.assertFalse(items)
+        self.assertEqual(held,{copied['id']:'association'})
+
+    def test_coseismic_time_is_distinct_from_epicentre(self):
+        from notes import typeset,consistent_subject,translated_title
+        self.assertEqual(typeset('震中区共震位移和震中滑移','Coseismic slip near the epicenter'),'震中区同震位移和同震滑移')
+        self.assertEqual(typeset('震中位移','Epicentral displacement after coseismic slip'),'震中位移')
+        self.assertEqual(typeset('震中位置与共震滑动','Coseismic slip at depth'),'震中位置与同震滑动')
+        self.assertEqual(typeset('成都地震','Chengduo earthquake'),'称多地震')
+        self.assertEqual(typeset('成都地震','Chengdu earthquake'),'成都地震')
+        self.assertFalse(translated_title('成都地震','Chengduo earthquake'))
+        self.assertFalse(consistent_subject('Chengduo earthquake','成都市地震'))
+
     def test_do_not_import_catalogue_ordinals_or_predictive_claims(self):
         from notes import glossary,consistent_subject,translated_title,typeset
         src='The 2026 Venezuela earthquake doublet'

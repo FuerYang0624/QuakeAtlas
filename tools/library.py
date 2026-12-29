@@ -30,7 +30,7 @@ def commit_works(items,day=None,folder=DATA):
                 if p.get('translation') and (p.get('publisherTitle') or p.get('model')in (None,'题录')):output.pop('translation',None)
                 p.update(output)
         audit_public_note(p)
-        if key in titles and not p.get('publisherTitle'):p['translation']=titles[key]
+        if key in titles:apply_title(p,titles[key])
         buckets[hashlib.sha256(key.encode()).hexdigest()[:1]].append(public(p))
     for name,rows in buckets.items():save(folder/'works'/(name+'.jsonl'),rows)
 def table_proof(table,events):
@@ -43,6 +43,19 @@ def reading_matches(p,note):
     """A checked reading is for one original title and, when specified, version."""
     return (note.get('sourceTitle',p['title'])==p['title'] and
             note.get('sourceRevision',p.get('revision',0))==p.get('revision',0))
+
+def approved_title(p,entry):
+    """The translation belongs only to the inspected title and version."""
+    return (isinstance(entry,dict) and not p.get('publisherTitle') and
+            entry.get('sourceTitle')==p['title'] and
+            entry.get('sourceRevision')==p.get('revision',0) and
+            bool(entry.get('translation','').strip()))
+
+def apply_title(p,entry):
+    if approved_title(p,entry):
+        p['translation']=entry['translation']
+    elif entry and not p.get('publisherTitle') and p.get('translation')==entry.get('translation'):
+        p.pop('translation',None)
 
 def pinned(items,ix):
     import ruptures
@@ -81,7 +94,7 @@ def pinned(items,ix):
     blocked=set(read(CONFIG/'exclude.json',{}))|set(read(DATA/'status.json',{}).get('withdrawn',{}))
     for key in blocked:items.pop(key,None)
     for k,title in read(CONFIG/'titles.json',{}).items():
-        if k in items and not items[k].get('publisherTitle'):items[k]['translation']=title
+        if k in items:apply_title(items[k],title)
     for item in items.values():
         if item.get('inferred') in blocked:item.pop('inferred',None)
     from versions import infer_links
@@ -130,7 +143,8 @@ def grouped(works):
         x['terms']=list(dict.fromkeys(t for p in g for t in p.get('terms',[])))
         lookup={}
         for p in g:
-            for i,why in zip(p['events'],p['proof']):lookup.setdefault(i,why)
+            for i,why in zip(p['events'],p['proof']):
+                if i not in lookup or lookup[i]=='版本关联':lookup[i]=why
         x.update(events=list(lookup),proof=list(lookup.values()),added=min(p['added']for p in g),
                  changed=max(p['added']for p in g))
         stamps=[p['indexedAt']for p in g if p.get('indexedAt') and p['added']==x['changed']]

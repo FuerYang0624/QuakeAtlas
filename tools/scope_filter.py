@@ -355,7 +355,7 @@ MEASURED=pattern(r"""
 correspondence of strong ground motions? and damage|tsunami wave propagation|
 (?:deformation analysis|land level changes) .{0,96}(?:gps data|leveling gps)|assess ground displacements?|
 rupture characteristics (?:and|of)|
-fault slip|slip distributions?|rupture process\w*|ground motion (?:parameters?|records?|characteristics)|co ?seismic(?: surface)? (?:deformation|displacements?)|seismic intensity|intensity maps?|seismometer\w*|
+fault slip|slip distributions?|rupture process\w*|ground motion (?:parameters?|records?|characteristics|simulation\w*)|co ?seismic(?: surface)? (?:deformation|displacements?)|seismic intensity|intensity maps?|seismometer\w*|
 macroseismic\w*|landslide (?:detection|hazard|mapping|susceptibility|inventory)|ground deformation|
 seismicity parameters?|soil liquefaction|seismic array\w*|source inversion\w*|tsunami sources?|mems accelerometer\w*
 """,r'烈度调查|烈度分布|烈度反演|地震烈度估计|地震观测台站|反演同震形变|震源反演')
@@ -405,6 +405,20 @@ damage and recovery function of thermal power plants?|backscattering characteris
 damages? (?:to|of) houses and buildings|regional building damage assessment|
 damage mechanism of (?:water|gas|sewer|oil) (?:buried )?pipes?
 """,r'震后建筑垃圾|建筑废弃物堆放|受损房屋加固|住宅加固|桥梁加固|建筑加固|房屋修复|供水管网震害|砌体建筑性能')
+# An instrument is not an outcome. Mapping damaged buildings with a radar
+# image is different from deriving co-seismic displacement from interferograms.
+DAMAGE_PRODUCT=pattern(r"""
+(?:post earthquake |earthquake )?(?:building|housing stock|structural|infrastructure) (?:damage )?(?:assessment|classification|detection|mapping)|
+(?:damaged|collapsed) buildings? (?:detection|assessment|mapping|classification)|
+(?:block based |building level |parcel based |post earthquake |seismic )damage (?:assessment|mapping|classification)|
+(?:sentinel 1|sar|satellite) (?:images?|data|imagery) for (?:earthquake )?damage assessment|
+(?:gis based )?assessment of vulnerability to landslide hazards|
+(?:seismic|probabilistic) (?:analysis|assessment) of (?:a |the )?(?:steam generators?|base isolated npps?)(?: subjected to)?|
+pra regarding seismic and tsunami events|protection from structural damage|earthquake resistant technologies|
+(?:numerical )?back analysis of structures damaged|
+(?:tsunami )?damage to (?:the )?(?:tide walls?|coastal dikes?)|(?:mechanisms? of )?coastal dike failure|
+effects of irrigation and drainage|contaminated sludge|remediation project of .{0,80}landslide dammed lake
+""",r'建筑(?:物)?(?:震害|破坏|损伤)(?:分类|提取|识别|评估)|无人机影像的震害识别|建筑物倒塌识别')
 ENDPOINT=pattern(r"""
 communication and use of (?:aftershock|earthquake) forecasts?|sismos a l ecole|
 ranking (?:the )?seismic risk of (?:earthquake prone )?(?:communit\w*|settlements?|municipalities)|
@@ -449,6 +463,9 @@ def discipline(text,venue,kind,terms,sources):
     if CLINICAL.search(tested) or EXPOSURE.search(tested):return 'health'
     if LAND_USE.search(tested):return 'application'
     if ENDPOINT.search(tested):return 'social'
+    if DAMAGE_PRODUCT.search(tested) and not (DIRECT_SIGNAL.search(text) or MEASURED.search(text)):
+        # Revisit a mixed study if its abstract supplies independent evidence.
+        return 'unconfirmed'
     if BUILT_TARGET.search(tested) and not DIRECT_SIGNAL.search(text):return 'application'
     if STRUCTURE_ONLY.search(tested) and not MEASURED.search(text):return 'application'
     if MIXED.search(tested) and not (MEASURED.search(text) or CORE.search(text)):return 'unconfirmed'

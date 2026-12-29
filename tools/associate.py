@@ -59,6 +59,34 @@ HISTORICAL_NAME=re.compile(
     r'(?:公元)?1[0-8]\d\d年.{0,14}(?:地震|海啸)')
 
 
+# Japanese sources often identify an earthquake by era year only.
+ERA_YEARS={name:(base,last) for base,last,names in (
+    (1867,45,('明治','meiji')), (1911,15,('大正','taisho')),
+    (1925,64,('昭和','showa')), (1988,31,('平成','heisei')), (2018,30,('令和','reiwa'))
+) for name in names}
+ERA=re.compile(r'(?:(?P<jp>明治|大正|昭和|平成|令和)\s*(?P<n>元|\d{1,2})\s*年|'
+               r'\b(?P<en>meiji|taisho|showa|heisei|reiwa)[ -]*(?P<m>\d{1,2})\b)')
+def era_years(title):
+    result=set()
+    for hit in ERA.finditer(fold(title)):
+        base,last=ERA_YEARS[hit['jp'] or hit['en']]
+        n=hit['n'] or hit['m']
+        year=1 if n=='元' else int(n)
+        if 1<=year<=last:result.add(base+year)
+    return result
+
+# Presence of an entire arc/basin in a paper about many earthquakes or a
+# non-seismic tsunami is weak evidence for any one rupture in that region.
+REGION_SAMPLES=re.compile(
+    r'\b(?:earthquakes? (?:recorded |located )?(?:in|of|near|along|within) (?:the )?(?:[a-z]+ ){0,7}'
+    r'(?:subduction zone|seismic zone|district|arc|nuclear power plant)|'
+    r'(?:depth distribution|potential maximum magnitude|localization zones?|foreshock areas?) of '
+    r'(?:the |strongest |subduction |strong |large )*earthquakes|'
+    r'earthquakes (?:in|of) [a-z ]{2,40} region|warning (?:on|of|for) (?:possibility of )?upcoming earthquakes?|'
+    r'intermediate depth earthquakes in (?:the )?[a-z ]{2,36} comparison with shallow earthquakes|'
+    r'(?:nonseismic|meteorological) tsunami|meteotsunami|tsunami warning from earthquakes)\b|'
+    r'气象海啸|気象津波')
+
 def volcano_only(event,p):
     """The May 4 south-flank quake and later summit collapses share a name/year.
     Require affirmative evidence of the flank earthquake at this one location."""
@@ -263,7 +291,7 @@ class Index:
         ts=fold(title);body=fold(ab[:1100])
         names=set(self.candidates(ts));ba=set(self.candidates(body))
         if not(names or ba):return {}
-        ty=set(map(int,YEAR.findall(title)));tm=mags(title)
+        ty=set(map(int,YEAR.findall(title)))|era_years(title);tm=mags(title)
         exact=explicit_dates(title)
         ty.update(int(d[:4]) for d in exact)
         # A magnitude range can denote two shocks even when only the first
@@ -296,6 +324,15 @@ class Index:
                         if any(abs(self.e[n]['m']-next(iter(tm)))<.06 and abs(event['m']-next(iter(tm)))>.2 for n in other):continue
                 if not in_t and names and any(k in self.byname and any(t in ('broad','specific')for t in self.byname[k].values())for k in names):continue
                 yr=(y in ty if in_t else False)or near_year(body,key,y)or (in_t and str(y) in body[:240])
+                # Source studies of regional aftershocks often identify their
+                # parent only in the methods sentence, well past the lead.
+                parent=False
+                if in_t and level=='specific' and ab and not ty and not tm and REGION_SAMPLES.search(ts):
+                    for segment in re.split(r'(?<=[.?!])\s+|[。！？]',ab):
+                        if (str(y) in segment and re.search(r'\b(?:aftershocks?|main ?shocks?)\b|余震|主震',segment,re.I)
+                                and matchesmag(event,mags(segment)) and key in fold(segment)):
+                            parent=yr=True
+                            break
                 if ty and len(ty)>1 and in_t and not near_year(ts,key,y):continue
                 if not in_t and not near_year(parts,key,y):continue
                 if level in ('auto','region') and not yr:continue
@@ -308,12 +345,17 @@ class Index:
                 if level=='specific' and not yr and not FOCUS.search(title)and not tm:continue
                 title_day=fixed or bool(exact.intersection(days)) or dayMatch(title,days)
                 day=title_day or dayMatch(ab[:340],days)
-                mag=matchesmag(event,tm)
+                mag=parent or matchesmag(event,tm)
                 # Never transfer undated Aceh reconstruction literature (often the
                 # 2004 tsunami) to the 2012 strike-slip doublet. A small shock
                 # discovered through a paper also needs independent evidence for
                 # each subsequent work, even if a local alias is now curated.
                 if not yr and not mag and not day:
+                    if REGION_SAMPLES.search(ts):continue
+                    if ab:
+                        # Exact dates in a longer abstract can contradict a yearless title.
+                        dates=explicit_dates(ab)
+                        if dates and not dates.intersection(days) and str(y) not in ab:continue
                     if self.special.get(i,{}).get('series')=='wharton':continue
                     if key in ('mineral','mineral earthquake') and NON_EVENT_NAME.search(ts):continue
                     if key in REGIONAL_ALIASES or AREA_STUDY.search(ts) or HISTORICAL_NAME.search(ts):

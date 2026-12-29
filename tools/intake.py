@@ -16,11 +16,33 @@ def read_raw(folder):
             for a in json.loads(gzip.decompress(f.read_bytes())):
                 try:yield parse(src,a)
                 except (ValueError,KeyError,IndexError,TypeError,AttributeError)as ex:print('Skip malformed record',src,type(ex).__name__)
+def direct_events(group):
+    """An inherited association cannot serve as the only evidence for itself."""
+    return sorted({v for p in group for i,v in enumerate(p.get('events',()))
+                   if i>=len(p.get('proof',())) or p['proof'][i]!='版本关联'})
+
+def reconcile_versions(works,held=None):
+    """Refresh indirect references after changing a source, excluding or withdrawing it."""
+    for group in Families(works).groups():
+        if not any('版本关联' in p.get('proof',()) for p in group):continue
+        ids=direct_events(group)
+        for p in group:
+            if '版本关联' not in p.get('proof',()):continue
+            key=p['id']
+            if not ids:
+                works.pop(key)
+                if held is not None:held[key]='association'
+            elif len(set(p['proof']))==1 and ids!=p['events']:
+                works[key]=dict(p,events=ids,proof=['版本关联']*len(ids))
+            elif not set(p['events']).issubset(ids):
+                evidence=[(i,v) for i,v in zip(p['events'],p['proof']) if i in ids]
+                works[key]=dict(p,events=[i for i,v in evidence],proof=[v for i,v in evidence])
+
 def documents(library):
     """Each related identifier remains reachable. A duplicate grouping never erases one."""
     counts=Counter()
     for g in Families(library).groups():
-        ids=sorted({i for p in g for i in p.get('events',[])})
+        ids=direct_events(g)
         if not ids:continue
         for p in g:
             if not p.get('events'):
@@ -82,6 +104,10 @@ def collect(rows,index:Index,known=None,held=None):
                 not scope_filter.reason(previous)):
             accepted[key]=previous
         elif held is not None:held[key]=why
+    reconcile_versions(accepted,held)
+    if held is not None and known:
+        for key in known.keys()-accepted.keys():
+            if '版本关联' in known[key].get('proof',()):held.setdefault(key,'association')
     return accepted
 def main():
     catalog=list(jsonlines(CACHE/'draft.jsonl'))

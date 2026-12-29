@@ -4,7 +4,7 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
-from library import Index, DATA, jsonlines, files, text, public, CONFIG, read
+from library import Index, DATA, jsonlines, files, text, public, CONFIG, read, apply_title, approved_title
 from notes import translated_title, glossary
 from update import Probe, journal, resume_searches, sweep_checkpoint
 
@@ -78,6 +78,29 @@ class Locations(unittest.TestCase):
         cls.ix=Index(list(jsonlines(DATA/'events.jsonl')))
     def match(self,title):
         return set(self.ix.assign(dict(title=title,kind='article',date='2026-12-28')))
+    def test_specific_dates_and_regional_sampling(self):
+        for title in (
+            'Depth Distribution of Earthquakes in the Kuril–Kamchatka Subduction Zone',
+            'Registration of Earthquakes in the Kuril-Kamchatka Subduction Zone by Distributed Acoustic Sensing',
+            'Seismic Intensity Distribution of Meiji 22 Kumamoto Earthquake',
+            '明治22年熊本地震の震度分布',
+            'Peculiarities of Localization Zones of the Strongest Earthquakes in the Kuril-Kamchatka Arc',
+            'The possibility of a tsunami warning from earthquakes Scotia Sea geophysical methods',
+            'Intensification of meteorological tsunami in Osaka Bay'):
+            self.assertFalse(self.match(title),title)
+        self.assertEqual(self.match('平成28年熊本地震に伴う地震断層の分布'),{1248})
+        self.assertEqual(self.match('令和６年能登半島地震の海啸源'),{2767})
+        p=dict(title='Source mechanism and rupture directivity of small earthquakes in the Changning region, China',
+               kind='preprint',date='2025-12-12')
+        self.assertFalse(self.ix.assign(p))
+        p['_abstract']='We use data in this region. '*17+'In Changning, China, we study aftershocks following the 2019 Ms 6.0 earthquake.'
+        self.assertEqual(set(self.ix.assign(p)),{1872})
+        p=dict(title='Estimation of the Source Parameters of the Flores Earthquake and Their Correlation to Aftershocks',
+               kind='article',date='2025-09-02',_abstract='Method description. '*28+'The main shock occurred on 27 February 2015.')
+        self.assertNotIn(2354,self.ix.assign(p))
+        p.update(id='10.12962/joe.v5i1.5021')
+        self.assertEqual(set(self.ix.assign(p)),{1053})
+
     def test_same_day_two_districts(self):
         self.assertEqual(self.match('2025年银川4.8级地震震源机制'),{3045})
         self.assertEqual(self.match('2025年银川4.6级地震震源机制'),{3046})
@@ -105,5 +128,19 @@ class Locations(unittest.TestCase):
         t=read(CONFIG/'titles.json')
         w=files()
         for key,value in t.items():
-            if key in w and not w[key].get('publisherTitle'):
-                self.assertEqual(value,w[key].get('translation'),key)
+            self.assertTrue(value['translation'].strip() and value['sourceTitle'].strip(),key)
+            self.assertIn('sourceRevision',value)
+            if key in w and approved_title(w[key],value):
+                self.assertEqual(value['translation'],w[key].get('translation'),key)
+
+    def test_titles_are_pinned_to_the_checked_edition(self):
+        checked=dict(sourceTitle='An earthquake',sourceRevision=2,translation='一次地震')
+        p=dict(title='An earthquake',revision=2)
+        apply_title(p,checked)
+        self.assertEqual(p.get('translation'),'一次地震')
+        for changed in [dict(p,revision=3),dict(p,title='A different earthquake')]:
+            apply_title(changed,checked)
+            self.assertNotIn('translation',changed)
+        published=dict(p,translation='地震',publisherTitle=True)
+        apply_title(published,checked)
+        self.assertEqual(published['translation'],'地震')

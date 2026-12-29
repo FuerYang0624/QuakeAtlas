@@ -79,6 +79,46 @@ def exact_preprints(works):
         if same_text_pair(source,target):
             source['inferred']=target['id']
 
+def same_byline(a,b):
+    """Match a complete multi-author list with omitted middle names.
+    Two full names are required. A shared surname and a first initial do not suffice.
+    """
+    left,right=a['authors'],b['authors']
+    if len(left)<2 or len(left)!=len(right):return False
+    if any(p.get('authorCount',len(left))!=len(left) for p in (a,b)):return False
+    def signature(names):
+        result=[]
+        for name in names:
+            words=fold(name).split()
+            if len(words)<2 or min(len(words[0]),len(words[-1]))<2:return []
+            result.append((words[0],words[-1],tuple(word[0] for word in words[1:-1])))
+        return result
+    x,y=signature(left),signature(right)
+    if not x or not y or len({r[:2] for r in x})!=len(x):return False
+    # Author order can be corrected between the submission and the article.
+    return all(u[:2]==v[:2] and (not u[2] or not v[2] or u[2]==v[2])
+               for u,v in zip(sorted(x),sorted(y)))
+
+def matching_titles(works):
+    targets=defaultdict(list)
+    candidates=[]
+    for group in Families(works).groups():
+        p=group[0]
+        if p['kind'] not in ('article','preprint') or not p.get('authors'):continue
+        title=fold(p['title'])
+        if len(title)<55 or len(title.split())<8:continue
+        if p['kind']=='article':
+            targets[title].append(p)
+        elif not any(q.get('inferred') for q in group):
+            candidates.append((title,p))
+    for title,p in candidates:
+        # Do not resolve an ambiguous title by comparing names alone.
+        if len(targets[title])!=1:continue
+        q=targets[title][0]
+        if (set(p.get('events',())).intersection(q.get('events',())) and
+                abs(int(p['date'][:4])-int(q['date'][:4]))<=4 and same_byline(p,q)):
+            p['inferred']=q['id']
+
 def infer_links(works):
     """Retain high-confidence connections across jobs. Only consider a unique target.
     Explicit publisher links take precedence. Abstracts never leave the build runner.
@@ -87,6 +127,7 @@ def infer_links(works):
         if p.get('inferred') and any(works.get(k,{}).get('kind')=='article' for k in p.get('related',[])):
             p.pop('inferred',None)
     exact_preprints(works)
+    matching_titles(works)
     groups=list(Families(works).groups())
     by_author=defaultdict(list)
     for family in groups:

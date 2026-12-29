@@ -1,62 +1,1182 @@
 {
-  "10.1002/grl.50639": "2011 年日本东北大地震激发的挪威水域静振",
-  "10.1007/s11430-021-9803-3": "2021 年中国青海玛多 Ms 7.4 地震余震序列重定位",
-  "10.1016/j.aej.2021.12.069": "海底滑坡激发水波的解析和数值研究",
-  "10.1016/j.pepi.2018.03.007": "联合反演远震体波与近场数据揭示的 2017 年 4 月 24 日智利瓦尔帕莱索 Mw 6.9 地震破裂过程",
-  "10.1016/j.quascirev.2015.01.005": "联合分析隆升海阶与地震周期形变模式，研究 2010 年智利马乌莱地震破裂的分段特征",
-  "10.1016/j.tecto.2022.229428": "2016 年台湾美浓 Mw 6.4 地震同震非弹性形变的成因",
-  "10.1029/2019sw002302": "2011 年日本东北地震后日本上空电离层的持续响应",
-  "10.1038/s41598-022-23939-7": "2011 年日本东北地震后日本琵琶湖的地震静振",
-  "10.1080/13632469.2017.1351408": "改进随机点源法模拟鲁甸地震（2014 年 8 月 3 日，Mw 6.2）和尼泊尔地震（2015 年 4 月 25 日，Mw 7.8）",
-  "10.1134/s1028334x19050131": "2013 年 5 月 24 日鄂霍次克海地震震中区同震地面振动的性质与远震距离上 P 波振幅的估计",
-  "10.11939/jass.20170204": "Probabilistic assessment of aftershock hazard following the 2017 Ms 7.0 Jiuzhaigou earthquake",
-  "10.11939/jass.20210142": "Anomalous well-water temperatures in Eryuan, Yunnan, before the 2021 Ms 6.4 Yangbi earthquake",
-  "10.11939/jass.20240029": "Automated cataloging and seismicity analysis of the aftershock sequence of the 2023 Ms 5.5 Pingyuan earthquake, Shandong",
-  "10.11939/jass.20260011": "Extracting coseismic geomagnetic anomalies and application to the 2017 Ms 7.0 Jiuzhaigou earthquake",
-  "10.11939/jass.20260028": "Rapid identification of long-period ground-motion records using MFT time–frequency analysis and application to the 2025 Ms 6.8 Dingri earthquake, Tibet",
-  "10.12196/j.issn.1000-3274.2024.02.001": "Orientation and dynamics of the fault that ruptured in the 2024 Ms 7.1 Wushi earthquake, Xinjiang",
-  "10.12196/j.issn.1000-3274.2026.01.003": "Ultra-low-frequency seismic signals before the 2022 Ms 6.9 Menyuan earthquake",
-  "10.13203/j.whugis20250382": "Coseismic rupture of the 2025 Mw 5.8 Aheqi earthquake and its relation to the 2024 Mw 7.0 Wushi earthquake",
-  "10.1360/n072025-0776": "Characteristics and mechanisms of the surface deformation deficit during the 2025 Mw 7.8 Sagaing strike-slip earthquake, Myanmar",
-  "10.1360/sste-2021-0287": "Seismogenic structures and migration of the 2021 M 6.4 Yangbi earthquake sequence, Yunnan",
-  "10.1360/zd-2015-45-3-253": "Rupture directivity of the 3 August 2014 M 6.5 Ludian earthquake, Yunnan",
-  "10.2208/jscejoe.69.i_281": "2011 年日本东北地方太平洋近海地震中地震动导致的码头岸壁损伤事后评估",
-  "10.2208/jscejseee.68.i_152": "2011 年日本东北地方太平洋近海地震在西湖（Saiko）激发的地震静振",
-  "10.2208/kaigan.70.i_1226": "灌溉与排水对海水入侵的影响——东日本大地震前后地下水电导率调查",
-  "10.3208/jgs.7.57": "2011 年日本东北地方太平洋近海地震中的地基破坏",
-  "10.3799/dqkx.2025.033": "Aftershock sequence and seismogenic structures of the 7 January 2025 Ms 6.8 Dingri earthquake, Tibet",
-  "10.3799/dqkx.2025.043": "Preliminary study of landslides and sand liquefaction triggered by the 7 January 2025 Ms 6.8 Dingri earthquake, Tibet",
-  "10.3799/dqkx.2025.052": "Rupture process and aftershock distribution of the 7 January 2025 Ms 6.8 Dingri earthquake, Tibet",
-  "10.3799/dqkx.2025.071": "Characteristics and mechanisms of sand liquefaction during the 7 January 2025 Ms 6.8 Dingri earthquake",
-  "10.5047/eps.2011.05.005": "2011 年日本东北地方太平洋近海地震的矩心矩张量快速计算与北太平洋周边波高预测",
-  "10.5194/egusphere-egu21-2434": "2019 年 11 月阿尔巴尼亚 Mw 6.4 地震的发震断层系统——外阿尔巴尼德构造带的构造格架与活动构造背景新认识",
-  "10.5281/zenodo.6244032": "GNSS、InSAR 和远震波形联合约束的 2017 年中国西北精河 Mw 6.3 地震破裂过程",
-  "10.6038/pg2018aa0596": "Relocation and seismotectonic analysis of the 2014 Ms 6.5 Ludian earthquake sequence along the eastern Sichuan–Yunnan border",
-  "10.6038/pg2019bb0562": "Stress changes from past large earthquakes at the source of the 2017 Mw 6.5 Jiuzhaigou earthquake and implications for regional seismic hazard",
-  "ief-92313": "Interpreting possible surface ruptures and sand liquefaction after the M 6.8 Dingri earthquake, Shigatse, Tibet",
-  "ief-92317": "Coseismic Coulomb stress distribution for the 7 January 2025 M 6.8 Dingri earthquake, Shigatse, Tibet",
-  "ief-92393": "Hu Chaozhong, Liang Zeyu, Dou Aixia and colleagues map surface rupture and fault-scarp heights from pre- and post-earthquake Gaofen-7 DEMs for the M 6.8 Dingri earthquake, Shigatse, Tibet",
-  "ief-92403": "Rupture process inversion for the M 6.8 Dingri earthquake, Shigatse, Tibet",
-  "igp-281548": "Scientific and technical briefing on the 26 January 2026 M 5.5 Diebu earthquake, Gannan, Gansu",
-  "pku-20241205184421california": "Focal mechanism, radiated energy and preliminary rupture model of the 6 December 2024 M7.0 earthquake off northern California, USA",
-  "10.1007/s10518-025-02188-9": "基于 Vs30 的 2023 年 2 月 6 日土耳其双震影响区初始速度模型",
-  "10.1007/s40808-024-02148-3": "结合摩洛哥高阿特拉斯山西部重力和航磁资料综合分析 2023 年 9 月 8 日豪兹地震",
-  "10.1016/j.jseaes.2013.11.009": "2011 年 3 月 11 日日本东北近海 M9.0 地震前日本的地表位移",
-  "10.1016/j.jseaes.2015.04.027": "与 2014 年 8 月 3 日鲁甸 M6.1 地震相关的多种异常现象",
-  "10.1016/j.pepi.2019.106336": "2018 年阿拉斯加湾地震的地震矩释放率",
-  "10.1016/j.pepi.2026.107524": "新疆天山地区 2024 年乌什 Ms 7.1 地震前后的重复地震特征",
-  "10.1016/j.physa.2024.129685": "2023 年土耳其 Mw 7.8 和 Mw 7.5 地震前破裂诱发电磁辐射中另一种对称性破缺的迹象",
-  "10.1016/j.soildyn.2023.108323": "2022 年 12 月 20 日加州芬代尔 Mw 6.4 地震最大反应谱值的方向和强度",
-  "10.1109/access.2021.3051614": "基于状态空间模型和 ApNe 分析的钻孔应变观测及其与 2013 年芦山地震的关系",
-  "10.21203/rs.3.rs-3458411/v1": "智能手机在土耳其 M7.8 地震中提供了最长 58 秒的强震动预警",
-  "10.2139/ssrn.5096223": "2025 年 1 月中国西藏 M6.8 地震影响区 3 角秒分辨率的 Vs30 数据",
-  "10.3103/s0027134925700237": "利用巴克桑激光干涉仪应变数据探测和估计 2011 年日本东北地震后的斯利希特模态（₁S₁）",
-  "10.48550/arxiv.1704.07134": "2011 年日本东北 Mw 9.0 地震前磁场变化的非均匀标度特征",
-  "10.48550/arxiv.1811.11015": "2018 年 10 月 25 日扎金索斯岛以南 Mw 6.7 地震前破裂诱发电磁辐射记录的初步分析",
-  "10.5194/egusphere-2024-2025": "基于图神经网络的 2017 年九寨沟 Ms 7.0 地震前钻孔应变异常分析",
-  "10.5194/egusphere-egu22-4483": "2019 年 11 月 26 日阿尔巴尼亚都拉斯 Mw 6.4 地震前阿普利亚微板块运动的年代际变化",
-  "10.5194/nhess-25-231-2025": "基于图神经网络的 2017 年九寨沟 Ms 7.0 地震前钻孔应变异常分析",
-  "10.5281/zenodo.15638679": "2019 年长宁 Ms 6.0 地震震区地下三维横波速度模型",
-  "10.5281/zenodo.15638680": "2019 年长宁 Ms 6.0 地震震区地下三维横波速度模型",
-  "10.1007/s11600-023-01201-6": "玛多地区地壳三维体波速度结构和地震重定位"
+  "10.1002/grl.50639": {
+    "translation": "2011 年日本东北大地震激发的挪威水域静振",
+    "sourceTitle": "Norwegian seiches from the giant 2011 Tohoku earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s11430-021-9803-3": {
+    "translation": "2021 年中国青海玛多 Ms 7.4 地震余震序列重定位",
+    "sourceTitle": "Aftershock sequence relocation of the 2021 MS7.4 Maduo Earthquake, Qinghai, China",
+    "sourceRevision": 0
+  },
+  "10.1016/j.aej.2021.12.069": {
+    "translation": "海底滑坡激发水波的解析和数值研究",
+    "sourceTitle": "Analytical and numerical studies for wave generated by submarine landslide",
+    "sourceRevision": 0
+  },
+  "10.1016/j.pepi.2018.03.007": {
+    "translation": "联合反演远震体波与近场数据揭示的 2017 年 4 月 24 日智利瓦尔帕莱索 Mw 6.9 地震破裂过程",
+    "sourceTitle": "Rupture process of the April 24, 2017, Mw 6.9 Valparaíso earthquake from the joint inversion of teleseismic body waves and near-field data",
+    "sourceRevision": 0
+  },
+  "10.1016/j.quascirev.2015.01.005": {
+    "translation": "联合分析隆升海阶与地震周期形变模式，研究 2010 年智利马乌莱地震破裂的分段特征",
+    "sourceTitle": "Segmentation of the 2010 Maule Chile earthquake rupture from a joint analysis of uplifted marine terraces and seismic-cycle deformation patterns",
+    "sourceRevision": 0
+  },
+  "10.1016/j.tecto.2022.229428": {
+    "translation": "2016 年台湾美浓 Mw 6.4 地震同震非弹性形变的成因",
+    "sourceTitle": "Origin of coseismic anelastic deformation during the 2016 Mw 6.4 Meinong Earthquake, Taiwan",
+    "sourceRevision": 0
+  },
+  "10.1029/2019sw002302": {
+    "translation": "2011 年日本东北地震后日本上空电离层的持续响应",
+    "sourceTitle": "The Persistent Ionospheric Responses Over Japan After the Impact of the 2011 Tohoku Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1038/s41598-022-23939-7": {
+    "translation": "2011 年日本东北地震后日本琵琶湖的地震静振",
+    "sourceTitle": "Seismic seiche-related oscillations in Lake Biwa, Japan, after the 2011 Tohoku earthquake",
+    "sourceRevision": 0
+  },
+  "10.1080/13632469.2017.1351408": {
+    "translation": "改进随机点源法模拟鲁甸地震（2014 年 8 月 3 日，Mw 6.2）和尼泊尔地震（2015 年 4 月 25 日，Mw 7.8）",
+    "sourceTitle": "Simulation for Ludian (August 3, 2014,MW6.2) and Nepal (April 25, 2015,MW7.8) Earthquakes with Improved Stochastic Point Source Method",
+    "sourceRevision": 0
+  },
+  "10.1134/s1028334x19050131": {
+    "translation": "2013 年 5 月 24 日鄂霍次克海地震震中区同震地面振动的性质与远震距离上 P 波振幅的估计",
+    "sourceTitle": "The Nature of Coseismic Ground Vibrations in the Epicentral Zone of the Sea of Okhotsk Earthquake, May 24, 2013, and Estimation of P-Wave Amplitudes at Teleseismic Distances",
+    "sourceRevision": 0
+  },
+  "10.11939/jass.20170204": {
+    "translation": "Probabilistic assessment of aftershock hazard following the 2017 Ms 7.0 Jiuzhaigou earthquake",
+    "sourceTitle": "2017年九寨沟 M S 7.0地震余震危险性概率分析",
+    "sourceRevision": 0
+  },
+  "10.11939/jass.20210142": {
+    "translation": "Anomalous well-water temperatures in Eryuan, Yunnan, before the 2021 Ms 6.4 Yangbi earthquake",
+    "sourceTitle": "云南洱源井水温在2021年漾濞 M S 6.4地震前的异常特征",
+    "sourceRevision": 0
+  },
+  "10.11939/jass.20240029": {
+    "translation": "Automated cataloging and seismicity analysis of the aftershock sequence of the 2023 Ms 5.5 Pingyuan earthquake, Shandong",
+    "sourceTitle": "2023年山东平原MS5.5地震余震序列的自动构建与地震活动性分析",
+    "sourceRevision": 0
+  },
+  "10.11939/jass.20260011": {
+    "translation": "Extracting coseismic geomagnetic anomalies and application to the 2017 Ms 7.0 Jiuzhaigou earthquake",
+    "sourceTitle": "同震地磁场异常提取方法及其在2017年九寨沟MS7.0地震的应用",
+    "sourceRevision": 0
+  },
+  "10.11939/jass.20260028": {
+    "translation": "Rapid identification of long-period ground-motion records using MFT time–frequency analysis and application to the 2025 Ms 6.8 Dingri earthquake, Tibet",
+    "sourceTitle": "基于MFT时频分析的长周期地震动记录快速识别方法及其在2025年西藏定日MS6.8地震中的应用",
+    "sourceRevision": 0
+  },
+  "10.12196/j.issn.1000-3274.2024.02.001": {
+    "translation": "Orientation and dynamics of the fault that ruptured in the 2024 Ms 7.1 Wushi earthquake, Xinjiang",
+    "sourceTitle": "2024年新疆乌什MS7.1地震发震断层产状及其动力学探讨",
+    "sourceRevision": 0
+  },
+  "10.12196/j.issn.1000-3274.2026.01.003": {
+    "translation": "Ultra-low-frequency seismic signals before the 2022 Ms 6.9 Menyuan earthquake",
+    "sourceTitle": "2022年门源MS6.9地震震前超低频地震特征分析",
+    "sourceRevision": 0
+  },
+  "10.13203/j.whugis20250382": {
+    "translation": "Coseismic rupture of the 2025 Mw 5.8 Aheqi earthquake and its relation to the 2024 Mw 7.0 Wushi earthquake",
+    "sourceTitle": "2025年阿合奇Mw 5.8地震的同震破裂特征及其与2024年乌什Mw 7.0地震的关联",
+    "sourceRevision": 0
+  },
+  "10.1360/n072025-0776": {
+    "translation": "Characteristics and mechanisms of the surface deformation deficit during the 2025 Mw 7.8 Sagaing strike-slip earthquake, Myanmar",
+    "sourceTitle": "2025年缅甸实皆MW 7.8走滑地震的地表形变缺失特征与机理",
+    "sourceRevision": 0
+  },
+  "10.1360/sste-2021-0287": {
+    "translation": "Seismogenic structures and migration of the 2021 M 6.4 Yangbi earthquake sequence, Yunnan",
+    "sourceTitle": "2021年云南漾濞M6.4地震序列的发震构造和迁移特征",
+    "sourceRevision": 0
+  },
+  "10.1360/zd-2015-45-3-253": {
+    "translation": "Rupture directivity of the 3 August 2014 M 6.5 Ludian earthquake, Yunnan",
+    "sourceTitle": "2014年8月3日云南鲁甸M6.5地震破裂方向性研究",
+    "sourceRevision": 0
+  },
+  "10.2208/jscejoe.69.i_281": {
+    "translation": "2011 年日本东北地方太平洋近海地震中地震动导致的码头岸壁损伤事后评估",
+    "sourceTitle": "EX POST FACTO ESTIMATION OF THE DAMAGE OF QUAYWALLS CAUSED BY GROUND MOTION OF THE 2011 OFF THE PACIFIC COAST OF TOHOKU EARTHQUAKE",
+    "sourceRevision": 0
+  },
+  "10.2208/jscejseee.68.i_152": {
+    "translation": "2011 年日本东北地方太平洋近海地震在西湖（Saiko）激发的地震静振",
+    "sourceTitle": "SEISMIC SEICHE OCCURRED AT SAIKO LAKE DUE TO THE 2011 OFF THE PACIFIC COAST OF TOHOKU EARTHQUAKE",
+    "sourceRevision": 0
+  },
+  "10.3208/jgs.7.57": {
+    "translation": "2011 年日本东北地方太平洋近海地震中的地基破坏",
+    "sourceTitle": "Ground failure during 2011 off the Pacific Coast of Tohoku earthquake",
+    "sourceRevision": 0
+  },
+  "10.3799/dqkx.2025.033": {
+    "translation": "Aftershock sequence and seismogenic structures of the 7 January 2025 Ms 6.8 Dingri earthquake, Tibet",
+    "sourceTitle": "2025年1月7日西藏定日MS6.8地震余震序列特征与发震构造",
+    "sourceRevision": 0
+  },
+  "10.3799/dqkx.2025.043": {
+    "translation": "Preliminary study of landslides and sand liquefaction triggered by the 7 January 2025 Ms 6.8 Dingri earthquake, Tibet",
+    "sourceTitle": "2025年1月7日西藏定日Ms6.8级地震触发滑坡与砂土液化特征初步研究",
+    "sourceRevision": 0
+  },
+  "10.3799/dqkx.2025.052": {
+    "translation": "Rupture process and aftershock distribution of the 7 January 2025 Ms 6.8 Dingri earthquake, Tibet",
+    "sourceTitle": "2025年1月7日西藏定日MS 6.8地震震源破裂过程及余震分布特征",
+    "sourceRevision": 0
+  },
+  "10.3799/dqkx.2025.071": {
+    "translation": "Characteristics and mechanisms of sand liquefaction during the 7 January 2025 Ms 6.8 Dingri earthquake",
+    "sourceTitle": "2025年1月7日定日MS6.8级地震砂土液化特征及成因机制",
+    "sourceRevision": 0
+  },
+  "10.5047/eps.2011.05.005": {
+    "translation": "2011 年日本东北地方太平洋近海地震的矩心矩张量快速计算与北太平洋周边波高预测",
+    "sourceTitle": "Rapid calculation of a Centroid Moment Tensor and waveheight predictions around the north Pacific for the 2011 off the Pacific coast of Tohoku Earthquake",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu21-2434": {
+    "translation": "2019 年 11 月阿尔巴尼亚 Mw 6.4 地震的发震断层系统——外阿尔巴尼德构造带的构造格架与活动构造背景新认识",
+    "sourceTitle": "Seismogenic fault system of the Mw 6.4 November 2019 Albania earthquake: new insights into the structural architecture and active tectonic setting of the outer Albanides",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.6244032": {
+    "translation": "GNSS、InSAR 和远震波形联合约束的 2017 年中国西北精河 Mw 6.3 地震破裂过程",
+    "sourceTitle": "Rupture Process of the 2017 Mw 6.3 Earthquake in Jinghe, Northwest China Constrained by GNSS, InSAR and teleseismic waveforms",
+    "sourceRevision": 0
+  },
+  "10.6038/pg2018aa0596": {
+    "translation": "Relocation and seismotectonic analysis of the 2014 Ms 6.5 Ludian earthquake sequence along the eastern Sichuan–Yunnan border",
+    "sourceTitle": "2014年川滇交界东段鲁甸MS 6.5地震序列重新定位及发震构造分析",
+    "sourceRevision": 0
+  },
+  "10.6038/pg2019bb0562": {
+    "translation": "Stress changes from past large earthquakes at the source of the 2017 Mw 6.5 Jiuzhaigou earthquake and implications for regional seismic hazard",
+    "sourceTitle": "历史强震对2017九寨沟MW 6.5地震的应力影响及区域地震危险性",
+    "sourceRevision": 0
+  },
+  "ief-92313": {
+    "translation": "Interpreting possible surface ruptures and sand liquefaction after the M 6.8 Dingri earthquake, Shigatse, Tibet",
+    "sourceTitle": "【西藏日喀则市定日县6.8级地震】西藏日喀则市定日县6.8级地震疑似地震地表破裂及砂土液化解释",
+    "sourceRevision": 0
+  },
+  "ief-92317": {
+    "translation": "Coseismic Coulomb stress distribution for the 7 January 2025 M 6.8 Dingri earthquake, Shigatse, Tibet",
+    "sourceTitle": "【西藏日喀则市定日县6.8级地震】2025年1月7日西藏日喀则市定日县6.8级地震同震库仑应力分布",
+    "sourceRevision": 0
+  },
+  "ief-92393": {
+    "translation": "Hu Chaozhong, Liang Zeyu, Dou Aixia and colleagues map surface rupture and fault-scarp heights from pre- and post-earthquake Gaofen-7 DEMs for the M 6.8 Dingri earthquake, Shigatse, Tibet",
+    "sourceTitle": "【西藏日喀则市定日县6.8级地震】预测所胡朝忠、梁泽毓、窦爱霞等基于震前震后国产高分7号卫星DEM的差分数据获取定日地震地表破裂及断层陡坎高度分布",
+    "sourceRevision": 0
+  },
+  "ief-92403": {
+    "translation": "Rupture process inversion for the M 6.8 Dingri earthquake, Shigatse, Tibet",
+    "sourceTitle": "【西藏日喀则市定日县6.8级地震】西藏日喀则市定日县6.8级地震破裂过程反演结果",
+    "sourceRevision": 0
+  },
+  "igp-281548": {
+    "translation": "Scientific and technical briefing on the 26 January 2026 M 5.5 Diebu earthquake, Gannan, Gansu",
+    "sourceTitle": "2026年1月26日甘肃甘南州迭部县5.5级地震科技支撑简报",
+    "sourceRevision": 0
+  },
+  "pku-20241205184421california": {
+    "translation": "Focal mechanism, radiated energy and preliminary rupture model of the 6 December 2024 M7.0 earthquake off northern California, USA",
+    "sourceTitle": "2024/12/06 美国加州北部沿海近海M7.0地震震源机制、辐射能与初步破裂模型",
+    "sourceRevision": 0
+  },
+  "10.1007/s10518-025-02188-9": {
+    "translation": "基于 Vs30 的 2023 年 2 月 6 日土耳其双震影响区初始速度模型",
+    "sourceTitle": "An initial velocity model based on VS30 for the region affected by the February 6, 2023 Turkiye earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1007/s40808-024-02148-3": {
+    "translation": "结合摩洛哥高阿特拉斯山西部重力和航磁资料综合分析 2023 年 9 月 8 日豪兹地震",
+    "sourceTitle": "Seismic synthesis of the Al Haouz earthquake of September 8th, 2023 by integrating gravimetric and aeromagnetic data from the western High Atlas in Morocco",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jseaes.2013.11.009": {
+    "translation": "2011 年 3 月 11 日日本东北近海 M9.0 地震前日本的地表位移",
+    "sourceTitle": "Surface displacements in Japan before the 11 March 2011 M9.0 Tohoku-Oki earthquake",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jseaes.2015.04.027": {
+    "translation": "与 2014 年 8 月 3 日鲁甸 M6.1 地震相关的多种异常现象",
+    "sourceTitle": "Multiple seismo-anomalies associated with the M6.1 Ludian earthquake on August 3, 2014",
+    "sourceRevision": 0
+  },
+  "10.1016/j.pepi.2019.106336": {
+    "translation": "2018 年阿拉斯加湾地震的地震矩释放率",
+    "sourceTitle": "Moment rate of the 2018 Gulf of Alaska earthquake",
+    "sourceRevision": 0
+  },
+  "10.1016/j.pepi.2026.107524": {
+    "translation": "新疆天山地区 2024 年乌什 Ms 7.1 地震前后的重复地震特征",
+    "sourceTitle": "Characteristics of repeating earthquakes before and after 2024 Wushi Ms. 7.1 Earthquake in Tienshan, Xinjiang, China",
+    "sourceRevision": 0
+  },
+  "10.1016/j.physa.2024.129685": {
+    "translation": "2023 年土耳其 Mw 7.8 和 Mw 7.5 地震前破裂诱发电磁辐射中另一种对称性破缺的迹象",
+    "sourceTitle": "Indications for an alternative breaking of symmetry in fracture-induced electromagnetic emissions recorded prior to the 2023 Mw7.8 and Mw7.5 Turkey Earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1016/j.soildyn.2023.108323": {
+    "translation": "2022 年 12 月 20 日加州芬代尔 Mw 6.4 地震最大反应谱值的方向和强度",
+    "sourceTitle": "Orientation and intensity of maximum response spectral ordinates during the December 20, 2022 Mw 6.4 Ferndale, California earthquake",
+    "sourceRevision": 0
+  },
+  "10.1109/access.2021.3051614": {
+    "translation": "基于状态空间模型和 ApNe 分析的钻孔应变观测及其与 2013 年芦山地震的关系",
+    "sourceTitle": "Borehole Strain Observations Based on a State-Space Model and ApNe Analysis Associated With the 2013 Lushan Earthquake",
+    "sourceRevision": 0
+  },
+  "10.21203/rs.3.rs-3458411/v1": {
+    "translation": "智能手机在土耳其 M7.8 地震中提供了最长 58 秒的强震动预警",
+    "sourceTitle": "Smartphones enabled up to 58 seconds strong-shaking warning in the M7.8 Türkiye earthquake",
+    "sourceRevision": 0
+  },
+  "10.2139/ssrn.5096223": {
+    "translation": "2025 年 1 月中国西藏 M6.8 地震影响区 3 角秒分辨率的 Vs30 数据",
+    "sourceTitle": "High-Resolution 3 Arcsec Vs30 Data in Affected Areas of the January 2025 M6.8 Xizang, China Earthquake",
+    "sourceRevision": 0
+  },
+  "10.3103/s0027134925700237": {
+    "translation": "利用巴克桑激光干涉仪应变数据探测和估计 2011 年日本东北地震后的斯利希特模态（₁S₁）",
+    "sourceTitle": "Detection and Estimation of the Slichter Mode $$\\mathbf{{}_{1}S_{1}}$$ from Strain Data from the Baksan Laser Interferometer after the 2011 Tohoku Earthquake",
+    "sourceRevision": 0
+  },
+  "10.48550/arxiv.1704.07134": {
+    "translation": "2011 年日本东北 Mw 9.0 地震前磁场变化的非均匀标度特征",
+    "sourceTitle": "Non-uniform scaling of the magnetic field variations before the $M_w$9.0 Tohoku earthquake in 2011",
+    "sourceRevision": 1
+  },
+  "10.48550/arxiv.1811.11015": {
+    "translation": "2018 年 10 月 25 日扎金索斯岛以南 Mw 6.7 地震前破裂诱发电磁辐射记录的初步分析",
+    "sourceTitle": "Preliminary results concerning the fracture-induced electromagnetic emissions recorded prior to the Mw 6.7 Earthquake on October 25, 2018 south of Zakynthos",
+    "sourceRevision": 1
+  },
+  "10.5194/egusphere-2024-2025": {
+    "translation": "基于图神经网络的 2017 年九寨沟 Ms 7.0 地震前钻孔应变异常分析",
+    "sourceTitle": "Analysis of Borehole Strain Anomalies Before the 2017 Jiuzhaigou Ms7.0 Earthquake Based on Graph Neural Network",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu22-4483": {
+    "translation": "2019 年 11 月 26 日阿尔巴尼亚都拉斯 Mw 6.4 地震前阿普利亚微板块运动的年代际变化",
+    "sourceTitle": "Decadal change of the Apulia microplate motion preceding the Mw 6.4, 26 November 2019 Durres (Albania) earthquake",
+    "sourceRevision": 0
+  },
+  "10.5194/nhess-25-231-2025": {
+    "translation": "基于图神经网络的 2017 年九寨沟 Ms 7.0 地震前钻孔应变异常分析",
+    "sourceTitle": "Analysis of borehole strain anomalies before the 2017 Jiuzhaigou M s 7.0 earthquake based on a graph neural network",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.15638679": {
+    "translation": "2019 年长宁 Ms 6.0 地震震区地下三维横波速度模型",
+    "sourceTitle": "3-D shear wave velocity model beneath 2019 Ms6.0 Changning earthquake",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.15638680": {
+    "translation": "2019 年长宁 Ms 6.0 地震震区地下三维横波速度模型",
+    "sourceTitle": "3-D shear wave velocity model beneath 2019 Ms6.0 Changning earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s11600-023-01201-6": {
+    "translation": "玛多地区地壳三维体波速度结构和地震重定位",
+    "sourceTitle": "Three-dimensional body wave crustal velocity structure and relocation of earthquakes in the Maduo area",
+    "sourceRevision": 0
+  },
+  "10.35540/1818-6254.2026.29.27": {
+    "translation": "2022 年 5 月 12 日乌兹别克斯坦吉萨尔山脉西南支脉拜松地震（Ms 5.2，震中烈度 I₀ = 6）",
+    "sourceTitle": "THE BAYSUN EARTHQUAKE of May 12, 2022, Ms=5.2, I0=6, in the SOUTHWESTERN SPURS OF THE GISSAR RIDGE (UZBEKISTAN)",
+    "sourceRevision": 0
+  },
+  "10.22541/essoar.15013376/v1": {
+    "translation": "2024 年台湾花莲 Mw 7.4 地震余震的库仑应力触发效应统计评估",
+    "sourceTitle": "Statistical Assessment of Coulomb Stress Triggering of Aftershocks Following the 2024 Mw 7.4 Hualien, Taiwan, Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1016/j.tecto.2026.231452": {
+    "translation": "博德鲁姆半岛活动构造与 2017 年 Mw 6.6 博德鲁姆–科斯地震后的地震活动——安纳托利亚西部博德鲁姆断裂带的运动学分析与划分",
+    "sourceTitle": "Active tectonics of the Bodrum Peninsula and seismicity following the 2017 Mw 6.6 Bodrum-Kos earthquake: kinematic analysis and definition of the Bodrum Fault Zone, Western Anatolia",
+    "sourceRevision": 0
+  },
+  "10.1785/0220250349": {
+    "translation": "介质非均匀性可能限制了 2022 年苏门答腊帕萨曼 Mw 6.1 地震的破裂范围",
+    "sourceTitle": "Material Heterogeneity Possibly Confines the Rupture Extent of the 2022 Mw 6.1 Pasaman Earthquake, Sumatra",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jastp.2026.106978": {
+    "translation": "2025 年 7 月 29 日堪察加 M8.8 地震前的电离层异常及可能的耦合机制",
+    "sourceTitle": "The pre-earthquake ionospheric anomalies and the possible coupling mechanism related to the M8.8 Kamchatka earthquake occurred on July 29, 2025",
+    "sourceRevision": 0
+  },
+  "10.21831/jifta.v13i2.29933": {
+    "translation": "2021 年 12 月 14 日弗洛勒斯 Mw 7.3 走滑地震的破裂方向性效应分析",
+    "sourceTitle": "ANALISIS EFEK DIREKTIVITAS GEMPA BUMI STRIKE-SLIP Mw 7.3 FLORES, 14 DESEMBER 2021",
+    "sourceRevision": 0
+  },
+  "10.1080/19475705.2026.2736929": {
+    "translation": "2025 年堪察加 Mw 8.7 地震的同震电离层扰动和海啸相关电离层扰动特征",
+    "sourceTitle": "Characteristics of Coseismic and tsunami-related ionospheric disturbances from the 2025 Mw 8.7 Kamchatka earthquake",
+    "sourceRevision": 0
+  },
+  "10.1785/0120260047": {
+    "translation": "2019 年 7.1 级地震前后里奇克莱斯特断裂带地震活动潮汐调制的变化与增强",
+    "sourceTitle": "Shift and Increase in Tidal Modulation of Seismicity in the Ridgecrest Fault Zone Before and After the 2019 Magnitude 7.1 Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1371/journal.pone.0354746": {
+    "translation": "2025 年青森 Mw 7.6 俯冲界面地震海域与陆地强震动的对比特征及模型评估",
+    "sourceTitle": "Contrasting offshore and onshore strong ground motions from the 2025 Mw 7.6 Aomori subduction interface earthquake: Characteristics and model evaluation",
+    "sourceRevision": 0
+  },
+  "10.31223/x52z3t": {
+    "translation": "基于 32 个有限断层滑移模型的 2011 年日本东北近海地震动力破裂情景集合卡尔曼反演",
+    "sourceTitle": "Ensemble Kalman Inversion of Dynamic Rupture Scenarios Informed by 32 Finite-Fault Slip Models for the 2011 Tohoku-Oki Earthquake",
+    "sourceRevision": 2
+  },
+  "10.22761/gd.2026.0056": {
+    "translation": "用于观测 2018 年花莲地震地表位移的 GSLC 数据集",
+    "sourceTitle": "GSLC Dataset for Observing Surface Displacement Caused by the 2018 Hualien Earthquake",
+    "sourceRevision": 0
+  },
+  "10.3390/rs18183232": {
+    "translation": "2022 年门源 Mw 6.7 地震前中国西北部海原断裂的运动学特征",
+    "sourceTitle": "Kinematics of the Haiyuan Fault (Northwest China) Prior to the 2022 Menyuan Mw 6.7 Earthquake",
+    "sourceRevision": 0
+  },
+  "10.29303/goescienceed.v7i4.3180": {
+    "translation": "2019 年 7 月 14 日南哈马黑拉地震的反投影破裂传播分析及与 USGS 有限断层模型的对照",
+    "sourceTitle": "Analisis Propagasi Rupture Gempabumi Halmahera Selatan 14 Juli 2019 Menggunakan Metode Back-Projection dan Validasinya terhadap Model Finite Fault USGS",
+    "sourceRevision": 0
+  },
+  "10.3389/feart.2026.1920046": {
+    "translation": "2025 年菲律宾宿务北部 Mw 6.9 地震的发震断层、影响及地震构造意义",
+    "sourceTitle": "Source fault, impacts, and seismotectonic implications of the 2025 magnitude (MW) 6.9 Northern Cebu earthquake, Philippines",
+    "sourceRevision": 0
+  },
+  "10.3390/rs18183160": {
+    "translation": "2024 年中国新疆乌什 Mw 7.0 地震同震滑移分布与库仑应力变化",
+    "sourceTitle": "Coseismic Slip Distribution and Coulomb Stress Changes of the 2024 Mw 7.0 Wushi Earthquake, Xinjiang, China",
+    "sourceRevision": 0
+  },
+  "10.1007/s12145-026-02236-1": {
+    "translation": "InSAR 地表形变测量中 GNSS 与 GACOS 对流层改正方法的对比——以 2020 年埃拉泽–锡夫里杰地震为例",
+    "sourceTitle": "Comparative assessment of GNSS- and GACOS-based tropospheric corrections for InSAR-derived surface deformation: a case study of the 2020 Elazığ–Sivrice earthquake",
+    "sourceRevision": 0
+  },
+  "10.48550/arxiv.2609.06911": {
+    "translation": "从地震活动参数的时空变化重新审视 2016 年日本熊本 Mw 7.0 地震序列",
+    "sourceTitle": "The 2016 Mw 7.0 Kumamoto Earthquake Sequence, Japan revisited: Insights from Spatio-Temporal Analysis of Seismicity Parameters",
+    "sourceRevision": 1
+  },
+  "10.11939/jass.20260091": {
+    "translation": "Cumulative static Coulomb stress changes on the source fault of the 2026 Mw 6.4 Da Qaidam earthquake in Qinghai due to earthquakes on the Da Qaidam–Zongwulong Shan fault system in 2003–2009",
+    "sourceTitle": "2003—2009年大柴旦—宗务隆山断裂地震对2026年青海大柴旦MW6.4地震发震断层的累积静态库仑应力影响分析",
+    "sourceRevision": 0
+  },
+  "10.5026/jgeography.135.359": {
+    "translation": "2024 年 11 月 26 日日本能登半岛以西海域 M6.6 地震前扩散式地震活动",
+    "sourceTitle": "Diffusive Seismicity Preceding an M 6.6 West-off Noto Peninsula (Japan) Earthquake on 26 November 2024",
+    "sourceRevision": 0
+  },
+  "10.3390/rs18162739": {
+    "translation": "2024 年乌什 Mw 7.1 地震同震破裂、震后余滑与余震的相互作用",
+    "sourceTitle": "Interplay of Coseismic Rupture, Afterslip, and Aftershocks Associated with the 2024 Mw 7.1 Wushi Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1134/s1819714026700144": {
+    "translation": "2025 年 7 月 29 日堪察加 Mw 8.8 巨型逆冲地震",
+    "sourceTitle": "The MW = 8.8 Kamchatka Megathrust Earthquake of July 29, 2025",
+    "sourceRevision": 0
+  },
+  "10.1029/2025jb032653": {
+    "translation": "卫星大地测量揭示 2016 年诺尔恰 Mw 6.5 地震中地下岩性对断层外变形与多断层滑移的控制",
+    "sourceTitle": "Subsurface Lithologic Controls on Off‐Fault Deformation and Multi‐Fault Slip During the 2016 Mw 6.5 Norcia Earthquake Revealed by Satellite Geodesy",
+    "sourceRevision": 0
+  },
+  "10.29303/goescienceed.v7i3.2879": {
+    "translation": "2025 年 7 月 24 日印度尼西亚中苏拉威西省波索湖 Mb 6.2 地震的震源重定位与震源机制",
+    "sourceTitle": "Relokasi Hiposenter dan Mekanisme Sumber Gempa Bumi Danau Poso 24 Juli 2025 (Mb 6,2) di Sulawesi Tengah, Indonesia",
+    "sourceRevision": 0
+  },
+  "10.83906/s3034645226040018": {
+    "translation": "基于 GNSS 数据的 2025 年 7 月 29 日（30 日）堪察加地震震源动力学模型",
+    "sourceTitle": "Dynamic Model of the Source of the Kamchatka Earthquake of July 29 (30), 2025 Based on GNSS Data",
+    "sourceRevision": 0
+  },
+  "10.1007/s10346-026-02825-7": {
+    "translation": "2016 年凯库拉地震触发的新西兰凯库拉海底峡谷上游同震滑坡目录",
+    "sourceTitle": "Submarine landslide inventory for coseismic landslides triggered by the 2016 Kaikōura earthquake in the upper Kaikōura Canyon, New Zealand",
+    "sourceRevision": 0
+  },
+  "10.1029/2026gl122041": {
+    "translation": "日本和台湾观测到的 2025 年 7 月 29 日堪察加 Mw 8.8 地震海啸激发的行进式电离层扰动",
+    "sourceTitle": "Tsunami Traveling Ionospheric Disturbances Triggered by the 29 July 2025 Mw 8.8 Kamchatka Earthquake Observed in Japan and Taiwan",
+    "sourceRevision": 0
+  },
+  "10.5194/acp-26-9559-2026": {
+    "translation": "多普勒探测在中欧上空电离层的创纪录高度观测到 2025 年堪察加 M8.8 地震激发的同震次声波",
+    "sourceTitle": "Co-seismic infrasound in the ionosphere over Central Europe from the M 8.8 Kamchatka 2025 earthquake observed by Doppler sounding at record heights",
+    "sourceRevision": 0
+  },
+  "10.13203/j.whugis20260092": {
+    "translation": "High-rate GNSS measurements of coseismic deformation and slip distribution of the Dingri Ms 6.8 earthquake",
+    "sourceTitle": "定日Ms 6.8地震的高频GNSS同震形变与滑动分布",
+    "sourceRevision": 0
+  },
+  "10.1785/0320260013": {
+    "translation": "2025 年曼德勒 Mw 7.7 地震区域地震动振幅和持续时间的方位依赖性",
+    "sourceTitle": "Azimuthal Directivity Evident in the Regional Amplitude and Duration of Ground Motions from the 2025 Mw 7.7 Mandalay Earthquake",
+    "sourceRevision": 0
+  },
+  "10.2205/2026es001113": {
+    "translation": "堪察加南部震前形变评估——2025 年 7 月 29 日地震前的 SBAS-InSAR 与 GNSS 联合分析",
+    "sourceTitle": "Assessing Pre-Seismic Deformation in Southern Kamchatka: A Joint SBAS-InSAR and GNSS Analysis Prior to the July 29, 2025 Earthquake",
+    "sourceRevision": 0
+  },
+  "10.2205/2026es001118": {
+    "translation": "2025 年 7 月 29 日堪察加地震主震与首次余震之间的地震活动",
+    "sourceTitle": "Study of Seismic Activity Between the Mainshock and the First Aftershock of the Kamchatka Earthquake on July 29, 2025",
+    "sourceRevision": 0
+  },
+  "10.2205/2026es001120": {
+    "translation": "2025 年 7 月 29 日堪察加巨震孕震过程在阿瓦恰湾多仪器地球物理观测中的表现",
+    "sourceTitle": "Kamchatka Megaearthquake on July 29, 2025: Reflection of the Preparation Process in the Results of Multi-Instrumental Geophysical Measurements in the Avacha Bay Area",
+    "sourceRevision": 0
+  },
+  "10.2205/2026es001123": {
+    "translation": "2025 年 7 月 29 日地震前堪察加太平洋沿岸岩石圈的应力应变状态",
+    "sourceTitle": "Stress-Strain State of the Lithosphere of the Kamchatka Pacific Coast Before the July 29, 2025 Earthquake",
+    "sourceRevision": 0
+  },
+  "10.2205/2026es001128": {
+    "translation": "2025 年堪察加 Mw 8.8 地震后 SKiKP 震相激发次声波在 VIPIR 电离图上形成的同震多尖峰特征",
+    "sourceTitle": "Coseismic Multiple Cusp Signatures in VIPIR Ionograms from SKiKP-Excited Infrasound following the 2025 MW 8.8 Kamchatka Earthquake",
+    "sourceRevision": 0
+  },
+  "10.2205/2026es001130": {
+    "translation": "2025 年 7 月 29 日堪察加地震后海啸激发的重力波",
+    "sourceTitle": "Gravity Waves Driven by Tsunami after the Kamchatka Earthquake on July 29, 2025",
+    "sourceRevision": 0
+  },
+  "10.2205/2026es001131": {
+    "translation": "2025 年 7 月 29 日堪察加地震引起的地震波及其电离层响应",
+    "sourceTitle": "Ionospheric Response to the Seismic Wave Induced by the Kamchatka Earthquake on July 29, 2025",
+    "sourceRevision": 0
+  },
+  "10.2205/2026es001132": {
+    "translation": "利用公开 GNSS 台站资料测定 2025 年 7 月 29 日堪察加地震后的地表位移与电离层响应",
+    "sourceTitle": "Using Open GNSS Stations to Determine Earth Surface Displacements and Ionospheric Response Following the Kamchatka Earthquake of July 29, 2025",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.21086692": {
+    "translation": "利用体育转播分析地震波——2026 年 6 月 24 日委内瑞拉 M7.2 与 M7.5 双震在加拉加斯大学体育场的影像地震学研究",
+    "sourceTitle": "Seismic Wave Analysis from a Sports Broadcast: Visual Seismography of the Venezuela M7.2+M7.5 Doublet (24 June 2026) at the University Stadium of Caracas Español: Análisis de Ondas Sísmicas a partir de una Transmisión Deportiva: Sismografía Visual del Doblete M7.2+M7.5 de Venezuela (24 de junio de 2026) en el Estadio Universitario de Caracas",
+    "sourceRevision": 0
+  },
+  "10.1016/j.epsl.2026.120070": {
+    "translation": "雷达干涉测量揭示 2025 年定日 Mw 7.1 地震期间几乎瞬时触发的 Mw 5.9 余震",
+    "sourceTitle": "Near instantaneously triggered Mw 5.9 aftershock during the 2025 Mw 7.1 Dingri earthquake revealed by radar interferometry",
+    "sourceRevision": 0
+  },
+  "10.1016/j.geog.2026.07.003": {
+    "translation": "2025 年土耳其巴勒克埃西尔地震序列的同震破裂、余震迁移和应力触发",
+    "sourceTitle": "Coseismic rupture, aftershock migration and stress triggering in the 2025 Balıkesir, Turkey earthquake sequence",
+    "sourceRevision": 0
+  },
+  "10.4401/ag-9496": {
+    "translation": "2023 年 2 月 6 日土耳其东南部帕扎尔哲克 Mw 7.7 和埃尔比斯坦 Mw 7.6 地震序列的震源机制与应力场",
+    "sourceTitle": "Source Mechanisms and stress fields of the 6 February 2023 Pazarcık Mw7.7 and Elbistan Mw7.6 earthquake sequences in SE Türkiye",
+    "sourceRevision": 0
+  },
+  "10.25077/jfu.15.3.314-322.2026": {
+    "translation": "帕卢 Mw 7.5 地震两个节面上的库仑应力变化及其对液化的影响",
+    "sourceTitle": "Analisis Coulomb Stress Change Nodal Plane 1 dan Nodal Plane 2 Pada Gempa Palu 7.5 Mw dan Pengaruhnya Terhadap Likuifaksi",
+    "sourceRevision": 0
+  },
+  "10.48550/arxiv.2607.16226": {
+    "translation": "随机噪声与天然地震噪声对波形互相关识别 2025 年 7 月 29 日堪察加地震前小震活动的影响",
+    "sourceTitle": "Effects of stochastic and natural seismic noise on the performance of waveform cross-correlation used to recover low-magnitude seismicity prior to the July 29, 2025, Kamchatka earthquake",
+    "sourceRevision": 1
+  },
+  "10.1126/science.aec4190": {
+    "translation": "2011 年日本东北近海 Mw 9.0 地震后 ScS 波触发的巨型逆冲断层界面滑动",
+    "sourceTitle": "ScS-triggered slip on megathrust interfaces after the 2011 M W 9.0 Tohoku-Oki earthquake",
+    "sourceRevision": 0
+  },
+  "10.1016/j.eqs.2026.01.006": {
+    "translation": "2025 年 3 月 28 日缅甸 Ms 7.9 地震的震源机制和辐射能量测定",
+    "sourceTitle": "Focal mechanism and radiated energy determination of the MS7.9 earthquake in Myanmar on March 28, 2025",
+    "sourceRevision": 0
+  },
+  "10.1016/j.eqs.2026.04.002": {
+    "translation": "2025 年 3 月缅甸 Mw 7.7 地震的余震特征",
+    "sourceTitle": "Aftershock characteristics of the MW7.7 Myanmar earthquake, March 2025",
+    "sourceRevision": 0
+  },
+  "10.1016/j.pepi.2026.107554": {
+    "translation": "基于 S 波分裂分析的 2021 年漾濞 Ms 6.4 地震余震区上地壳各向异性",
+    "sourceTitle": "Upper-crustal anisotropy in the aftershock zone of the 2021 Ms6.4 Yangbi earthquake from the S-wave splitting analysis",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.20449759": {
+    "translation": "基于震级方差的两阶段地震检测——日本 JMA 与土耳其 AFAD 目录的验证、隐含能量悖论和目录密度的关键作用",
+    "sourceTitle": "Two-Phase Earthquake Detection from Magnitude Variance: Method Validation on JMA Japan, Cross-Validation on AFAD Turkey, the Hidden Energy Paradox, and the Critical Role of Catalog Density",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.20461568": {
+    "translation": "基于震级方差的两阶段地震检测——前瞻性验证、“封闭层开裂”现象及作者报告的 2024–2026 年事件 100% 空间检出率",
+    "sourceTitle": "Two-Phase Earthquake Detection from Magnitude Variance: Prospective Validation, the Cracking Seal Phenomenon, and 100% Spatial Detection on 2024-2026 Events",
+    "sourceRevision": 0
+  },
+  "10.3126/bibechana.v23i2.90756": {
+    "translation": "利用总电子含量（TEC）分析研究 2024 年印度尼西亚两次浅源中等地震的地震–电离层耦合",
+    "sourceTitle": "Seismo-ionospheric coupling of two shallow and moderate earthquakes in Indonesia in 2024 observed via TEC analysis",
+    "sourceRevision": 0
+  },
+  "10.1038/s41598-026-54225-5": {
+    "translation": "基于深度学习构建 2023 年积石山 Ms 6.2 地震序列高分辨率目录",
+    "sourceTitle": "Deep-learning-based construction of a high-resolution earthquake catalog for the 2023 Jishishan $$M_{\\textrm{s}}$$ 6.2 earthquake sequence",
+    "sourceRevision": 0
+  },
+  "10.1007/s11069-026-08198-3": {
+    "translation": "2025 年 7 月 29 日堪察加半岛 Mw 8.8 地震海啸的初步模拟",
+    "sourceTitle": "Primarily tsunami modeling of the Mw 8.8 Kamchatka Peninsula earthquake on July 29, 2025",
+    "sourceRevision": 0
+  },
+  "10.1016/j.geog.2025.07.002": {
+    "translation": "2021 年漾濞 Ms 6.4 地震亚失稳过程的地震学研究",
+    "sourceTitle": "Seismological study of meta-instability of the Yangbi MS6.4 earthquake in 2021",
+    "sourceRevision": 0
+  },
+  "10.46464/tdad.1869045": {
+    "translation": "利用 GNSS 大地测量观测确定 2023 年 2 月 6 日卡赫拉曼马拉什地震对哈桑山火山及周边的同震影响",
+    "sourceTitle": "GNSS Tabanlı Jeodezik Gözlemlerle 6 Şubat 2023 Kahramanmaraş Depremlerinin Hasan Dağı Volkanı ve Çevresindeki Kosismik Etkilerinin Belirlenmesi",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggag154": {
+    "translation": "改进中强地震矩张量和震源时间函数的联合约束及不确定性量化",
+    "sourceTitle": "Improved joint constraints on moment tensors, source time functions and uncertainty quantification for moderately large earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1186/s40562-026-00471-4": {
+    "translation": "大地测量和海啸数据揭示 2025 年 7 月 29 日堪察加地震同震滑动的横向范围与有限的浅部破裂",
+    "sourceTitle": "Lateral extent of coseismic slip and limited shallow rupture during the 29 July 2025 Kamchatka earthquake illuminated by geodetic and tsunami data",
+    "sourceRevision": 0
+  },
+  "10.1130/b38767.1": {
+    "translation": "2024 年中国乌什 Ms 7.1 地震序列揭示天山南部复杂断层结构",
+    "sourceTitle": "Complex fault structures in the southern Tianshan revealed by the 2024 Wushi MS 7.1 earthquake sequence, China",
+    "sourceRevision": 0
+  },
+  "10.1134/s0001433825701646": {
+    "translation": "2025 年 7 月 29 日堪察加 M8.8 强震地球物理效应的初步观测结果",
+    "sourceTitle": "First Results of Observations of the Geophysical Effects of the Strong (M = 8.8) Earthquake on July 29, 2025 in Kamchatka",
+    "sourceRevision": 0
+  },
+  "10.1016/j.tecto.2026.231139": {
+    "translation": "刻画凯法利尼亚转换断裂带的复杂性——2015 年 Mw 6.5 地震影响下莱夫卡达岛的微震活动",
+    "sourceTitle": "Illuminating fault complexity of the Kefalonia Transform Fault Zone: A study of microseismicity in Lefkada Island under the influence of the 2015 MW6.5 earthquake",
+    "sourceRevision": 0
+  },
+  "10.1016/j.tecto.2026.231155": {
+    "translation": "2021 年中国漾濞 M6.4 地震震区原位重力变化所指示的年尺度深部地壳流体迁移",
+    "sourceTitle": "Yearly-scale deep crustal fluid transfer implied by gravity changes from in-situ observations around the 2021 Yangbi M6.4 earthquake, China",
+    "sourceRevision": 0
+  },
+  "10.1029/2025gl120956": {
+    "translation": "2025 年堪察加 Mw 8.8 地震前的前震迁移——来自单台观测的证据",
+    "sourceTitle": "Foreshock Migration Preceding the 2025 Mw 8.8 Kamchatka Earthquake: Insights From Single‐Station Observations",
+    "sourceRevision": 0
+  },
+  "10.3390/land15040545": {
+    "translation": "克里特岛梅萨拉盆地的地面沉降与地震同期垂直位移突变——基于 EGMS 数据筛查 2021 年阿尔卡洛霍里 Mw 6.0 地震信号",
+    "sourceTitle": "Land Subsidence and Earthquake-Timed Vertical Offsets in the Messara Basin, Crete: EGMS-Based Screening for the 2021 Mw 6.0 Arkalochori Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s10950-026-10368-6": {
+    "translation": "2025 年 3 月 28 日缅甸 Mw 7.7 地震的超剪切破裂速度——对早期预测的检验及减灾启示",
+    "sourceTitle": "Supershear rupture speed during the 2025 Mw 7.7 28 March 2025 Myanmar earthquake: confirmation of an earlier prediction and implications for hazard reduction",
+    "sourceRevision": 0
+  },
+  "10.1126/science.aeb8232": {
+    "translation": "2025 年堪察加 Mw 8.8 大地震的简单单侧破裂",
+    "sourceTitle": "Simple unilateral rupture of the great M w 8.8 2025 Kamchatka earthquake",
+    "sourceRevision": 0
+  },
+  "10.1029/2025gl120587": {
+    "translation": "空间大地测量揭示库仑预应力变化对 2025 年缅甸 Mw 7.7 地震同震破裂运动学的调制",
+    "sourceTitle": "Coulomb Pre‐Stress Changes Modulate Coseismic Rupture Kinematics of the 2025 Mw7.7 Myanmar Earthquake Revealed by Space Geodesy",
+    "sourceRevision": 0
+  },
+  "10.1016/j.enggeo.2025.108533": {
+    "translation": "结合脆弱性、反脆弱性和地形各向异性预测地震崩石——以 2022 年芦山 Ms 6.1 地震为例",
+    "sourceTitle": "Forecasting seismic rockfalls through a fragility–antifragility and topographic–anisotropic framework: The 2022 Ms. 6.1 Lushan earthquake",
+    "sourceRevision": 0
+  },
+  "10.22541/essoar.176967679.94044622/v1": {
+    "translation": "2024 年台湾花莲 Mw 7.4 地震期间分层断层之间的垂向触发",
+    "sourceTitle": "Vertical triggering of layered faults during the 2024 MW 7.4 Hualien, Taiwan earthquake",
+    "sourceRevision": 0
+  },
+  "10.5194/isprs-archives-xlviii-4-w18-2025-155-2026": {
+    "translation": "地质和地貌因素对 2023 年摩洛哥豪兹 Mw 7.2 地震同震垂直形变的影响",
+    "sourceTitle": "Influence of Geological and Geomorphological Factors on Vertical Co-Seismic Deformation Induced by the Mw 7.2 Al Haouz Earthquake (Morocco, 2023)",
+    "sourceRevision": 0
+  },
+  "10.3390/app16020677": {
+    "translation": "基于 ElarmS 的地震预警系统震级标度与实时性能评估——以 2025 年伊斯坦布尔锡利夫里 Mw 6.2 地震为例",
+    "sourceTitle": "Magnitude Scaling and Real-Time Performance Assessment for an ElarmS-Based Early Warning System: The Case of the 2025 Silivri (Istanbul) Earthquake (Mw = 6.2)",
+    "sourceRevision": 0
+  },
+  "10.1029/2025jb032083": {
+    "translation": "利用地方震深度震相改进震源定位并识别加州里奇克莱斯特的厚发震层",
+    "sourceTitle": "Leveraging Local Depth Phases for Improved Hypocenter Analysis and Discovery of a Thick Seismogenic Zone in Ridgecrest, California",
+    "sourceRevision": 0
+  },
+  "10.1016/j.geog.2025.05.001": {
+    "translation": "断层几何沿倾向的变化对 2021 年玛多 Mw 7.4 地震浅部滑移亏损的影响",
+    "sourceTitle": "Along-dipping variations in fault geometry influencing shallow-slip-deficit during the 2021 MW7.4 Maduo earthquake",
+    "sourceRevision": 0
+  },
+  "10.11834/jrs.20265345": {
+    "translation": "Three-dimensional coseismic deformation and slip inversion for the 2024 Mw 7.5 Noto earthquake",
+    "sourceTitle": "2024年能登Mw7.5级地震三维同震形变场获取及其滑动分布反演",
+    "sourceRevision": 0
+  },
+  "10.2208/jscejj.25-13268": {
+    "translation": "2024 年能登半岛地震震害与余震及微动观测所得地震动特征的对比——以能登町 Ukawa 地区为例",
+    "sourceTitle": "COMPARATIVE STUDY BETWEEN DAMAGE CAUSED BY THE 2024 NOTO PENINSULA EARTHQUAKE AND GROUND MOTION CHARACTERISTICS DERIVED FROM AFTERSHOCK AND MICROTREMOR OBSERVATIONS IN THE UKAWA AREA OF NOTO TOWN",
+    "sourceRevision": 0
+  },
+  "10.2208/jscejj.25-13281": {
+    "translation": "2024 年能登半岛地震中内滩町供水管道损坏与地表形变的关系",
+    "sourceTitle": "THE RELATIONSHIP BETWEEN DAMAGE TO WATER SUPPLY PIPELINES AND GROUND SURFACE DEFORMATION IN UCHINADA TOWN CAUSED BY THE 2024 NOTO PENINSULA EARTHQUAKE",
+    "sourceRevision": 0
+  },
+  "10.2208/jscejj.26-18134": {
+    "translation": "2025 年 7 月 30 日堪察加半岛近海地震后日本沿岸观测到的海啸波形分析",
+    "sourceTitle": "ANALYSIS OF TSUNAMI WAVEFORMS OBSERVED ALONG THE JAPANESE COAST FOLLOWING THE EARTHQUAKE OFF THE KAMCHATKA PENINSULA ON JULY 30, 2025",
+    "sourceRevision": 0
+  },
+  "10.3799/dqkx.2025.171": {
+    "translation": "A kinematic source model of the 2018 Mw 6.6 Eastern Iburi earthquake in Hokkaido, Japan",
+    "sourceTitle": "2018年日本北海道胆振东部Mw6.6地震运动学震源模型",
+    "sourceRevision": 0
+  },
+  "10.3799/dqkx.2025.193": {
+    "translation": "Seismic velocity changes in the source region of the 2025 M7.9 Myanmar earthquake",
+    "sourceTitle": "2025年缅甸M7.9级震源区地震波速变化",
+    "sourceRevision": 0
+  },
+  "10.83906/s3034540526030075": {
+    "translation": "2025 年 7 月 29 日堪察加 M8.8 强震孕震期间 C 波段卫星雷达干涉测量与 GNSS 时间序列联合分析",
+    "sourceTitle": "JOINT ANALYSIS OF TIME SERIES OF C-BAND SATELLITE RADAR INTERFEROMETRY DATA AND GNSS MEASUREMENTS DURING THE PREPARATION PERIOD OF THE STRONGEST EARTHQUAKE IN KAMCHATKA ON JULY 29, 2025 (M=8.8)",
+    "sourceRevision": 0
+  },
+  "10.1134/s1028334x2660218x": {
+    "translation": "2025 年 7 月 29 日堪察加 Mw 8.8 巨震对阿瓦钦斯基和克苏达奇火山活动的触发效应",
+    "sourceTitle": "Triggering Effect of the July 29, 2025, Kamchatka Mw = 8.8 Mega-Earthquake on the Activity of Avachinsky and Ksudach Volcanoes",
+    "sourceRevision": 0
+  },
+  "10.64702/techno-srj.2026.v14.si2.20": {
+    "translation": "曼德勒 7.7 级地震后的液化潜势及分析方法",
+    "sourceTitle": "Liquefaction Potential and Analysis Method After 7.7M Mandalay Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1016/j.margeo.2026.107925": {
+    "translation": "2024 年能登半岛地震后抬升的小型海湾中海岸线的短期调整与沉积物再分配",
+    "sourceTitle": "Transient shoreline adjustment and sediment redistribution in an uplifted pocket bay following the 2024 Noto Peninsula earthquake",
+    "sourceRevision": 0
+  },
+  "10.1186/s40677-026-00416-1": {
+    "translation": "2023 年 12 月 18 日中国西北部甘肃积石山 Ms 6.2 地震触发草滩大型滑坡的启动机制与运动特征",
+    "sourceTitle": "Initiation mechanism and movement characteristics of the catastrophic Caotan landslide triggered by the Ms 6.2 Jishishan earthquake on 18 December 2023 in Gansu, northwestern China",
+    "sourceRevision": 0
+  },
+  "10.1007/s10950-026-10456-7": {
+    "translation": "突破经验格林函数的局限——利用扩展包络反演对 2013 年中国芦山 Mw 6.6 地震开展高频震源成像",
+    "sourceTitle": "Overcoming the limitations of empirical Green's functions: High-frequency source imaging of the 2013 Mw 6.6 Lushan, China, earthquake with an extended envelope inversion",
+    "sourceRevision": 0
+  },
+  "10.1007/s40098-026-01624-0": {
+    "translation": "地震动水平与垂直分量显著持时的空间相关性——以 2021 年云南漾濞 Ms 6.4 地震为例",
+    "sourceTitle": "Ground-Motion Spatial Correlation of Significant Duration of Horizontal and Vertical Components: A Case Study of 2021 MS6.4 Yangbi Earthquake in Yunnan, China",
+    "sourceRevision": 0
+  },
+  "10.83906/s3034645226040034": {
+    "translation": "2021 年 1 月 11 日库苏古尔地震（M6.8、M7.1）的宏观烈度资料详析",
+    "sourceTitle": "The Khovsgöl Earthquake of January 11, 2021 (M = 6.8, M = 7.1): A Detailed Analysis of Macroseismic Data",
+    "sourceRevision": 0
+  },
+  "10.21203/rs.3.rs-10235616/v1": {
+    "translation": "2012 年 3 月 20 日墨西哥 Mw 7.5 地震的烈度与潜在震害",
+    "sourceTitle": "Seismic intensity and potential damage generated by the 7.5 MW earthquake of March 20, 2012 in Mexico",
+    "sourceRevision": 0
+  },
+  "10.2205/2026es001127": {
+    "translation": "基于卫星导航系统资料分析 2025 年 6–9 月堪察加半岛附近 M8.8 地震与 M ≥ 6 地震序列孕育及发生期间的电离层参数异常",
+    "sourceTitle": "Anomalous Changes in Ionospheric Parameters During the Preparation and Occurrence of the M8.8 Earthquake and a Series of Earthquakes With M ≥ 6 That Occurred Near the Kamchatka Peninsula From June to September 2025 According to the Data of Satellite Navigation Systems",
+    "sourceRevision": 0
+  },
+  "10.26443/seismica.v5i1.1616": {
+    "translation": "KiK-net 与 K-NET 地震动参数和元数据的统一整理——汇集 29 年间 95 万条三分量记录的数据表",
+    "sourceTitle": "Harmonization of KiK-net and K-NET Ground-Motion Parameters and Metadata: A Flatfile of 950,000 Three-Component Records Spanning 29 Years",
+    "sourceRevision": 0
+  },
+  "10.1016/j.eqs.2026.01.001": {
+    "translation": "利用长周期地震尾波测定 2025 年 3 月 28 日缅甸地震的矩震级",
+    "sourceTitle": "Moment magnitude of Myanmar earthquake on March 28, 2025 from long-period seismic coda",
+    "sourceRevision": 0
+  },
+  "10.1134/s0001433826700143": {
+    "translation": "2024 年堪察加 M5.0–7.0 地震相关预测参数变化的空间观测",
+    "sourceTitle": "Registration from Space of Changes in Prognostic Parameters for Earthquakes with a Magnitude of M = 5.0–7.0 That Occurred in Kamchatka in 2024",
+    "sourceRevision": 0
+  },
+  "10.1029/2025ja034917": {
+    "translation": "中国西南地区观测到的 2025 年 7 月 29 日堪察加 M8.8 地震相关多普勒频移",
+    "sourceTitle": "Doppler Frequency Shifts Associated With the 29 July 2025 M8.8 Kamchatka Earthquake in Southwest China",
+    "sourceRevision": 0
+  },
+  "10.1016/j.asr.2025.11.093": {
+    "translation": "电离层异常作为潜在地震前兆——2025 年 2 月 17 日新德里地震和 3 月 28 日缅甸地震前印度北部上空的观测",
+    "sourceTitle": "Ionospheric anomalies as potential earthquake precursors: observations over northern India prior to the 17 February 2025, New Delhi and 28 March 2025, Myanmar earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1007/s10064-025-04746-6": {
+    "translation": "2023 年 12 月 18 日中国西北部甘肃积石山 Ms 6.2 地震触发同震滑坡的野外记录",
+    "sourceTitle": "Field documentation of coseismic landslides triggered by the 18 December 2023 Ms 6.2 Jishishan, Gansu earthquake in Northwestern China",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jafrearsci.2025.105751": {
+    "translation": "2023 年 2 月 6 日安纳托利亚南部卡赫拉曼马拉什双震震源区层析成像",
+    "sourceTitle": "Tomography of the source zone of the February 6, 2023, Kahramanmaraş Earthquake Doublets of Southern Anatolia",
+    "sourceRevision": 0
+  },
+  "10.2139/ssrn.7305776": {
+    "translation": "2026 年 6 月 24 日委内瑞拉卡蒂亚拉马尔地震的岩土工程现场观测",
+    "sourceTitle": "Geotechnical Aspects of the June 24, 2026 Catia La Mar, Venezuela Earthquak: Observation from the ground",
+    "sourceRevision": 0
+  },
+  "10.3799/dqkx.2025.253": {
+    "translation": "Applying the AIRES intelligent real-time earthquake processing system to sparse networks using the 2025 Dingri earthquake",
+    "sourceTitle": "AIRES智能实时地震处理系统在稀疏台网下的应用:以2025年定日地震为例",
+    "sourceRevision": 0
+  },
+  "10.4430/bgo00538": {
+    "translation": "2025 年 3 月 28 日缅甸 7.7 级地震前后电离层总电子含量的响应",
+    "sourceTitle": "Ionospheric total electron content response before and after the 7.7 magnitude earthquake in Myanmar on 28 March 2025",
+    "sourceRevision": 0
+  },
+  "pku-20230206011735turkey": {
+    "translation": "Rupture model for the 6 February 2023 M7.8 Türkiye earthquake",
+    "sourceTitle": "2023/02/06 土耳其M7.8地震破裂模型",
+    "sourceRevision": 0
+  },
+  "pku-20230206102449turkey": {
+    "translation": "Rupture model for the 6 February 2023 M7.6 Türkiye earthquake",
+    "sourceTitle": "2023/02/06 土耳其M7.6地震破裂模型",
+    "sourceRevision": 0
+  },
+  "pku-20250729232449kamchatka": {
+    "translation": "Rupture model for the 29 July 2025 Mw 8.8 earthquake on Russia’s Kamchatka Peninsula",
+    "sourceTitle": "2025/07/29 俄罗斯勘察加半岛Mw8.8地震破裂模型",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.25629270": {
+    "translation": "PGIF 数据集——日本 110 次地震的格网地震动特征和仪器烈度场",
+    "sourceTitle": "PGIF: Gridded Ground-Motion Features and Instrumental Seismic Intensity Fields for 110 Earthquakes in Japan",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.24966891": {
+    "translation": "用贝叶斯联合反演更新的 2022 年 11 月 21 日印度尼西亚西爪哇展玉地震余震与一维速度结构数据集",
+    "sourceTitle": "Aftershock and 1D Velocity Structure Dataset of the November 21, 2022 Cianjur (West Java - Indonesia) Earthquake Updated using Bayesian Simultaneous Inversion",
+    "sourceRevision": 0
+  },
+  "10.17632/rjjncj478m.2": {
+    "translation": "深部流体和相互连通的断层系统控制了青藏高原东部巴颜喀拉地块内部的 2022 年马尔康强震群",
+    "sourceTitle": "Deep fluids and an interconnected fault system controlled the strong 2022 Maerkang earthquake swarm in the Bayan Har block interior, eastern Tibetan Plateau",
+    "sourceRevision": 0
+  },
+  "10.5066/p13ytrhk": {
+    "translation": "2020 年 8 月 9 日北卡罗来纳州斯巴达附近 Mw 5.1 地震地表破裂初步图数据库——小河断层与其他可能的同震地表特征",
+    "sourceTitle": "Database for the Preliminary Map of the Surface Rupture from the August 9, 2020, Mw 5.1 Earthquake Near Sparta, North Carolina-The Little River Fault and Other Possible Coseismic Features",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.23015553": {
+    "translation": "基于能量估算平均应力降并以此约束 2024 年乌什 Mw 7.0 地震有限断层反演的数据集",
+    "sourceTitle": "Dataset for the Energy-Based Average Stress-Drop-Constrained Finite-Fault Inversion of the 2024 Mw 7.0 Wushi Earthquake",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.22855608": {
+    "translation": "2023 年土耳其卡赫拉曼马拉什省埃尔比斯坦 Mw 7.6 地震地表破裂填图与构造测量——Bello 等发表于 Tectonics 的补充数据集",
+    "sourceTitle": "Surface Rupture Mapping and Structural Measurements of the 2023 Mw 7.6 Elbistan Earthquake (Kahramanmaraş, Türkiye): Supplementary Dataset to Bello et al. (Tectonics)",
+    "sourceRevision": 0
+  },
+  "10.17603/ds2-2x5c-b253": {
+    "translation": "EERI 线上地震考察团队（VERT）对 2026 年哥伦比亚圣何塞德尔帕尔马地震的第一阶段考察报告",
+    "sourceTitle": "EERI Virtual Earthquake Reconnaissance Team (VERT) Phase 1 Report on the 2026 San José del Palmar, Colombia Earthquake, in EERI 2026 Colombia Earthquake Reconnaissance",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.21846655": {
+    "translation": "2026 年 7 月 17 日 Mw 7.4 地震期间塔帕丘拉（恰帕斯州）、昆杜阿坎（塔巴斯科州）和特皮奇（金塔纳罗奥州）的地震动",
+    "sourceTitle": "Movimiento del terreno en Tapachula (Chiapas), Cunduacán (Tabasco) y Tepich (Quintana Roo) en el sismo de 7.4 MW del 17 de julio de 2026",
+    "sourceRevision": 0
+  },
+  "10.17632/g56sbtwwc7.2": {
+    "translation": "大地测量资料揭示 2021 年中国青海玛多 Ms 7.4 地震前的形变特征",
+    "sourceTitle": "Deformation characteristics before the 2021 MS7.4 Maduo earthquake in Qinghai Province, China from geodetic data",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.21760738": {
+    "translation": "2024 年乌什 Mw 7.1 地震同震破裂、震后余滑与余震的相互作用",
+    "sourceTitle": "Interplay of Coseismic Rupture, Afterslip, and Aftershocks Associated with the 2024 Mw 7.1 Wushi Earthquake",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.20646470": {
+    "translation": "2024 年台湾花莲 Mw 7.4 地震期间分层断层垂向触发研究的数据产品",
+    "sourceTitle": "Data products for Vertical triggering of layered faults during the 2024 MW 7.4 Hualien, Taiwan earthquake",
+    "sourceRevision": 0
+  },
+  "10.5066/p9dcjmr0": {
+    "translation": "北卡罗来纳州和弗吉尼亚州斯巴达东、西及格莱德谷、怀特黑德部分 7.5 角分图幅和 2020 年 8 月 9 日斯巴达附近 Mw 5.1 地震震中区初步地质图数据库",
+    "sourceTitle": "Database for the preliminary geologic map of the Sparta East, Sparta West, and parts of the Glade Valley and Whitehead 7.5-minute quadrangles, North Carolina and Virginia, and the epicentral area of the August 9, 2020, Mw 5.1 earthquake near Sparta, North Carolina",
+    "sourceRevision": 0
+  },
+  "10.5066/p14hb6wb": {
+    "translation": "光学影像亚像素相关法揭示 2023 年土耳其帕扎尔哲克 Mw 7.8 与埃尔比斯坦 Mw 7.5 地震的地表形变和断层滑移分布",
+    "sourceTitle": "Surface deformation and slip distribution for the 2023 Mw 7.8 Pazarcık and Mw 7.5 Elbistan, Türkiye, earthquakes from subpixel correlation of optical images",
+    "sourceRevision": 0
+  },
+  "10.31905/awqbgagq": {
+    "translation": "2025 年 7 月 29 日堪察加地震主震与首次余震之间地震活动的互相关标准事件表",
+    "sourceTitle": "Cross-correlation Standard Event List of Seismic Activity between the Mainshock and the First Aftershock of the Kamchatka Earthquake on July 29 2025",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-10685": {
+    "translation": "密集地震台阵观测揭示中国天山 2024 年乌什 Mw 7.0 地震交错破裂",
+    "sourceTitle": "Interlacing ruptures of the 2024 Wushi Mw 7.0 earthquake (Chinese Tian Shan) revealed by dense seismic array observations",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-13613": {
+    "translation": "2025 年 8 月 10 日和 10 月 27 日两次 Mw 6.1 地震背景下土耳其西部森德尔格–巴勒克埃西尔地区的地震活动特征",
+    "sourceTitle": "Seismicity characteristics of Sındırgı-Balıkesir in western Türkiye in the context of the 10 August 2025 (Mw=6.1) and 27 October 2025 (Mw=6.1) earthquakes",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-1374": {
+    "translation": "大地测量和海啸数据约束的 2025 年堪察加 Mw 8.7–8.8 地震有限近海沟滑移",
+    "sourceTitle": "Limited near-trench slip of the 2025 Mw 8.7-8.8 Kamchatka earthquake from geodetic and tsunami data",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-17020": {
+    "translation": "与 2025 年 7 月 29 日堪察加 Mw 8.8 地震的电离层前兆、地震波和海啸波有关的总电子含量变化",
+    "sourceTitle": "Total electron content variations related to seismo-ionospheric precursors and seismic/tsunami waves triggered by the 29 July 2025 Mw 8.8 Kamchatka Earthquake",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-19302": {
+    "translation": "利用同震地表破裂特征评估南加州活动断层填图的遗漏",
+    "sourceTitle": "Assessing Active Fault Mapping Gaps in Southern California Using Co-Seismic Surface Rupture Characteristics",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-5332": {
+    "translation": "2024 年 1 月 23 日中国新疆乌什 Ms 7.1 地震地表破裂带断层泥的 K–Ar 定年",
+    "sourceTitle": "K-Ar dating of fault gouge from the surface rupture of the January 23, 2024 Ms7.1 Wushi Earthquake, Xinjiang, China",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.18871474": {
+    "translation": "2016 年凯库拉地震触发的新西兰凯库拉海底峡谷上游同震滑坡目录",
+    "sourceTitle": "Submarine Landslide Inventory for Coseismic Landslides Triggered by the 2016 Kaikōura Earthquake in the Upper Kaikōura Canyon, New Zealand",
+    "sourceRevision": 0
+  },
+  "10.1051/bioconf/202621603003": {
+    "translation": "亚日尺度动态 GPS 观测揭示 2010 年明打威 Mw 7.8 地震后的早期余滑形变",
+    "sourceTitle": "Early Afterslip Deformation Captured by Sub-Daily Kinematic GPS following the 2010 Mw 7.8 Mentawai Earthquake",
+    "sourceRevision": 0
+  },
+  "10.18715/ipgp.2026.mnhd5fhq": {
+    "translation": "基于深度学习构建的 2010 年马乌莱 Mw 8.8 地震余震序列目录",
+    "sourceTitle": "Deep-Learning-Based Earthquake Catalog for the 2010 Mw 8.8 Maule Aftershock Sequence",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.21988215": {
+    "translation": "2026 年 6 月 8 日棉兰老岛 Mw 7.8 地震海啸的震后数值模拟与现场验证",
+    "sourceTitle": "Post-Event Numerical Modeling and Field Validation of the Tsunami Generated by the 8 June 2026 Mw 7.8 Mindanao Earthquake",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu26-5250": {
+    "translation": "2025 年 7 月 29 日堪察加 M8.8 地震引起的中欧上空电离层扰动",
+    "sourceTitle": "Ionospheric perturbations over central Europe caused by the Kamchatka M8.8 earthquake on 29 July 2025.",
+    "sourceRevision": 0
+  },
+  "10.1785/0120140042": {
+    "translation": "2012 年 8 月 11 日阿哈尔–瓦尔扎甘双震（Mw 6.4 和 6.2）的区域地震矩张量及地震构造解释",
+    "sourceTitle": "The Ahar‐Varzeghan Earthquake Doublet (Mw 6.4 and 6.2) of 11 August 2012: Regional Seismic Moment Tensors and a Seismotectonic Interpretation",
+    "sourceRevision": 0
+  },
+  "10.18814/epiiugs/2014/v37i2/003": {
+    "translation": "2012 年 8 月 11 日伊朗西北部东阿塞拜疆省瓦尔扎甘双震（Mw 6.3 和 Mw 6.1）的地震学特征",
+    "sourceTitle": "Seismological aspects of the Varzeghan twin Earthquakes on 11 August 2012 (Mw 6.3 and Mw 6.1), in East Azerbaijan province, NW Iran",
+    "sourceRevision": 0
+  },
+  "10.3906/yer-1410-13": {
+    "translation": "2012 年伊朗瓦尔扎甘 Mw 6.5 地震前地震活动的时空分析",
+    "sourceTitle": "Spatial-temporal analysis of seismicity before the 2012 Varzeghan, Iran, Mw 6.5 earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s10706-017-0236-6": {
+    "translation": "MLP 和 RBF 方法在阿哈尔–瓦尔扎甘双震诱发滑坡危险性分区中的适用性评估",
+    "sourceTitle": "Evaluation of MLP and RBF Methods for Hazard Zonation of Landslides Triggered by the Twin Ahar-Varzeghan Earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1007/s10950-018-9734-0": {
+    "translation": "瓦尔扎甘双震的断层滑动与第二次地震断层面的识别",
+    "sourceTitle": "Fault slip and identification of the second fault plane in the Varzeghan earthquake doublet",
+    "sourceRevision": 0
+  },
+  "10.22071/gsj.2015.42002": {
+    "translation": "伊朗西北部阿哈尔–瓦尔扎甘地震的 a 值和 b 值",
+    "sourceTitle": "A-B VALUES FOR THE AHAR-VARZAGHAN EARTHQUAKE, NORTHWESTERN IRAN",
+    "sourceRevision": 0
+  },
+  "10.4401/ag-8338": {
+    "translation": "伊朗强震余震序列的时间特征与 Ezgeleh 序列的一次、二次余震分析",
+    "sourceTitle": "Temporal properties of aftershock sequences of large earthquakes in Iran - Analysis of primary and secondary aftershocks of the Ezgeleh sequence",
+    "sourceRevision": 0
+  },
+  "10.4995/cigeo2017.2017.6662": {
+    "translation": "2012 年伊朗西北部阿哈尔–瓦尔扎甘地震序列的应力转移与统计分析",
+    "sourceTitle": "STRESS TRANSFERE AND STATISTICAL ANALYSIS OF 2012 AHAR-VARZEGHAN SEISMIC SEQUNCE, NORTHWESTERN IRAN",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu21-495": {
+    "translation": "伊朗西北部萨汉德火山与大不里士北断层对 2012 年阿哈尔–瓦尔扎甘双震（Mw 6.5 和 6.3）的触发作用及其对大不里士市地震危险性的启示",
+    "sourceTitle": "Triggering of the 2012 Ahar-Varzaghan earthquake doublet (Mw6.5&6.3) by the Sahand Volcano and North Tabriz fault (NW-Iran); Implications on the seismic hazard of Tabriz city",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggt379": {
+    "translation": "2012 年 8 月 11 日阿哈尔地震对土耳其–伊朗高原构造与地震危险性的启示",
+    "sourceTitle": "The 2012 August 11 Ahar earthquakes: consequences for tectonics and earthquake hazard in the Turkish–Iranian Plateau",
+    "sourceRevision": 0
+  },
+  "10.30495/ijes.2021.685393": {
+    "translation": "2012 年阿哈尔–瓦尔扎甘双震（Mw 6.4 和 6.2）的深部形变模式与运动学特征及其地震构造新解释",
+    "sourceTitle": "The Pattern and Kinematics of Deep Deformation of 2012 Ahar-Varzaghan Earthquake Doublet (MW 6.4 and 6.2), a New Seismotectonic Interpretation",
+    "sourceRevision": 0
+  },
+  "10.1007/s11069-021-05149-y": {
+    "translation": "2012 年伊朗西北部瓦尔扎甘–阿哈尔双震的余震地震动特征",
+    "sourceTitle": "Aftershock ground motion characteristics during the 2012 Varzaghan–Ahar doublet events, northwest of Iran",
+    "sourceRevision": 0
+  },
+  "10.22059/jsciences.2013.35639": {
+    "translation": "2012 年 8 月 11 日伊朗西北部阿塞拜疆地区阿哈尔–瓦尔扎甘地震序列的地震学特征",
+    "sourceTitle": "Some Aspects about Seismology of 2012 August 11 Ahar-Vaezaghan (Azarbayjan, NW of Persia) Earthquakes Sequences",
+    "sourceRevision": 0
+  },
+  "10.1016/j.engstruct.2015.11.044": {
+    "translation": "双震地震动作用下单自由度（SDOF）系统的非线性响应分析——以 2012 年瓦尔扎甘–阿哈尔地震为例",
+    "sourceTitle": "Nonlinear response analysis of SDOF systems subjected to doublet earthquake ground motions: A case study on 2012 Varzaghan–Ahar events",
+    "sourceRevision": 0
+  },
+  "10.15273/ijge.2017.03.008": {
+    "translation": "利用伊朗西北部阿哈尔–瓦尔扎甘地震的加速度记录估计品质因子（Qβ）",
+    "sourceTitle": "Estimation of Quality Factor (Qβ) Using Accelerograms of Ahar-Varzaghan Earthquakes, Northwestern Iran",
+    "sourceRevision": 0
+  },
+  "10.1007/s11069-013-0862-0": {
+    "translation": "2012 年伊朗西北部瓦尔扎甘–阿哈尔双震的近震源地震动特征",
+    "sourceTitle": "Characteristics of near-source ground motions from the 2012 Varzaghan–Ahar double earthquakes, Northwest of Iran",
+    "sourceRevision": 0
+  },
+  "10.1007/s40996-025-01817-2": {
+    "translation": "2012 年 8 月 11 日伊朗西北部瓦尔扎甘–阿哈尔双震余震序列的综合评估",
+    "sourceTitle": "A Comprehensive Assessment for the Aftershock Sequence of August 11, 2012 Varzaghan-Ahar Doublet Mainshocks, NW Iran",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jseaes.2015.10.015": {
+    "translation": "近场 GPS 同震位移约束的 2012 年 8 月 11 日伊朗西北部瓦尔扎甘–阿哈尔地震（Mw 6.4 和 6.3）有限断层滑动模型",
+    "sourceTitle": "Finite fault slip models for the 11 August 2012 Varzaghan-Ahar, NW Iran earthquakes (Mw 6.4 and 6.3) from near-field GPS measurements of coseismic offsets",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jseaes.2016.10.006": {
+    "translation": "2012 年伊朗西北部瓦尔扎甘–阿哈尔双震（Mw 6.5 和 6.4）的同震应力转移与震级–频度分布",
+    "sourceTitle": "Co-seismic stress transfer and magnitude-frequency distribution due to the 2012 Varzaqan-Ahar earthquake doublets (Mw 6.5 and 6.4), NW Iran",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggv306": {
+    "translation": "伊朗瓦尔扎甘–阿哈尔双震（Mw 6.4 和 6.2）对伊朗西北部地球动力学的启示",
+    "sourceTitle": "The Varzaghan–Ahar, Iran, Earthquake Doublet ( M w 6.4, 6.2): implications for the geodynamics of northwest Iran",
+    "sourceRevision": 0
+  },
+  "10.1007/s10064-018-1235-4": {
+    "translation": "利用模糊逻辑绘制 2012 年阿哈尔–瓦尔扎甘双震诱发滑坡的危险性分区图",
+    "sourceTitle": "Application of fuzzy logic in the preparation of hazard maps of landslides triggered by the twin Ahar-Varzeghan earthquakes (2012)",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jastp.2021.105595": {
+    "translation": "与 2012 年 8 月 11 日伊朗阿哈尔地震相关的大气、电离层及地球物理变化",
+    "sourceTitle": "Atmospheric, ionospheric and earth-related variations associated with the 11th August 2012 earthquakes, Ahar, Iran",
+    "sourceRevision": 0
+  },
+  "10.4095/296205": {
+    "translation": "利用 RADARSAT-2 DInSAR 测绘 2012 年阿哈尔 M 6.4 和 M 6.3 双震引起的地表形变",
+    "sourceTitle": "Ground deformation produced by 2012 M6.4 and M6.3 Ahar double earthquakes mapped with RADARSAT-2 DInSAR",
+    "sourceRevision": 0
+  },
+  "10.1002/essoar.10504602.1": {
+    "translation": "伊朗西北部萨汉德火山与大不里士北断层对 2012 年阿哈尔–瓦尔扎甘双震（Mw 6.5 和 6.3）的触发作用及其对大不里士市地震危险性的启示",
+    "sourceTitle": "Triggering of the 2012 Ahar-Varzaghan earthquake doublet (Mw6.5&6.3) by the Sahand Volcano and North Tabriz fault (NW-Iran); Implications on the seismic hazard of Tabriz city",
+    "sourceRevision": 0
+  },
+  "10.1007/s10950-015-9538-4": {
+    "translation": "2012 年 8 月 11 日伊朗西北部阿哈尔 Mw 6.4 地震的随机有限断层地震动模拟",
+    "sourceTitle": "Stochastic finite-fault simulation of ground motion from the August 11, 2012, M w 6.4 Ahar earthquake, northwestern Iran",
+    "sourceRevision": 0
+  },
+  "10.1080/13632469.2015.1058305": {
+    "translation": "2012 年伊朗西北部瓦尔扎甘–阿哈尔双震地震动衰减的对比研究",
+    "sourceTitle": "A Comparative Study on Ground Motion Attenuation in the 2012 Varzaghan-Ahar Doublet Event, Northwest of Iran",
+    "sourceRevision": 0
+  },
+  "10.24200/sci.2016.2130": {
+    "translation": "2012 年 8 月 11 日伊朗西北部阿哈尔–瓦尔扎甘地震的地震活动性参数分析",
+    "sourceTitle": "Analyses of seismicity parameters of the August 11th, 2012, Ahar-Varzaghan earthquakes in north-western Iran",
+    "sourceRevision": 0
+  },
+  "10.1007/s40328-026-00504-6": {
+    "translation": "b 值与 GRACE 反演的等效水高（EWH）异常揭示震前和震后应力与流体的耦合——以 2012 年伊朗西北部阿哈尔–瓦尔扎甘双震为例",
+    "sourceTitle": "Pre- and post-seismic stress-fluid coupling revealed by b-value and GRACE-derived EWH anomalies: insights from the 2012 Ahar–Varzaghan doublet earthquakes, northwest Iran",
+    "sourceRevision": 0
+  },
+  "10.1016/j.pepi.2018.08.001": {
+    "translation": "2012 年 8 月伊朗西北部阿哈尔–瓦尔扎甘复杂断层系统双震的主震与余震研究",
+    "sourceTitle": "Mainshocks/aftershocks study of the August 2012 earthquake doublet on Ahar-Varzaghan complex fault system (NW Iran)",
+    "sourceRevision": 0
+  },
+  "10.1016/j.pepi.2021.106688": {
+    "translation": "联合反演远震宽频带和近场强震动资料研究 2012 年 8 月 11 日伊朗阿哈尔–瓦尔扎甘双震的滑动分布与破裂过程",
+    "sourceTitle": "Slip distribution and rupture history of the August 11, 2012, double earthquakes in Ahar – Varzaghan, Iran, using joint inversion of teleseismic broadband and local strong motion data",
+    "sourceRevision": 0
+  },
+  "10.4236/ojg.2016.61005": {
+    "translation": "2012 年阿哈尔–瓦尔扎甘地震的震源特征",
+    "sourceTitle": "Source Characteristics of the 2012 Ahar-Varzaghan Earthquake",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu2020-10432": {
+    "translation": "利用 InSAR、GNSS 数据与地震波形联合优化 2012 年伊朗阿哈尔双震（Mw 6.4 和 6.3）的两个震源模型",
+    "sourceTitle": "Simultaneous optimisation of two sources of the 2012 Ahar earthquake doublet (Mw 6.4 and 6.3, Iran) based on InSAR data, GNSS data and seismic waveforms",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggz100": {
+    "translation": "2012 年阿哈尔–瓦尔扎甘复杂双震（Mw 6.5 和 Mw 6.3）的破裂运动学",
+    "sourceTitle": "Kinematics of the 2012 Ahar–Varzaghan complex earthquake doublet (Mw6.5 and Mw6.3)",
+    "sourceRevision": 0
+  },
+  "10.1785/0120140241": {
+    "translation": "2012 年伊朗西北部阿哈尔–瓦尔扎甘双震强震动记录的随机模拟",
+    "sourceTitle": "Stochastic Simulation of Strong‐Motion Records from the 2012 Ahar–Varzaghan Dual Earthquakes, Northwest of Iran",
+    "sourceRevision": 0
+  },
+  "10.4236/ijg.2018.92007": {
+    "translation": "2012 年 8 月 11 日伊朗西北部阿哈尔–瓦尔扎甘双震的余震统计特征及大不里士北断层的地震活动性",
+    "sourceTitle": "Statistical Properties of Aftershocks for Ahar-Varzeghan Twin Earthquakes on 11 August 2012, NW Iran, and Investigation of Seismicity of North Tabriz Fault",
+    "sourceRevision": 0
+  },
+  "10.1016/j.gloplacha.2017.12.007": {
+    "translation": "2012 年伊朗阿哈尔–瓦尔扎甘地震序列的统计分析与应力转移模拟",
+    "sourceTitle": "Analysis of the 2012 Ahar-Varzeghan (Iran) seismic sequence: Insights from statistical and stress transfer modeling",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggv491": {
+    "translation": "2012 年 8 月 11 日伊朗西北部阿哈尔–瓦尔扎甘地震（Mw 6.5 和 6.4）的余震序列分析与地震活动迁移证据",
+    "sourceTitle": "The 2012 August 11MW6.5, 6.4 Ahar-Varzghan earthquakes, NW Iran: aftershock sequence analysis and evidence for activity migration",
+    "sourceRevision": 0
+  },
+  "10.17265/1934-7359/2015.07.013": {
+    "translation": "2012 年 8 月 11 日阿哈尔–瓦尔扎甘地区的强震与余震集群",
+    "sourceTitle": "Cluster of Strong Earthquakes and Aftershocks in Ahar-Varzeghan Area on August 11, 2012",
+    "sourceRevision": 0
+  },
+  "10.5194/nhess-13-1077-2013": {
+    "translation": "经典方法与智能方法探测 2012 年 8 月 11 日伊朗瓦尔扎甘地震（Mw 6.4）前潜在热异常的比较",
+    "sourceTitle": "A comparison of classical and intelligent methods to detect potential thermal anomalies before the 11 August 2012 Varzeghan, Iran, earthquake (Mw = 6.4)",
+    "sourceRevision": 0
+  },
+  "10.1016/j.asr.2013.05.024": {
+    "translation": "利用自适应神经模糊推理系统探测 2012 年 8 月 11 日伊朗瓦尔扎甘地震（M 6.4）前后的热异常和总电子含量（TEC）异常",
+    "sourceTitle": "An Adaptive Network-based Fuzzy Inference System for the detection of thermal and TEC anomalies around the time of the Varzeghan, Iran, (M= 6.4) earthquake of 11 August 2012",
+    "sourceRevision": 0
+  },
+  "10.1785/0120130302": {
+    "translation": "NGA 地震动预测方程对 2012 年伊朗西北部阿哈尔–瓦尔扎甘双震强震动的预测效果检验",
+    "sourceTitle": "Test of Goodness of the NGA Ground-Motion Equations to Predict the Strong Motions of the 2012 Ahar-Varzaghan Dual Earthquakes in Northwestern Iran",
+    "sourceRevision": 0
+  },
+  "10.1785/0120170291": {
+    "translation": "2016 年凯库拉 Mw 7.8 地震中 Hundalee 断层的地表破裂",
+    "sourceTitle": "Surface Rupture of the Hundalee Fault during the 2016 Mw 7.8 Kaikōura Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s11430-014-4827-2": {
+    "translation": "龙门山断裂带中南段的破裂空区与 2013 年 4 月 20 日中国四川芦山 Ms 7.0 地震后的效应",
+    "sourceTitle": "A rupture blank zone in middle south part of Longmenshan Faults: Effect after Lushan M s7.0 earthquake of 20 April 2013 in Sichuan, China",
+    "sourceRevision": 0
+  },
+  "10.1360/tb-2023-0894": {
+    "translation": "地震中近正交共轭断层的动态激活及 2023 年土耳其 Mw 7.6 地震的启示",
+    "sourceTitle": "Dynamic activation of near-orthogonal conjugate faults during earthquakes: Insights from the 2023 Türkiye Mw 7.6 earthquake",
+    "sourceRevision": 0
+  },
+  "10.1029/2019jb018001": {
+    "translation": "构造对巨型逆冲断层破裂与滑动行为的控制——来自 2016 年厄瓜多尔佩德纳莱斯 Mw 7.8 地震的启示",
+    "sourceTitle": "Structural Control on Megathrust Rupture and Slip Behavior: Insights From the 2016 Mw 7.8 Pedernales Ecuador Earthquake",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu24-20075": {
+    "translation": "2021 年玛多 Mw 7.4 地震的震后形变揭示巴颜喀拉块体东北部深断层结构与下地壳流变性",
+    "sourceTitle": "Deep fault structure and lower crust rheology beneath the northeastern Bayankara block revealed by post-seismic deformation following the 2021 Mw 7.4 Maduo Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s10950-018-9744-y": {
+    "translation": "鄂霍次克板块与欧亚（阿穆尔）板块边界上 2016 年 8 月 14 日萨哈林中部 Mw 5.8 地震",
+    "sourceTitle": "The M w = 5.8 14 August 2016 middle Sakhalin earthquake on a boundary between Okhotsk and Eurasian (Amurian) plates",
+    "sourceRevision": 0
+  },
+  "10.5194/nhess-17-1885-2017": {
+    "translation": "简报——局部 GNSS 台网记录的 2016 年 10 月 26 日和 30 日意大利中部地震（Mw 5.9 和 6.5）同震位移",
+    "sourceTitle": "Brief communication: Co-seismic displacement on 26 and 30 October 2016 ( M w = 5.9 and 6.5) – earthquakes in central Italy from the analysis of a local GNSS network",
+    "sourceRevision": 0
+  },
+  "10.1785/0120200021": {
+    "translation": "PLUM 地震预警方法在 2019 年加利福尼亚州里奇克莱斯特 M 6.4 和 7.1 地震中的实时表现",
+    "sourceTitle": "Real-Time Performance of the PLUM Earthquake Early Warning Method during the 2019 M 6.4 and 7.1 Ridgecrest, California, Earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1785/0120240017": {
+    "translation": "基于人工智能的震相拾取与事件关联方法在 2023 年土耳其 Mw 7.8 和 7.6 双震后的表现",
+    "sourceTitle": "Performance of AI-Based Phase Picking and Event Association Methods after the Large 2023 Mw 7.8 and 7.6 Türkiye Doublet",
+    "sourceRevision": 0
+  },
+  "10.1002/2015gl063881": {
+    "translation": "用于地震预警系统的自动地震事件确认方法",
+    "sourceTitle": "Automatic earthquake confirmation for early warning system",
+    "sourceRevision": 0
+  },
+  "10.1785/0220230426": {
+    "translation": "2023 年土耳其卡赫拉曼马拉什 Mw 7.8 地震序列的快速有限断层模型",
+    "sourceTitle": "Rapid Finite-Fault Models for the 2023 Mw 7.8 Kahramanmaraş, Türkiye, Earthquake Sequence",
+    "sourceRevision": 0
+  }
 }

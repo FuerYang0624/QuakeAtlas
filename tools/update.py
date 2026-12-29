@@ -569,6 +569,8 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
             checks['oa']=tasks['oa'].status()
     lead_ids={r['id'] for r in previous_leads}|set(fresh.leads)
     withdrawn=screen_notices(works,tasks.values(),old,now().astimezone(BJ).date().isoformat(),lead_ids)
+    from intake import reconcile_versions
+    reconcile_versions(works,held)
     # A revised title can change the subject without any formal withdrawal.
     # Fail closed on a bulk classification change or missing original evidence.
     held={k:r for k,r in held.items() if k in known and k not in works and k not in withdrawn}

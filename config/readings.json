@@ -1438,5 +1438,199 @@
     "en": "Historical relocations and macroseismic evidence are used to distinguish earthquakes within the slab from interplate ruptures. The September 2017 earthquake is interpreted together with older down-dip extensional events in the slab. The inferred stress pattern is discussed in relation to coupling on the plate interface.",
     "sourceTitle": "Large earthquakes in the Tehuantepec subduction zone: evidence of a locked plate interface and large-scale deformation of the slab",
     "sourceRevision": 0
+  },
+  "10.1038/s41598-026-81601-y": {
+    "translation": "2016 年凯库拉地震后新西兰（Aotearoa）的 InSAR–GNSS 位移时间序列与速度场",
+    "zh": "要区分凯库拉地震后的长期地表运动与沿海短期波动，作者把 9 年的 Sentinel-1 干涉观测与连续 GNSS 站位移序列结合。全国尺度的产品是 2017 年至 2026 年 1 月的位移时间序列和速度场，空间分辨率约 1 km。沿海另以 50–100 m 分辨率估计垂向陆地运动，并给出不确定度和随时间的变化。两种分辨率对应不同产品，使用海岸结果解释相对海平面变化时还需区分陆地与海洋的贡献。",
+    "en": "Sentinel-1 and continuous GNSS constrain national displacement time series and velocities at 1 km resolution through January 2026. Separate coastal estimates resolve vertical land motion at 50–100 m and quantify its uncertainty and temporal variability.",
+    "sourceTitle": "An InSAR-GNSS displacement timeseries and velocity field for Aotearoa/New Zealand following the 2016 Kaikōura Earthquake",
+    "sourceRevision": 0
+  },
+  "10.21203/rs.3.rs-10121873/v1": {
+    "translation": "2016 年凯库拉地震后新西兰（Aotearoa）的 InSAR–GNSS 位移时间序列与速度场",
+    "zh": "要区分凯库拉地震后的长期地表运动与沿海短期波动，作者把 9 年的 Sentinel-1 干涉观测与连续 GNSS 站位移序列结合。全国尺度的产品是 2017 年至 2026 年 1 月的位移时间序列和速度场，空间分辨率约 1 km。沿海另以 50–100 m 分辨率估计垂向陆地运动，并给出不确定度和随时间的变化。两种分辨率对应不同产品，使用海岸结果解释相对海平面变化时还需区分陆地与海洋的贡献。",
+    "en": "Sentinel-1 and continuous GNSS constrain national displacement time series and velocities at 1 km resolution through January 2026. Separate coastal estimates resolve vertical land motion at 50–100 m and quantify its uncertainty and temporal variability.",
+    "sourceTitle": "An InSAR-GNSS displacement timeseries and velocity field for Aotearoa/New Zealand following the 2016 Kaikōura Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggag534": {
+    "translation": "InSAR 时间序列约束的 2020 年伽师 Mw 6.0 地震断坡–断坪式逆冲破裂与滑脱面震后余滑",
+    "zh": "伽师地震的同震滑动和震后余滑是否发生在同一深度？研究以升、降轨 Sentinel-1 小基线集 InSAR 提取地表位移，再结合区域地质约束反演变倾角的断坡–断坪模型。优选模型中，同震滑动集中在 5.6–7.3 km 深处，峰值约 0.55 m。约两年的震后观测显示朝向卫星的位移最大约 9.1 mm。模型把主要信号解释为持续约 285 天的余滑，深度约 7.3–7.6 km，峰值约 53 mm。地表视线向位移和断层面上的滑动量不能直接等同。原文采用 Mw 6.0，台网目录另列 M 6.4。",
+    "en": "Ascending and descending Sentinel-1 SBAS time series constrain a ramp–flat thrust model. Peak modeled coseismic slip is about 0.55 m at 5.6–7.3 km depth. Postseismic line-of-sight motion of up to 9.1 mm is attributed mainly to deeper afterslip peaking near 53 mm over about 285 days.",
+    "sourceTitle": "Ramp-flat thrusting and décollement afterslip in the 2020 Mw 6.0 Jiashi earthquake constrained by InSAR time series",
+    "sourceRevision": 0
+  },
+  "10.1134/s0001433826700763": {
+    "translation": "2025 年 7 月 29 日堪察加 Mw 8.8 大地震前 C 波段 InSAR 与 GNSS 时间序列联合分析",
+    "zh": "堪察加积雪期长，雷达相干性和大气延迟会影响长期形变估计。作者选取 2017–2025 年少雪期的 Sentinel-1 观测，结合全年 GNSS 趋势处理季节性缺测，并将雷达视线向时间序列与 7 个 GNSS 站对照。植被稀少区和城镇站点的相关系数为 0.72–0.97，植被覆盖区一致性较低。部分 GNSS 序列从 2023–2024 年起呈现减速。作者提出地壳应力状态变化的解释，这一回顾性结果尚不能作为独立的地震预报依据。",
+    "en": "The study compares snow-free Sentinel-1 observations with seven GNSS stations. Agreement is strongest in treeless and urban areas. A slowdown in GNSS trends from 2023–2024 is a retrospective observation whose stress interpretation remains tentative.",
+    "sourceTitle": "Joint Analysis of C-Band InSAR and GNSS Time Series Preceding the Great Mw 8.8 Kamchatka Earthquake of July 29, 2025",
+    "sourceRevision": 0
+  },
+  "10.25288/tjb.1960681": {
+    "translation": "阿什哈巴德–赫拉特–马扎里沙里夫褶皱冲断带与阿富汗 2023 年 10 月 7–15 日赫拉特以北 Mw 6.3 地震序列及 2025 年 11 月 2 日马扎里沙里夫以南 Mw 6.2 地震的发震构造",
+    "zh": "作者把赫拉特以北 2023 年 10 月 7–15 日的逆冲地震序列与马扎里沙里夫以南 2025 年的地震放在同一构造框架中考察，提出两地可能同属阿什哈巴德–赫拉特–马扎里沙里夫褶皱冲断带。文中还讨论了这一构造带与大高加索和帕米尔–兴都库什之间可能的联系。这里的四个赫拉特震例共同指向一个序列，摘要未给出逐震滑动模型。",
+    "en": "The authors interpret the October 2023 Herat sequence and the November 2025 earthquake south of Mezar-ı Şerif within one regional fold-and-thrust belt. Its possible connection to the Greater Caucasus and Pamir–Hindu Kush is a tectonic hypothesis.",
+    "sourceTitle": "Aşkabat-Herat-Mezar-ı Şerif Fold and Thrust Belt: The Source of 2023.10.07-15 (Mw 6.3) North Herat and 2025.11.02 (Mw 6.2) South Mezar-ı Şerif Earthquakes (Afghanistan)",
+    "sourceRevision": 0,
+    "roles": {
+      "us6000ldpg": "赫拉特序列 · 10 月 7 日第一震",
+      "us6000ldpm": "赫拉特序列 · 10 月 7 日第二震",
+      "us6000len8": "赫拉特序列 · 10 月 11 日",
+      "us6000lfn5": "赫拉特序列 · 10 月 15 日",
+      "us6000rl31": "构造对比 · 2025 年 11 月 2 日"
+    }
+  },
+  "10.22541/essoar.15007844/v1": {
+    "translation": "2026 年哥伦比亚乔科 Mw 7.4 地震的多视角 InSAR 观测——NISAR 和 Sentinel-1 同震形变、分量分解与数据质量检验",
+    "zh": "这份预印本比较乔科地震后两套雷达数据的可靠性。统一 NISAR 轨道产品后，平均相干性由 0.060 升至 0.145，但最大相位连通区只占场景约 11%。作者用 Sentinel-1 升、降轨视线向位移分解出考卡–罗梅拉尔断裂系统东侧约 9 cm 向东位移和约 11 cm 抬升。向南扩展的 NISAR 结果没有通过重叠区一致性检验，不能据此认定存在另一处地表形变。",
+    "en": "Reprocessing NISAR with consistent orbits improved coherence, yet its largest connected component covered only about 11% of the scene. Sentinel-1 decomposition suggests up to 9 cm eastward motion and 11 cm uplift. The southern NISAR extension failed an overlap check.",
+    "sourceTitle": "Multi-Geometry InSAR Observations of the 2026 Mw 7.4 Chocó, Colombia Earthquake: NISAR and Sentinel-1 Coseismic Deformation, Decomposition, and Data-Quality Lessons",
+    "sourceRevision": 0
+  },
+  "10.1785/0220260032": {
+    "translation": "2018 年青海称多 Ms 4.8 和 Ms 5.2 双震的前震与成核过程",
+    "zh": "北京时间 5 月 5 日和 6 日，青海称多先后发生两次地震。论文采用 Ms 4.8 和 Ms 5.2，中国地震台网目录分别列 M 4.8 和 M 5.3。作者重新检测并定位了 638 次地震，约为原目录的 3.4 倍，同时反演两次主震的震源机制。前震在第一次主震前约 3 天开始。破裂斑块重叠并出现两组重复地震，为无震预滑提供线索。部分较大前震落在应力增加区，作者据此提出预滑与应力级联触发共同参与成核。",
+    "en": "Detection and relocation recovered 638 earthquakes, about 3.4 times the catalogue count. Two groups of repeating foreshocks and overlapping rupture patches suggest aseismic preslip. Stress increases near larger foreshocks also support a role for cascading stress transfer in the Chengduo doublet.",
+    "sourceTitle": "Foreshocks and Nucleation Process of the 2018 Ms 4.8 and 5.2 Chengduo Doublet, China",
+    "sourceRevision": 0,
+    "roles": {
+      "us1000dy0s": "双震第一震 · 论文 Ms 4.8",
+      "us1000dz95": "双震第二震 · 论文 Ms 5.2"
+    }
+  },
+  "10.21203/rs.3.rs-10354213/v1": {
+    "translation": "2025 年 12 月 8 日日本青森近海 Mw 7.4 地震的宽度主导型破裂及其与断层尺度关系的对比",
+    "zh": "研究用深海海底压力计记录的海啸波形估计海啸源，主要隆起区东西约 100 km、南北约 50 km，从震源向上倾方向延伸。拟合得到的等滑动矩形断层长约 40 km、宽约 116 km，滑动量为 0.6 m。海啸源的水平投影与断层面的长宽是两组不同的量。作者认为海底资料补足了陆地观测对近海沟滑动的约束，并讨论了多个强耦合斑块沿倾向破裂的可能。原文给出 JMA 震级 7.4、模型 Mw 7.4，USGS 目录为 Mw 7.6。",
+    "en": "Offshore pressure records constrain a tsunami uplift area of about 100 by 50 km. A rectangular source model is 40 km long and 116 km wide with 0.6 m uniform slip. The authors propose rupture across several asperities along dip.",
+    "sourceTitle": "Width-dominant rupture of an Mw 7.4 earthquake off Aomori Prefecture, Japan, on 8 December 2025 and its relationship with fault scaling",
+    "sourceRevision": 0
+  },
+  "10.1007/s10950-026-10377-5": {
+    "translation": "远震资料约束的 2023 年阿富汗赫拉特西北偏北 Mw > 6.0 地震序列的多个离散震源与隐伏双重逆冲构造",
+    "zh": "作者对赫拉特序列的四次强震进行远震点源与有限断层反演，探讨多次破裂怎样在隐伏逆冲断层间传播。模型给出的主要滑动位于约 8–14 km 深处，峰值为 75–125 cm，呈双侧破裂与径向扩展特征。作者把这些结果解释为一组相互作用的叠置逆冲断层先后破裂，可能共同承担南北向缩短。断层几何来自反演与构造解释，不能理解为地表直接测得的破裂面。",
+    "en": "Point-source and finite-fault inversions of teleseismic records resolve four major thrust events near Herat. Modeled slip concentrates at 8–14 km depth and peaks at 75–125 cm. The authors interpret sequential rupture within a blind thrust duplex.",
+    "sourceTitle": "Multiple discrete sources of the Catastrophic 2023 Mw > 6.0 NNW-Herat, Afghanistan, Earthquake Sequence constrained by Teleseismic Data: Resolving blind duplex thrusting rupture propagation and its seismogenesis",
+    "sourceRevision": 0,
+    "roles": {
+      "us6000ldpg": "远震反演 · 10 月 7 日第一震",
+      "us6000ldpm": "远震反演 · 10 月 7 日第二震",
+      "us6000len8": "远震反演 · 10 月 11 日",
+      "us6000lfn5": "远震反演 · 10 月 15 日"
+    }
+  },
+  "10.2208/kaigan.68.i_1396": {
+    "translation": "日本东北地震海啸引起的仙台平原南部海堤损坏与冲刷现场调查",
+    "zh": "研究利用机载激光扫描地形资料估算海堤横断面侵蚀程度，再用便携式动力触探和探槽调查约束冲刷后的地形及海啸沉积层厚度。调查显示，海堤相对陆侧地面越高，横断面侵蚀比例总体越大。作者将越顶水流在陆侧堤脚造成的冲刷视为诱发海堤破坏的一个因素。",
+    "en": "Airborne laser topography constrains erosion of dike cross-sections. Portable dynamic cone penetration tests and trenches document scour geometry and tsunami deposit thickness. The authors link overtopping and landward toe scour to dike failure.",
+    "sourceTitle": "Field Survey on Coastal Dike Damage and Scouring in the Southern Part of the Sendai Plain Induced by the Great East Japan Earthquake Tsunami",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggab440": {
+    "translation": "2020 年彼得里尼亚 Mw 6.4 地震——大幅同震滑动的右旋走滑事件揭示克罗地亚西北部复杂断层系统",
+    "zh": "三对 Sentinel-1 干涉图记录到的最大视线向地表位移约为 0.4 m。作者基于这一形变场反演断层几何与同震滑动分布，优选模型显示右旋走滑，约 3.47 km 深处的峰值滑动达 3.50 m。两种位移分属地表雷达视线方向和地下断层面。作者推测，断层带复杂的几何形态可能有助于解释大滑动量与高应力降。",
+    "en": "Three Sentinel-1 interferometric pairs show up to 0.4 m of surface displacement along the radar line of sight. Inversion favors dextral slip peaking at 3.50 m at about 3.47 km depth. The authors discuss a possible role for complex fault geometry.",
+    "sourceTitle": "The 2020Mw 6.4 Petrinja earthquake: a dextral event with large coseismic slip highlights a complex fault system in northwestern Croatia",
+    "sourceRevision": 0
+  },
+  "10.1029/2011gl048561": {
+    "translation": "2011 年日本东北近海 Mw 9.0 地震震间耦合与同震破裂范围的空间相关性",
+    "zh": "研究将震前板块界面耦合模型与大地测量、地震学得到的同震破裂模型对比。估计滑动至少 4 m 的区域绵延约 400 km，大致对应耦合率达到长期板块会聚速率 30% 以上的范围。不同滑动模型给出的相关程度有较大差异。陆上 GPS 站距海沟约 230 km，对海岸下方 40–50 km 深处约束较强，对海沟附近浅层滑动约束较弱。",
+    "en": "The authors compare interseismic coupling estimates with geodetic and seismic rupture models. The extent of inferred slip depends on the model. Land GPS resolves the interface under the coast better than the shallow portion near the trench.",
+    "sourceTitle": "Spatial correlation of interseismic coupling and coseismic rupture extent of the 2011 M W = 9.0 Tohoku-oki earthquake",
+    "sourceRevision": 0
+  },
+  "10.1785/0220190343": {
+    "translation": "2019 年里奇克雷斯特地震序列前震与主震破裂过程的自动反演及地震活动关联分析",
+    "zh": "作者对强震动记录进行自动迭代反褶积与叠加。模型显示 Mw 6.4 前震主要向西南单侧破裂，浅部最大滑动约 1.4 m。约 32 小时后的 Mw 7.1 主震呈不对称双侧破裂，西北段释放了超过 80% 的地震矩，最大滑动约 5.2 m。由滑动模型计算得出，前震使主震震中附近的库仑破裂应力升高约 0.4 bar。这个数值反映模型估算的应力变化。",
+    "en": "Automated strong-motion inversion suggests unilateral southwestward rupture of the foreshock and asymmetric bilateral rupture of the mainshock. The northwestern segment released over 80% of the mainshock moment. Modeled Coulomb failure stress rose by about 0.4 bar near its epicenter.",
+    "sourceTitle": "Automatic Inversion of Rupture Processes of the Foreshock and Mainshock and Correlation of the Seismicity during the 2019 Ridgecrest Earthquake Sequence",
+    "sourceRevision": 0
+  },
+  "10.12962/joe.v5i1.5021": {
+    "translation": "弗洛勒斯地震的震源参数估算及其与余震的关系",
+    "zh": "摘要明确研究 2015 年 2 月 27 日的地震。作者使用印度尼西亚气象、气候和地球物理局的地震记录，通过 ISOLA 求取震源机制，并用 Coulomb 3.3 计算应力变化。结果给出斜向逆冲机制，作者比较了弗洛勒斯岛北部应力增减区与后续地震的关系。两个节面解不能单独确定实际断层面，计算结果也不能直接预报余震。",
+    "en": "The study analyzes the 27 February 2015 Flores earthquake. BMKG records and ISOLA yield an oblique reverse mechanism. The authors compare modeled Coulomb stress changes with subsequent seismicity in northern Flores.",
+    "sourceTitle": "Estimation of the Source Parameters of the Flores Earthquake and Their Correlation to Aftershocks",
+    "sourceRevision": 0,
+    "roles": {
+      "usc000ttkd": "摘要日期 · 2015 年 2 月 27 日"
+    }
+  },
+  "10.48550/arxiv.2512.11326": {
+    "translation": "密集台阵资料揭示的中国长宁地区小震震源机制与破裂方向性",
+    "zh": "这份预印本利用四川长宁地区的密集节点地震仪记录，研究 2019 年 Ms 6.0 地震的余震。作者用 PhaseNet+ 和 SKHASH 扩充震源机制目录，再结合小震的破裂方向性约束地下断层几何。结果支持长宁背斜下方存在较复杂的断层系统。作者把空间差异与采盐区流体注入及断层相互作用联系起来，属于机制解释。",
+    "en": "The authors use dense nodal observations of Changning aftershocks, PhaseNet+ and SKHASH to examine focal mechanisms and rupture directivity. They infer a complex fault system and discuss interactions with fluid injection.",
+    "sourceTitle": "Source mechanism and rupture directivity of small earthquakes in the Changning region, China, using a dense array data",
+    "sourceRevision": 1,
+    "roles": {
+      "us600041ry": "余震研究 · 2019 年 Ms 6.0 主震"
+    }
+  },
+  "10.1126/sciadv.ado1469": {
+    "translation": "日本能登半岛震群的环境与构造驱动因素",
+    "zh": "作者用 11 年的地震波速度变化追踪地下应力状态，并用三维模型分析季节性调制。震群发生前，持续上升的波速转为下降，与地表抬升在时间上相符。作者提出深部高孔隙压区的流体迁移可能参与这一过程，也讨论了强降雪引起的应力扰动。研究主体是震群，文中讨论了它与 2024 年主震的空间联系，未由此确定主震触发机制。",
+    "en": "Eleven years of seismic velocity monitoring reveal a decline before the Noto swarm, coincident with surface uplift. Fluid migration and loading from heavy snow are proposed contributors. The paper discusses the spatial relationship to the 2024 mainshock.",
+    "sourceTitle": "Untangling the environmental and tectonic drivers of the Noto earthquake swarm in Japan",
+    "sourceRevision": 0,
+    "roles": {
+      "us6000m0xl": "震群背景 · 文中图 5B 对比主震位置"
+    }
+  },
+  "10.1002/2016gl069603": {
+    "translation": "下沉板片驱动的兴都库什重复大震",
+    "zh": "作者比较兴都库什中深源地震集中区的三次 7 级以上地震。推断的破裂过程差异较大，但主要子事件可能反复发生在同一片向南陡倾的断层上。若按这一模型解释，其所需平均滑动速率约为每年 9.6 cm，明显高于地表大地测量约每年 1 cm 的会聚速率。作者据此讨论了深部板片局部伸展与下沉。",
+    "en": "A comparison of three large intermediate-depth Hindu Kush earthquakes suggests repeated rupture of a steep south-dipping patch. The inferred slip rate exceeds geodetic surface convergence, motivating an interpretation involving localized stretching of the sinking slab.",
+    "sourceTitle": "Recurring large deep earthquakes in Hindu Kush driven by a sinking slab",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.24526147": {
+    "translation": "震级标度的饱和——以 2011 年日本东北地震为例，作者估算用 mb 换算的能量为对照值的 1/5623（第 282 篇）",
+    "zh": "这份预印本用经验震级–能量关系和代表性震源持续时间演示震级标度饱和的影响。题名所说的 1/5623 是把不同震级代入公式后的估算比值。它对所取的饱和震级敏感，不能当作仪器实测的辐射能比例。作者没有对这次地震的破裂速度或滑动分布做新的反演。",
+    "en": "This preprint illustrates magnitude saturation with an empirical energy relation and representative source duration. The ratio in the title depends on the assumed saturation level. It is a calculation, with no new measurement of radiated energy.",
+    "sourceTitle": "What Saturates Is Not the Earthquake but the Scale ── Measured by m_b, the 2011 Tohoku Earthquake's Energy Is Estimated at One 5623rd ── A Scale Saturates When the Source Duration Exceeds the Period It Observes ── [Paper 282]",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.20675820": {
+    "translation": "震级方差一致性检测框架——仅用地震目录识别临界震区的六项判据",
+    "zh": "作者从地震目录提取震级分布的压缩、平静和偏度异常等统计量，结合其他指标筛选震区，并在日本与土耳其目录中检验。文中提到日本东北地震与土耳其首震。结果依赖目录完整性、空间窗口和事后选取的检验方案。仅凭预印本所报的命中率无法判断未来的误报率，也不能据此发布临震预报。",
+    "en": "This preprint combines magnitude variance, quiescence and skewness metrics with other catalogue indicators. Examples include the 2011 Tohoku and 2023 Türkiye earthquakes. Reported detection rates alone do not establish prospective forecast skill.",
+    "sourceTitle": "Seismic Magnitude Variance Consensus Detection Framework: A Six-Criterion Approach for Identifying Critical Earthquake Zones from Catalog Data Alone",
+    "sourceRevision": 0,
+    "roles": {
+      "official20110311054624120_30": "预印本 · 日本目录检验样本",
+      "us6000jllz": "预印本 · 作者列举 M7.7 首震"
+    }
+  },
+  "10.5281/zenodo.20501591": {
+    "translation": "基于震级方差的两阶段地震检测——前瞻性空间验证、“封闭层开裂”现象和按 C-Q-S 特征划分的五种孕震机制",
+    "zh": "作者用日本气象厅和土耳其地震目录分析震级方差随时间的变化，报告了在能登地震附近按空间网格筛选和时间窗检验的结果。这里检验的是目录统计指标对目标区域的识别。评价其预报能力，还需核对预先固定的空间和时间范围、未发生大震地区的误报和独立样本结果。",
+    "en": "This preprint tests magnitude-variance statistics using JMA and AFAD catalogues, with a screening example for the 2024 Noto earthquake. Assessing prediction skill also requires independent tests and the false-alarm rate over the monitored area.",
+    "sourceTitle": "Two-Phase Earthquake Detection from Magnitude Variance: Prospective Spatial Validation, the Cracking Seal Phenomenon, and Five Preparation Mechanisms Classified by C-Q-S Signatures",
+    "sourceRevision": 0,
+    "roles": {
+      "us6000m0xl": "预印本 · 2024 年能登地震检验样本"
+    }
+  },
+  "10.1038/s43247-024-01969-5": {
+    "translation": "2023 年卡赫拉曼马拉什 Mw 7.8–7.7 双震与滑动可预测模型的近似符合程度",
+    "zh": "作者利用历史地震记载、震间形变观测和已发表的双震滑动模型，对比东安纳托利亚断层系统各段自上一次破裂以来的累计滑动亏损与本次平均同震滑动量。结果显示，本次同震滑动相当于或超过累计亏损。作者据此把滑动可预测模型视为这次应变释放量的下限，这一比较没有给出下一次地震的发生时间。",
+    "en": "Historical earthquake records and interseismic deformation estimates are compared with published slip models. Average coseismic slip equaled or exceeded the inferred slip deficit. The authors interpret the slip-predictable model as a lower bound on strain release.",
+    "sourceTitle": "The 2023 Mw 7.8–7.7 Kahramanmaraş earthquakes were loosely slip-predictable",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu24-7005": {
+    "translation": "联合反演 Sentinel-1 与 Sentinel-2 数据确定 2023 年土耳其–叙利亚双震同震滑动分布——大震形变制图的迭代建模方法",
+    "zh": "为解决近断层大形变导致的相位解缠困难，作者先用 Sentinel-1 偏移量追踪与 Sentinel-2 光学影像相关反演初始滑动模型，正演合成干涉相位。把合成相位从观测相位中扣除，解缠残差后再加回去。摘要报告，恰尔达克断层的主要滑动集中在约 100 km 长的一段，两端迅速减小。这里的滑动分布依赖所用反演模型。",
+    "en": "Radar offsets and optical correlations constrain an initial slip model. The authors subtract its synthetic phase before unwrapping the residual, then restore the predicted phase. Inferred slip on the Çardak fault concentrates along roughly 100 km.",
+    "sourceTitle": "Coseismic slip distribution of the 2023 earthquake doublet in Turkey and Syria from joint inversion of Sentinel-1 and Sentinel-2 data: An iterative modeling method for mapping large earthquake deformation",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.17113589": {
+    "translation": "土耳其东南部震间 GNSS 速度场及 2023 年土耳其双震同震形变场（InSAR、POT 和 GNSS）",
+    "zh": "数据集汇集三套震间 GNSS 速度解。作者用公共站点的速度差进行加权最小二乘估计，求取旋转参数，把另外两套速度场转换到 Kurt 等人的参考框架。同震 GNSS 数据来自内华达大学里诺分校大地测量实验室。用于滑动反演前，需要在随附说明中核对各列单位、坐标分量和参考框架。数据说明本身未给出新的断层滑动反演结论。",
+    "en": "The dataset combines three interseismic GNSS velocity solutions by fitting rotation parameters at common stations. It also provides coseismic deformation products. The accompanying documentation specifies column definitions and units for reuse.",
+    "sourceTitle": "Interseismic GNSS Velocity Field in SE Türkiye and Coseismic Deformation Fields (InSAR, POT, and GNSS) of the 2023 Türkiye Earthquake Doublet",
+    "sourceRevision": 0
   }
 }

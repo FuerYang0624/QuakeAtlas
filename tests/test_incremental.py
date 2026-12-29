@@ -143,6 +143,25 @@ class Future(unittest.TestCase):
         self.assertEqual(merge(b,dict(a,basis='online'))['date'],'2026-02-07')
 
 class Versions(unittest.TestCase):
+    def test_complete_byline_identical_title_requires_unique_counterpart(self):
+        title='Coseismic and transient deformation after the large 2020 earthquake in a subduction zone'
+        earlier=fixture('10.8888/early','preprint',title,authors=['Ian Hamling','Sam Wright'])
+        later=fixture('10.8888/later','article',title,authors=['Sam J. Wright','Ian J Hamling'])
+        for p in (earlier,later):p.pop('_abstract',None)
+        for bad in (dict(later,authors=['Sam Wright','I. Hamling']),dict(later,events=[7]),
+                    dict(later,authors=['Jane Wright','Ian J Hamling']),dict(later,date='2018-01-01'),
+                    dict(later,authorCount=10)):
+            infer_links({p['id']:p for p in (earlier,bad)})
+            self.assertNotIn('inferred',earlier)
+        dup=dict(later,id='10.8888/other')
+        infer_links({p['id']:p for p in (earlier,later,dup)})
+        self.assertNotIn('inferred',earlier)
+        pair={p['id']:p for p in (earlier,later)}
+        infer_links(pair)
+        self.assertEqual(earlier['inferred'],later['id'])
+        self.assertEqual(len(grouped(pair)),1)
+        self.assertEqual(set(pair),{'10.8888/early','10.8888/later'})
+
     def test_whitespace(self):
         a=fixture('10.8888/a','preprint','A source model from the 2025 M8.8 earthquake and tsunami')
         b=fixture('10.8888/b','article',a['title'].replace('M8','M 8'),authors=('Example, A','M Prober'))

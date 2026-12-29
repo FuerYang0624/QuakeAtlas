@@ -68,9 +68,22 @@ def clean_output(raw,p,model):
     if result:result['model']=model
     return reusable(result,p)
 
+def chengduo(source):
+    return bool(re.search(r'\bChengduo\b',source,re.I) and not re.search(r'\bChengdu\b|成都',source,re.I))
+
+def physical_terms(v,source):
+    if chengduo(source):v=re.sub('成都市?|称多县县','称多',v)
+    if (re.search(r'\bco[-‐‑−– ]?seismic\w*\b|同震',source,re.I) and
+            not re.search(r'epicentr\w* (?:slip|displacement|strain|deformation|rupture)|震中(?:滑移|位移|应变|形变|破裂)',source,re.I)):
+        # Do not turn the location of an epicentre into a timing annotation.
+        v=re.sub(r'(?<![地余前])(?:共震|震中)(?=滑移|位移|滑动|形变|变形|应力变化|破裂|断层滑|应变|抬升|沉降|隆升|滑距)','同震',v)
+    return v
+
 def typeset(v,title=''):
     """Repair typography after identifier-safe NFKC. Avoid editing Latin identifiers."""
-    if not v or not chinese(v):return v
+    if not v:return v
+    if re.search(r'[\u3400-\u9fff]',v):v=physical_terms(v,title)
+    if not chinese(v):return v
     v=re.sub(r'萨(?:迦因|甘英|迦灵|甘廷|甘因|加因)(?=大?断(?:层|裂)|走滑断层)','实皆',v)
     if re.search(r'\bSouth Sandwich\b',title,re.I) and not re.search(r'\b(Spratly|Nansha)\b',title,re.I):
         v=re.sub(r'南沙(?:群岛|岛|洲)|南三明治群岛','南桑威奇群岛',v)
@@ -141,6 +154,7 @@ def scales(s):
 def consistent_subject(title,prose,abstract=None):
     """Fail closed on magnitude substitution between historical events in one abstract."""
     if not prose:return True
+    if '成都' in prose and chengduo(title+' '+(abstract or '')):return False
     if added_ordinal(prose,title+' '+(abstract or '')):return False
     if '震级强度'in prose and abstract and not re.search(r'intensit|烈度',title+' '+abstract,re.I):return False
     if re.search('里约热内卢',prose) and re.search(r'rio grande do sul',title,re.I) and not re.search(r'rio de janeiro',title+' '+(abstract or ''),re.I):return False
@@ -173,6 +187,7 @@ def preserved_names(title,translation):
                for choices in pairs.values())
 
 def translated_title(t,title):
+    if t and '成都'in t and chengduo(title):return False
     if not t or not grounded(t,title) or not numbers_supported(t,title) or contradiction(t,title):return False
     if chinese(title) and not preserved_names(title,t):return False
     if re.search(r'[\u3400-\u9fff]',t) and chinese(title):return False
@@ -204,7 +219,7 @@ def audit_public_note(p):
         else:p['translation']=typeset(p['translation'],title)
     if p.get('zh') and not consistent_subject(title,p.get('zh','')+' '+p.get('en',''),p.get('_abstract')):
         for field in ('zh','en'):p.pop(field,None)
-    if p.get('zh'):p['zh']=typeset(p['zh'],title)
+    if p.get('zh'):p['zh']=typeset(p['zh'],title+' '+(p.get('_abstract') or ''))
     if not p.get('zh') and (not p.get('translation') or p.get('publisherTitle')):p.pop('model',None)
 
 def reusable(v,p):
@@ -220,7 +235,7 @@ def reusable(v,p):
                 consistent_subject(title,both,ab) and not contradiction(both,src)):
             words=v['en'].lower().split()
             if not any(' '.join(words[i:i+15])in ab.lower()for i in range(len(words)-14)):
-                x.update(zh=typeset(v['zh'],title),en=v['en'])
+                x.update(zh=typeset(v['zh'],src),en=v['en'])
     return x if len(x)>1 else {}
 
 def note_key(p):return hashlib.sha256((p['id']+'\n'+p['title']).encode()).hexdigest()[:24]

@@ -31,7 +31,13 @@ def check():
     count=0;langs=0
     import scope_filter
     works=files()
+    reviewed=read(CONFIG/'titles.json',{})
     scope_filter.verify(works.values())
+    for family in Families(works).groups():
+        actual=set(direct_events(family))
+        for p in family:
+            if '版本关联' in p['proof']:
+                assert actual and set(p['events'])<=actual,p['id']
     assert set(works).isdisjoint(read(DATA/'status.json',{}).get('withdrawn',{}))
     assert set(works).isdisjoint(read(CONFIG/'exclude.json',{}))
     unconfirmed=leads.by_event(works,events,read(DATA/'status.json',{}).get('withdrawn',{}))
@@ -57,7 +63,10 @@ def check():
             if p.get('model','').startswith('Qwen'):
                 from notes import consistent_subject,translated_title
                 assert consistent_subject(p['title'],p.get('zh','')+' '+p.get('en','')),p['id']
-                if p.get('translation')and not p.get('publisherTitle'):assert translated_title(p['translation'],p['title']),p['id']
+                if p.get('translation')and not p.get('publisherTitle'):
+                    entry=reviewed.get(p['id'])
+                    if approved_title(p,entry):assert p['translation']==entry['translation'],p['id']
+                    else:assert translated_title(p['translation'],p['title']),p['id']
             assert p['title'] and (p['journal'] or p['kind']!='article') and valid_date(p['date']) and valid_date(p['added']),p['id']
             if p.get('indexedAt'):
                 assert asdate(p['indexedAt']).astimezone(BJ).date().isoformat()==p['added'],p['id']
