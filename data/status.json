@@ -1,26 +1,29 @@
 {
-  "at": "2026-12-29T14:18:37Z",
+  "at": "2026-12-29T15:07:56Z",
   "checks": {
     "usgs": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 60,
       "calls": 2,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "emsc": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 61,
       "calls": 2,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "cenc": {
-      "checked": "2026-12-29T14:18:19Z",
-      "status": "ok",
-      "received": 1221,
-      "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "checked": "2026-12-29T15:07:38Z",
+      "status": "failed",
+      "received": 0,
+      "calls": 0,
+      "success": "2026-12-29T14:18:19Z",
+      "errors": [
+        "TimeoutError"
+      ]
     },
     "waves": {
       "checked": "2026-12-29T09:25:25Z",
@@ -37,11 +40,11 @@
       "success": "2026-12-29T09:25:25Z"
     },
     "cr": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
-      "received": 218,
+      "received": 221,
       "calls": 10,
-      "success": "2026-12-29T14:18:19Z",
+      "success": "2026-12-29T15:07:38Z",
       "queries": [
         "earthquake",
         "earthquakes",
@@ -56,231 +59,228 @@
       ]
     },
     "earth": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 79,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z",
+      "success": "2026-12-29T15:07:38Z",
       "queries": [
         "10.31223"
       ]
     },
     "oa": {
-      "checked": "2026-12-29T14:18:37Z",
+      "checked": "2026-12-29T15:07:56Z",
       "status": "ok",
-      "received": 391,
+      "received": 388,
       "calls": 4,
-      "success": "2026-12-29T14:18:37Z"
+      "success": "2026-12-29T15:07:56Z"
     },
     "arxiv": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 43,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "dc": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
-      "received": 105,
-      "calls": 3,
-      "success": "2026-12-29T14:18:19Z"
+      "received": 73,
+      "calls": 2,
+      "success": "2026-12-29T15:07:38Z"
     },
     "whu": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 135,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "dd": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 19,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "dz": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 12,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "ief": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 13,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "rotate": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
-      "received": 1315,
+      "received": 1320,
       "calls": 11,
-      "success": "2026-12-29T14:18:19Z",
+      "success": "2026-12-29T15:07:38Z",
       "queries": [
-        "Baqing 2026 earthquake",
-        "Ahar second shock 2012 earthquake",
-        "Eastern Samar 2012 earthquake",
-        "Nicoya 2012 earthquake",
+        "Huining 2026 earthquake",
+        "Yiliang 2012 earthquake",
+        "Haida Gwaii 2012 earthquake",
+        "Craig Alaska 2013 earthquake",
         "Luxian 2026 earthquake",
         "Kuril Islands 2026 earthquake",
-        "baqing 2026 earthquake",
-        "chuxiong 2018 earthquake",
-        "fox islands 2026 earthquake",
-        "beichuan 2026 earthquake",
-        "kainantu 2026 earthquake"
+        "bonin islands 2026 earthquake",
+        "boertala 2018 earthquake",
+        "fiji region 2026 earthquake",
+        "port olry 2026 earthquake",
+        "yanglong 2026 earthquake"
       ]
     },
     "domestic": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 0,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "pku": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 37,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "nedc": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 20,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "core": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 191,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "zg": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 21,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "iem": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 4,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "thematic": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 249,
       "calls": 2,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "geoatom": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 5,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "igp": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 5,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "gec": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 1,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "eadirect": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
-      "received": 1,
-      "calls": 2,
-      "success": "2026-12-29T14:18:19Z"
+      "received": 0,
+      "calls": 1,
+      "success": "2026-12-29T15:07:38Z"
     },
     "venues": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
-      "received": 132,
-      "calls": 4,
-      "success": "2026-12-29T14:18:19Z",
+      "received": 181,
+      "calls": 5,
+      "success": "2026-12-29T15:07:38Z",
       "queries": [
         "ISSN 1–20",
         "ISSN 21–40",
         "ISSN 41–60",
-        "ISSN 61–80"
+        "ISSN 61–80",
+        "ISSN 81–86"
       ]
     },
     "egujournals": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 390,
       "calls": 5,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "nldz": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 13,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "warehouse": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
-      "received": 39,
+      "received": 44,
       "calls": 2,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "hep": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 23,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     },
     "wee": {
-      "checked": "2026-12-29T14:18:19Z",
+      "checked": "2026-12-29T15:07:38Z",
       "status": "ok",
       "received": 15,
       "calls": 1,
-      "success": "2026-12-29T14:18:19Z"
+      "success": "2026-12-29T15:07:38Z"
     }
   },
-  "offset": 39,
+  "offset": 42,
   "added": 0,
   "addedEvents": 0,
   "deep": "2026-12-29T09:25:56Z",
   "ai": {
-    "at": "2026-12-29T14:22:54Z",
+    "at": "2026-12-29T15:11:38Z",
     "state": "ok",
-    "completed": 2,
+    "completed": 3,
     "attempted": 8
   },
-  "backfill": 144,
+  "backfill": 160,
   "pending": {
-    "10.1186/s40623-025-02204-x": 1,
-    "10.1186/s40623-024-02127-z": 1,
-    "10.1186/s40623-024-02095-4": 1,
-    "10.1029/2022jb024292": 1,
-    "10.1002/essoar.10504602.1": 1,
-    "10.1002/2016gl069955": 1,
-    "10.1002/2016jb012823": 0,
-    "10.1002/2015gc005794": 0,
-    "10.1002/2014ja020621": 0,
+    "10.1029/2025gl116503": 1,
+    "10.1002/2016jb012886": 1,
+    "10.1002/2016jb012823": 1,
+    "10.1002/2015gc005794": 1,
+    "10.1002/2014ja020621": 1,
     "10.1002/2014gl062604": 0,
     "10.1002/2014gl061153": 0,
     "10.1002/2013jb010892": 0,
@@ -303,39 +303,51 @@
     "10.1002/hyp.9287": 0,
     "10.1029/2012gl051170": 0,
     "10.1029/2011jb008847": 0,
-    "10.1029/2020jb020503": 0,
+    "10.1186/s40623-026-02391-1": 0,
+    "10.1002/2017jb014970": 0,
+    "10.1002/2017gl076895": 0,
+    "10.1002/2017jb014617": 0,
+    "10.1002/2017jb015077": 0,
+    "10.1002/2017jb014247": 0,
+    "10.1002/2017jb014366": 0,
+    "10.1002/2017gl074767": 0,
+    "10.1002/2017gl074776": 0,
+    "10.1002/2017gl073560": 0,
+    "10.1002/2016jb013704": 0,
+    "10.1002/2016jb013706": 0,
+    "10.1002/2016ja023659": 0,
+    "10.1002/2017gl072525": 0,
+    "10.1002/2016jb013432": 0,
+    "10.1139/cjes-2015-0119": 0,
+    "10.13203/j.whugis20260092": 0,
+    "10.13203/j.whugis20250382": 0,
+    "10.1029/2021gl093111": 0,
+    "10.1093/gji/ggab093": 0,
+    "10.1029/2018jb015931": 0,
     "10.1002/2016gl071304": 0,
+    "10.1002/2016jb013632": 0,
     "10.1002/2016gl070684": 0,
     "10.1002/2016gl070581": 0,
     "10.1002/2016gl069755": 0,
-    "10.1002/2016jb012886": 0,
+    "10.1515/jag-2015-0019": 0,
     "10.1002/2015jb012584": 0,
     "10.1002/2015jb012168": 0,
     "10.1002/2015jb012508": 0,
+    "10.1002/2015jb012243": 0,
     "10.1002/2015jb011987": 0,
     "10.1002/2015gl065385": 0,
     "10.1002/2015gl064770": 0,
     "10.1002/2015gc005832": 0,
-    "10.1002/2015ja021035": 0,
+    "10.1002/2014jb011598": 0,
     "10.1002/2015gl063335": 0,
     "10.1002/2014jb011721": 0,
-    "10.1002/2014jb011707": 0,
-    "10.13203/j.whugis20260092": 0,
-    "10.13203/j.whugis20250382": 0,
-    "10.2139/ssrn.6303953": 0,
-    "10.1029/2024jf007997": 0,
-    "10.1029/2021gl093111": 0,
-    "10.1093/gji/ggab093": 0,
-    "10.1029/2018jb015931": 0,
-    "10.1515/jag-2015-0019": 0,
-    "10.1002/2015jb012243": 0,
-    "10.1002/2014jb011598": 0,
     "10.1002/jgrb.50117": 0,
     "10.1029/2012gl052123": 0,
     "10.1080/00288306.2011.641182": 0,
     "10.34126/jlbg.v1i3.19": 0,
-    "10.1029/2025gl116503": 0,
-    "10.1002/2016jb013632": 0,
+    "10.1785/0220220357": 0,
+    "10.1002/2016ja023727": 0,
+    "10.1002/2014eo040010": 0,
     "10.1093/gji/ggag547": 1,
     "10.22201/igeof.2954436xe.2027.66.1.1987": 1,
     "10.1785/0220260232": 1,
@@ -343,12 +355,18 @@
     "10.5800/gt-2026-17-6-0937": 1,
     "10.21203/rs.3.rs-10865236/v1": 1,
     "zgdz-20260319": 1,
-    "10.83906/s3034506526020162": 1,
+    "10.2205/2026es001111": 1,
+    "10.1186/s40623-025-02204-x": 1,
+    "10.1186/s40623-024-02127-z": 1,
+    "10.1186/s40623-024-02095-4": 1,
+    "10.1029/2022jb024292": 1,
+    "10.1002/essoar.10504602.1": 1,
+    "10.1002/2016gl069955": 1,
     "10.11939/jass.20260019": 1,
     "10.12196/j.issn.1000-3274.2026.02.005": 1,
     "10.12962/j24604682.v21i3.10588": 1,
-    "10.2205/2026es001111": 1,
     "10.11939/jass.20240052": 1,
+    "10.83906/s3034506526020162": 1,
     "10.1029/2025gl118937": 1,
     "10.1029/2024jb030926": 1,
     "10.1029/2024jb029212": 1,
@@ -369,15 +387,17 @@
     "10.5281/zenodo.25647517": 0,
     "10.5281/zenodo.25629270": 0,
     "10.9753/icce.v39.waves.87": 0,
-    "10.5194/egusphere-egu21-495": 0,
+    "10.4095/331095": 0,
     "10.5194/egusphere-egu24-22244": 0,
     "10.5194/egusphere-egu24-22522": 0,
     "10.5194/egusphere-egu24-7349": 0,
     "10.5592/co/euroengeo.2024.182": 0,
+    "10.5194/egusphere-egu21-495": 0,
+    "10.4095/298808": 0,
     "10.4995/cigeo2017.2017.6662": 1
   },
   "cooldown": {},
-  "readingAfter": "10.1002/2016gl071304",
+  "readingAfter": "10.1002/2017jb015077",
   "openNext": "oa",
   "domesticPosition": 2,
   "withdrawn": {},
@@ -484,14 +504,14 @@
       "round": 2
     },
     "3420": {
-      "checked": "2026-12-29T14:17:16Z",
+      "checked": "2026-12-29T15:06:41Z",
       "query": "Luxian 2026 earthquake",
-      "round": 9
+      "round": 10
     },
     "3418": {
-      "checked": "2026-12-29T14:17:16Z",
+      "checked": "2026-12-29T15:06:41Z",
       "query": "Kuril Islands 2026 earthquake",
-      "round": 8
+      "round": 9
     },
     "3406": {
       "checked": "2026-12-29T05:53:17Z",
@@ -509,9 +529,9 @@
       "round": 3
     },
     "3417": {
-      "checked": "2026-12-29T07:40:59Z",
-      "query": "会宁 2026 地震",
-      "round": 2
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "Huining 2026 earthquake",
+      "round": 3
     },
     "3372": {
       "checked": "2026-12-29T05:53:17Z",
@@ -792,19 +812,71 @@
       "checked": "2026-12-29T14:17:16Z",
       "query": "kainantu 2026 earthquake",
       "round": 1
+    },
+    "577": {
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "Yiliang 2012 earthquake",
+      "round": 1
+    },
+    "595": {
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "Haida Gwaii 2012 earthquake",
+      "round": 1
+    },
+    "622": {
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "Craig Alaska 2013 earthquake",
+      "round": 1
+    },
+    "3395": {
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "bonin islands 2026 earthquake",
+      "round": 1
+    },
+    "1730": {
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "boertala 2018 earthquake",
+      "round": 1
+    },
+    "3416": {
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "fiji region 2026 earthquake",
+      "round": 1
+    },
+    "3393": {
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "port olry 2026 earthquake",
+      "round": 1
+    },
+    "3385": {
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "port olry 2026 earthquake",
+      "round": 1
+    },
+    "3386": {
+      "checked": "2026-12-29T15:06:41Z",
+      "query": "yanglong 2026 earthquake",
+      "round": 1
     }
   },
   "rotations": {
     "nldz": [
+      "9f28d1cc396081dc048f",
       "e26dfe0d4d7f084e6b1f",
       "7d6ec2f3a1480c764409",
       "9b07aa33a6e32b46426d",
       "1f52a59552ae1dd73149",
-      "8f7e8c5784c7a60a1ab1",
-      "9f28d1cc396081dc048f"
+      "8f7e8c5784c7a60a1ab1"
     ]
   },
   "runs": [
+    {
+      "event": "workflow_dispatch",
+      "run": "52547883241",
+      "at": "2026-12-29T15:07:56Z",
+      "entries": 0,
+      "events": 0
+    },
     {
       "event": "workflow_dispatch",
       "run": "52538771579",
