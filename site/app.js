@@ -1409,6 +1409,7 @@ function finishDialog(){
  document.documentElement.classList.remove('locked');
  activePaper=null;
  if(modal.classList.contains('pair-modal'))recordPair(null);
+ if(modal.classList.contains('map-modal'))clearMapQuery();
  const url=new URL(location.href);if(url.searchParams.has('paper')){url.searchParams.delete('paper');history.replaceState({atlasEntry:entry},'',url)}
  if((url.hash==='#overview'&&modal.classList.contains('study-modal'))||(url.hash==='#journals'&&modal.classList.contains('journal-picker'))){url.hash='';history.replaceState({atlasEntry:entry},'',url)}
  if(focusBefore?.isConnected&&document.activeElement===document.body)focusBefore.focus({preventScroll:true});
@@ -1547,6 +1548,22 @@ function rssDialog(){
  <div class="feeds">${all.map(([label,path])=>`<div><a href="${base(path)}" target="_blank" rel="noopener">${ic('rss',15)} ${esc(label)} ${ic('upRight',12)}</a><button class="line" data-act="copy" data-link="${base(path)}">${ic('copy',14)}${t('复制地址','Copy URL')}</button></div>`).join('')}</div>`)
 }
 let mapView=null;
+function clearMapQuery(){
+ const url=new URL(location.href);
+ if(!url.searchParams.has('map'))return;
+ for(const key of ['map','labels','plates','layer'])url.searchParams.delete(key);
+ history.replaceState(history.state,'',url);
+ mainKey=pageKeyOf(url);query=url.searchParams;
+}
+function openSharedMap(){
+ const initial=window.QuakeMap.readView(query);
+ if(!initial){
+   clearMapQuery();
+   notify(t('地图链接无效，已保留震例目录。','Invalid map link. The catalogue is still available.'));
+   return
+ }
+ worldMap(initial)
+}
 function disposeMap(){
  mapView?.destroy();mapView=null;
 }
@@ -1781,7 +1798,7 @@ function download(filename,text,mime='text/plain'){
  const url=URL.createObjectURL(new Blob([text],{type:mime+';charset=utf-8'}));
  const a=document.createElement('a');a.href=url;a.download=filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),6000)
 }
-async function copy(text){
+async function copy(text,message=t('已复制','Copied')){
  try{await navigator.clipboard.writeText(text)}
  catch{
   const area=document.createElement('textarea');area.value=text;area.className='copyarea';
@@ -1789,7 +1806,7 @@ async function copy(text){
   try{yes=document.execCommand('copy')}catch{}area.remove();
   if(!yes){window.prompt(t('请手动复制','Copy this text'),text);return}
  }
- notify(t('已复制','Copied'));
+ notify(message);
 }
 function toggleSave(node){
  const paper=node.dataset.act==='save',k=paper?node.dataset.key:Number(node.dataset.key);
@@ -1944,6 +1961,11 @@ document.addEventListener('click',async evt=>{
  if(act==='weekly-link'){await copy(weeklyURL);return}
  if(act==='rss'){rssDialog();return}
  if(act==='map'){worldMap();return}
+ if(act==='map-share'&&mapView){
+   const state=mapView.state(),path=window.QuakeMap.viewLink(state);
+   const note=state.mode==='list'?t('已复制地图链接，未包含目录筛选。','Map link copied without catalogue filters.'):t('已复制地图链接','Map link copied');
+   await copy(base(path+(english?'&lang=en':'')),note);return
+ }
  if(act==='pair'){openPair();return}
  if(act==='cross'&&active){crossLookup();return}
  if(act==='paper'){await showWork(key);return}
@@ -2210,7 +2232,10 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
  else if(tab==='about'&&['#checks','#journal-metrics'].includes(location.hash))$(location.hash)?.scrollIntoView();
  else if(!initial&&url.hash&&!document.getElementById(url.hash.slice(1)))scrollTo(0,0);
  const key=query.get('paper');
- if(!key&&tab==='home'&&query.has('pair')&&!modal.open)openPair(query.get('pair'),back?.pair);
+ if(!key&&tab==='home'&&!modal.open){
+   if(query.has('pair'))openPair(query.get('pair'),back?.pair);
+   else if(query.has('map'))openSharedMap();
+ }
  if(key&&new URL(location.href).searchParams.get('paper')===key){
    if(!active&&!paperMap.has(key)&&(!ready||limitedTo!==null)){
       limitedTo=null;ready=false;await fullLibrary();

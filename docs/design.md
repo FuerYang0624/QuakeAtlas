@@ -62,9 +62,11 @@ score = [min(2000, S) + min(360, 100 × log₂(1 + R)) + 100 × I(M ≥ 7)] × 2
 
 ## 交互地图
 
-单击首页的震例行或研究焦点，地球转到对应震中。再次单击或点右侧箭头进入详情。定位提示使用预留的空间，不推移下方目录。转动中调整窗口大小或载入地形时，下一帧沿原路径继续。系统开启「减少动态效果」时直接定位。
+首页定位提示使用预留的空间，不推移下方目录。转动中调整窗口大小或载入地形时，下一帧沿原路径继续。
 
 [atlas-map.js](../site/atlas-map.js) 使用以太平洋为中心的球面墨卡托投影，经度在日界线连续环绕。比例尺按中心纬度估计，不能跨纬度量算长度。地图、标注与震中共用一个投影。按鼠标落点或两指中心缩放，拖动或按方向键平移，双击放大，Home 复位。轻点标注阅读文献，从标注处开始拖动也能平移地图。侧栏列出当前可见的震例，重叠震中仍可单独选择。地名、时间或 QA 编号在全库查询。
+
+「复制地图链接」保留地图中心、缩放倍数、选中震例、标注和板块边界开关，以及公开的震级、论文或海啸筛选。打开[委内瑞拉双震](https://fueryang0624.github.io/QuakeAtlas/?map=-67.9,10.52,50&locate=3310&plates=1)或[堪察加震区](https://fueryang0624.github.io/QuakeAtlas/?map=160.239,52.495,19&locate=3145&plates=1)即可复现示例视角。不同屏幕的可见范围会略有差异。地图搜索词、目录筛选和个人关注列表不写进链接。关闭地图后，首页保留链接中的震例选择。
 
 [GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html) 的 SRTM15+ v2.7 网格经 [terrain.py](../tools/terrain.py) 渲染。球面预览与世界视图先用 6′ 地形，放大后按需读取 1′ 地形。断网时仍可查找震例和拖动地图。浏览器报告恢复连接时，会补取视野内未成功载入的地形，保留选中震例和视野。用 `python tools/terrain.py --tiles <目录>` 可从 [GMT 的 72 个原始 JP2 分块](https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_01m_p/) 重建 288 个本地图块。海陆晕渲只供地形定位。
 

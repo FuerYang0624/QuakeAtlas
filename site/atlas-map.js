@@ -39,39 +39,74 @@
    if(line.length>1)lines.push(line);
    return lines;
  }
- function spaced(candidates,w,h,ctx,zoom,title,protectedArea){
+ function spaced(candidates,w,h,ctx,zoom,title,protectedArea,showNames=true){
    const boxes=[...protectedArea],shown=[];
    const count=clamp(Math.floor(w*h/(58500/(1+Math.log2(zoom)*.44))),3,86);
    const size=w<560?11:12;
    ctx.font='600 '+size+'px Manrope,"PingFang SC",system-ui,sans-serif';
-   const keyPoints=candidates.filter(p=>p.hot||p.e.m>=7.6);
+   const keyPoints=candidates.filter(p=>p.hot||p.e.m>=7);
    for(const p of candidates){
      const {x,y,r,e,hot}=p;
-     if(!hot && (e.m<7.7-.80*Math.log2(zoom)) && rank(e)<8.15-.7*Math.log2(zoom))continue;
+     if(!hot&&(!showNames||((e.m<7.7-.80*Math.log2(zoom))&&rank(e)<8.15-.7*Math.log2(zoom))))continue;
      const name=title(e);
      const width=Math.min(w<560?152:202,Math.ceil(ctx.measureText(name).width)+48);
-     const height=w<560?23:25,d=r+8;
+     const height=w<560?24:25,d=r+8;
      const spaces=[[d,-height/2],[-width-d,-height/2],[d,-height-d],[-d-width,-height-d],
        [d,d],[-width-d,d],[-width/2,-height-d],[-width/2,d]];
+     // A long label can fit above a pair of nearby epicentres even if both sides are blocked.
+     if(hot||w<560)for(const shift of [12-width,-12]){
+       const a=clamp(x+shift,10,w-width-10)-x;
+       spaces.push([a,-d-height],[a,d]);
+     }
+     let best=null;
      for(const [a,b] of spaces){
        const l=Math.round(x+a),t=Math.round(y+b),right=l+width,bottom=t+height;
        if(l<9||t<21||right>w-9||bottom>h-12)continue;
        if(boxes.some(f=>l<f.r+5&&right>f.l-5&&t<f.b+5&&bottom>f.t-5))continue;
-       if(!hot&&keyPoints.some(q=>q!==p&&rank(q.e)>=rank(e)&&q.x+q.r>=l-2&&q.x-q.r<=right+2&&q.y+q.r>=t-2&&q.y-q.r<=bottom+2))continue;
-       boxes.push({l,t,r:right,b:bottom});
-       shown.push({...p,l,t,width,height});
-       break;
+       // Keep the other mainshock visible. At global scale retain the selected label
+       // even if every placement would cover a lower priority marker.
+       const occludes=keyPoints.some(q=>q!==p&&(hot||q.hot||rank(q.e)>rank(e))&&
+         q.x+q.r+2>l&&q.x-q.r-2<right&&q.y+q.r+2>t&&q.y-q.r-2<bottom);
+       if(occludes&&(!hot||best))continue;
+       best={l,t,r:right,b:bottom};
+       if(!occludes)break;
+     }
+     if(best){
+       boxes.push(best);
+       shown.push({...p,l:best.l,t:best.t,width,height});
      }
      if(shown.length>=count)break;
    }
    return shown;
  }
- if(typeof module!=='undefined'&&module.exports){module.exports={camera,zoomAbout,wrap,spaced,boundaries};return}
+ // Store the camera and public layers only. Queries and user-specific filters
+ // can identify someone’s work, so never serialize the whole navigation state.
+ const publicLayers=['65','70','papers','tsunami'];
+ function viewLink({lon,lat,zoom,chosen,mode,names,plates}){
+   const round=(n,d)=>Number(n.toFixed(d));
+   const fields=['map='+[round(lon,5),round(lat,5),round(zoom,4)].join(',')];
+   if(Number.isSafeInteger(chosen)&&chosen>0)fields.push('locate='+chosen);
+   if(publicLayers.includes(mode))fields.push('layer='+mode);
+   if(plates)fields.push('plates=1');
+   if(names===false)fields.push('labels=0');
+   return '?'+fields.join('&')
+ }
+ function readView(params){
+   const raw=params.get('map')||'';
+   if(!/^-?\d{1,3}(\.\d{1,8})?,-?\d{1,2}(\.\d{1,8})?,\d{1,4}(\.\d{1,8})?$/.test(raw))return null;
+   const [lon,lat,zoom]=raw.split(',').map(Number);
+   if(Math.abs(lon)>180||Math.abs(lat)>85.052||zoom<1||zoom>2048)return null;
+   const layer=params.get('layer');
+   return {lon,lat,zoom,mode:publicLayers.includes(layer)?layer:'all',
+     plates:params.get('plates')==='1',names:params.get('labels')!=='0'};
+ }
+ if(typeof module!=='undefined'&&module.exports){module.exports={camera,zoomAbout,wrap,spaced,boundaries,viewLink,readView};return}
 
  const credits='https://github.com/DOI-USGS/neic-finitefault/blob/main/pb2002_boundaries.gmt';
  let plates;
  function open({all,subset,filtering,selected,base,version,relief,label,t,esc,fmt,ic,abbr,eventURL,coord,match,showDialog,initial}){
    const inputHint=t('地名、日期或震例编号','Place, date or event ID');
+   const share=t('复制地图链接，不含搜索文字和目录筛选','Copy map link without searches or catalogue filters');
    const opt=(val,name)=>`<option value="${val}">${name}</option>`;
    const tool=(cmd,icon,txt)=>`<button type="button" data-map="${cmd}" title="${txt}" aria-label="${txt}">${ic(icon,18)}</button>`;
    showDialog(`<header class="atlas-header">
@@ -82,7 +117,8 @@
      <div class="layer-toggle">
       <button type="button" data-map="names" aria-pressed="true">${ic('pinpoint',15)}${t('震例标注','Labels')}</button>
       <button type="button" data-map="plates" aria-pressed="false">${ic('fault',15)}${t('板块边界','Plates')}</button>
-     </div></header>
+     </div>
+     <button type="button" class="atlas-share" data-act="map-share" title="${share}" aria-label="${share}">${ic('share',15)}<span>${t('复制地图链接','Copy map link')}</span></button></header>
      <div class="atlas-content"><div id="world-map">
        <canvas tabindex="0" role="application" aria-label="${t('交互地图，方向键平移，加减键缩放，Home 复位。右侧列表可逐条定位。','Keyboard map. Arrow keys to pan, plus and minus to zoom, Home to reset. The list also locates events.')}"></canvas>
        <div class="atlas-tags"></div><div class="atlas-pop" hidden></div>
@@ -161,15 +197,20 @@
      list.scrollTop=pos;
    }
    function resize(){
-     w=el.clientWidth;h=el.clientHeight;if(!w||!h)return;
+     const width=el.clientWidth,height=el.clientHeight;
+     if(!width||!height||closed)return;
      const ratio=Math.min(2,window.devicePixelRatio||1);
+     if(width===w&&height===h&&canvas.width===Math.round(w*ratio))return;
+     w=width;h=height;
+     search.placeholder=search.clientWidth<192?t('地名或编号','Place or ID'):inputHint;
      canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio);
      ctx.setTransform(ratio,0,0,ratio,0,0);
      const at=view||initial||{lon:identified.get(chosen)?.lon??144,lat:8,zoom:1};
-     view=camera(w,h,at.lon,at.lat,at.zoom);
-     paint();
+     view=camera(w,h,at.lon,at.lat,scaleTarget(at.zoom));
+     // Resizing clears the backing store. Repaint the terrain and labels in the same frame.
+     cancelAnimationFrame(frame);render();
    }
-   function scaleTarget(z){return clamp(z,1,Math.max(200,340000/w))}
+   function scaleTarget(z){return clamp(z,1,clamp(340000/w,200,2048))}
    function move(x,y,z){
      if(!view)return;
      view=camera(w,h,x,y,scaleTarget(z));changed()
@@ -335,7 +376,7 @@
        ctx.fill();ctx.strokeStyle=hot?'#fff':'rgba(255,253,245,.88)';ctx.lineWidth=hot?2:e.m>=7?.9:.58;ctx.stroke()
      }
      const reserved=[{l:w-53,t:0,r:w,b:185},{l:0,t:h-39,r:251,b:h},{l:w-181,t:h-39,r:w,b:h}];
-     const labels=spaced(showNames?candidates:candidates.filter(p=>p.hot),w,h,ctx,zoom,label,reserved);
+     const labels=spaced(candidates,w,h,ctx,zoom,label,reserved,showNames);
      const retain=new Set();
      for(const {e,x,y,l,t:top,width,height,hot} of labels){
        const toX=clamp(x,l,l+width),toY=clamp(y,top,top+height);
@@ -518,5 +559,5 @@
      }
    }
  }
- window.QuakeMap={open}
+ window.QuakeMap={open,viewLink,readView}
 })();
