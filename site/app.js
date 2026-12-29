@@ -286,13 +286,19 @@ function focusGlobe(e,delay=0){
    heroEvent=e;shownAnchor=e.i;
    const prior=el.position;
    cancelFlight?.();cancelFlight=null;
-   const land=()=>{el.position=e;el.classList.remove('turning');drawMap(el,quickPool,e,'hero')};
-   if(prior&&el.querySelector('canvas')&&!reduce.matches&&relief.naturalWidth&&Math.abs(prior.lon-e.lon)+Math.abs(prior.lat-e.lat)>.2){
+   const land=()=>{cancelFlight=null;el.position=e;el.classList.remove('turning');drawMap(el,quickPool,e,'hero')};
+   if(prior&&el.querySelector('canvas')&&!reduce.matches&&Math.abs(prior.lon-e.lon)+Math.abs(prior.lat-e.lat)>.2){
      const a=el.querySelector('canvas');
      el.classList.add('turning');
-     const ctx=a.getContext('2d'),w=el.clientWidth,h=el.clientHeight;
+     const ctx=a.getContext('2d');
+     let w=a.clientWidth,h=a.clientHeight;
      cancelFlight=window.QuakeGlobe.flight(prior,e,pose=>{
        el.position=pose;
+       if(w!==el.clientWidth||h!==el.clientHeight){
+         w=el.clientWidth;h=el.clientHeight;
+         fitCanvas(a,w,h);
+       }
+       if(!w||!h)return;
        ctx.clearRect(0,0,w,h);
        window.QuakeGlobe.draw(ctx,w,h,quickPool,pose,relief,true);
      },land);
@@ -413,13 +419,19 @@ function quickEvents(events=quickPool,stamp=quickStamp){
  if(selected)focusGlobe(selected);
  syncSelection();
 }
+function fitCanvas(canvas,w,h){
+ const dpr=Math.min(2,devicePixelRatio||1);
+ canvas.width=w*dpr;canvas.height=h*dpr;
+ canvas.style.width=w+'px';canvas.style.height=h+'px';
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+ return ctx;
+}
 function drawMap(el,events,anchor,kind='hero'){
  if(!el||!el.clientWidth||!anchor)return;
  const isHero=kind==='hero', w=el.clientWidth,h=el.clientHeight;
  if(!h)return;
- const dpr=Math.min(2,devicePixelRatio||1);
- const a=document.createElement('canvas');a.width=w*dpr;a.height=h*dpr;a.style.width=w+'px';a.style.height=h+'px';a.setAttribute('aria-hidden','true');
- const ctx=a.getContext('2d');ctx.scale(dpr,dpr);
+ const a=document.createElement('canvas');a.setAttribute('aria-hidden','true');
+ const ctx=fitCanvas(a,w,h);
  let points=[],spot;
  if(isHero){
    ({points,spot}=window.QuakeGlobe.draw(ctx,w,h,events,anchor,relief));
@@ -484,8 +496,14 @@ function drawMap(el,events,anchor,kind='hero'){
  a.addEventListener('pointerleave',ev=>{if(ev.pointerType!=='touch')pop.hidden=true});
  a.addEventListener('click',ev=>{const e=locate(ev);if(e&&ev.pointerType!=='touch')navigate(eventURL(e.i))});
 }
-const relief=new Image();relief.src=base('relief.webp')+new URL(mark).search;
-const observers=[];
+const relief=new Image(),observers=[];
+const terrainSource=base('relief.webp')+new URL(mark).search;
+function recoverTerrain(){
+ if(relief.complete&&!relief.naturalWidth)relief.src=terrainSource;
+}
+relief.addEventListener('load',()=>{for(const {paint} of observers)paint()});
+window.addEventListener('online',recoverTerrain);
+relief.src=terrainSource;
 function observeMap(el,list,anchor,kind){
  if(!el)return;
  let prev=el.firstElementChild?[el.clientWidth,el.clientHeight,relief.naturalWidth].join('/'):'';
@@ -495,13 +513,21 @@ function observeMap(el,list,anchor,kind){
    if(size===prev)return;
    prev=size;
    if(kind==='hero'){
-     cancelFlight?.();cancelFlight=null;el.position=heroEvent;el.classList.remove('turning');
+     // The next flight frame samples the current size and relief. Keep the same canvas until landing.
+     if(el.classList.contains('turning'))return;
+     el.position=heroEvent;
      drawMap(el,quickPool,heroEvent,kind);
    }else drawMap(el,list,anchor,kind);
  };
- const o=new ResizeObserver(paint);o.observe(el);observers.push([o,el]);if(!relief.complete)relief.addEventListener('load',paint,{once:true});paint();
+ const observer=new ResizeObserver(paint);
+ observer.observe(el);observers.push({observer,el,paint});paint();
 }
-function tidyMaps(){for(let i=observers.length-1;i>=0;i--)if(!observers[i][1].isConnected){observers[i][0].disconnect();observers.splice(i,1)}}
+function tidyMaps(){
+ for(let i=observers.length-1;i>=0;i--){
+   if(observers[i].el.isConnected)continue;
+   observers[i].observer.disconnect();observers.splice(i,1);
+ }
+}
 
 function coord(x,ns){return Math.abs(x).toFixed(2)+'°'+(ns?(x>=0?'N':'S'):(x>=0?'E':'W'))}
 function tabstrip(vals,key,on,cls='tabs'){
@@ -1516,6 +1542,7 @@ function disposeMap(){
  mapView?.destroy();mapView=null;
 }
 function worldMap(initial){
+ recoverTerrain();
  const filtering=!!(scope!=='focus'||region||mag||year||search||method||query.has('scope'));
  mapView=window.QuakeMap.open({
    all:atlas,subset:eventRows(),filtering,selected:byId.get(selectedId),

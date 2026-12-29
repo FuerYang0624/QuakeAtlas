@@ -25,7 +25,7 @@ async function tests(){
  const last=async s=>Number(await page.locator('#world-map canvas').getAttribute('data-'+s));
  const wait=s=>page.locator(s).first().waitFor();
  const time=ms=>page.waitForTimeout(ms);
- const pin=id=>page.waitForFunction(i=>document.querySelector('.hero-pin')?.href.endsWith('/e/'+i+'/')&&!document.querySelector('.turning'),id);
+ const pin=(id,p=page)=>p.waitForFunction(i=>document.querySelector('.hero-pin')?.href.endsWith('/e/'+i+'/')&&!document.querySelector('.turning'),id);
  const pos=()=>page.locator('#quick-events').evaluate(el=>el.scrollLeft);
  const checkLabels=async p=>{
    await p.locator('#world-map canvas[data-zoom]').waitFor();
@@ -49,11 +49,13 @@ async function tests(){
  assert.equal(groups.length,new Set(groups).size);
  assert.equal(load.filter(x=>x.includes('/terrain/')).length,0);
  await page.waitForFunction(()=>document.querySelector('img')?.complete);
- await page.evaluate(()=>window.motionFrames=0);
- await page.evaluate(()=>{
+ const trackFrames=p=>p.evaluate(async()=>{
+   await document.fonts.ready;
+   window.motionFrames=0;
    const draw=QuakeGlobe.draw;
    QuakeGlobe.draw=function(...args){if(args[6])window.motionFrames++;return draw.apply(this,args)};
  });
+ await trackFrames(page);
  await click('.quick-item',1);
  await pin(top[1].i);
  assert(new URL(page.url()).searchParams.get('locate')===String(top[1].i));
@@ -149,13 +151,43 @@ async function tests(){
  await page.waitForFunction(()=>!document.querySelector('dialog').open);
  assert(load.filter(x=>!x.includes('/terrain/')).length===1);
  console.log('Viewport search, wheel anchor, pan, label collision, 1′ tiles, layer, map link, browser back and keyboard:',n,num,load.length-1,'assets');
- const mobile=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:2,viewport:{width:390,height:844},locale:'zh-CN',reducedMotion:'reduce'});
+ const mobile=await browser.newPage({isMobile:true,hasTouch:true,deviceScaleFactor:2,viewport:{width:390,height:844},locale:'zh-CN',reducedMotion:'no-preference'});
  mobile.setDefaultTimeout(local?15000:90000);watch(mobile);
  await go('',mobile);await mobile.locator('.quick-item').first().waitFor();
+ await trackFrames(mobile);
+ const heightBefore=(await mobile.locator('.hero').boundingBox()).height;
  await mobile.locator('[data-dir="1"]').tap();
  await mobile.waitForFunction(()=>document.querySelector('#quick-events').scrollLeft>20);
  await mobile.locator('.quick-item').nth(1).tap();
  await mobile.locator('.now-here').waitFor();
+ await pin(top[1].i,mobile);
+ assert.equal((await mobile.locator('.hero').boundingBox()).height,heightBefore,'Selection moved the catalogue');
+ assert(await mobile.evaluate(()=>{
+   const box=s=>document.querySelector(s).getBoundingClientRect();
+   const note=box('.now-here');
+   return motionFrames>=2&&note.top>box('.primary-search').bottom&&note.bottom<box('.hero').bottom;
+ }),'Interrupted first flight or overlapping location link');
+ // Resize immediately after the first animation frame, as when a mobile toolbar changes size.
+ await mobile.evaluate(()=>{
+   window.motionFrames=0;
+   const hero=document.querySelector('.hero-inner'),draw=QuakeGlobe.draw;
+   QuakeGlobe.draw=function(...args){
+     const result=draw.apply(this,args);
+     if(args[6]&&motionFrames===1)hero.style.minHeight=(hero.clientHeight+18)+'px';
+     return result;
+   };
+   document.querySelector('.quick-item').click();
+ });
+ await pin(top[0].i,mobile);
+ const resized=await mobile.evaluate(()=>window.motionFrames);
+ assert(resized>=3,'A resize interrupted rotation');
+ assert.equal((await mobile.locator('#hero-map canvas').boundingBox()).height,
+              (await mobile.locator('#hero-map').boundingBox()).height);
+ await mobile.emulateMedia({reducedMotion:'reduce'});
+ await mobile.locator('.quick-item').nth(1).tap();
+ await pin(top[1].i,mobile);
+ assert.equal(await mobile.evaluate(()=>window.motionFrames),resized,'Ignored reduced motion');
+ console.log('Phone location link, uninterrupted resize, reduced motion passed');
  await mobile.locator('[data-act=map]').tap();
  await checkLabels(mobile);
  const area=await mobile.locator('#world-map canvas').boundingBox();

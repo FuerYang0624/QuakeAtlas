@@ -62,9 +62,11 @@ score = [min(2000, S) + min(360, 100 × log₂(1 + R)) + 100 × I(M ≥ 7)] × 2
 
 ## 交互地图
 
+单击首页的震例行或研究焦点，地球转到对应震中。再次单击或点右侧箭头进入详情。定位提示使用预留的空间，不推移下方目录。转动中调整窗口大小或载入地形时，下一帧沿原路径继续。系统开启「减少动态效果」时直接定位。
+
 [atlas-map.js](../site/atlas-map.js) 使用以太平洋为中心的球面墨卡托投影，经度在日界线连续环绕。比例尺按中心纬度估计，不能跨纬度量算长度。地图、标注与震中共用一个投影。按鼠标落点或两指中心缩放，拖动或按方向键平移，双击放大，Home 复位。轻点标注阅读文献，从标注处开始拖动也能平移地图。侧栏列出当前可见的震例，重叠震中仍可单独选择。地名、时间或 QA 编号在全库查询。
 
-[GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html) 的 SRTM15+ v2.7 网格经 [terrain.py](../tools/terrain.py) 渲染。球面预览与世界视图先用 6′ 地形，放大后按需读取 1′ 地形。用 `python tools/terrain.py --tiles <目录>` 可从 [GMT 的 72 个原始 JP2 分块](https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_01m_p/) 重建 288 个本地图块。海陆晕渲只供地形定位。
+[GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html) 的 SRTM15+ v2.7 网格经 [terrain.py](../tools/terrain.py) 渲染。球面预览与世界视图先用 6′ 地形，放大后按需读取 1′ 地形。断网时仍可查找震例和拖动地图。浏览器报告恢复连接时，会补取视野内未成功载入的地形，保留选中震例和视野。用 `python tools/terrain.py --tiles <目录>` 可从 [GMT 的 72 个原始 JP2 分块](https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_01m_p/) 重建 288 个本地图块。海陆晕渲只供地形定位。
 
 可选边界采用 [P. Bird (2003), An updated digital model of plate boundaries](https://doi.org/10.1029/2001GC000252)。C. Heine 整理的 [PB2002 GMT 文件](https://github.com/DOI-USGS/neic-finitefault/blob/main/pb2002_boundaries.gmt) 按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 许可使用，移除行尾空白，保留原始经纬度与分段。地图将各类边界统一绘制为紫褐线。全球模型无法分辨具体发震断层。
 
@@ -119,7 +121,7 @@ GitHub Actions 负责检索、核验和部署。计划与实际执行可能有�
 
 英文字体为本地 [Manrope](https://github.com/googlefonts/manrope) 可变字重，取自 [Fontsource](https://fontsource.org/fonts/manrope)，随附 [SIL OFL](../site/manrope-OFL.txt)。分享图是整个文库的静态封面，以 2011 年日本东北地震所在的西太平洋为视角，不代表链接中某个震例的震中。
 
-日常离线测试覆盖期刊身份、分区、排序和大震筛选。可选浏览器检查需要 Node.js、Playwright 和 Chrome。先按[本地复现](../README.md#本地复现)启动站点，在另一终端从项目根目录运行。`tests/refresh.cjs` 会在临时浏览器中模拟版本变更、慢速索引和指标不可用，不写入真实数据。重绘分享封面后再构建一次站点。
+日常离线测试覆盖期刊身份、分区、排序和大震筛选。可选浏览器检查需要 Node.js、Playwright 和 Chrome。先按[本地复现](../README.md#本地复现)启动站点，在另一终端从项目根目录运行。`tests/refresh.cjs` 会在临时浏览器中模拟版本变更、地形断网恢复、慢速索引和指标不可用，不写入真实数据。重绘分享封面后再构建一次站点。
 
 ```sh
 QA_URL=http://127.0.0.1:8000/ node tests/browser.cjs

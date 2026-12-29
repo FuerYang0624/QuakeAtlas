@@ -250,7 +250,9 @@
        }
        for(const [id] of loads.sort((a,b)=>a[1]-b[1]))loadTile(id)
      }
-     $('#atlas-detail').textContent=ready&&ready===slots?'1′':ready?'6′ / 1′':relief.naturalWidth?'6′':'—';
+     const coarse=relief.naturalWidth>0;
+     $('#atlas-detail').textContent=ready&&ready===slots?'1′':
+       ready?(coarse?'6′ / 1′':t('局部 1′','Partial 1′')):coarse?'6′':'—';
      const step=[.02,.05,.1,.2,.5,1,2,5,10,15,20,30,45,60,90].find(d=>sx*d>Math.min(117,w/5))||90;
      ctx.save();ctx.beginPath();
      const marks=[];
@@ -499,7 +501,12 @@
    on(canvas,'pointerleave',()=>{pointed=null;hint.hidden=true;readout(w/2,h/2)});
    const observer=new ResizeObserver(resize);
    observer.observe(el);
-   if(!relief.complete)on(relief,'load',paint);
+   if(!relief.naturalWidth)on(relief,'load',paint);
+   // Discard only failed requests. Keep the camera, loaded relief and selection.
+   on(window,'online',()=>{
+     for(const [id,tile] of tiles)if(!tile)tiles.delete(id);
+     paint()
+   });
    mark(layer('names'),showNames);
    groups();resize();
    if(showPlates)togglePlates(true);

@@ -1107,7 +1107,8 @@ dialog .dialog-bar+.dialog-panel .paper-dialog h2{margin-top:8px}
  .quick-info{width:24px;height:28px}
  .quick-reel{gap:2px}
  .quick-arrow{width:27px;height:36px}
- #location-note:not(:empty){margin-top:-9px;margin-bottom:14px;gap:8px}
+ .hero-inner{padding-bottom:36px}
+ #location-note{height:0;bottom:18px;gap:8px}
  #location-note>*{position:static;font-size:12px}
  #location-note button{flex-shrink:0}
  #location-note .now-here{display:flex;min-width:0}

@@ -205,8 +205,39 @@ async function run(){
   assert.equal(await count('#choose-jcr'),0);
   await page.fill('#journal-q','GRL');
   assert.equal(await count('[data-pick]'),1);
-  assert.deepEqual(errors,[]);
   console.log('Passed failure recovery when the metric dataset is unavailable');
+  const map=await browser.newPage({locale:'zh-CN',viewport:{width:1320,height:850},reducedMotion:'reduce'});
+  map.setDefaultTimeout(8000);
+  map.on('pageerror',e=>errors.push(e.message));
+  let connected=false,firstTile,baseLoaded=false;
+  const requests=[];
+  await map.route('**/relief.webp*',r=>{
+    if(!connected)return r.abort();
+    baseLoaded=true;return r.continue();
+  });
+  await map.route('**/terrain/*.webp*',r=>{
+    const id=r.request().url();
+    requests.push(id);firstTile??=id;
+    return connected||firstTile===id?r.continue():r.abort();
+  });
+  await map.goto(url('?locate=3310'),{waitUntil:'networkidle'});
+  await map.click('[data-act=map]');
+  await map.click('[data-map=centre]');
+  await map.waitForFunction(()=>document.querySelector('#atlas-detail').textContent==='局部 1′');
+  await map.waitForLoadState('networkidle');
+  const view=()=>map.evaluate(()=>({...document.querySelector('#world-map canvas').dataset,
+    picked:document.querySelector('.map-label.picked')?.dataset.tag}));
+  const at=await view();
+  assert.equal(at.picked,'3310');
+  assert(requests.length>1);
+  connected=true;
+  await map.evaluate(()=>window.dispatchEvent(new Event('online')));
+  await map.waitForFunction(()=>document.querySelector('#atlas-detail').textContent==='1′');
+  assert(baseLoaded);
+  assert.equal(requests.filter(id=>id===firstTile).length,1);
+  assert.deepEqual(await view(),at);
+  assert.deepEqual(errors,[]);
+  console.log('Passed relief reconnection with camera, selected label and loaded tiles preserved');
  }finally{await browser.close()}
 }
 run().catch(error=>{console.error(error.message,error.stack);process.exitCode=1});
