@@ -217,7 +217,7 @@ function header(){
  <p>${t('基于公开目录和科研题录整理，仅供文献研究。','An independent public research index. For literature research only.')}</p>
  <a href="${base(paths.about)}">${t('来源与方法','Methods')}</a>${linkOut(repo,'GitHub '+ic('upRight',13))}<button data-act="rss">RSS</button></div>`;
 }
-const narrow=matchMedia('(max-width:480px)');
+const narrow=matchMedia('(max-width:1024px)');
 narrow.addEventListener?.('change',()=>{
  const q=$('#q');if(q)q.placeholder=narrow.matches?q.dataset.compact:q.getAttribute('aria-label')
 });
@@ -332,24 +332,31 @@ function connectReel(box,first){
    buttons[0].disabled=box.scrollLeft<=1;
    buttons[1].disabled=box.scrollWidth-box.clientWidth-box.scrollLeft<=1;
  }
- let settle;
- function snap(){
-   clearTimeout(settle);
-   settle=setTimeout(()=>{
+ let wheelStart;
+ function snap(start){
+   clearTimeout(box.snapTimer);
+   box.snapTimer=setTimeout(()=>{
      if(!box.isConnected||drag)return;
      const width=box.querySelector('.focus-card')?.getBoundingClientRect().width;
-     if(width)box.scrollTo({left:Math.round(box.scrollLeft/width)*width,behavior:reduce.matches?'instant':'smooth'});
+     if(width){
+       // A single wheel notch or short drag often covers less than half a card.
+       const delta=box.scrollLeft-start,from=Math.round(start/width);
+       let to=Math.round(box.scrollLeft/width);
+       if(to===from&&Math.abs(delta)>=Math.min(36,width*.18))to+=Math.sign(delta);
+       box.scrollTo({left:to*width,behavior:reduce.matches?'instant':'smooth'});
+     }
      box.classList.remove('wheeling')
    },160);
  }
  box.onscroll=state;
  box.onwheel=ev=>{
    if(ev.ctrlKey||ev.metaKey||Math.abs(ev.deltaX)>Math.abs(ev.deltaY)||ev.shiftKey)return;
-   const delta=ev.deltaY*(ev.deltaMode===1?20:ev.deltaMode===2?box.clientWidth:1);
+   const delta=ev.deltaY*(ev.deltaMode===1?36:ev.deltaMode===2?box.clientWidth:1);
    if((delta>0&&buttons[1].disabled)||(delta<0&&buttons[0].disabled))return;
    ev.preventDefault();holdPreview=performance.now()+380;
+   if(!box.classList.contains('wheeling'))wheelStart=box.scrollLeft;
    box.classList.add('wheeling');box.scrollLeft+=delta;
-   state();snap();
+   state();snap(wheelStart);
  };
  let drag=null,blocked=false;
  box.ondragstart=ev=>ev.preventDefault();
@@ -361,6 +368,7 @@ function connectReel(box,first){
    if(!drag||drag.id!==ev.pointerId||!(ev.buttons&1))return;
    if(!blocked&&Math.abs(ev.clientX-drag.x)<5)return;
    if(!blocked){
+     clearTimeout(box.snapTimer);box.classList.remove('wheeling');
      box.setPointerCapture(ev.pointerId);blocked=true;
      clearTimeout(quickTimer);box.classList.add('dragging');
    }
@@ -368,9 +376,9 @@ function connectReel(box,first){
  };
  box.onpointerup=box.onpointercancel=box.onlostpointercapture=()=>{
    if(!drag)return;
-   drag=null;
+   const start=drag.offset;drag=null;
    box.classList.remove('dragging');
-   if(blocked){snap();holdPreview=performance.now()+280;setTimeout(()=>{blocked=false},240)}
+   if(blocked){snap(start);holdPreview=performance.now()+280;setTimeout(()=>{blocked=false},240)}
  };
  box.onclick=ev=>{if(blocked&&ev.detail){ev.preventDefault();ev.stopPropagation()}};
  box.onkeydown=ev=>{
@@ -391,6 +399,7 @@ function quickEvents(events=quickPool,stamp=quickStamp){
  const box=$('#quick-events');
  if(!box)return;
  const keep=quickStamp!==stamp&&box.scrollLeft;
+ clearTimeout(box.snapTimer);box.classList.remove('dragging','wheeling');
  quickPool=events;quickStamp=stamp;
  const research=quickMode==='research';
  const list=research?D.researchFocus(events,stamp,quickMin):D.significant(events,stamp,quickMin,12);
@@ -405,7 +414,7 @@ function quickEvents(events=quickPool,stamp=quickStamp){
   <b>${esc(label(e))}</b></a>
   <a class="focus-open" href="${eventURL(e.i)}" title="${title}" aria-label="${t('查看震例','Open event')} · ${title}">${ic('upRight',15)}</a>
   <div class="focus-stat"><time datetime="${e.d}">${e.d.replaceAll('-','.')}</time>
-  ${count?`<a href="${eventURL(e.i)}?kind=research&days=90#catalog" title="${t('查看近 90 天的论文和独立预印本','Papers and preprints from the last 90 days')}">${t('近 90 天 ','90d ')}<b>${fmt(count)}</b>${t(' 篇',' papers')}</a>`:''}</div></article>`
+  ${count?`<a href="${eventURL(e.i)}?kind=research&days=90#catalog" aria-label="${t('近 90 天 '+fmt(count)+' 篇','90d '+fmt(count)+(count===1?' paper':' papers'))} · ${title}" title="${t('查看近 90 天的论文和独立预印本','Papers and preprints from the last 90 days')}">${t('近 90 天 ','90d ')}<b>${fmt(count)}</b>${t(' 篇',count===1?' paper':' papers')}</a>`:''}</div></article>`
  }).join('')||`<p>${t('本期暂无符合条件的震例，可以调整震级或切换栏目。','No qualifying events. Try another threshold or list.')}</p>`;
  for(const [i,card] of $$('.focus-card',box).entries()){
    card.onpointerenter=ev=>{if(ev.pointerType==='mouse'&&!ev.buttons&&performance.now()>holdPreview)focusGlobe(list[i],165)};
@@ -2063,7 +2072,8 @@ function leave(){
  ++loadSequence;++view;++opening;
  clearTimeout(tick);clearTimeout(quickTimer);clearTimeout(warmTimer);clearTimeout(liveTimer);
  cancelFlight?.();cancelFlight=null;
- $('#quick-events')?.sizeObserver?.disconnect();
+ const reel=$('#quick-events');
+ clearTimeout(reel?.snapTimer);reel?.sizeObserver?.disconnect();
  if(modal.open)modal.close();
  document.documentElement.classList.remove('locked');
  focusBefore=activePaper=null;

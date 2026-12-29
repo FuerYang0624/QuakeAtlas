@@ -15,6 +15,10 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
    const l=sel=>page.locator(sel).first();
    const click=async sel=>width<930?l(sel).tap():l(sel).click();
    await l('.pair-open').waitFor();
+   assert(await page.locator('.focus-stat a').evaluateAll(links=>links.length>0&&links.every(a=>{
+     const rect=a.getBoundingClientRect(),card=a.closest('.focus-card').getBoundingClientRect();
+     return rect.height>=24&&rect.right<=card.right+1&&a.getAttribute('aria-label')?.includes('90');
+   })),'Recent-paper links need room and an event-specific label');
    await click('.pair-open');await l('.pair-row').waitFor();
    await click('[data-change="1"]');await l('.pair-query input').fill('2026年委瑞内拉');
    await click('[data-pick="3309"]');await l('.pair-title a').waitFor();

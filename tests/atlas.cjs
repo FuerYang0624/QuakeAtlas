@@ -66,10 +66,17 @@ async function tests(){
  const rail=await page.locator('#quick-events').boundingBox();
  const [rx,ry]=[rail.x+rail.width/2,rail.y+17];
  await page.mouse.move(rx,ry);
+ const cardWidth=(await page.locator('.focus-card').first().boundingBox()).width;
+ await page.mouse.wheel(0,5);await time(550);
+ assert(Math.abs(await pos())<2,'Unintended switch on slight movement');
+ await page.mouse.wheel(0,62);await time(700);
+ assert(Math.abs(await pos()-cardWidth)<2,'A single notch did not advance one card');
+ await page.mouse.wheel(0,-62);await time(700);
+ assert(Math.abs(await pos())<2,'A single notch did not go back');
  await page.mouse.wheel(0,245);await time(650);
  assert(await pos()>10);
  const old=await pos();
- await page.mouse.down();await page.mouse.move(rx-190,ry,{steps:9});await page.mouse.up();await time(635);
+ await page.mouse.down();await page.mouse.move(rx-72,ry,{steps:9});await page.mouse.up();await time(635);
  assert(await pos()>old);
  assert.equal(new URL(page.url()).searchParams.get('locate'),String(top[1].i));
  assert.equal(await page.locator('.ev-lead').count(),0);
