@@ -9,7 +9,7 @@ def files(folder=DATA):
     return {p['id']:p for f in sorted((folder/'works').glob('*.jsonl')) for p in jsonlines(f)}
 def public(p):
     """Keep a reviewed allow-list. The raw abstract never leaves the job."""
-    whitelist=('id','kind','title','authors','authorCount','journal','date','basis','registered','updated','url',
+    whitelist=('id','kind','title','authors','authorCount','journal','date','basis','registered','updated','url','revision','revisedAt',
                'sources','events','proof','tags','related','translation','model','zh','en','added','indexedAt','publisherTitle','abstractAvailable','mirror','terms','inferred')
     return {k:p[k]for k in whitelist if k in p}
 def commit_works(items,day=None,folder=DATA):
@@ -102,9 +102,14 @@ def grouped(works):
         x.update(events=list(lookup),proof=list(lookup.values()),added=min(p['added']for p in g),
                  changed=max(p['added']for p in g))
         stamps=[p['indexedAt']for p in g if p.get('indexedAt') and p['added']==x['changed']]
+        for p in g:
+            if not p.get('revisedAt'):continue
+            day=asdate(p['revisedAt']).astimezone(BJ).date().isoformat()
+            if day>x['changed']:stamps=[];x['changed']=day
+            if day==x['changed']:stamps.append(p['revisedAt'])
         if stamps:x['changedAt']=max(stamps)
         if len(g)>1:
-            x['versions']=[{k:v for k,v in p.items()if k in ('kind','id','title','journal','date','url','basis','added','inferred')}for p in g[1:]]
+            x['versions']=[{k:v for k,v in p.items()if k in ('kind','id','title','journal','date','url','basis','added','revision','inferred')}for p in g[1:]]
         combined.append(x)
     return combined
 def summary(items):

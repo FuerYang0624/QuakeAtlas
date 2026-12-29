@@ -706,7 +706,7 @@ function finishDialog(){
 function versionInfo(p){
  const versions=[p,...(p.versions||[])].filter(k=>typeof k==='object');
  if(versions.length<=1)return '';
- return `<section class="note-block"><h3>${t('版本沿革','Publication history')}</h3>${versions.some(v=>v.inferred)?`<p class="version-hint">${t('存在根据题名、作者及摘要相似度推定的版本关系。请用下方 DOI 核对原文。','A version link is inferred from titles, authors and abstracts. Check the source identifiers.')}</p>`:''}${versions.sort((a,b)=>a.date.localeCompare(b.date)).map(v=>`<div class="version"><span>${esc(v.date)}</span><b>${kind(v.kind)}</b>${metaLink(v)}</div>`).join('')}</section>`
+ return `<section class="note-block"><h3>${t('版本沿革','Publication history')}</h3>${versions.some(v=>v.inferred)?`<p class="version-hint">${t('存在根据题名、作者及摘要相似度推定的版本关系。请用下方 DOI 核对原文。','A version link is inferred from titles, authors and abstracts. Check the source identifiers.')}</p>`:''}${versions.sort((a,b)=>a.date.localeCompare(b.date)).map(v=>`<div class="version"><span>${esc(v.date)}</span><b>${kind(v.kind)}${v.revision?' v'+esc(v.revision):''}</b>${metaLink(v)}</div>`).join('')}</section>`
 }
 function noteBody(p){
  const has=p.zh&&p.en;
@@ -721,7 +721,7 @@ function noteBody(p){
  <h2 id="dialog-title">${esc(title)}</h2>
  ${sub?`<p class="translation">${esc(sub)}</p>`:''}
  <p class="all-authors">${esc(p.authors.join(english?', ':' · '))}${p.authorCount?' … ('+p.authorCount+')':''}</p>
- <div class="dates">${sourceLabel(p.basis)} ${p.date} <i></i> ${t('首次收录','Indexed here')} ${p.added}</div>
+ <div class="dates">${sourceLabel(p.basis)} ${p.date}${p.revision?' · v'+esc(p.revision):''} <i></i> ${t('首次收录','Indexed here')} ${p.added}</div>
  <div class="doi-line">${metaLink(p)} ${p.id.startsWith('10.')?button('doi','copy',t('复制 DOI','Copy DOI')):''}</div>
  ${p.mirror?linkOut(p.mirror,t('同一研究的其他发布页','Alternate release')+' '+ic('upRight',13),'noaa'):''}
  <div class="p-tags">${chips(p.tags,6)}</div>

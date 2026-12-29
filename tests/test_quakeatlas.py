@@ -185,6 +185,28 @@ class Publications(unittest.TestCase):
         self.assertEqual(a['kind'],'preprint')
         data='<feed xmlns="http://www.w3.org/2005/Atom"><entry><id>https://arxiv.org/abs/2601.00123v2</id><title>A study of earthquakes</title><published>2026-01-01T01:20:21Z</published></entry></feed>'
         self.assertEqual(list(arxiv(data))[0]['id'],'10.48550/arxiv.2601.00123')
+    def test_arxiv_announcement_dates_and_replacements(self):
+        def item(version,kind,day):
+            body=f"""<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom">
+              <id>http://rss.arxiv.org/atom/physics.geo-ph</id><entry>
+              <id>oai:arXiv.org:2601.00123v{version}</id><title>A study of earthquakes, version {version}</title>
+              <arxiv:announce_type>{kind}</arxiv:announce_type><dc:creator>A. Example, B. Example</dc:creator>
+              <published>2026-01-{day}T00:00:00-04:00</published>
+              <updated>2026-12-29T13:00:00Z</updated><arxiv:DOI>10.1234/article</arxiv:DOI>
+              </entry></feed>"""
+            return list(arxiv(body))[0]
+        v1=item(1,'new','01');v2=item(2,'replace-cross','29')
+        self.assertEqual(v1['authors'],['A. Example','B. Example'])
+        self.assertEqual(v1['related'],['10.1234/article'])
+        self.assertEqual(v2['basis'],'seen')
+        self.assertEqual(v2['updated'],'2026-01-29')
+        v1.update(zh='旧稿',en='Previous version',_abstract='old'*80,model='Qwen')
+        for p in (merge(v1,v2),merge(v2,v1)):
+            self.assertEqual((p['date'],p['basis'],p['revision']),('2026-01-01','posted',2))
+            self.assertTrue(p['url'].endswith('/2601.00123v2'))
+            self.assertNotIn('zh',p)
+            self.assertNotIn('_abstract',p)
+        with self.assertRaises(ValueError):list(arxiv('<feed><entry><id>other</id></entry></feed>'))
     def test_meeting_and_legacy_discussion_papers(self):
         def work(key,title='Ground deformation during the earthquake'):
             return crossref({'DOI':key,'type':'posted-content','posted':{'date-parts':[[2026,5,3]]},'title':[title]})

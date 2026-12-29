@@ -44,7 +44,7 @@ def summary_event(e,ix,papers):
           lat=round(e['lat'],3),lon=round(e['lon'],3),a=sorted(al),k=dict(kinds),g=dict(tagcount),n=len(papers),
           alt=sorted(set(v['m']for v in e['solutions'].values())),new=max((pub_day(p) for p in papers if p['kind'] in ('article','preprint')),default=''))
     # Stable across display order, translation edits, and new supporting files.
-    research=sorted((p['kind'],p['id'],sorted(v['id']for v in p.get('versions',[]) if v['kind']in ('article','preprint')))for p in papers if p['kind'] in ('article','preprint'))
+    research=sorted((p['kind'],revision_key(p),sorted(revision_key(v)for v in p.get('versions',[]) if v['kind']in ('article','preprint')))for p in papers if p['kind'] in ('article','preprint'))
     if research:d['researchKey']=hashlib.sha256(pack(research).encode()).hexdigest()[:16]
     if e.get('indexedAt'):d['indexedAt']=e['indexedAt']
     if e['cn']:d['cn']=1
@@ -59,6 +59,8 @@ def pub_day(p):
     return p['date'] if p.get('basis')not in ('seen','registered') else ''
 def sort_key(p):
     return (pub_day(p),p['added'],p['id'])
+def revision_key(p):
+    return p['id']+('@v'+str(p['revision']) if p.get('revision',1)>1 else '')
 def rss(title,desc,page,link,items):
     esc=xml_escape
     parts=['<?xml version="1.0" encoding="UTF-8"?>','<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel>',
@@ -87,14 +89,14 @@ def feed(path,rows,name,events,pathMore='',published=False):
         link=SITE+(pathMore or 'e/'+str(e['i'])+'/')+'?paper='+url.quote(p['id'],safe='')
         info=[p['title'],p.get('translation'),', '.join(p.get('authors',[])),p['journal']+' · '+p['date'],p.get('zh'),p.get('en')]
         text=''.join('<p>'+safe(z)+'</p>'for z in info if z)+'<p><a href="'+safe(href(p))+'">访问原文</a></p>'
-        items.append(('【'+NAMES[p['kind']]+'】'+(e['z']+' · ' if not pathMore else '')+cn,link,'quakeatlas:'+p['id'],p['date'] if published else p.get('changedAt',p['changed']),text))
+        items.append(('【'+NAMES[p['kind']]+'】'+(e['z']+' · ' if not pathMore else '')+cn,link,'quakeatlas:'+(p['id'] if published else revision_key(p)),p['date'] if published else p.get('changedAt',p['changed']),text))
     rss(name+' · QuakeAtlas','近 30 天公开的期刊论文与独立预印本，按发表日期排序。' if published else '按入库与版本更新排序，发表日期见条目正文。',pathMore,path,items)
 def page(frame,title,desc,path,version,preview=''):
     root='../'*path.count('/') if path else ''
     vals=dict(ROOT=root,TITLE=safe(title),DESC=safe(desc),CANON=safe(SITE+path),VERSION=version,PREVIEW=preview,BASE=safe(SITE))
     return re.sub(r'@@([A-Z]+)@@',lambda m:vals[m[1]],frame)
 def slim(p):
-    q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','terms','events','date','added','basis','url','model','changed','changedAt','zh')}
+    q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','terms','events','date','added','basis','url','model','changed','changedAt','revision','zh')}
     q['versions']=[v['id']for v in p.get('versions',[])]
     if 'zh'in q:q['zh']=q['zh'][:132]
     return q

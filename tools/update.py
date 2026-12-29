@@ -24,7 +24,8 @@ SOURCES={
     'oa':('OpenAlex','https://openalex.org/'),
     'domestic':('国内期刊目录 · OpenAlex','https://openalex.org/sources'),
     'core':('地球物理期刊 · OpenAlex','https://openalex.org/sources'),
-    'arxiv':('arXiv','https://arxiv.org/'),
+    'arxiv':('arXiv · API','https://arxiv.org/'),
+    'geoatom':('arXiv · physics.geo-ph','https://rss.arxiv.org/atom/physics.geo-ph'),
     'dc':('DataCite','https://commons.datacite.org/'),
     'pku':(rapid.NAME,rapid.HOME),'iem':(IEM_NAME,IEM_HOME),**ISSUES,'ief':('中国地震局地震预测研究所',IEF),
     'rotate':('重点震例回查 · Crossref','https://www.crossref.org/')}
@@ -203,6 +204,12 @@ def dc_stream(p):
         if page*50>=a['meta']['total'] or len(a['data'])<50:break
         time.sleep(2)
     else:p.issue('page limit')
+def geoatom_stream(p):
+    feed=get(SOURCES['geoatom'][1],text=True,timeout=20,attempts=2,size=4000000)
+    head=xml.fromstring(feed)
+    if not (head.findtext('{*}id') or '').endswith('/atom/physics.geo-ph'):
+        raise ValueError('Unexpected arXiv subject feed')
+    p.accept(list(arxiv(feed)),len(head.findall('{*}entry')))
 def arxiv_stream(p):
     s='(ti:earthquake OR ti:tsunami OR ti:aftershock OR ti:coseismic OR ti:"seismic rupture" OR cat:physics.geo-ph) AND submittedDate:['+p.start(14).replace('-','')+'0000 TO '+now().strftime('%Y%m%d')+'2359]'
     a=get('https://export.arxiv.org/api/query',{'search_query':s,'max_results':180,'sortBy':'submittedDate','sortOrder':'descending'},text=True,timeout=33,attempts=2)
@@ -359,14 +366,14 @@ def run_jobs(events,known,old,deep):
         for k,p in tasks.items():
             if k in ('cr','rotate','earth','oa','core','domestic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
-                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
+                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'geoatom':geoatom_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
             params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','zg','ief','iem','pku','core','domestic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','geoatom','whu','dd','dz','zg','ief','iem','pku','core','domestic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     pool=Pool([*events,*jsonlines(discover.RESERVE)])
     for key in ('usgs','emsc','cenc'):
@@ -425,6 +432,9 @@ def run_jobs(events,known,old,deep):
     stamp=iso(now())
     day=asdate(stamp).astimezone(BJ).date().isoformat()
     for k in added:works[k].update(added=day,indexedAt=stamp)
+    for k in known.keys() & works.keys():
+        if works[k].get('revision',0)>known[k].get('revision',1):
+            works[k]['revisedAt']=stamp
     old_ids={e['id']for e in events}
     for event in updated:
         if event['id']not in old_ids:event['indexedAt']=stamp

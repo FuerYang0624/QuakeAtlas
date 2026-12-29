@@ -154,22 +154,48 @@ def datacite(x):
     ab=next((v.get('description') for v in a.get('descriptions',[]) if v.get('descriptionType')=='Abstract'),'')
     return record('DataCite',key,kind,(a.get('titles')or[{}])[0].get('title'),au,a.get('publisher'),dt,basis,ab,links,registered=created)
 def arxiv(body):
+    # Normalize both the search API and official subject announcements.
     root=xml.fromstring(body)
-    if not root.tag.endswith('feed'):raise ValueError('arXiv feed expected')
+    if root.tag.split('}')[-1]!='feed':raise ValueError('arXiv feed expected')
     for x in root.findall('{*}entry'):
-        urlstr=x.findtext('{*}id')or''
-        id0=urlstr.split('/abs/')[-1]
-        if 'api/errors' in id0 or id0.startswith('http'):raise ValueError('arXiv error')
+        raw=(x.findtext('{*}id')or'').strip()
+        announce=(x.findtext('{*}announce_type')or'').strip().casefold()
+        from_atom=raw.lower().startswith('oai:arxiv.org:')
+        id0=raw.split(':')[-1] if from_atom else raw.split('/abs/')[-1]
+        if not re.fullmatch(r'\d{4}\.\d{4,5}(?:v[1-9]\d{0,3})?',id0):
+            if re.fullmatch(r'[a-zA-Z.-]+/\d{7}(?:v\d+)?',id0):continue # pre-2010 legacy ID
+            raise ValueError('arXiv entry id')
+        version=re.search(r'v(\d+)$',id0)
         key=doi('10.48550/arXiv.'+re.sub(r'v\d+$','',id0))
-        yield record('arXiv',key,'preprint',x.findtext('{*}title'),[v.findtext('{*}name') for v in x.findall('{*}author')],'arXiv',x.findtext('{*}published'),'posted',x.findtext('{*}summary'),[doi(x.findtext('{*}doi'))],updated=valid_date(x.findtext('{*}updated')),url='https://arxiv.org/abs/'+id0)
+        authors=[v.findtext('{*}name') for v in x.findall('{*}author')]
+        if not authors:authors=[v.strip() for n in x.findall('{*}creator') for v in (n.text or '').split(',') if v.strip()]
+        abstract=x.findtext('{*}summary')or''
+        published=x.findtext('{*}published')
+        change=valid_date(x.findtext('{*}updated'))
+        basis='posted'
+        if from_atom:
+            # The Atom feed's 'published' is the announcement, not first posting
+            # for replacements. 'updated' is the feed build time.
+            abstract=re.sub(r'^\s*arXiv:\S+\s+Announce Type:\s*\S+\s*(?:Abstract:\s*)?','',abstract,flags=re.I)
+            change=valid_date(published)
+            if announce not in ('new','cross') or (version and int(version[1])>1):basis='seen'
+        yield record('arXiv',key,'preprint',x.findtext('{*}title'),authors,'arXiv',published,basis,abstract,
+                     [doi(x.findtext('{*}doi') or x.findtext('{*}DOI'))],updated=change,
+                     url='https://arxiv.org/abs/'+id0,revision=int(version[1]) if version else None)
 def merge(a,b):
     if not a:return b
     if not b:return a
     def weight(r):
         return max([{'编辑核对':10,'期刊官网':9,'arXiv':8,'Crossref':6,'DataCite':5,'OpenAlex':2}.get(k,3)for k in r['sources']])
-    if weight(a)<weight(b):a,b=b,a
+    if (a.get('revision',0),weight(a))<(b.get('revision',0),weight(b)):a,b=b,a
+    revision=a.get('revision',0)>b.get('revision',0)
     r={**b,**a}
+    if revision and a.get('revision',0)>1:
+        # Never carry over a superseded abstract or machine interpretation.
+        for k in ('_abstract','translation','zh','en','model','abstractAvailable','terms'):
+            if k not in a:r.pop(k,None)
     for key in ['_abstract','authors']:
+        if revision and ((key=='_abstract' and a.get('revision',0)>1)or a.get(key)):continue
         if len(b.get(key)or'')>len(a.get(key)or''):r[key]=b[key]
     for key in ('sources','related'):
         u=sorted(set(a.get(key,[])+b.get(key,[])))

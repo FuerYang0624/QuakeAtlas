@@ -13,7 +13,7 @@
 
 ## 论文与预印本
 
-元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。
+元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html) 检索与 [physics.geo-ph 逐日公告](https://rss.arxiv.org/atom/physics.geo-ph)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。
 
 中文补充来源包括[中国地震局工程力学研究所](https://www.iem.ac.cn/zxgl/zhxw)、[地震预测研究所](https://www.ief.ac.cn/kydts/index.html)和[地球物理震源学术信息分享](https://pku-geophysics-source.group/)的公开简报。另以 OpenAlex 期刊标识查询地球物理学报、地震学报、地震地质、地震、国际地震动态、大地测量与地球动力学、武汉大学学报（信息科学版）和地球科学的书目。未返回 DOI 的期刊索引记录保留 OpenAlex 标识和索引链接。对[《中国地震》](https://zgdz.ijournals.cn/)校验官网文章编号和题名，保留在线发表日期与期刊提供的英文标题。没有 DOI 时直接链接期刊页面。对《地震》和《地震地质》尝试核对期刊的 DOI、出版日期、中英文题名与公开摘要。在有多个完整日期时取较早的可验证日期，并区分上线与出版。目录覆盖取决于各期刊向数据库提交的记录。少数来源只在页面标出地震发生时间，不能据此判断文章何时发表。
 
@@ -30,6 +30,8 @@
 5. 「新近发表」限于有发表或上线日期的论文及预印本，并优先呈现震源、海啸、大地测量、地震波和余震等方向。RSS 按入库或出现新版本的时间排序，最多显示最近 50 条。补录历史论文可能出现在 RSS 中，原始发表日期单列。`recent.xml` 和 `sources.xml` 则严格取近 30 天有完整公开日期的论文与独立预印本，以最近一次云端核查的北京时间为日期基准。前者覆盖全部方向，后者关注震源、破裂、余震、地震波、形变与海啸。两种订阅均最多 50 条，网站可检索更早的条目。
 
 没有覆盖所有付费中文库、订阅全文、未登记的预印本或全部中小地震。无匹配仅表示当前公开数据和规则尚未确认归属。本站不接收用户的数据库访问密钥。原文的版权与使用条件由各发布方确定。
+
+[arXiv 公告](https://info.arxiv.org/help/atom_specifications.html)和跨学科 API 搜索分别检测。两路按相同 arXiv 编号归并，以较高版本为准。更新公告中的日期仅表示修订被公布，缺少首发时间时标作发现日期。版本变化进入按收录排序的列表，不重置已经核实的首发日期。
 
 ## 运行方式
 
