@@ -1256,5 +1256,138 @@
     "translation": "土耳其—叙利亚地震为地震物理中的未解问题提供线索",
     "zh": "这篇 Eos 研究报道介绍了对 2023 年双震周边形变的研究。研究团队利用 Sentinel-1 和 ALOS-2 雷达干涉数据辨认出主破裂带之外的八处局地形变，其中两处未发现通常伴随地震的可探测地震波或局地余震。作者讨论了介于常规地震与慢滑动之间的滑动方式，这一解释仍需更多案例检验。",
     "en": "This Eos research spotlight describes eight localized deformation signals outside the main rupture zone. Two lacked detectable seismic waves or local aftershocks. The proposed mode of slip between ordinary earthquakes and slow slip remains under investigation."
+  },
+  "10.1016/j.epsl.2021.117237": {
+    "translation": "用地质、大地测量和强震动资料约束多组动力学模型——2016 年 10 月 30 日意大利诺尔恰 Mw 6.5 地震",
+    "sourceTitle": "Constraining families of dynamic models using geological, geodetic and strong ground motion data: The Mw 6.5, October 30th, 2016, Norcia earthquake, Italy",
+    "sourceRevision": 0,
+    "zh": "两条断层能否按运动学反演所示同时破裂？作者以滑移弱化摩擦为基础，模拟三维自发破裂与波传播，并用大地测量和强震动记录检验。仅让应力随深度变化的模型已能再现断层几何和滑动方向。引入应力和强度的空间差异后，模拟滑移更接近反演结果。多种参数组合都能拟合观测，因而不能据此唯一确定断层初始应力和摩擦系数。",
+    "en": "Can the two faults rupture as inferred from kinematic inversion? Three-dimensional slip-weakening simulations reproduce the proposed geometry and rake. Spatial variations in fault loading and strength bring slip closer to the kinematic solution and fit geodetic and seismic observations. Several parameter combinations work, leaving the initial stress and friction non-unique."
+  },
+  "10.31223/x5vw38": {
+    "translation": "用地质、大地测量和强震动资料约束多组动力学模型——2016 年 10 月 30 日意大利诺尔恰 Mw 6.5 地震",
+    "sourceTitle": "Constraining families of dynamic models using geological, geodetic and strong ground motion data: the Mw 6.5, October 30th, 2016, Norcia earthquake, Italy",
+    "sourceRevision": 1,
+    "zh": "两条断层能否按运动学反演所示同时破裂？作者以滑移弱化摩擦为基础，模拟三维自发破裂与波传播，并用大地测量和强震动记录检验。仅让应力随深度变化的模型已能再现断层几何和滑动方向。引入应力和强度的空间差异后，模拟滑移更接近反演结果。多种参数组合都能拟合观测，因而不能据此唯一确定断层初始应力和摩擦系数。",
+    "en": "Can the two faults rupture as inferred from kinematic inversion? Three-dimensional slip-weakening simulations reproduce the proposed geometry and rake. Spatial variations in fault loading and strength bring slip closer to the kinematic solution and fit geodetic and seismic observations. Several parameter combinations work, leaving the initial stress and friction non-unique."
+  },
+  "10.1016/j.eqrea.2024.100310": {
+    "translation": "甘肃积石山 M6.2 地震震源参数的快速测定及其在应急响应中的应用",
+    "sourceTitle": "Rapid determination of source parameters of the M6.2 Jishishan earthquake in Gansu Province and its application in emergency response",
+    "sourceRevision": 0,
+    "zh": "作者用 P 波初动和 W 相位解算震源机制，再用反投影追踪能量释放，推断破裂沿逆冲断层向西北单侧扩展，长度约 10–15 千米，持续约 8–10 秒。研究进一步将震源结果与地震动预测方程结合。计算的高烈度区与现场调查大致吻合，破裂长度与持续时间则来自地震波分析。",
+    "en": "P-wave first motions and W-phase analysis constrain the mechanism. Back-projection suggests a northwestward unilateral thrust rupture spanning about 10–15 km over 8–10 s. Combining the source solution with a ground-motion prediction equation places the highest intensities close to the surveyed high-intensity zone."
+  },
+  "10.1038/ncomms13349": {
+    "translation": "2011 年日本东北近海地震引发的瞬时重力信号",
+    "sourceTitle": "Prompt gravity signal induced by the 2011 Tohoku-Oki earthquake",
+    "sourceRevision": 0,
+    "zh": "破裂已经开始、地震波还未到站时，仪器能否分辨重力变化？作者分析超导重力仪和宽频带地震仪记录，报告了不足 1 微伽的信号，其符号和量级与一阶理论预测相符。背景噪声仍然限制稳定探测。这项工作研究地震破裂开始后的信号，不能据此预报发震时间。",
+    "en": "The study searches gravimeter and broadband seismic records for a gravity change during rupture, ahead of seismic wave arrival. A sub-microgal signal agrees in sign and scale with a first-order calculation. Background noise limits reliable detection. The proposed signal occurs after rupture starts."
+  },
+  "10.29303/jppipa.v8i6.2419": {
+    "translation": "基于 GPS 观测的 2012 年印度洋 Mw 8.6 地震震前、同震和震后形变分析",
+    "sourceTitle": "Deformation Analysis of 2012 Mw8.6 Indian Ocean Earthquake Based on GPS Data in Preseismic, Coseismic, and Postseismic Phases",
+    "sourceRevision": 0,
+    "zh": "研究用苏门答腊 GPS 台网比较三个阶段的台站位移。LEWK 站的水平位移最明显，向东北约 281 毫米，同时下沉约 41 毫米。各站在震前时间窗也有毫米级水平变化，方向并不一致。作者讨论了更早地震的震后效应对这一信号的影响，因而震前变化不能直接解释为本次地震的前兆。",
+    "en": "GPS stations in Sumatra resolve deformation before, during and after the earthquake. LEWK shows the largest horizontal displacement, about 281 mm northeastward with about 41 mm of subsidence. Millimetric changes in the earlier window differ in direction and could include postseismic effects of previous earthquakes."
+  },
+  "10.3319/tao.2018.10.24.02": {
+    "translation": "卫星重力测量和海洋测高揭示的 2004 年与 2012 年苏门答腊地震重力及大地水准面变化",
+    "sourceTitle": "Gravity and geoid changes by the 2004 and 2012 Sumatra earthquakes from satellite gravimetry and ocean altimetry",
+    "sourceRevision": 0,
+    "zh": "作者用 GRACE 重力卫星资料比较 2004 年苏门答腊–安达曼 Mw 9.2 和 2012 年印度洋 Mw 8.6 地震的同震及长期震后变化，结果提示两次事件均留下持续的重力场与大地水准面变化。对 2004 年事件，海洋测高资料即使经过经验正交函数分解，也未能从厄尔尼诺–南方涛动相关的海水密度变化中分离出地震信号。两类卫星观测的分辨能力不同。",
+    "en": "GRACE observations suggest lasting gravity and geoid changes following the 2004 Mw 9.2 and 2012 Mw 8.6 events. The authors also searched ocean altimetry for the 2004 signal. ENSO-related steric variability obscured it even after empirical orthogonal function analysis. The altimetry result concerns the 2004 earthquake."
+  },
+  "10.3390/atmos14101579": {
+    "translation": "2021 年 5 月 21 日漾濞 Ms 6.4 地震前多台站大气电场异常的识别与分析",
+    "sourceTitle": "Identification and Analysis of Multi-Station Atmospheric Electric Field Anomalies before the Yangbi Ms 6.4 Earthquake on 21 May 2021",
+    "sourceRevision": 0,
+    "zh": "研究比较川滇多台站 4 月 1 日至 6 月 1 日的大气电场和同期气象记录，检查降水、风、雾等影响，并用时间序列和小波变换分析相近信号。作者报告的异常出现在发震前 15–30 天。这是对一次地震的回溯分析，无法单独确立因果关系或检验地震预测能力。",
+    "en": "The study compares April–June atmospheric electric field records with local weather and uses wavelet analysis to compare stations. The authors report anomalies 15–30 days before the earthquake. This retrospective case alone cannot establish causation or predictive skill."
+  },
+  "10.34856/eos_aria-sg_202010_samos-izmir_earthquake": {
+    "translation": "EOS 干涉图数据集——萨摩斯–伊兹密尔地震（原题作 2020 年 8 月）",
+    "sourceTitle": "EOS Interferogram: Samos-Izmir Earthquake, August 2020",
+    "sourceRevision": 0,
+    "zh": "请留意原题月份。数据档案的日期字段和资料说明均指向 2020 年 10 月 30 日爱琴海 Mw 7.0 地震，英文标题却写作 8 月。档案收录跨越地震时刻的 ALOS-2 雷达干涉图，反映卫星视线向位移。按该产品的约定，正值对应向上或向东的分量，负值对应向下或向西的分量。单幅干涉图不能独立区分水平和垂直位移。",
+    "en": "The title says August, but both the DataCite date and description identify the 30 October 2020 Mw 7.0 Aegean earthquake. This ALOS-2 interferogram measures line-of-sight displacement. The archive associates positive values with up or east and negative values with down or west. One look direction cannot separate those components."
+  },
+  "10.48550/arxiv.1912.05955": {
+    "translation": "2019 年阿尔巴尼亚都拉斯与希腊哈尼亚地震前电磁辐射的临界和三临界行为",
+    "sourceTitle": "Pre-earthquake electromagnetic emissions with critical and tricritical behavior before the recent Durrës (Albania) (Mw=6.4, 26-11-2019) and Chania (Greece) (Mw=6.1, 27-11-2019) earthquakes",
+    "sourceRevision": 1,
+    "zh": "作者用临界涨落法比较 11 月 26 日都拉斯和 27 日哈尼亚两次地震之前的电磁记录，对前者提出三临界交叉的解释，对后者提出对称性破缺的解释。两次记录与断裂之间的联系仍属假说。题名中哈尼亚地震为 Mw 6.1，站内目录采用的 USGS 解为 Mw 6.0。",
+    "en": "The authors compare fluctuations in electromagnetic emissions before the Durrës and Chania earthquakes. They interpret the former as a tricritical crossover and the latter as symmetry breaking. A causal link to fault rupture remains uncertain. For Chania the paper reports Mw 6.1 and the USGS catalog solution gives Mw 6.0."
+  },
+  "10.5194/egusphere-2025-1013": {
+    "translation": "基于 CSES-01 卫星观测的震前电场扰动与干扰分析",
+    "sourceTitle": "Pre-earthquake Electric Field Disturbances and Interference Analysis Based on CSES-01 Satellite Observations",
+    "sourceRevision": 0,
+    "zh": "作者用 STL 分解处理 CSES-01 卫星观测的电离层电场，考察剔除常规周期变化后的残差。以 2023 年 5 月 11 日汤加群岛地震为例，研究报告了震前 20 天内的多次扰动。这里的异常是相对于所选统计基线而言。单个震例的事后分析尚不能说明扰动由地震引起，也未建立可重复的预报能力。",
+    "en": "An STL decomposition separates recurring variability from residual disturbances in CSES-01 ionospheric electric field observations. For the 11 May 2023 Tonga earthquake the authors report several excursions in the preceding 20 days. The anomalies are defined relative to a statistical baseline. Retrospective agreement alone does not demonstrate causality or prediction skill."
+  },
+  "10.5194/egusphere-egu26-2234": {
+    "translation": "中国大陆地震重力网时变重力观测与强震孕育期深部质量迁移",
+    "sourceTitle": "Time-Variable Gravity Observations from the Chinese Mainland Seismic Gravity Network Reveal Deep Mass Migration during Large-Earthquake Preparation",
+    "sourceRevision": 0,
+    "zh": "研究比较芦山、漾濞和门源三次地震前的重力观测。先通过贝叶斯重力平差处理仪器漂移与尺度因子变化，再校正水文和垂向形变的影响。作者把剩余重力变化与速度、电性结构和历史地震活动结合，反演可能的深部质量源。深部物质的迁移路径依赖模型假设，台站直接测到的是重力变化。",
+    "en": "For Lushan, Yangbi and Menyuan, Bayesian network adjustment addresses instrumental drift and changing scale factors. After correcting for water storage and vertical motion, the authors invert gravity residuals for mass sources and compare them with crustal structure and seismicity. Deep mass redistribution is a model interpretation of observed gravity changes."
+  },
+  "10.5281/zenodo.5009819": {
+    "translation": "2021 年青海玛多地震地表位移数据集",
+    "sourceTitle": "Surface displacements related to the 2021 Maduo earthquake in Qinghai province, China",
+    "sourceRevision": 0,
+    "zh": "该数据集将合成孔径雷达位移观测、三维位移场、应变不变量和断层滑移模型一并归档。比较不同破裂模型时，可以先核对雷达观测方向与三维位移分量，再比较断层滑移。应变不变量和滑移模型属于处理或反演成果，不能视为额外的独立观测。档案摘要没有给出具体反演算法或误差范围。",
+    "en": "The archive includes SAR displacement observations, three-dimensional displacements, strain invariants and a fault-slip model. A comparison should distinguish radar viewing geometry and displacement components from derived strain and inferred slip. The metadata do not specify inversion details or uncertainties."
+  },
+  "10.5281/zenodo.5009820": {
+    "translation": "2021 年青海玛多地震地表位移数据集",
+    "sourceTitle": "Surface displacements related to the 2021 Maduo earthquake in Qinghai province, China",
+    "sourceRevision": 0,
+    "zh": "该数据集将合成孔径雷达位移观测、三维位移场、应变不变量和断层滑移模型一并归档。比较不同破裂模型时，可以先核对雷达观测方向与三维位移分量，再比较断层滑移。应变不变量和滑移模型属于处理或反演成果，不能视为额外的独立观测。档案摘要没有给出具体反演算法或误差范围。",
+    "en": "The archive includes SAR displacement observations, three-dimensional displacements, strain invariants and a fault-slip model. A comparison should distinguish radar viewing geometry and displacement components from derived strain and inferred slip. The metadata do not specify inversion details or uncertainties."
+  },
+  "10.11648/j.sr.20261404.21": {
+    "translation": "定日 6.8 级地震的破裂特征及拉孜县建筑震害特征",
+    "sourceTitle": "Rupture Characteristics and Lhatse County Building Damage Features of the Dingri 6.8 Magnitude Earthquake",
+    "sourceRevision": 0,
+    "zh": "作者调查邓么错断层的地表破裂和拉孜县曲下镇震害，记录到接近 3 米的垂直错动及约 300 米的累计破裂带宽度。曲下镇距震中约 66 千米，烈度仍达 VII 度。作者从断层延伸方向、场地液化和建筑抗震能力等方面解释这一现象。现场震害不能单独确定深部断层的滑动分布。",
+    "en": "Field observations document nearly 3 m of vertical offset and a cumulative rupture-zone width of about 300 m. Quxia, roughly 66 km from the epicenter, experienced intensity VII. The authors discuss fault alignment, liquefaction and structural resistance as possible contributors. Surface damage alone does not resolve slip at depth."
+  },
+  "10.31431/1816-5524-2025-3-67-113-117": {
+    "translation": "2025 年 7 月 29 日堪察加 Mw 8.8 巨型逆冲地震",
+    "sourceTitle": "THE Mw = 8.8 KAMCHATKA MEGATHRUST EARTHQUAKE OF JULY 29, 2025",
+    "sourceRevision": 0,
+    "zh": "作者利用余震分布估算出长约 400 千米、宽约 150 千米的震源区，讨论其与 1952 年震源区的重叠及最大余震集中在外围的现象，还记述了海啸观测和预警系统运行情况。余震区范围不能直接替代主震滑移分布。标题日期为 7 月 29 日，按北京时间地震发生在 7 月 30 日。",
+    "en": "The aftershock distribution outlines an estimated 400 by 150 km source region. The authors discuss overlap with the 1952 source, large aftershocks at the margins and tsunami warning operations. This extent is inferred from seismicity, not a map of mainshock slip. The date is 29 July in UTC and 30 July in Beijing."
+  },
+  "10.3254/978-1-61499-979-9-189": {
+    "translation": "俯冲带地震的动力学与频谱特征",
+    "sourceTitle": "Dynamics and spectral properties of subduction earthquakes",
+    "sourceRevision": 0,
+    "zh": "作者比较伊基克和瓦尔帕莱索地震的加速度积分速度与同址 GNSS 速度。两者在低频段相符。近场的低频速度谱趋平，与静态位移有关，不能直接套用远场谱模型。目录中伊基克主震为 2014 年 4 月 1 日（UTC），与论文摘要所列日期不一致。另一次是 2017 年 4 月 24 日瓦尔帕莱索地震。",
+    "en": "Integrated accelerograms agree with colocated GNSS velocities at low frequencies for the Iquique and Valparaíso events. Close to the source, the low-frequency velocity spectrum approaches a plateau linked to static displacement. The catalog dates the Iquique mainshock to 1 April 2014 UTC, in conflict with the abstract. The Valparaíso event occurred on 24 April 2017."
+  },
+  "10.34856/eos-rs_202207_philippines_earthquake": {
+    "translation": "EOS-RS 菲律宾吕宋岛北部地震震害代理图与干涉图（原题日期为 2022 年 8 月 2 日）",
+    "sourceTitle": "EOS-RS Damage Proxy Maps and Interferograms: Northern Luzon, Philippines, Earthquake, 2 Aug 2022",
+    "sourceRevision": 0,
+    "zh": "原题列出 8 月 2 日。数据档案的说明明确将研究对象指向 2022 年 7 月 27 日菲律宾阿布拉省塔尤姆 Mw 7.0 地震。研究团队用 Sentinel-1 雷达影像生成吕宋岛北部的初步震害代理图和干涉图。前者用于圈定可能发生变化的区域，还需要现场核查，后者用于分析地表形变。",
+    "en": "The title carries the date 2 August 2022. The archive description identifies the 27 July 2022 Mw 7.0 Tayum earthquake in Abra. Sentinel-1 imagery was used to produce preliminary damage proxies and interferograms across northern Luzon. A proxy map indicates potential change and does not replace a field survey."
+  },
+  "10.5281/zenodo.17439100": {
+    "translation": "2025 年 7 月 30 日堪察加 Mw 8.8 地震后 SHZ 的应力张量分量（0–88 小时）",
+    "sourceTitle": "Stress-tensor components at SHZ following the 2025-07-30 Mw 8.8 Kamchatka earthquake (0–88 h)",
+    "sourceRevision": 0,
+    "zh": "该档案给出 SHZ 四分量钻孔应变仪在震后 88 小时内对应的应力时间序列，采样率为 10 赫兹。产品包含正应力和剪应力等分量，单位为帕。比较其他台站或模型之前，应先核对通道方位、零点时刻、正负号和弹性参数。这里的应力分量由台站数据换算，不能直接当作发震断层上的应力。",
+    "en": "The archive provides 10 Hz stress component series associated with the four-component borehole strainmeter at SHZ during the first 88 hours after the earthquake. Normal and shear stresses are reported in pascals. Comparing stations requires consistent channel orientation, reference time, signs and elastic assumptions. These site estimates do not measure stress directly on the ruptured fault."
+  },
+  "10.5281/zenodo.17439101": {
+    "translation": "2025 年 7 月 30 日堪察加 Mw 8.8 地震后 SHZ 的应力张量分量（0–88 小时）",
+    "sourceTitle": "Stress-tensor components at SHZ following the 2025-07-30 Mw 8.8 Kamchatka earthquake (0–88 h)",
+    "sourceRevision": 0,
+    "zh": "该档案给出 SHZ 四分量钻孔应变仪在震后 88 小时内对应的应力时间序列，采样率为 10 赫兹。产品包含正应力和剪应力等分量，单位为帕。比较其他台站或模型之前，应先核对通道方位、零点时刻、正负号和弹性参数。这里的应力分量由台站数据换算，不能直接当作发震断层上的应力。",
+    "en": "The archive provides 10 Hz stress component series associated with the four-component borehole strainmeter at SHZ during the first 88 hours after the earthquake. Normal and shear stresses are reported in pascals. Comparing stations requires consistent channel orientation, reference time, signs and elastic assumptions. These site estimates do not measure stress directly on the ruptured fault."
   }
 }

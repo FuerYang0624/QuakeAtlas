@@ -33,6 +33,41 @@ class EarthScope(unittest.TestCase):
         self.assertTrue(translated_title('地震前兆研究','Earthquake precursor studies'))
         self.assertFalse(translated_title('地震前兆的地质证据','Geological evidence of an earlier earthquake'))
 
+    def test_subject_matters_more_than_instrument_location_and_model_vocabulary(self):
+        for title in ('Constraining families of dynamic models with geodetic and strong ground motion data',
+                      'Geophysical imaging of liquefaction at a boys high school after the earthquake',
+                      'Rapid determination of source parameters of the earthquake in emergency response'):
+            self.assertFalse(reason(work(title,'Geophysical Journal International')),title)
+        for title in ('Anxiety in families after the earthquake',
+                      'School attendance after a damaging earthquake',
+                      'Clinical response and trauma among hospital staff after the earthquake'):
+            self.assertTrue(reason(work(title,'Geophysical Journal International')),title)
+        self.assertIn('geodesy',topics('Satellite gravimetry and geoid changes'))
+        self.assertIn('swot',topics('Ocean altimetry after an earthquake'))
+        self.assertNotIn('SWOT',terms('Ocean altimetry after an earthquake'))
+
+    def test_regional_studies_need_a_specific_rupture(self):
+        from associate import Index
+        from catalogue import DATA,jsonlines
+        ix=Index(list(jsonlines(DATA/'events.jsonl')))
+        r=work('The magnetic basement in the earthquake-affected Changning area')
+        self.assertFalse(ix.assign(r))
+        p=work('Shallow and intermediate depth earthquakes in the Hindu Kush region')
+        p.update(date='2017-11-01')
+        self.assertFalse(ix.assign(p))
+        a=work('Rupture directivity of small earthquakes in the Changning region')
+        self.assertFalse(ix.assign(a))
+        a['_abstract']='Using a dense array, we measured the aftershocks following the 2019 Ms 6.0 mainshock.'
+        self.assertIn(ix.bykey['us600041ry'],ix.assign(a))
+
+    def test_background_tsunamigenic_earthquake_is_not_a_tsunami_study(self):
+        title='Dike propagation during a volcanic earthquake swarm'
+        history='The region experienced large tsunamigenic earthquakes in the past.'
+        self.assertNotIn('tsunami',topics(title,history))
+        self.assertIn('tsunami',topics(title,history+' We model tsunami propagation.'))
+        self.assertIn('tsunami',topics('A tsunamigenic event',history))
+        self.assertIn('tsunami',topics('Slip near the trench','We infer shallow tsunamigenic slip.'))
+
     def test_endpoint_and_publication_type(self):
         for title in ('Loss analyses associated with the secondary effect in earthquake',
                       'Inelastic responses of buildings under ground shaking',

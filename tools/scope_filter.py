@@ -40,6 +40,16 @@ def positive_methods(value):
     if not value or not _TRIGGER.search(value):return value or ''
     return _NO_CN_INPUT.sub(' ',_NO_INPUT.sub(' ',value))
 
+# The adjective alone often identifies a past event, not the target process.
+# Preserve explicit work on tsunamigenic slip, potential and tsunami observations.
+_BACKGROUND_TSUNAMI=re.compile(
+    r'\btsunamigenic(?=\s+(?:(?:great|large|historic|major|destructive|past|thrust|megathrust|seismic|'
+    r'tohoku|east|japan|\d{4})\s+){0,6}(?:earthquakes?|events?|hazards?)\b)'
+    r'|\b(?:many|some) of which (?:were|are) tsunamigenic\b',re.I)
+
+def topic_abstract(s):
+    return _BACKGROUND_TSUNAMI.sub(' ',positive_methods(s))
+
 CLINICAL=pattern(r"""
 pneumoni\w*|pulmonary|hypothermi\w*|enterocolitis|inhalation of|ha?emorrhag\w*|ulcers?|gastroenterolog\w*|digestive (?:disease\w*|disorders?)|endoscop\w*|urolog\w*|
 thromb\w*|cerebr\w*|vascular|stroke (?:patients?|incidence)|drowning|forensic (?:protocols?|identification)|
@@ -118,6 +128,18 @@ welfare|barinma|dayanis\w*|depres\w*|psico\w*|educacion|reconstruccion|personas|
 """,r'损失评估|经济损失|应急物资|人员被困|信息传播|灾后安置|防災教育|震災関連死|灾情舆论|地方政府|社会|社會|经济|経済|震后重建|灾后重建|灾后恢复|復興|避難|避难|应急管理|应急救援|应急响应|救灾|救援|灾区群众|舆情|輿情|微博|谣言|救助|教育|学校|高校|民族文化|居民|家庭|被災者|灾民|灾后安置|仮設住宅|市民意識|问卷调查|アンケート|人员伤亡|人口流动|保险|旅游|媒体|報道|新闻|防災意識|物资调度')
 # Strong evidence that the title concerns observations or a physical Earth process.
 PHYSICS=pattern(r"""
+shear waves?|shear wave (?:velocit\w*|splitting)|subsurface structure|(?:vs ?30|k(?:ik)? net)|
+coda q|seismogeodes\w*|seismo anomal\w*|seismic puls\w*|seismic synthesis|seismic evidence|repeating earthquakes?|
+strong shaking warning|directivity (?:effects?|pulses?|evidence)|acceleration response spectra|response spectra of (?:the )?\d{4}|
+response spectral ordinates|nonlinear(?:ity| soil behavior) (?:amplification|at)|subsurface ground|
+surface displacements?|interferograms?|ground displacements?|gravity signals?|land level changes?|
+moment rate|time variable gravity|gravity observations?|geoid changes?|pre p gravity|microplate motion|
+(?:borehole )?strain (?:observation\w*|anomal\w*|data|fields?)|fracture zones?|stress tensor\w*|
+d[yi]ke (?:propagation|emplacement|intrusions?)|subduction earthquakes?|oceanic transform fault\w*|
+(?:seismic |earthquake )?rupture (?:surface model|characteristics)|intermediate depth earthquakes?|
+geophysical imaging|soil failure mechanism|soil amplification|aquifer (?:permeability|properties)|
+magnetograms?|magnetic (?:basement|anomal\w*|signals?|field variations?)|electromagnetic (?:waves?|emissions?|fields?)|
+electric field (?:disturbances?|anomal\w*)|anomalous radio propagation|ulf magnetic fields?|slip (?:rate|deficit)|
 quake source|triggering of (?:very )?(?:shallow |deep )?earthquakes?|rock stresses?|deformation due to|earthquake hazard|seismic arrays?|dense array data|earthquake source|earthquake geology|thermal anomal\w*|thermal remote sensing|earthquake anomal\w*|
 earthquake magnitude|magnitude prediction|tec data|electron density|tec anomal\w*|thermo mineral springs?|vlf radio waves?|ulf waves?|
 free oscillations?|strainmeters?|seismic analysis|epicentral distances?|satellite geodesy|geodetic network\w*|
@@ -174,7 +196,7 @@ hydrogeolog\w*|hydrolog\w*|streamflow|sediment\w*|seismic reflections?|volcani\w
 fay\w*|artci\w*|zemin|heyelan\w*|kirik\w*|tektonik\w*|jeoloji\w*|jeofizik\w*|ivme\w*|sismik aktivite|sivila\w*|
 sismicidad|sismotect\w*|falla\w*|deslizamientos?|replicas|deformacion|mecanismo focal|gempa susulan|sesar|
 deformasi|likuefaksi
-""",r'震源|地震波|波形|震相|地震动|強震動|强震动|强震记录|震级|烈度|发震构造|余震|餘震|前震|震群|地震序列|震中定位|地震定位|地震平静|地震活动|地震学|地震机制|地震成因|地震作用机制|地震预警|地震危险性|地震观测|地震台|地震监测|地震预测|地震前兆|地震参数|地震目录|破裂|断层|断層|断裂|形变|形變|地殻変動|同震|震后变形|地表位移|地表变形|变形场|干涉测量|卫星测高|重力|应力|应变|大地测量|地球物理|地质|地質|构造|地壳|地幔|地磁|地电|滑移|剪切|俯冲|反投影|地下水|流体|波速|滑坡|崩塌|液化|泥石流|海啸|津波|海底|海岸隆起|电离层|场地效应|场地反应|地盘|地盤|地震動|津波高|観測記録|火山')
+""",r'震源|地震波|波形|震相|地震动|強震動|强震动|强震记录|岩脉侵入|断层位错|震级|烈度|发震构造|余震|餘震|前震|震群|地震序列|震中定位|地震定位|地震平静|地震活动|地震学|地震机制|地震成因|地震作用机制|地震预警|地震危险性|地震观测|地震台|地震监测|地震预测|地震前兆|地震参数|地震目录|破裂|断层|断層|断裂|形变|形變|地殻変動|同震|震后变形|地表位移|地表变形|变形场|干涉测量|卫星测高|重力|应力|应变|大地测量|地球物理|地质|地質|构造|地壳|地幔|地磁|地电|滑移|剪切|俯冲|反投影|地下水|流体|波速|滑坡|崩塌|液化|泥石流|海啸|津波|海底|海岸隆起|电离层|场地效应|场地反应|地盘|地盤|地震動|津波高|観測記録|火山')
 VENUE=pattern(r"""
 geophysic\w*|seismolog\w*|seismica|earthquake science|earthquakes in northern eurasia|tecton\w*|lithosphere|
 geologi\w*|geology|geodes\w*|geodetic\w*|geomatics|earth planets and space|solid earth|earth and space science|
@@ -290,6 +312,11 @@ TECH={'NISAR','InSAR','GNSS','GPS','SWOT','DART','MAI','POT','OBP','Tide gauge',
 @lru_cache(maxsize=8192)
 def venue_class(name):
     s=norm(name)
+    # "Philosophical", "school", "educational" here belong to publication names.
+    # Still require a physical topic for journals with broad subject coverage.
+    if s.startswith(('philosophical transactions of the royal society a ',
+                     'proceedings of the international school of physics ',
+                     'bulletin of kamchatka regional association educational scientific')):return ''
     if VENUE.search(s):return 'earth'
     if CLINICAL.search(s) or re.match(r'^jama(?: |$)',s):return 'health'
     if SOCIETY.search(s):return 'social'
@@ -325,7 +352,9 @@ AMBIGUOUS=re.compile(
     r'epidemiological (?:spatio temporal )?aftershock\w*|epidemic type|(?:geologic|geological) architecture)\b')
 
 MEASURED=pattern(r"""
-correspondence of strong ground motions? and damage|
+correspondence of strong ground motions? and damage|tsunami wave propagation|
+(?:deformation analysis|land level changes) .{0,96}(?:gps data|leveling gps)|assess ground displacements?|
+rupture characteristics (?:and|of)|
 fault slip|slip distributions?|rupture process\w*|ground motion (?:parameters?|records?|characteristics)|co ?seismic(?: surface)? (?:deformation|displacements?)|seismic intensity|intensity maps?|seismometer\w*|
 macroseismic\w*|landslide (?:detection|hazard|mapping|susceptibility|inventory)|ground deformation|
 seismicity parameters?|soil liquefaction|seismic array\w*|source inversion\w*|tsunami sources?|mems accelerometer\w*
@@ -379,6 +408,12 @@ effects? and consequences? of (?:the )?earthquakes?
 def discipline(text,venue,kind,terms,sources):
     journal=venue_class(venue)
     tested=AMBIGUOUS.sub(' ',text)
+    # Earthquake modelling vocabulary and school names at instrument sites.
+    tested=re.sub(r'\bfamilies of (?:dynamic |rupture |fault |slip |earthquake )?models\b','models',tested)
+    if 'geophysical imaging' in text and 'liquefaction' in text:
+        tested=re.sub(r'\b(?:boys|girls) high school\b','site',tested)
+    if re.search(r'\b(?:rapid determination of (?:earthquake )?source parameters|seismic source inversion)\b|震源特征',text):
+        tested=re.sub(r'\bemergency response\b|应急响应',' ',tested)
     if re.match(r'^(?:iag newsletter|ssa news and notes|conference announcements?|news and notes|'
                 r'call for papers|issue information|special issue|introduction to (?:the )?(?:special|focus) (?:issue|section)|'
                 r'introduction to .{1,80} special issue)\b|^(?:征稿启事|特刊征稿|新书介绍|编者按|编后记|征文通知)',text):return 'application'
@@ -416,7 +451,7 @@ def discipline(text,venue,kind,terms,sources):
     if (OCEAN_WORD.search(text) and journal!='earth' and not terms and
         not (PHYSICS.search(OCEAN_WORD.sub(' ',text)) or OCEAN_PHYSICS.search(text))):
         return 'unconfirmed'
-    if PHYSICS.search(text):return ''
+    if PHYSICS.search(text) or MEASURED.search(text):return ''
     if journal=='earth' and len(text)>15:return ''
     if BASIC.search(text) and terms:return ''
     if kind=='report' and set(sources)&{'USGS Publications Warehouse','中国地震局地球物理研究所'}:return ''

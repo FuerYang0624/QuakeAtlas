@@ -2,7 +2,7 @@
   "GNSS": "\\bgnss\\b|全球导航卫星系统|global navigation satellite system",
   "ITRF": "\\bitrf(?:[ -]?\\d{2,4})?\\b|international terrestrial reference frame|国际地球参考框架",
   "GPS": "\\b(?:c?gps|hrgps)\\b|全球定位系统",
-  "InSAR": "\\b(?:d|ps|sbas[- ]?|time[- ]series[- ]?)?insar\\b|sar interferometr|satellite radar interferometr|interferometric (?:synthetic aperture radar|sar)|合成孔径雷达干涉|雷达干涉测量",
+  "InSAR": "\\b(?:d|ps|sbas[- ]?|time[- ]series[- ]?)?insar\\b|sar interferometr|satellite radar interferometr|satellite interferograms?|insar interferograms?|interferometric (?:synthetic aperture radar|sar)|合成孔径雷达干涉|雷达干涉测量",
   "NISAR": "\\bnisar\\b|NASA[- ]ISRO SAR",
   "Sentinel-1": "Sentinel[- ]?1\\b|哨兵[-一 ]?1号?",
   "ALOS-2": "\\balos[- ]?2|\\bpalsar[- ]?2",

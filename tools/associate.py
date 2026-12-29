@@ -2,7 +2,7 @@
 from __future__ import annotations
 from metadata import *
 import leads
-from scope_filter import positive_methods
+from scope_filter import positive_methods,topic_abstract
 from catalogue import cases, REGIONS
 from collections import defaultdict
 from functools import lru_cache
@@ -17,7 +17,7 @@ def terms(title,body=''):
     return [n for n,rule in TERMS.items() if rule.search(s)]
 
 def topics(title,body=''):
-    title,body=positive_methods(title),positive_methods(body)
+    title,body=positive_methods(title),topic_abstract(body)
     main=[k for k,r in RULES.items()if r.search(title)]
     extra=[k for k,r in RULES.items()if k not in main and r.search(body)]
     if main and main[0]=='impact':extra=[k for k in extra if k in ('ground','impact','landslide','tsunami','synthesis')]
@@ -36,6 +36,11 @@ STRICT_DATE=set(map(fold,('Drake Passage','德雷克海峡','Banda Sea','班达�
 # A place name may identify the study area rather than a particular rupture.
 # For titles without dates or magnitudes, require an actual named event.
 NAMED_HAZARD=r'(?:earth ?quakes?|quakes?|aftershocks?|foreshocks?|main ?shocks?|seismic sequence|tsunamis?|doublet|tremor|temblor|terremot[oi]|sism[oa]|deprem(?:ler)?i?|gempa(?: bumi)?|seisme|disaster)'
+# "Earthquake-affected Foo area" and small shocks in a region do not
+# identify a rupture. They need event-specific evidence in the source.
+REGIONAL_ONLY=re.compile(r'\b(?:earthquake affected [a-z ]{2,50} (?:area|region|basin|province)|'
+                         r'(?:small (?:magnitude )?|intermediate depth )earthquakes in (?:the )?[a-z ]{2,50} (?:area|region|basin))\b')
+
 def volcano_only(event,p):
     """The May 4 south-flank quake and later summit collapses share a name/year.
     Require affirmative evidence of the flank earthquake at this one location."""
@@ -292,6 +297,11 @@ class Index:
                 # each subsequent work, even if a local alias is now curated.
                 if not yr and not mag and not day:
                     if self.special.get(i,{}).get('series')=='wharton':continue
+                    if REGIONAL_ONLY.search(ts):
+                        if not (re.search(r'aftershocks?|foreshocks?|main ?shock|余震|前震|主震',body)
+                                and str(y) in body and matchesmag(event,mags(ab[:1100]))):
+                            if in_t:leads.consider(self.leads,p,event)
+                            continue
                     if not named_hazard(ts,key) or (event.get('discovered') and event['m']<5.5):
                         if in_t and not tm and not exact:leads.consider(self.leads,p,event)
                         continue
