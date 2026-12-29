@@ -1,0 +1,62 @@
+{
+  "10.1038/s43247-026-04050-5": {
+    "translation": "复杂的地震破裂如何解释 2025 年堪察加海啸有限的远场影响",
+    "zh": "为什么近岸爬高可与 1952 年事件相比，远场影响却小得多？作者联合反演 SWOT 海面高度、DART 深海记录、InSAR 和 GNSS 位移。模型将偏低的远场能量归因于较小的震级及相对较深的主要滑动，局部浅层位移延伸到海沟则有助于解释近岸爬高。两次破裂区重叠多少仍有不确定性。",
+    "en": "Joint modeling of SWOT, DART, InSAR and GNSS links the milder distant tsunami to earthquake size and relatively deep slip. Shallow displacement may explain high local runup. The overlap with the 1952 rupture remains uncertain."
+  },
+  "10.1080/01490419.2026.2642747": {
+    "translation": "利用 SWOT 对 2025 年 7 月 29 日堪察加 Mw 8.8 地震引发的海啸进行二维成像",
+    "zh": "SWOT 的 P0267 升轨在震后约 70 分钟扫过海啸，记录到峰值约 0.7 米的海面异常。研究者依据已有断层滑动模型计算海底形变，再正演海啸波场。观测与模拟的相关系数为 0.77，说明模型抓住了主要空间特征。这里检验的是给定震源能否再现波场，相关性本身不能确定唯一的滑动分布。",
+    "en": "SWOT measured a peak sea-surface anomaly near 0.7 m about 70 minutes after origin. A tsunami simulation driven by a fault model correlated at 0.77 with the observations, supporting the large-scale pattern without uniquely resolving slip."
+  },
+  "10.1126/science.aeb8634": {
+    "translation": "SWOT 观测到与近海沟震源有关的频散海啸波列",
+    "zh": "研究者从 SWOT 二维海面高度中辨认出一列短波长海啸波。通过改变断层滑动位置，比较不同滑动模型对波列的影响，作者推断距海沟约 10 公里以内的区域参与了海啸激发。卫星直接测量的是海面起伏，近海沟源位置来自敏感性试验。可对照同震例的波前反投影研究，比较对尾波来源的解释。",
+    "en": "A train of short waves appears in SWOT sea-level data. Slip sensitivity tests favor generation within roughly 10 km of the trench. That location is a model inference from the measured wavefield."
+  },
+  "10.1186/s40623-026-02508-6": {
+    "translation": "基于 SWOT 卫星频散海啸图像反演 2025 年堪察加地震滑动分布",
+    "zh": "作者对震后约 70 分钟的 SWOT 海面高度异常进行频散海啸模拟和断层滑动反演，以归一化互相关估计海啸起始时刻并衡量图像拟合。模型在南段海沟轴附近给出约 16 米的大滑动，邻近三个深海站的波形也能得到较好拟合。16 米指模型中的断层滑动，勿与卫星测得的海面高度混用。",
+    "en": "Dispersive modeling and image correlation were used to invert SWOT for slip and estimate tsunami timing. The model favors about 16 m of southern near-trench slip and fits waveforms at three deep-sea stations."
+  },
+  "10.1785/0320250037": {
+    "translation": "2025 年堪察加 M 8.8 地震海啸的 SWOT 卫星测高观测与震源模型",
+    "zh": "研究先用高斯单元源反演三个 DART 站的时间序列，估计震源沿走向延伸约 400 公里、最大隆升约 4 米。将这部分隆升与地震学和大地测量模型给出的沉降组合后，能同时解释浮标和 SWOT 观测。作者据此倾向较深的破裂，认为近海沟滑动很小或缺失。隆升与断层滑动属于不同物理量。",
+    "en": "The authors estimate uplift from three DART records and add subsidence from a seismic–geodetic model. The combined source fits SWOT and buoy data. Their favored rupture lies farther down-dip with little slip at the trench."
+  },
+  "10.2208/journalofjscesp.26-17268": {
+    "translation": "用 SWOT 测高与 DART 记录检验外海海啸传播模拟，以 2025 年堪察加海啸为例",
+    "zh": "作者将 T-STOC 模拟结果与卫星条带、浮标时间序列分别对齐，利用沿轨剖面、时空图和误差场检验传播过程。模型较好再现波前方向和到时，却高估了高频振荡。SWOT 条带斜穿波场，不同像元的采样时刻也有差别，直接比较相关系数或时间差可能混入观测几何的影响。",
+    "en": "Track profiles, time–distance diagrams and buoy series test T-STOC predictions. Large-scale travel times and directions agree, while high-frequency variability is exaggerated. Swath geometry affects apparent correlation and lag."
+  },
+  "10.31223/x53r4f": {
+    "translation": "利用海啸波前反投影定位 SWOT 观测到的 2025 年堪察加 M 8.8 地震频散波源",
+    "zh": "这篇预印本从逐像元采样时刻和提取出的波前出发，用频散射线追踪反推波源位置和发射时间。单条波前存在位置与时刻的权衡，作者只解释定位稳定的部分。其中 10 条后续波前被定位到同震源区之外，作者据此提出部分短波可能在传播途中与海底相互作用后形成。这个结果仍需与其他震源模型对照。",
+    "en": "Dispersive ray tracing back-projects individual SWOT fronts with pixel acquisition times. The preprint places ten trailing fronts outside the coseismic source and proposes delayed generation along the propagation path. Many fronts remain unresolved."
+  },
+  "ief-97336": {
+    "translation": "Pre-earthquake changes in the GNSS areal strain-rate field around Baqing",
+    "zh": "研究根据 GNSS 速度场计算面应变率，用扣除强震影响后的长期背景与分时段结果比较。作者发现羌塘地块东部拉张逐期减弱，巴青震中位于周边变形较强、内部相对较弱的区域。这一空间关系反映区域运动背景，不能单独用于预测发震时间。",
+    "en": "GNSS strain-rate estimates suggest weakening extension in eastern Qiangtang relative to a longer-term reference. The earthquake occurred in this relatively low-strain area. Spatial coincidence alone does not predict timing."
+  },
+  "ief-97337": {
+    "translation": "Initial rupture model of the 22 October 2026 M 7.0 Baqing earthquake",
+    "zh": "研究先以 P 波和 W 震相求解矩张量，再拟合强震动波形反演破裂过程。初步模型为不对称双侧破裂，主要滑动位于震源附近及东北侧浅部，矩释放主要集中在约 30 秒内。与其他模型对比时需先核对所选节面与滑动方向约定。",
+    "en": "A moment tensor from P waves and W phase guides strong-motion inversion. The preliminary model favors asymmetric bilateral rupture with shallow slip near and northeast of the hypocenter. Most moment release occurs within about 30 seconds."
+  },
+  "ief-97367": {
+    "translation": "Coseismic Coulomb stress changes following the Baqing earthquake",
+    "zh": "作者用远场体波反演有限断层滑动，再计算地下 10 公里处的库仑应力变化。分别采用发震断层和巴青—类乌齐断裂作为接收断层，得到的加载区不同。应力变化取决于接收断层几何和滑动方向，不能把加载区直接解释为未来余震位置。",
+    "en": "A teleseismic slip model drives Coulomb stress calculations at 10 km depth. Loading patterns depend on whether the receiver follows the source fault or the Baqing–Riwoqe fault. They do not prescribe future aftershock locations."
+  },
+  "ief-97380": {
+    "translation": "Preliminary remote sensing interpretation of surface ruptures at Baqing",
+    "zh": "对比震前、震后高分辨率光学影像，团队在震中以东约 15 公里处辨认出一条近南北走向、约 14 公里长的疑似地表破裂带。影像范围限制了南端的判定。比较野外调查长度前，应核对所绘分支、覆盖范围及连续性判据。",
+    "en": "Satellite image interpretation suggests a discontinuous north–south trace about 14 km long east of the epicenter. Limited coverage leaves its southern extent unresolved. Survey lengths depend on the mapped segments and criteria."
+  },
+  "ief-97413": {
+    "translation": "Ionospheric response to the Baqing earthquake inferred from GNSS",
+    "zh": "研究处理震中周围 87 个 GPS 站的电离层总电子含量。震后约 20 分钟出现扰动波列，时距图上的条带斜率对应约每秒 320 米的视水平速度。作者以声重波传播解释这一现象。这里测量的是电离层响应，不能把该速度当成断层破裂速度。",
+    "en": "Electron content from 87 GPS sites reveals disturbances roughly 20 minutes after the earthquake. The apparent horizontal speed of about 320 m/s is interpreted as atmospheric wave propagation, distinct from fault rupture speed."
+  }
+}

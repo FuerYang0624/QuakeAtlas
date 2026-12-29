@@ -63,7 +63,8 @@ def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**
     auth=[text(z,105) for z in authors if z and len(str(z).strip())>1]
     p=dict(id=key,kind=kind,title=title,authors=auth[:300],journal=text(journal,170),date=date,basis=basis,sources=[src])
     if len(auth)>300:p['authorCount']=len(auth)
-    if abstract and len(abstract)>=50:p['_abstract']=abstract
+    if abstract and len(abstract)>=100 and fold(abstract)!=fold(title) and not re.match(r'^(?:no abstract|abstract is not|not available|this dataset has no abstract|abstract not available)',abstract,re.I):
+        p['_abstract']=abstract
     links=sorted(set(k for k in (rel or []) if k and k!=key))
     if links:p['related']=links
     p.update({k:v for k,v in more.items()if v})
@@ -85,19 +86,33 @@ def crossref(a):
     if date>now().date().isoformat() and registered and name=='published':date=registered;name='registered'
     auth=[(p.get('name') or (p.get('given','')+' '+p.get('family',''))).strip()for p in (a.get('author')or[])]
     return record('Crossref',key,kind,a.get('title'),auth,journal,date,name,a.get('abstract'),links,registered=registered)
+# OpenAlex source IDs checked against ISSNs. Catch Mandarin titles absent from English keyword searches.
+CN_JOURNALS={
+    'S2764368349':'地球物理学报', 'S135168741':'地震学报', 'S2764844618':'地震地质',
+    'S4306508524':'地震', 'S4306546019':'国际地震动态', 'S4306546646':'大地测量与地球动力学',
+    'S2764725926':'武汉大学学报（信息科学版）', 'S4210233099':'地球科学'}
 def openalex(a):
     if a.get('is_retracted'):return
     kind={'article':'article','preprint':'preprint','conference-paper':'conference','report':'report','dataset':'data'}.get(a.get('type'))
     if not kind:return
     key=doi(a.get('doi'));loc=a.get('primary_location')or{};src=loc.get('source')or{}
-    if not key:return
+    source=(src.get('id')or'').split('/')[-1]
+    link={}
+    if not key:
+        oa=a.get('id') or ''
+        if kind!='article' or source not in CN_JOURNALS or not re.fullmatch(r'https://openalex\.org/W[0-9]{5,14}',oa):return
+        key='oa-'+oa.split('/')[-1].lower()
+        link={'url':oa}
     name=src.get('display_name')
+    if source in CN_JOURNALS and (not name or not chinese(name)):name=CN_JOURNALS[source]+(' · '+name if name else '')
     if kind=='article' and src.get('type')in('repository','book series'):return
     if kind=='article' and (src.get('type')=='conference' or re.search('proceedings|conference series|web of conferences',name or '',re.I)):kind='conference'
     ab=a.get('abstract_inverted_index')or{}
     absstr=' '.join(w for _,w in sorted((i,w) for w,idx in ab.items() for i in idx if 0<=i<2000))
     au=[(v.get('author')or{}).get('display_name')or v.get('raw_author_name') for v in a.get('authorships',[])]
-    return record('OpenAlex',key,kind,a.get('title'),au,name or ('Repository' if kind=='data' else ''),a.get('publication_date'),'indexed',absstr)
+    dt=a.get('publication_date') or ''
+    if link and dt.endswith('-01-01'):dt=dt[:4]
+    return record('OpenAlex',key,kind,a.get('title'),au,name or ('Repository' if kind=='data' else ''),dt,'indexed',absstr,**link)
 def datacite(x):
     a=x.get('attributes')or x
     kind={'Preprint':'preprint','Dataset':'data','Report':'report','ConferencePaper':'conference'}.get(a.get('types',{}).get('resourceTypeGeneral'))
@@ -136,6 +151,9 @@ def merge(a,b):
     # Refresh metadata for the same DOI without changing its original discovery date.
     if a.get('added') or b.get('added'):
         r['added']=min(v for v in (a.get('added'),b.get('added')) if v)
+    if b.get('date') and b.get('basis')!='seen' and (a.get('basis')=='seen' or
+           (len(b['date'])>len(a.get('date','')) and b['date'].startswith(a.get('date','')))):
+        r.update(date=b['date'],basis=b['basis'])
     if r.get('title')!=b.get('title') and b.get('model') and not a.get('model'):
         for field in ('translation','zh','en','model'):r.pop(field,None)
     return r
@@ -150,19 +168,25 @@ class Families:
         self.parents={};self.works=works;self.titles={};self.keys={}
         for k,p in works.items():
             self.union(k,family(k))
+            inferred=p.get('inferred')
+            if inferred in works and p['kind']=='preprint' and works[inferred]['kind']=='article':
+                self.union(k,inferred)
             for d in p.get('related',[]):
                 if d in works and (works[d]['kind']=='data')!=(p['kind']=='data'):continue
                 self.union(k,d)
             if p['kind'] not in ('article','preprint','data') or not p['authors']:continue
-            title=fold(p['title'])
+            title=''.join(fold(p['title']).split())
             if len(title)<26:continue
             auth=fold(p['authors'][0]).split()
             if not auth:continue
             group='data' if p['kind']=='data'else'paper'
             sign=(title,group)
             for prior,other in self.titles.get(sign,[]):
-                same=auth==other or (set(auth)&set(other) and len(title)>50 and any(len(t)>2 for t in set(auth)&set(other)))
-                if same and (p['kind']!=works[prior]['kind'] or p['kind']!='article'):self.union(prior,k)
+                same=sorted(auth)==sorted(other) or (len(title)>52 and
+                    any(len(t)>2 for t in set(auth)&set(other)) and
+                    sorted(v[0] for v in auth)==sorted(v[0] for v in other))
+                if same and (p['kind']!=works[prior]['kind'] or p['kind']!='article' or
+                             (k.startswith('oa-')!=prior.startswith('oa-') and p['date'][:4]==works[prior]['date'][:4])):self.union(prior,k)
             self.titles.setdefault(sign,[]).append((k,auth))
     def find(self,k):
         p=self.parents.setdefault(k,k)
@@ -175,5 +199,5 @@ class Families:
         groups={}
         for k,p in self.works.items():groups.setdefault(self.find(k),[]).append(p)
         for vv in groups.values():
-            vv.sort(key=lambda p:({'article':5,'preprint':4,'conference':3,'data':2,'report':1}[p['kind']],p.get('updated',p['date']),p.get('registered',''),p['id']),reverse=True)
+            vv.sort(key=lambda p:({'article':5,'preprint':4,'conference':3,'data':2,'report':1}[p['kind']],not p['id'].startswith('oa-'),p.get('updated',p['date']),p.get('registered',''),p['id']),reverse=True)
             yield vv

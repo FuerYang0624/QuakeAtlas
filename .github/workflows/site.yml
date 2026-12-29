@@ -3,7 +3,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 */4 * * *'
+    - cron: '17 */2 * * *'
   workflow_dispatch:
     inputs:
       refresh:
@@ -42,17 +42,27 @@ jobs:
         run: |
           node --check site/app.js
           python -m unittest discover -s tests -v
-      - if: env.UPDATE == 'true'
-        uses: actions/cache@v6
-        with:
-          path: .cache/models
-          key: quakeatlas-llm-b13792-qwen3-4b-7485fe6f-v1
-      - name: Retrieve public metadata and prepare new bilingual notes
+      - name: Refresh earthquake catalogue and publication metadata
         if: env.UPDATE == 'true'
         run: |
           flags=()
           if [ "$DEEP" = "true" ]; then flags+=(--deep); fi
-          python -u tools/update.py --ai 10 "${flags[@]}"
+          timeout --kill-after=15s 900s python -u tools/update.py --stage-notes 10 "${flags[@]}"
+      - name: Restore the optional model
+        if: env.UPDATE == 'true' && hashFiles('.cache/queue.json') != ''
+        uses: actions/cache@v6
+        continue-on-error: true
+        with:
+          path: .cache/models
+          key: quakeatlas-llm-b13792-qwen3-4b-7485fe6f-v1
+      - name: Prepare bilingual reading notes
+        if: env.UPDATE == 'true' && hashFiles('.cache/queue.json') != ''
+        timeout-minutes: 6
+        continue-on-error: true
+        run: timeout --kill-after=10s 295s python -u tools/apply_notes.py
+      - name: Apply only validated notes
+        if: env.UPDATE == 'true'
+        run: python -u tools/apply_notes.py --apply
       - name: Render and validate all public pages
         run: |
           python tools/build.py

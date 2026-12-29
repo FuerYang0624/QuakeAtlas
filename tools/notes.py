@@ -47,12 +47,58 @@ def clean_output(raw,p,model):
             and not re.search('摘要没有|未提供|摘要中未|缺少摘要|无法总结|未提及|No abstract|not provided|no information',zh+' '+en,re.I)):
             result.update(zh=zh,en=en)
     if result:result['model']=model
-    return result
+    return reusable(result,p)
+
+def typeset(v):
+    """Repair typography after identifier-safe NFKC. Avoid editing Latin identifiers."""
+    if not v or not chinese(v):return v
+    v=re.sub(r'(?<=[\u3400-\u9fff])[,，]\s*|,\s*(?=[\u3400-\u9fff])','，',v)
+    v=re.sub(r'(?<=[\u3400-\u9fff])[:：]\s*','，',v)
+    v=re.sub(r'(?<=[\u3400-\u9fff])\s*;\s*','。',v)
+    for src,dst in [('近场测地测量','近场大地测量'),('大地测量测量','大地测量'),('地震矩率函数','矩率函数'),('破裂破裂','破裂'),('同同震','同震'),('海啸海啸','海啸'),('灾难性地震','破坏性地震'),('日本东北地区地震地震','日本东北地震'),('堪察加半岛半岛','堪察加半岛'),('灾后恢复恢复','灾后恢复'),('全球导航卫星系统系统','全球导航卫星系统'),('地震余滑','震后余滑'),('地震层析成像成像','地震层析成像'),('全球定位系统系统','全球定位系统'),('超剪切切','超剪切')]:
+        v=v.replace(src,dst)
+    v=re.sub('双震(?:II?|[ⅠⅡ])(?=$|[^A-Za-z])','双震',v)
+    v=re.sub(r'(?<![A-Za-z])M\s*W\s*(?=\d)','Mw ',v)
+    v=re.sub(r'(\d{4})\s*年\s*([0-1]?\d)\s*月\s*(\d\d?)\s*日',r'\1 年 \2 月 \3 日',v)
+    return v
+def grounded(work,source):
+    if re.search(r'\b[\w.+-]+@[\w.-]+\.\w{2,}|https?://',work):return False
+    # No unsourced priority or unsupported instrument claims, even in a short gloss.
+    if re.search(r'首次|第一个|全球首|首创|\bfor the first time\b',work,re.I) and not re.search(r'首次|第一|首创|\bfirst\b|\bnovel\b',source,re.I):return False
+    instruments=[
+        (r'GNSS|GPS',r'GPS|GNSS|satellite positioning|global navigation satellite|全球定位|卫星定位'),
+        (r'InSAR',r'insar|radar interferometr|interferometric|synthetic aperture radar|干涉测量|干涉雷达'),
+        (r'NISAR',r'nisar|nasa.isro'),
+        (r'SWOT',r'swot|surface water and ocean topography'),
+        (r'DART',r'dart|deep.ocean assessment'),
+        (r'\bSentinel.1\b',r'sentinel|哨兵'),
+        (r'反投影|back[- ]?projection',r'back[- ]?project|反投影'),
+        (r'超剪切|supershear',r'super[- ]?shear|超剪|超切'),
+    ]
+    if any(re.search(w,work,re.I)and not re.search(x,source,re.I) for w,x in instruments):return False
+    if re.search(r'我(?:将|可以)|作为(?:一|AI)|未找到|本文未|未提供|这里是|内容缺失|无摘要|无法(?:判断|生成)|not enough information|no (?:relevant |clear )?(?:abstract|information)|no conclusions? can|(?:N/A|^\.\.\.)|<think',work,re.I):return False
+    return True
+def reusable(v,p):
+    """Recheck cached model generations against the same public text after an edit."""
+    if not v:return {}
+    x={'model':v.get('model','Qwen3-4B')}
+    title=p['title'];ab=p.get('_abstract','')
+    if v.get('translation') and grounded(v['translation'],title) and numbers_supported(v['translation'],title):
+        x['translation']=typeset(v['translation'])
+    if v.get('zh') and v.get('en') and len(ab)>=100 and fold(ab)!=fold(title):
+        src=title+' '+ab;both=v['zh']+' '+v['en']
+        if numbers_supported(both,src) and grounded(both,src):
+            words=v['en'].lower().split()
+            if not any(' '.join(words[i:i+15])in ab.lower()for i in range(len(words)-14)):
+                x.update(zh=typeset(v['zh']),en=v['en'])
+    return x if len(x)>1 else {}
+
 def note_key(p):return hashlib.sha256((p['id']+'\n'+p['title']).encode()).hexdigest()[:24]
 def note_path(p):
     k=note_key(p)
     return CACHE/'notes'/k[:2]/(k+'.json')
-def glossary(p,ix):return '，'.join(ix[i]for i in p['events'] if i in ix)[:148]
+def glossary(p,ix):
+    return '，'.join(dict.fromkeys(re.sub(r'双震\s*(?:II?|[ⅠⅡ])(?=$|[^A-Za-z])','双震',ix[i])for i in p['events'] if i in ix))[:148]
 def guide(events):
     mapping={c['id']:c['en']+'='+c['zh']for c in cases()}
     return {e['id']:mapping[e['key']]for e in events if e.get('key')in mapping}
@@ -62,7 +108,7 @@ def run_mlx(args):
     import mlx.core as mx
     import mlx_lm
     mx.set_cache_limit(512*1024**2)
-    ix=guide(jsonlines(CACHE/'draft.jsonl'))
+    ix=guide(jsonlines(DATA/'events.jsonl'))
     catalog={p['id']:p for p in jsonlines(CACHE/'candidates.jsonl')}
     group=list(Families(catalog).groups())
     interest={i for i,c in ix.items() if re.search('巴青|会宁|缅甸曼德勒|堪察加半岛|委内瑞拉|定日|青海玛多|花莲|能登|土耳其–叙利亚',c)}
@@ -70,7 +116,7 @@ def run_mlx(args):
         recent=bool(set(p['events'])&interest)
         core=any(t in ('source','geodesy','tsunami','swot','bp','multi','waveform','rupture','aftershock') for t in p['tags'][:2])
         return (0 if recent and core else 1 if core and p['date'][:4]>='2024' else 2 if recent else 3 if core else 4, -int(p['date'][:4]),queue(p))
-    todo=sorted((v[0]for v in group if not note_path(v[0]).exists() and not v[0].get('translation')),key=prio)
+    todo=sorted((v[0]for v in group if not note_path(v[0]).exists() and (not v[0].get('translation') or (v[0].get('_abstract') and not v[0].get('zh')))),key=prio)
     selected=todo[:args.limit];print('Todo',len(todo),'selected',len(selected),flush=True)
     if not selected:return
     model,tokenizer=mlx_lm.load(args.model)

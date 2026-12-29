@@ -85,7 +85,7 @@ def page(frame,title,desc,path,version,preview=''):
     vals=dict(ROOT=root,TITLE=safe(title),DESC=safe(desc),CANON=safe(SITE+path),VERSION=version,PREVIEW=preview,BASE=safe(SITE))
     return re.sub(r'@@([A-Z]+)@@',lambda m:vals[m[1]],frame)
 def slim(p):
-    q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','events','date','added','basis','url','model','changed','zh')}
+    q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','terms','events','date','added','basis','url','model','changed','zh')}
     q['versions']=[v['id']for v in p.get('versions',[])]
     if 'zh'in q:q['zh']=q['zh'][:132]
     return q
@@ -119,6 +119,12 @@ def build():
         translations=sum(bool(p.get('translation'))for p in papers),notes=sum(bool(p.get('zh'))for p in papers),
         wave=sum(1 for e in events if e.get('wave')),covered=len(by.keys()&{i for i in by if len(by[i])}),
         topics=[x[:3]for x in TOPICS],at=state.get('at'),added=state.get('added'),addedEvents=state.get('addedEvents'),sources=source_info)
+    meta['lastDeep']=state.get('deep')
+    meta['terms']=list(TERMS)
+    meta['ai']=state.get('ai',{})
+    stamp=hashlib.sha256()
+    for f in [DATA/'events.jsonl',*sorted((DATA/'works').glob('*.jsonl'))]:stamp.update(f.read_bytes())
+    meta['revision']=stamp.hexdigest()[:14]
     meta['redirects']=read(CONFIG/'redirects.json',{})
     meta['major']=sum(int(max(v['m']for v in e['solutions'].values())>=6.5)for e in events)
     write_site('catalog.json',dict(meta=meta,events=list(atlas.values())))
@@ -130,10 +136,14 @@ def build():
     latest=[p for p in papers if p['kind']in ('article','preprint') and p['basis'] not in ('seen','registered')]
     recent=[p for p in latest if weighted(p)==(True,True)]
     write_site('recent.json',[slim(p)for p in recent[:45]])
-    CHUNK=650
+    changes=sorted((p for p in papers if p['kind'] in ('article','preprint')),key=lambda v:(v['changed'],pub_day(v),v['id']),reverse=True)
+    write_site('additions.json',[slim(p)for p in changes[:30]])
+    # A newly inserted work changes only its own content-addressed shard.
+    blocks=defaultdict(list)
+    for item in papers:blocks[int(hashlib.sha256(item['id'].encode()).hexdigest()[:6],16)%32].append(item)
     shards=[]
-    for i in range(0,len(papers),CHUNK):
-        part=papers[i:i+CHUNK]
+    for i in sorted(blocks):
+        part=blocks[i]
         data=pack([slim(p)for p in part])
         name='search/'+hashlib.sha256(data.encode()).hexdigest()[:15]+'.json'
         write_site(name,data);shards.append(name)
@@ -141,15 +151,22 @@ def build():
     front='震例文库 · QuakeAtlas | 地震与海啸文献检索'
     desc='按震例查找 2010 年以来的地震和海啸研究，追踪期刊论文、预印本、机构简报与数据集。'
     write_site('index.html',page(frame,front,desc,'',version,preview('震例文库',recent)))
+    routes=read(CONFIG/'routes.json',{})
     for e in events:
         i=e['id'];ev=atlas[i];rows=by[i];path=f'e/{i}/';year=ev['d'][:4]
         title=f"{year} {ev['z']} · {magnitude(e)} · 震例文库"
         summary=f"{ev['d']}（北京时间）{ev['e']} · 已收录期刊论文 {ev['k'].get('article',0)} 篇、预印本 {ev['k'].get('preprint',0)} 篇。查看研究方法、双语导读与原始来源。"
         write_site(path+'index.html',page(frame,title,summary,path,version,preview(title,rows)))
-        rr=[p for p in rows if weighted(p)==(True,True)][:3]
-        write_site(path+'info.json',dict(event=e,display=ev))
+        info=dict(event=e,display=ev)
+        if route:=routes.get(str(i)):
+            visible={v['id'] for p in rows for v in [p]+p.get('versions',[])}
+            assert len(route['items'])>=2 and all(s[0]in visible for s in route['items']),i
+            info['compare']=route
+        write_site(path+'info.json',info)
         if rows:write_site(path+'papers.json',rows)
         feed(path+'feed.xml',rows,year+' '+ev['z']+'地震',atlas,path)
+    feed('preprints.xml',[p for p in papers if p['kind']=='preprint'],'独立预印本',atlas)
+    feed('journals.xml',[p for p in papers if p['kind']=='article'],'期刊论文',atlas)
     feed('feed.xml',[p for p in papers if p['kind']in ('article','preprint')],'震例文库 · 论文与预印本',atlas)
     for k,n,_ in meta['topics']:
         feed(f'feeds/{k}.xml',[p for p in papers if k in p['tags']and p['kind']in ('article','preprint')],n,atlas)

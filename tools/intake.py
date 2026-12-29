@@ -1,6 +1,7 @@
 """Local, auditable replay of one harvest. All API bodies remain outside version control."""
 from __future__ import annotations
 from associate import *
+import rapid
 from catalogue import save,jsonlines
 from collections import Counter
 from collections.abc import Iterable
@@ -24,6 +25,8 @@ def documents(library):
         for p in g:
             if not p.get('events'):
                 p.update(events=ids,proof=['版本关联']*len(ids),tags=topics(p['title'],p.get('_abstract','')))
+            if p.get('_abstract') or 'terms' not in p:
+                p['terms']=terms(p['title'],p.get('_abstract',''))
             counts[p['kind']]+=1
             yield p
 def collect(rows,index:Index,known=None):
@@ -33,7 +36,7 @@ def collect(rows,index:Index,known=None):
         if not p:continue
         key=p['id']
         if key in library:
-            fresh=merge(library[key],p)
+            fresh=merge(p,library[key]) if known is not None else merge(library[key],p)
             if library[key].get('events') and fresh.get('title')==library[key].get('title')and not fresh.get('_abstract'):
                 library[key]=fresh;continue
             p=fresh
@@ -42,7 +45,7 @@ def collect(rows,index:Index,known=None):
     for k in sorted(new):
         p=library[k]
         if p.get('_pinned'):continue
-        match=index.assign(p)
+        match=rapid.origin_match(p,index) if '_eventDay' in p else index.assign(p)
         if not match:continue
         p.update(events=list(match),proof=list(match.values()),tags=topics(p['title'],p.get('_abstract','')))
     return {p['id']:p for p in documents(library)}

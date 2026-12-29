@@ -1,0 +1,31 @@
+{
+  "3145": {
+    "title": ["SWOT 波列能把震源定位到海沟附近吗？", "Can the SWOT wave train locate a source near the trench?"],
+    "intro": ["同一幅海面高度图像可以检验不同的震源假设。沿下面的顺序阅读，区分海面起伏、海底隆升与断层滑动。","Several source hypotheses can fit a sea-level image. Compare surface height, seabed uplift and slip as distinct quantities."],
+    "items": [
+      ["10.1126/science.aeb8634","滑动敏感性","Slip sensitivity","短波列支持近海沟海啸源的推断。","Short waves support a near-trench contribution."],
+      ["10.1186/s40623-026-02508-6","图像反演","Image inversion","频散模拟给出南段近海沟大滑动。","The model places large slip near the southern trench."],
+      ["10.1785/0320250037","浮标反演","Buoy inversion","组合隆升与沉降后，作者倾向较深破裂。","A combined uplift and subsidence model favors deeper rupture."],
+      ["10.31223/x53r4f","波前反投影","Back-projection","预印本提出一些尾波可能在传播途中产生。","A preprint suggests that some trailing waves formed along the path."]
+    ]
+  },
+  "3387": {
+    "title": ["从地表破裂到深部滑动，哪些量能直接比较？","How do surface breaks relate to slip at depth?"],
+    "intro": ["先核对地表破裂的位置，再看卫星形变的观测方向，最后才比较两种破裂模型。","Locate surface traces first, check each displacement component, then compare source models."],
+    "items": [
+      ["10.1016/j.eqrea.2026.100521","野外调查","Field survey","野外和无人机记录约束地表破裂迹线。","Field and drone mapping delineate surface rupture traces."],
+      ["ief-97403","光学位移","Optical offsets","像素追踪给出东西向位移，注意投影方向。","Pixel tracking estimates east–west surface motion."],
+      ["10.5281/zenodo.25711167","雷达观测","Radar products","区分视线向位移、相位梯度和沿轨偏移。","Distinguish line-of-sight motion, phase gradient and along-track offsets."],
+      ["10.5281/zenodo.25222012","震源模型","Rupture models","对照远震 P 波反演与动力学模拟输出。","Compare teleseismic P-wave inversion with dynamic simulation products."]
+    ]
+  },
+  "3417": {
+    "title": ["如何用近场 GNSS 区分两个候选节面？","Can near-field GNSS discriminate the nodal planes?"],
+    "intro": ["下列材料都是机构简报。判别的关键是比较地表位移的预测差异与实际测量误差。","These are institutional reports. Compare displacement predictions with the uncertainty of actual measurements."],
+    "items": [
+      ["ief-97690","波形反演","Waveform inversion","查看两个候选断层面上的主要滑动区。","Compare slip patches on the two candidate planes."],
+      ["ief-97708","位移预测","Predictions","G352 站的垂向差异来自模型计算，需用实测序列核对。","The predicted vertical difference at G352 needs a station time series to test it."],
+      ["ief-97703","结构影响","Earth structure","浅层速度结构可能改变近场位移大小。","Near-surface structure changes predicted displacement."]
+    ]
+  }
+}

@@ -8,6 +8,12 @@ from pypinyin import lazy_pinyin
 
 TOPICS=read(CONFIG/'topics.json')
 RULES={k:re.compile(regex,re.I) for k,zh,en,regex in TOPICS}
+TERMS={name:re.compile(rule,re.I) for name,rule in read(CONFIG/'terms.json').items()}
+def terms(title,body=''):
+    s=title+' '+body
+    s=re.sub(r'(?<=[\u3400-\u9fff])(?=[A-Za-z])|(?<=[A-Za-z])(?=[\u3400-\u9fff])',' ',s)
+    return [n for n,rule in TERMS.items() if rule.search(s)]
+
 def topics(title,body=''):
     main=[k for k,r in RULES.items()if r.search(title)]
     extra=[k for k,r in RULES.items()if k not in main and r.search(body)]
@@ -19,7 +25,7 @@ EXCLUDE=re.compile(r'\b(?:earthquake metaphor|political earthquake|electoral ear
 IMPACT=re.compile(r'\b(?:victims?|recovery|impact|response|subsidence|evacuation|disaster|displacement|hazards?|damage|survey|liquefaction|landslides?|deformation|slip|faults?)\b|滑坡|形变|变形|位移|断层|液化',re.I)
 BROAD={fold(i)for i in 'China|Taiwan|Haiti|Russia|Tibet|Turkey|Turkey earthquake|Türkiye|Venezuela|Venezuelan|Iran|Mexico|Cuba|Chile|Sikkim|Nepal|Colombia|Albania|Morocco|Afghanistan|Costa Rica|Croatia|New Zealand|Ecuador|Myanmar|Burma|Tonga|Fiji|Gansu|Tajikistan|Shumagin|Indian Ocean|Guerrero|Alaska|Japan Trench|Kermadec|East Anatolian|central Italy|Luzon|Japan|Panama|Sabah|Hawaii|Mindanao|Hokkaido|Papua New Guinea|Solomon Islands|Tibet earthquake|Tibetan earthquake|Indonesia|Sumatra|Vanuatu|Puerto Rico|Sanriku|Pakistan|Kamchatka|Fukushima|日本|缅甸|尼泊尔|海地|智利|斐济|摩洛哥|新西兰|土耳其|菲律宾|台湾|东印度洋|委内瑞拉|哥伦比亚|爱琴海|阿富汗|印尼|印度|厄瓜多尔|千岛群岛|北海道|马来西亚|福岛|苏门答腊|巴拿马|汤加'.split('|')}
 EXACT_HIST={'tangshan':1976,'唐山':1976,'汶川':2008,'wenchuan':2008,'hualien':2018,'花莲':2018,'fukushima':2011,'福岛':2011}
-DOUBLETS={'wharton','venezuela','turkiye','ahar'}
+DOUBLETS={'wharton','venezuela','turkiye','ahar','liuzhou'}
 BROAD.update(map(fold,('Papua New Guinea','Marmara Sea','Sea of Marmara','Peru','蒙古国','New Caledonia','Mongolia','East Azerbaijan','Banda Sea','班达海','Aegean Sea','Taiwan','Puerto Rico','Marmara','Turkey-Syria','Çin','India','Taiwan earthquake','墨西哥','France','Croatia','Chile','Greece','Japan','Italy','California','Aegean','Kamchatka','Kuril Islands','Kamchatsky','China','Myanmar','Venezuela','Turkey','Türkiye','Alaska','阿拉斯加','蒙古','福岛','堪察加','勘察加','勘察加半岛','堪察加半岛','南太平洋','Pacific','Bougainville')))
 # Geography alone must not reassign a paper from one large earthquake to a later one.
 STRICT_DATE=set(map(fold,('Drake Passage','德雷克海峡','Banda Sea','班达海','Marmara Sea','Sea of Marmara','Taitung','East Azerbaijan')))
@@ -45,7 +51,7 @@ def region_aliases(e):
 
 NUMBER=r'([4-9]\s*[.．]\s*\d)'
 MAG=re.compile(r'(?:(?<![a-z])m(?:agnitude|\s*[wsbl]w?|ww)?[\s=~:≈_-]*|震级\s*)'+NUMBER+r'|'+NUMBER+r'\s*级',re.I)
-YEAR=re.compile(r'(?<!\d)(?:19\d\d|20[0-3]\d)(?!\d)')
+YEAR=re.compile(r'(?<![\d.])(?:19\d\d|20[0-3]\d)(?!\d|\s*(?:km\b|m\b|hz\b|公里|千米|米|千帕|个测站))',re.I)
 IGNORE_LOCATION={'地区','附近','海域','交界','西藏','台湾','新疆','青海','四川','海西','云南','中国','甘肃','西部','东部','南部','北部','平原','本州','沿岸','东北','西南','大陆','北海','西北','二连','东海','海峡','内蒙古','南海','伊朗','地震','中部','福岛','缅甸','智利','印度','日本','土耳其','海地','秘鲁','汤加','斐济','台湾海峡','巴基斯坦','中美洲','海北','共和','和田','门源地区','自治区','直辖区','阿克苏','唐山','南投','花莲','宜兰','台东','花蓮','九寨沟地区','四川盆地'}
 @lru_cache(20000)
 def pinyin(s):return ''.join(lazy_pinyin(s)).lower()
@@ -96,7 +102,7 @@ class Index:
         self.e={e['id']:e for e in events}
         self.c={c['id']:c for c in cases()}
         self.byname=defaultdict(dict);self.series=defaultdict(list)
-        self.days={};self.unique=set();self.special={}
+        self.days={};self.local=defaultdict(set);self.special={}
         self.bykey={}
         for i,e in self.e.items():
             self.days[i]=day_variants(e)
@@ -107,7 +113,16 @@ class Index:
                 if series:=c.get('series'):self.series[series].append(i)
                 for a in c['aliases']:
                     if a:self.byname[fold(a)][i]='broad' if fold(a)in BROAD else 'specific'
-            for a in aliases(e):self.byname[a].setdefault(i,'auto')
+            solutions=e['solutions']
+            near=solutions.get('usgs',{}).get('place','')
+            town=re.search(r'\bkm [NWES]+ of ([^,]+),',near)
+            cn=solutions.get('cenc',{}).get('place','')
+            for a in aliases(e):
+                self.byname[a].setdefault(i,'auto')
+                # Unique local names can be recognized immediately, before an editor adds aliases.
+                if (town and len(a)>=5 and a==fold(town[1])) or (e['cn'] and re.search('[县市区旗]',cn)
+                    and (a in cn or (len(a)>=5 and a in pinyin(cn)))):
+                    self.local[a].add(i)
             for a in region_aliases(e):self.byname[a].setdefault(i,'region')
         import ahocorasick
         self.trie=ahocorasick.Automaton()
@@ -151,7 +166,12 @@ class Index:
                 day=dayMatch(title,days) or dayMatch(ab[:340],days)
                 mag=matchesmag(event,tm)
                 if tm and not mag and not day and not (level=='specific' and yr and any(abs(event['m']-m)<.46 for m in tm)):continue
-                if level=='auto' and not (mag or day):continue
+                if level=='auto' and not (mag or day):
+                    # Omit ambiguous cities, competing shock sequences, reviews, and mismatched dates.
+                    if not (in_t and ty=={y} and not tm and i in self.local[key] and near_year(ts,key,y)):continue
+                    if sum(self.e[z]['t'][:4]==str(y) for z in self.byname[key])!=1:continue
+                    if re.search(r'\d{1,2}月\s*\d+日|\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)',title,re.I):continue
+                    if not re.search(re.escape(key)+r'(?:.{0,13}(?:quake|地震|震群|余震|tsunami|海啸))|(?:earthquake|tsunami)(?: near| in| of)? '+re.escape(key)+r'\b',ts):continue
                 if level=='region':
                     if len(tm)>1 and len(ty)<2:continue
                     if not (day or (mag and event['m']>=6.4 and max(tm)>=6.4)):continue
@@ -186,7 +206,7 @@ class Index:
             if series in DOUBLETS and len(self.series[series])>1:
                 evs=self.series[series]
                 group=bool(re.search(r'doublet|twin |sequence|earthquakes|双震|地震序列|([两双]次)',title,re.I))
-                broad=evidence[i] in BROAD or evidence[i] in ('kahramanmaras','turkey syria','turkiye syria','土叙','卡赫拉曼马拉什','wharton basin')
+                broad=evidence[i] in BROAD or evidence[i] in ('kahramanmaras','turkey syria','turkiye syria','土叙','卡赫拉曼马拉什','wharton basin','liuzhou','liunan','柳州','柳南','ahar','varzaghan','ahar varzaghan')
                 if (group and (broad or len(tm)>1))or (broad and not tm and i==min(evs)):
                     for other in evs:
                         if other not in result:result[other]='双震序列 · 共同研究'

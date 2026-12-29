@@ -30,6 +30,7 @@ def check():
             assert bool(p.get('en'))==bool(p.get('zh'))
             assert p['title'] and (p['journal'] or p['kind']!='article') and valid_date(p['date']) and valid_date(p['added']),p['id']
             assert legal_url(href(p)) and ('url' in p or doi(p['id'])),p['id']
+            if p.get('mirror'):assert legal_url(p['mirror'])
             if p.get('url'):
                 assert legal_url(p['url'])
             langs+=int(bool(p.get('en')))
@@ -72,7 +73,7 @@ def check():
             path=urlsplit(link[len(SITE):]);i=int(path.path.split('/')[1])
             assert i in keys
             if 'paper='in path.query:assert parse_qs(path.query)['paper'][0] in by[i]
-    for path in ['index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml']:
+    for path in ['index.html','style.css','app.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
     assert totalsize<900_000_000

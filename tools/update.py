@@ -6,7 +6,8 @@ from fetch import quakes as earthquake_query
 from china import ISSUES,IEF,whu_details,institute,institutional_list
 import concurrent.futures as cf
 from dataclasses import dataclass,field
-import argparse, traceback
+import argparse
+import supplement
 
 FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
 OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
@@ -20,9 +21,10 @@ SOURCES={
     'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
     'earth':('EarthArXiv · Crossref','https://eartharxiv.org/'),
     'oa':('OpenAlex','https://openalex.org/'),
+    'domestic':('国内期刊目录 · OpenAlex','https://openalex.org/sources'),
     'arxiv':('arXiv','https://arxiv.org/'),
     'dc':('DataCite','https://commons.datacite.org/'),
-    **ISSUES,'ief':('中国地震局地震预测研究所',IEF),
+    'pku':(rapid.NAME,rapid.HOME),**ISSUES,'ief':('中国地震局地震预测研究所',IEF),
     'rotate':('重点震例回查 · Crossref','https://www.crossref.org/')}
 @dataclass
 class Probe:
@@ -87,7 +89,8 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
     else:p.issue('page limit')
 
 def cross_stream(probes,retros,deep):
-    for key in ('cr','earth','rotate'):
+    stop=time.monotonic()+270
+    for key in ('earth','cr','rotate'):
         p=probes[key]
         qs=[]
         if key=='cr':
@@ -98,13 +101,28 @@ def cross_stream(probes,retros,deep):
         if key=='earth':qs=[dict(filters='prefix:10.31223,from-created-date:'+p.start(7))]
         if key=='rotate':qs=[dict(term=q,filters='from-pub-date:'+y,depth=1,rows=120,cursor=False)for q,y in retros]
         for params in qs:
+            if time.monotonic()>stop:
+                p.issue('transfer budget');break
             try:cross(p,**params)
             except RateLimited as exc:
                 p.issue(exc);break
             except Exception as exc:
                 p.issue(exc)
                 if len(p.problems)>=2:break
-        if 'HTTP 429'in p.problems:break
+        if 'HTTP 429'in p.problems:
+            for x in ('cr','earth','rotate'):
+                if not probes[x].calls and not probes[x].problems:probes[x].issue('HTTP 429')
+            break
+def domestic_issues(p,deep,offset):
+    sources='primary_location.source.id:'+'|'.join(CN_JOURNALS)
+    tasks=[(sources+',from_publication_date:'+p.start(85),1)]
+    if deep:tasks.append((sources+',from_publication_date:2010-01-01',1+offset%48))
+    for where,page in tasks:
+        time.sleep(1.8)
+        r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',per_page=200,page=page),timeout=24,attempts=2)
+        if not r.get('meta',{}).get('count') and page>1:continue
+        p.accept([openalex(v)for v in r['results']],len(r['results']))
+
 def open_stream(p):
     # A compact, keyless fall-back search across titles and abstracts.
     for q in ['earthquake OR tsunami','coseismic OR aftershock OR postseismic']:
@@ -132,15 +150,18 @@ def arxiv_stream(p):
     p.accept(list(arxiv(a)))
     if p.total>=180:p.issue('page limit')
 
-def journal(p,known):
+def journal(p,known,index=None):
     rows=toc(get(ISSUES[p.key][1],text=True,timeout=25,attempts=2),p.key)
     todo=[r for r in rows if FOCUS.search(r['title'])]
     if p.key=='whu':
-        for r in [v for v in todo if v['id']not in known][:5]:
+        def relevant(row):
+            title=row['title']
+            return bool(YEAR.search(title) or mags(title) or (index and any(index.candidates(fold(title)))))
+        for r in [v for v in todo if v['id']not in known and relevant(v)][:5]:
             if 'url'not in r:continue
             try:
                 time.sleep(3.5)
-                whu_details(r,get(r['url'],text=True,timeout=18,attempts=1))
+                whu_details(r,get(r['url'].replace('/article/doi/','/cn/article/doi/'),text=True,timeout=18,attempts=1))
             except Exception as e:
                 p.issue(e);break
     for r in todo:
@@ -208,13 +229,14 @@ def run_jobs(events,known,old,deep):
         for k,p in tasks.items():
             if k in ('cr','rotate','earth'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
-                  {'oa':open_stream,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports}.get(k,journal))
-            futures.append(executor.submit(safely,task,p,*([known] if task in (reports,journal)else[])))
+                  {'oa':open_stream,'domestic':domestic_issues,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports,'pku':rapid.fetch}.get(k,journal))
+            params=[deep,int(old.get('domesticPosition',0))] if task==domestic_issues else [known,ix] if task==journal else [known] if task in (reports,rapid.fetch) else []
+            futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','ief'))and not any(tasks[k].calls for k in ('cenc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','ief','pku'))and not any(tasks[k].calls for k in ('cenc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     pool=Pool(events)
     for key in ('usgs','emsc','cenc'):
@@ -229,11 +251,32 @@ def run_jobs(events,known,old,deep):
         more=related_records(works,tasks['cr'],int(old.get('offset',0)))
         if more:works=pinned(collect(more,fresh,works),fresh)
         checks['cr']=tasks['cr'].status()
+    # Fill missing abstracts by exact DOI. Keep the time and number of lookups bounded.
+    queue=old.get('pending',{})
+    if tasks['oa'].calls and not tasks['oa'].problems:
+        needed=[k for k in queue if k in works and doi(k) and not works[k].get('_abstract') and not works[k].get('zh')
+                and not any(c in k for c in '|:,')]
+        latest=list(supplement.candidates(p for k,p in works.items() if k not in known))
+        older=sorted(supplement.candidates(works.values()))
+        start=int(old.get('backfill',0))%max(1,len(older))
+        sample=(older[start:]+older[:start])[:16]
+        batch=list(dict.fromkeys(latest+needed+sample))[:80]
+        if batch:
+            try:
+                additional=supplement.lookup(batch)
+                tasks['oa'].accept([],len(additional))
+                metadata=[openalex(v)for v in additional]
+                if any(metadata):works=pinned(collect(metadata,fresh,works),fresh)
+                old['backfill']=start+len([v for v in sample if v in batch])
+            except Exception as exc:tasks['oa'].issue(exc)
+            checks['oa']=tasks['oa'].status()
     added=sorted(set(works)-set(known))
     for k in added:works[k]['added']=now().date().isoformat()
     stamp=iso(now())
     state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+(3 if checks['rotate']['status']=='ok' else 0),
         added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
+    state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))
+    state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     return updated,works,added,state
 
 def update(args):
@@ -242,11 +285,14 @@ def update(args):
     if len(events)<100 or len(known)<100:raise ValueError('Seed a checked historical snapshot before incremental updates')
     deep=args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)
     updated,works,added,state=run_jobs(events,known,old,deep)
-    if len(updated)<len(events) or len(works)<len(known)-len(read(CONFIG/'exclude.json',{})):
+    if len(updated)<len(events) or (set(known)-set(works))-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
         raise RuntimeError('Unexpected deletion')
     if len(added)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
     print('New IDs',len(added),'new events',len(updated)-len(events),flush=True)
-    if args.ai:
+    if args.stage_notes and not args.dry:
+        from apply_notes import stage
+        stage(works,added,state,args.stage_notes)
+    elif args.ai:
         from cloud_notes import enrich
         try:state['ai']=enrich(works,added,updated,args.ai)
         except Exception as e:
@@ -261,5 +307,6 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--deep',action='store_true')
     parser.add_argument('--dry',action='store_true')
+    parser.add_argument('--stage-notes',type=int,default=0)
     parser.add_argument('--ai',type=int,default=0)
     update(parser.parse_args())

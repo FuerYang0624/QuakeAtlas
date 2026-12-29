@@ -552,5 +552,199 @@
     "model": "整理",
     "zh": "野外调查与无人机测绘识别出总长约 21.7 公里的两支地表破裂。断层陡坎和张裂缝并不连续，沿走向呈雁列状排列。研究据此讨论羌塘地块东部伸展构造。这里统计的是可见地表破裂长度，深部滑动范围仍需由地震波或大地测量独立约束。",
     "en": "Field and drone mapping identified two strands of discontinuous scarps and fissures totalling about 21.7 km. The authors relate their geometry to extension in eastern Qiangtang. Mapped surface length does not by itself determine rupture extent at depth."
+  },
+  {
+    "id": "10.5281/zenodo.24187529",
+    "title": "NISAR and Sentinel-1 Surface Deformation Dataset for the 2026 M7.0 Baqing Earthquake, Tibet",
+    "authors": [
+      "Wang, Xin",
+      "Xu, Xiaohua"
+    ],
+    "journal": "Zenodo",
+    "date": "2026-11-13",
+    "basis": "issued",
+    "sources": [
+      "DataCite"
+    ],
+    "kind": "data",
+    "translation": "2026 年西藏巴青 M7.0 地震的 NISAR 与 Sentinel-1 地表形变数据集",
+    "attach": [
+      "us6000u43g"
+    ],
+    "tags": [
+      "geodesy",
+      "rupture"
+    ],
+    "model": "整理",
+    "zh": "作者用 GMTSAR 处理跨震的两条 NISAR 轨道和三条 Sentinel-1 轨道，提供干涉相位、视线向位移、相位梯度和像素偏移。东西、南北和垂向三分量由 NISAR 的距离向和方位向偏移解算，属于初步估计。做联合反演时，不能把这些三分量与产生它们的偏移量当作彼此独立的 GNSS 观测。",
+    "en": "Two NISAR and three Sentinel-1 tracks provide phase, line-of-sight motion, gradients and offsets. The preliminary three-component estimates derive from NISAR offsets and are not independent GNSS measurements."
+  },
+  {
+    "id": "10.5281/zenodo.25222012",
+    "title": "Baqing 2026 Mw 7.1 earthquake: kinematic and dynamic rupture data",
+    "authors": [
+      "xie, zhangdi"
+    ],
+    "journal": "Zenodo",
+    "date": "2026-12-15",
+    "basis": "issued",
+    "sources": [
+      "DataCite",
+      "Zenodo · README"
+    ],
+    "kind": "data",
+    "translation": "2026 年巴青 Mw 7.1 地震的运动学与动力学破裂数据",
+    "attach": [
+      "us6000u43g"
+    ],
+    "tags": [
+      "source",
+      "waveform",
+      "rupture"
+    ],
+    "model": "整理",
+    "terms": [
+      "Finite fault",
+      "Waveform inversion"
+    ],
+    "zh": "这个数据包把远震 P 波反演和动力学模拟分开提供。运动学有限断层文件给出各子断层的几何、最终滑动和滑动速率序列。动力学部分给出断层网格上的最终滑动及每 0.5 秒采样的震源时间函数。比较两套模型前需统一网格和时间基准，原始远震波形需另行获取。",
+    "en": "Teleseismic P waves constrain the kinematic finite-fault solution. Separate dynamic simulation files provide final slip and a source-time series at 0.5 s intervals. The original waveforms are not included."
+  },
+  {
+    "id": "10.5281/zenodo.25524410",
+    "title": "2026 Baqing Aftershock and Focal Mechanism Catalog",
+    "authors": [
+      "Yao, Dongdong"
+    ],
+    "journal": "Zenodo",
+    "date": "2026-12-22",
+    "basis": "issued",
+    "sources": [
+      "DataCite",
+      "Zenodo"
+    ],
+    "kind": "data",
+    "translation": "2026 年巴青地震余震与震源机制目录",
+    "attach": [
+      "us6000u43g"
+    ],
+    "tags": [
+      "aftershock",
+      "source"
+    ],
+    "model": "整理",
+    "zh": "这是巴青地震余震和震源机制目录的登记页。可将这类资料用于对照余震空间分布与候选断层面。当前公开条目未给出可核查的定位算法、事件数或深度误差，不能由此判定断层倾角。",
+    "en": "This record describes aftershocks and focal mechanisms. Such a catalogue can help compare candidate fault planes. The public entry does not establish the location method, sample size or depth uncertainties."
+  },
+  {
+    "id": "10.5281/zenodo.25711167",
+    "title": "NISAR L-Band 4-Product Coseismic Geodetic Dataset for the 2026-10-22 Mw 7.0 Nagqu, Tibet Earthquake (InSAR, GMTSAR Ridgecrest Phase Gradient, K=4 Circular MLE MAI, and Subpixel Offsets)",
+    "authors": [
+      "Mohseni Aref, Mohammad"
+    ],
+    "journal": "Zenodo",
+    "date": "2026-12-28",
+    "basis": "issued",
+    "sources": [
+      "DataCite"
+    ],
+    "kind": "data",
+    "translation": "2026 年 10 月 22 日西藏那曲 Mw 7.0 地震的四类 NISAR L 波段同震大地测量产品（InSAR、GMTSAR 相位梯度、K=4 圆统计极大似然 MAI 和亚像素偏移）",
+    "attach": [
+      "us6000u43g"
+    ],
+    "tags": [
+      "geodesy",
+      "rupture"
+    ],
+    "model": "整理",
+    "zh": "这组资料利用 NISAR 降轨 091 的跨震影像，分别给出视线向形变、无须解缠的相位梯度、沿轨向多孔径干涉位移和亚像素偏移。作者据梯度讨论了北北东向主破裂和东东北向裂缝。相位梯度适于辨认位移突变的位置，不能直接等同于断层面上的滑动量。",
+    "en": "Four products from NISAR descending track 091 measure different components or gradients of coseismic motion. The authors interpret two fracture trends. Phase gradients alone do not measure fault-plane slip."
+  },
+  {
+    "id": "10.17603/ds2-gm59-gx30",
+    "title": "EERI Virtual Earthquake Reconnaissance Team (VERT): Phase 1 Response to the M5.4 Dingxi, China Earthquake, December 13, 2026, in EERI 2026 Dingxi, China Earthquake Reconnaissance",
+    "authors": [
+      "Zhang, Jiachen (Charlie)",
+      "Shen, Amber",
+      "Cai, Guojun",
+      "Duan, Wei",
+      "Zhao, Zening",
+      "Zhong, Kuanshi"
+    ],
+    "journal": "Designsafe-CI",
+    "date": "2026-12-28",
+    "basis": "registered",
+    "sources": [
+      "DataCite"
+    ],
+    "kind": "report",
+    "translation": "EERI 远程震害调查组第一阶段报告（2026 年 12 月 13 日中国定西 M5.4 地震，国内速报称会宁地震）",
+    "attach": [
+      "us7000u61t"
+    ],
+    "tags": [
+      "impact",
+      "ground"
+    ],
+    "model": "整理",
+    "zh": "团队从公开资料梳理震后应急反应，重点考察冬季环境对救援和安置的影响，并汇总住房、医院与公共卫生方面的情况。资料来自远程调查，现场核验有限。题名使用的是国际目录的日期和震级，点开震例页可与国内速报对照。",
+    "en": "The first-stage EERI virtual reconnaissance synthesizes public reports on winter response, housing, hospitals and health. Limited field verification constrains the assessment. The origin date and magnitude follow an international catalogue."
+  },
+  {
+    "id": "ief-97403",
+    "kind": "report",
+    "title": "预测所产出西藏那曲巴青7.0级地震同震形变初步结果",
+    "authors": [],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-10-26",
+    "basis": "issued",
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97403.html",
+    "sources": [
+      "机构官网"
+    ],
+    "attach": [
+      "us6000u43g"
+    ],
+    "tags": [
+      "geodesy",
+      "rupture"
+    ],
+    "terms": [
+      "Optical",
+      "POT",
+      "InSAR"
+    ],
+    "model": "整理",
+    "translation": "Preliminary coseismic deformation at Baqing from optical offsets and radar interferometry",
+    "zh": "团队配准震前高分六号和震后 CB04A WPM 影像，通过像素追踪测得日阿曲河谷约 1.5 米的东西向位移。陆探一号雷达结果显示西北侧朝向卫星、东南侧远离卫星，主形变区的视线向峰差约 1 米。两者投影方向不同，不能将各自的峰值直接当作断层总滑动。",
+    "en": "Optical tracking finds about 1.5 m of east–west motion in the Ri’aqu valley. Radar shows roughly 1 m of peak-to-peak line-of-sight contrast. The two components sample different directions and do not directly give total fault slip."
+  },
+  {
+    "id": "ief-97413",
+    "kind": "report",
+    "title": "预测所产出西藏巴青7.0级地震同震电离层响应初步结果",
+    "authors": [],
+    "journal": "中国地震局地震预测研究所",
+    "date": "2026-10-27",
+    "basis": "issued",
+    "url": "https://www.ief.ac.cn/kydts/info/2026/97413.html",
+    "sources": [
+      "机构官网"
+    ],
+    "translation": "Ionospheric response to the Baqing earthquake inferred from GNSS",
+    "zh": "研究处理震中周围 87 个 GPS 站的电离层总电子含量。震后约 20 分钟出现扰动波列，时距图上的条带斜率对应约每秒 320 米的视水平速度。作者以声重波传播解释这一现象。这里测量的是电离层响应，不能把该速度当成断层破裂速度。",
+    "en": "Electron content from 87 GPS sites reveals disturbances roughly 20 minutes after the earthquake. The apparent horizontal speed of about 320 m/s is interpreted as atmospheric wave propagation, distinct from fault rupture speed.",
+    "model": "整理",
+    "attach": [
+      "us6000u43g"
+    ],
+    "tags": [
+      "geodesy"
+    ],
+    "terms": [
+      "GNSS",
+      "GPS"
+    ]
   }
 ]

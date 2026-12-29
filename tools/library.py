@@ -1,7 +1,7 @@
 """Build an immutable-ID local research library. Network refreshes are additive."""
 from __future__ import annotations
 from intake import *
-from notes import note_path
+from notes import note_path,reusable
 from china import ISSUES, toc
 from catalogue import Pool,snapshot
 from collections import defaultdict
@@ -10,7 +10,7 @@ def files(folder=DATA):
 def public(p):
     """Keep a reviewed allow-list. The raw abstract never leaves the job."""
     whitelist=('id','kind','title','authors','authorCount','journal','date','basis','registered','updated','url',
-               'sources','events','proof','tags','related','translation','model','zh','en','added','abstractAvailable')
+               'sources','events','proof','tags','related','translation','model','zh','en','added','abstractAvailable','mirror','terms','inferred')
     return {k:p[k]for k in whitelist if k in p}
 def commit_works(items,day=None,folder=DATA):
     buckets=defaultdict(list)
@@ -18,9 +18,14 @@ def commit_works(items,day=None,folder=DATA):
         p=items[key]
         p.setdefault('added',day or now().date().isoformat())
         if p.get('_abstract'):p['abstractAvailable']=True
+        if 'terms' not in p:
+            p['terms']=terms(p['title'],p.get('_abstract',''))
         if p.get('model') not in ('整理','题录'):
             note=read(note_path(p),{})
-            if note.get('k')==key:p.update(note['result'])
+            if note.get('k')==key:
+                output=reusable(note['result'],p)
+                if p.get('translation') and not p.get('model'):output.pop('translation',None)
+                p.update(output)
         buckets[hashlib.sha256(key.encode()).hexdigest()[:1]].append(public(p))
     for name,rows in buckets.items():save(folder/'works'/(name+'.jsonl'),rows)
 def pinned(items,ix):
@@ -34,7 +39,18 @@ def pinned(items,ix):
         if x['model']=='题录' and old.get('zh'):
             for n in ('zh','en','model'):q[n]=old[n]
         items[q['id']]=q
+    for key,note in read(CONFIG/'readings.json',{}).items():
+        if key not in items:continue
+        p=items[key]
+        p.update({k:note[k]for k in ('translation','en','zh')},model='整理')
+    for secondary,primary in read(CONFIG/'mirrors.json',{}).items():
+        if primary not in items or secondary not in items:continue
+        dup=items.pop(secondary)
+        if legal_url(dup.get('url','')) and dup.get('url')!=items[primary].get('url'):
+            items[primary]['mirror']=dup['url']
     for key in read(CONFIG/'exclude.json',{}):items.pop(key,None)
+    from versions import infer_links
+    infer_links(items)
     return items
 def journal_rows():
     for k,title in [('whu','whu2'),('dd','ddcurrent'),('dz','dizhen')]:
@@ -49,10 +65,12 @@ def journal_rows():
         for p in rows:
             if p.get('date'):yield p
 def rebuild():
-    index=Index(list(jsonlines(DATA/'events.jsonl')))
+    index=Index(Pool(jsonlines(DATA/'events.jsonl')).finish(cases()))
     def rows():
         yield from read_raw(CACHE/'harvest')
         yield from journal_rows()
+        yield from rapid.archived(CACHE)
+        for f in sorted((CACHE/'harvest'/'ief').glob('ief-*.json')):yield read(f)
     works=pinned(collect(rows(),index),index)
     counts=Counter()
     for row in works.values():
@@ -65,13 +83,14 @@ def grouped(works):
     combined=[]
     for g in Families(works).groups():
         x=public(g[0]);x['sources']=sorted({s for p in g for s in p['sources']})
+        x['terms']=list(dict.fromkeys(t for p in g for t in p.get('terms',[])))
         lookup={}
         for p in g:
             for i,why in zip(p['events'],p['proof']):lookup.setdefault(i,why)
         x.update(events=list(lookup),proof=list(lookup.values()),added=min(p['added']for p in g),
                  changed=max(p['added']for p in g))
         if len(g)>1:
-            x['versions']=[{k:v for k,v in p.items()if k in ('kind','id','title','journal','date','url','basis','added')}for p in g[1:]]
+            x['versions']=[{k:v for k,v in p.items()if k in ('kind','id','title','journal','date','url','basis','added','inferred')}for p in g[1:]]
         combined.append(x)
     return combined
 def summary(items):

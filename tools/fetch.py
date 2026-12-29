@@ -33,8 +33,16 @@ def get(path, params=None, timeout=35, attempts=3, text=False, size=40_000_000):
     for i in range(attempts):
         try:
             r=req.Request(path,headers={'User-Agent':UA,'Accept-Encoding':'gzip'})
+            deadline=time.monotonic()+timeout
             with req.urlopen(r,timeout=timeout) as f:
-                raw=f.read(size+1)
+                # Socket timeouts are per read. A slow upstream must not hold the whole refresh.
+                chunks=[];length=0
+                while length<=size:
+                    if time.monotonic()>deadline:raise TimeoutError('transfer budget')
+                    chunk=f.read1(min(131072,size+1-length))
+                    if not chunk:break
+                    length+=len(chunk);chunks.append(chunk)
+                raw=b''.join(chunks)
                 if len(raw)>size:raise ValueError('payload too large')
                 if f.headers.get('Content-Encoding')=='gzip':raw=gzip.decompress(raw)
                 if len(raw)>size:raise ValueError('payload too large')
@@ -52,7 +60,7 @@ EMSC='https://www.seismicportal.eu/fdsnws/event/1/query'
 CENC='https://www.ceic.ac.cn/data/data.json'
 def quakes(source,start,end,magnitude,china=False):
     if source=='cenc':
-        data=get(CENC)
+        data=get(CENC,timeout=90,attempts=1)
         if not isinstance(data,list) or not data or 'magnitude' not in data[0]:raise ValueError('CENC response')
         return data
     params=dict(starttime=start,endtime=end,minmag=magnitude,limit=19999)

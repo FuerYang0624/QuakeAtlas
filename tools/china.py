@@ -46,9 +46,12 @@ def whu_details(p,body):
     def attr(name):
         node=b.select_one('meta[name="citation_'+name+'"]')
         return node.get('content','')if node else ''
-    if doi(attr('doi'))!=p['id']:raise ValueError('No matching citation on publisher page')
+    identifier=b.select_one('meta[name="dc.identifier"]')
+    verified=doi(attr('doi')) or (doi(identifier.get('content','')) if identifier else '')
+    if verified!=p['id']:raise ValueError('No matching citation on publisher page')
     dt=valid_date(attr('online_date')) or valid_date(attr('publication_date'))
     authors=[text(z.get('content'))for z in b.select('meta[name="citation_author"]')]
+    if not authors:authors=[text(x)for x in re.split('[,，、;；]',attr('authors')) if text(x)]
     ab=val(b,'.abstract-cn, .article-abstract')
     if dt:p.update(date=dt,basis='online')
     if authors:p.update(authors=authors)
@@ -75,7 +78,7 @@ def institute(href,body):
     au=re.search(r'(?:撰稿人|拟稿人|撰稿|作者)[:：]\s*([^，、。()]{1,34}?)(?:审稿|审核|\(|$)',t)
     names=au[1].strip().split() if au else []
     if names and any(len(s)<2 for s in names):names=[au[1].strip()]
-    t=re.split('撰稿人|拟稿人|参考文献|审核人',t)[0].strip()
+    t=re.split('撰稿人|拟稿人|参考文献|审核人|作者简介|通讯作者|电子邮箱|[Ee]-?[Mm]ail',t)[0].strip()
     key='ief-'+href.split('/')[-1].split('.')[0]
     p=record('机构官网',key,'report',title,names,'中国地震局地震预测研究所',dt,'issued',t[:2200],url=href)
     return p
