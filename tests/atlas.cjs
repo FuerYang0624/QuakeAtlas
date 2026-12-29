@@ -174,6 +174,8 @@ async function tests(){
    const note=box('.now-here');
    return motionFrames>=2&&note.top>box('.primary-search').bottom&&note.bottom<box('.hero').bottom;
  }),'Interrupted first flight or overlapping location link');
+ // A full-width heading used to intercept taps on the epicentre underneath.
+ await mobile.locator('.hero-pin').tap({trial:true});
  // Resize immediately after the first animation frame, as when a mobile toolbar changes size.
  await mobile.evaluate(()=>{
    window.motionFrames=0;

@@ -273,8 +273,8 @@
          u=v;
        }
      }
-     if(relief.naturalWidth){
-       for(let x=Math.floor((left+180)/360)*360-180;x<right;x+=360)surface(relief,x,90,360,180)
+     if(relief.image){
+       for(let x=Math.floor((left+180)/360)*360-180;x<right;x+=360)surface(relief.image,x,90,360,180)
      }
      let slots=0,ready=0;
      if(sx>=(navigator.connection?.saveData?48:19)){
@@ -291,9 +291,9 @@
        }
        for(const [id] of loads.sort((a,b)=>a[1]-b[1]))loadTile(id)
      }
-     const coarse=relief.naturalWidth>0;
+     const coarse=relief.detailed;
      $('#atlas-detail').textContent=ready&&ready===slots?'1′':
-       ready?(coarse?'6′ / 1′':t('局部 1′','Partial 1′')):coarse?'6′':'—';
+       ready?(coarse?'6′ / 1′':t('局部 1′','Partial 1′')):coarse?'6′':relief.image?t('概览','Overview'):'—';
      const step=[.02,.05,.1,.2,.5,1,2,5,10,15,20,30,45,60,90].find(d=>sx*d>Math.min(117,w/5))||90;
      ctx.save();ctx.beginPath();
      const marks=[];
@@ -542,7 +542,7 @@
    on(canvas,'pointerleave',()=>{pointed=null;hint.hidden=true;readout(w/2,h/2)});
    const observer=new ResizeObserver(resize);
    observer.observe(el);
-   if(!relief.naturalWidth)on(relief,'load',paint);
+   if(!relief.detailed)on(relief,'load',paint);
    // Discard only failed requests. Keep the camera, loaded relief and selection.
    on(window,'online',()=>{
      for(const [id,tile] of tiles)if(!tile)tiles.delete(id);

@@ -3,16 +3,42 @@
 // graticule, selected location and catalogue dots all use the same rotation.
 window.QuakeGlobe = (() => {
  const deg = Math.PI / 180, tau = Math.PI * 2;
+ // A streaming WebP can already have dimensions while drawImage still
+ // returns transparent pixels. Publish only decoded layers, in increasing
+ // resolution order. All views share the same images and readiness events.
+ function loadRelief(previewURL, detailURL) {
+   const layer = new EventTarget();
+   const preview = new Image(), detail = new Image();
+   layer.image = null;
+   layer.detailed = false;
+   function ready({target}) {
+     if (layer.detailed || !target.complete || !target.naturalWidth) return;
+     layer.image = target;
+     layer.detailed = target === detail;
+     layer.dispatchEvent(new Event('load'));
+   }
+   preview.addEventListener('load', ready);
+   detail.addEventListener('load', ready);
+   layer.recover = () => {
+     if (layer.detailed) return;
+     if (preview.complete && !preview.naturalWidth) preview.src = previewURL;
+     if (detail.complete && !detail.naturalWidth) detail.src = detailURL;
+   };
+   preview.src = previewURL;
+   detail.src = detailURL;
+   return layer;
+ }
  let texture = null;
- function terrain(relief) {
-   if (!relief.naturalWidth || texture) return texture;
+ function terrain(layer) {
+   const relief = layer.image;
+   if (!relief || texture?.image === relief) return texture;
    const canvas = document.createElement('canvas');
    const w = canvas.width = relief.naturalWidth, h = canvas.height = relief.naturalHeight;
    const c = canvas.getContext('2d',{willReadFrequently:true});
    c.drawImage(relief,0,0);
    const frame = c.getImageData(0,0,w,h), pixels = frame.data;
    // The GMT texture is already shaded and colourized by tools/terrain.py.
-   texture = {canvas,pixels,w,h};
+   texture = {image:relief,canvas,pixels,w,h};
    return texture;
  }
  let buffer,frame,source,quakes;
@@ -138,5 +164,5 @@ window.QuakeGlobe = (() => {
    ctx.beginPath();ctx.arc(cx,cy,radius,0,tau);ctx.lineWidth=1.3;ctx.strokeStyle='rgba(99,90,78,.4)';ctx.stroke();
    return {spot, points};
  }
- return {draw,terrain,flight}
+ return {draw,terrain,flight,loadRelief}
 })();

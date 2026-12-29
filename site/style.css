@@ -514,7 +514,9 @@ dialog .dialog-bar+.dialog-panel .paper-dialog h2{margin-top:8px}
  .lang,.header-rss{font-size:13px}
  .header-rss{padding:6px 11px}
  .hero-copy{width:min(78%,470px)}
+ .hero-copy :is(.kicker,h1){width:fit-content}
  .mappin span,.mappin span:before{display:none}
+ .hero-pin{width:44px;height:44px;margin:-22px}
  .mapbuttons{bottom:auto;top:22px;right:var(--gutter)}
  .mapbuttons button{padding:7px 9px;font-size:12px}
  .case-layout,.papers-layout{grid-template-columns:minmax(0,1fr);gap:21px;padding-top:22px}
@@ -559,7 +561,9 @@ dialog .dialog-bar+.dialog-panel .paper-dialog h2{margin-top:8px}
 @media(max-width:600px){
  :root{--gutter:18px}
  .hero-inner{min-height:258px;padding-block:30px 26px}
- .hero-copy{width:100%}
+ /* Only the text and search form should intercept taps over the globe. */
+ .hero-copy{width:100%;pointer-events:none}
+ .hero-copy :is(.kicker,h1,.primary-search,.metrics span){pointer-events:auto}
  .hero h1{font-size:clamp(28px,7.5vw,35px);margin:17px 0 14px;letter-spacing:0}
  :lang(en) .hero h1{font-size:30px;max-width:80%;line-height:1.12}
  .kicker{font-size:11px;gap:8px;letter-spacing:.08em}

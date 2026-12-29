@@ -478,18 +478,30 @@ function drawMap(el,events,anchor,kind='hero'){
  }
  spot=[xof(anchor.lon),yof(latitude)];
  }
- el.replaceChildren(a);
+ // Refining terrain and resizing change the pixels under the active pin.
+ // Keep its link, focus and label animation intact for the same event.
+ const prior=el.querySelector('.mappin');
+ const same=spot&&prior?.href===eventURL(anchor.i);
+ if(same)el.querySelector('canvas').replaceWith(a);
+ else el.replaceChildren(a);
  if(spot){
   const [x,y]=spot;
-  const tag=document.createElement('a');tag.className='mappin '+(isHero?'hero-pin':'localpin');
+  const tag=same?prior:document.createElement('a');
   if(isHero)tag.style.setProperty('--pin-width',Math.max(134,w-x-(w<=980?36:65))+'px');
-  tag.style.left=x+'px';tag.style.top=y+'px';tag.href=eventURL(anchor.i);
-  tag.innerHTML=`<i></i>${isHero?`<span><b>${esc(label(anchor))} ${ic('upRight',14)}</b><small>${esc(anchor.mt)} ${f1(anchor.m)} · ${anchor.d.replaceAll('-','.')}</small></span>`:''}`;
-  tag.setAttribute('aria-label',label(anchor)+' '+anchor.mt+' '+f1(anchor.m)+' '+anchor.d);
-  el.append(tag)
+  tag.style.left=x+'px';tag.style.top=y+'px';
+  if(!same){
+   tag.className='mappin '+(isHero?'hero-pin':'localpin');
+   tag.href=eventURL(anchor.i);
+   tag.innerHTML=`<i></i>${isHero?`<span><b>${esc(label(anchor))} ${ic('upRight',14)}</b><small>${esc(anchor.mt)} ${f1(anchor.m)} · ${anchor.d.replaceAll('-','.')}</small></span>`:''}`;
+   tag.setAttribute('aria-label',label(anchor)+' '+anchor.mt+' '+f1(anchor.m)+' '+anchor.d);
+   el.append(tag)
+  }
  }
-
- const pop=document.createElement('a');pop.className='maphint';pop.tabIndex=-1;pop.hidden=true;el.append(pop);
+ let pop=el.querySelector('.maphint');
+ if(!pop){
+   pop=document.createElement('a');pop.className='maphint';pop.tabIndex=-1;el.append(pop);
+ }
+ pop.hidden=true;
  function locate(evt){
    const rect=a.getBoundingClientRect(),x=evt.clientX-rect.left,y=evt.clientY-rect.top;
    let best=12,pick;
@@ -505,20 +517,17 @@ function drawMap(el,events,anchor,kind='hero'){
  a.addEventListener('pointerleave',ev=>{if(ev.pointerType!=='touch')pop.hidden=true});
  a.addEventListener('click',ev=>{const e=locate(ev);if(e&&ev.pointerType!=='touch')navigate(eventURL(e.i))});
 }
-const relief=new Image(),observers=[];
-const terrainSource=base('relief.webp')+new URL(mark).search;
-function recoverTerrain(){
- if(relief.complete&&!relief.naturalWidth)relief.src=terrainSource;
-}
+const terrainURL=name=>base(name)+new URL(mark).search;
+const relief=window.QuakeGlobe.loadRelief(terrainURL('relief-preview.webp'),terrainURL('relief.webp'));
+const observers=[];
 relief.addEventListener('load',()=>{for(const {paint} of observers)paint()});
-window.addEventListener('online',recoverTerrain);
-relief.src=terrainSource;
+window.addEventListener('online',relief.recover);
 function observeMap(el,list,anchor,kind){
  if(!el)return;
- let prev=el.firstElementChild?[el.clientWidth,el.clientHeight,relief.naturalWidth].join('/'):'';
+ let prev=el.firstElementChild?[el.clientWidth,el.clientHeight,relief.image?.naturalWidth].join('/'):'';
  const paint=()=>{
    if(!el.isConnected)return;
-   const size=[el.clientWidth,el.clientHeight,relief.naturalWidth].join('/');
+   const size=[el.clientWidth,el.clientHeight,relief.image?.naturalWidth].join('/');
    if(size===prev)return;
    prev=size;
    if(kind==='hero'){
@@ -1568,7 +1577,7 @@ function disposeMap(){
  mapView?.destroy();mapView=null;
 }
 function worldMap(initial){
- recoverTerrain();
+ relief.recover();
  const filtering=!!(scope!=='focus'||region||mag||year||search||method||query.has('scope'));
  mapView=window.QuakeMap.open({
    all:atlas,subset:eventRows(),filtering,selected:byId.get(selectedId),

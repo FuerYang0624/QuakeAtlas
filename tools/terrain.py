@@ -30,6 +30,10 @@ def terrain(src, out):
     # A 2880 px circumference resolves a 917 px diameter globe.
     layer.thumbnail((2880, 1440), Image.Resampling.LANCZOS)
     layer.save(out, 'WEBP', quality=82, method=6)
+    # Same geographic bounds as the detail layer. A first view of the
+    # continents should not wait for a complete large image transfer.
+    layer.thumbnail((864, 432), Image.Resampling.LANCZOS)
+    layer.save(out.with_name('relief-preview.webp'), 'WEBP', quality=66, method=6)
 
 
 def relief(z, detailed=False):
