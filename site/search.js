@@ -3,8 +3,23 @@
 'use strict';
 const fold=s=>String(s??'').normalize('NFKD').toLowerCase().replace(/ı/g,'i').replace(/[\u0300-\u036f]/g,'').replace(/[\s\-‐‑–—_.，,()（）·:/\\]/g,'').replace(/勘察加/g,'堪察加').replace(/正源反演/g,'震源反演');
 const plain=s=>String(s??'').normalize('NFKC').trim().replace(/[\u200b-\u200d\ufeff]/g,'');
+// Keep bibliographic punctuation and typography out of exact title comparisons.
+// Mirrored in tools/build.py. Always check the complete key after shard lookup.
+const titleKey=s=>plain(s).normalize('NFKD').toLowerCase().replace(/[^\p{L}\p{N}]/gu,'');
+function titleProbe(s){
+ const marked=/^(?:title|题名|标题|篇名)\s*[:：]\s*/i;
+ const literal=marked.test(s)||/^(?:"[^"]+"|“[^”]+”)$/.test(s);
+ const key=titleKey(s.replace(marked,''));
+ if(!key)return null;
+ // Short event names such as 2025年缅甸地震 can also be translated titles.
+ // Leave them as event queries unless the reader explicitly requests a title.
+ if(!literal&&key.length<(/[\u3400-\u9fff]/.test(key)?11:15))return null;
+ return {key,literal}
+}
 function doi(s){
  let v=plain(s).replace(/^[<《“"'(]+/,'').replace(/^doi(?:\s*:\s*|\s+)/i,'');
+ const citation=/(?:^|[\s,，;；(（])((?:doi\s*:\s*|(?:https?:\/\/)?(?:dx\.)?doi\.org\/)10\.\d{4,9}(?:\/|%2f)\S+)\s*$/i.exec(v);
+ if(citation)v=citation[1].replace(/^doi\s*:\s*/i,'');
  const url=/^(?:https?:\/\/)?(?:dx\.)?doi\.org\//i;
  if(url.test(v)){
    v=v.replace(url,'').split(/[?#]/,1)[0];
@@ -22,7 +37,7 @@ const aliases=[
  ['geodesy','大地测量','大地测量学','geodetic','geodesy'],
  ['waveform','地震波形','地震波','波形','waveforms','waveform'],
  ['aftershock','余震','余震序列','aftershock','aftershocks'],
- ['rupture','破裂物理'],['cycle','震后与应力'],['swot','卫星测高','satellite altimetry'],
+ ['rupture','破裂物理','破裂','断层破裂','fault rupture'],['cycle','震后与应力'],['swot','卫星测高','satellite altimetry'],
  ['tectonics','发震构造'],['ground','强震动'],['synthesis','综述']
 ];
 const methods=[
@@ -30,12 +45,25 @@ const methods=[
  ['Waveform inversion','波形反演','地震波形反演'],['Joint inversion','联合反演'],
  ['Tsunami inversion','海啸反演','海啸波形反演','海啸震源反演'],
  ['Tide gauge','验潮站','潮位站','潮位计'],['HypoDD','双差定位','双差重定位'],
- ['InSAR','合成孔径雷达干涉','干涉雷达'],['Sentinel-1','哨兵一号'],['GNSS','全球导航卫星系统']
+ ['InSAR','合成孔径雷达干涉','干涉雷达'],['Sentinel-1','哨兵一号'],['GNSS','全球导航卫星系统'],
+ ['POT','像素偏移追踪','像素偏移跟踪','pixel offset tracking'],['OBP','海底压力计','海底压力'],['OBS','海底地震仪'],['DAS','分布式光纤声学传感']
 ];
 const specific=[
  ['精定位',/精定位|重定位|relocat(?:e|ed|ion)|hypodd|double[- ]difference|precise (?:earthquake|aftershock|hypocent(?:er|ral)) location/i,'地震精定位','震源精定位','重定位','relocation'],
  ['同震形变',/同震(?:形变|变形|位移)|co[- ]?seismic (?:surface |crustal |ground |fault )?(?:deformation|displacement|offset)/i,'同震变形','同震位移','coseismic deformation'],
- ['断层几何',/断[层裂](?:面)?几何|fault (?:plane )?geometr/i,'断裂几何','fault geometry']
+ ['断层几何',/断[层裂](?:面)?几何|fault (?:plane )?geometr/i,'断裂几何','fault geometry'],
+ ['地表破裂',/地表(?:断层)?(?:破裂|断裂)|surface[- ](?:fault[- ]?)?(?:ruptur|break|faulting)|surface[- ]breaking/i,'地表破裂带','surface rupture','surface faulting'],
+ ['震源机制',/震源(?:机制|机理)|focal mechanisms?|fault[- ]plane solutions?|moment tensors?|矩张量/i,'震源机制解','focal mechanism','focal mechanisms'],
+ ['震后形变',/震后(?:形变|变形|位移)|post[- ]?seismic (?:surface |crustal |ground |fault )?(?:deformation|displacement|offset|motion)/i,'震后变形','震后位移','postseismic deformation'],
+ ['滑动分布',/滑[动移](?:量|的)?分布|slip (?:distribution|pattern|model|inversion|heterogeneity)|distribution of (?:coseismic )?slip/i,'滑移分布','slip distribution'],
+ ['破裂速度',/破裂速[率度]|rupture (?:speed|velocit)|super[- ]?shear|超剪切/i,'破裂速率','rupture velocity','rupture speed']
+];
+const kinds=[
+ ['preprint','预印本','预印版','preprint','preprints'],
+ ['article','期刊论文','期刊文章','journal article','journal articles'],
+ ['data','数据集','dataset','datasets'],
+ ['conference','会议资料','会议摘要','会议论文','conference abstracts'],
+ ['report','研究简报','技术报告','technical report']
 ];
 const splitHan=/[\u3400-\u9fff]/;
 const usgs=/^(?:https?:\/\/)?earthquake\.usgs\.gov\/earthquakes\/eventpage\/([A-Za-z0-9_-]+)(?:[/?#]\S*)?$/i;
@@ -88,7 +116,9 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
  for(const label of [...(meta.terms||[]),'SWOT','DART','GPS','GNSS','InSAR'])terms.set(fold(label),label);
  for(const [method,...labels] of methods)for(const label of [method,...labels])terms.set(fold(label),method);
  for(const [label,re,...more] of specific)for(const s of [label,...more])special.set(fold(s),re);
- const suffix=[...new Set([...topics.keys(),...terms.keys(),...special.keys(),'双震'])].filter(w=>splitHan.test(w)).sort((a,b)=>b.length-a.length);
+ const types=new Map();
+ for(const [kind,...labels] of kinds)for(const name of labels)types.set(fold(name),kind);
+ const suffix=[...new Set([...topics.keys(),...terms.keys(),...special.keys(),...types.keys(),'双震'])].filter(w=>splitHan.test(w)).sort((a,b)=>b.length-a.length);
  for(const e of events){
    names.set(e.i,[e.z,e.e,...(e.a||[])].map(fold).join('\0'));
    for(const id of e.ids||[]){
@@ -104,6 +134,7 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
     .replace(/(20\d{2})年(\d{1,2})月(\d{1,2})日?/g,(_,y,m,d)=>[y,m.padStart(2,'0'),d.padStart(2,'0')].join('-'))
      .replace(/(20\d{2}[-/]\d\d[-/]\d\d)/g,' $1 ')
     .replace(/(20\d{2})年/g,' $1 ').replace(/(20\d{2})(?=[\u3400-\u9fff])|(?<=[\u3400-\u9fff])(20\d{2})/g,' $1$2 ')
+    .replace(/\b(GNSS|GPS|InSAR|DInSAR|NISAR|SWOT|DART|OBP|OBS|DAS)(?:[-‐‑–—&与和及]+|\s+(?:and|与|和|及)\s+)(?=(?:GNSS|GPS|InSAR|DInSAR|NISAR|SWOT|DART|OBP|OBS|DAS)\b)/ig,'$1 ')
     .replace(/([\u3400-\u9fff])(?=[A-Za-z])|([A-Za-z])(?=[\u3400-\u9fff])/g,'$1$2 ')
     .replace(/(?<=[A-Za-z\u3400-\u9fff])\/(?=[A-Za-z\u3400-\u9fff])/g,' ')
     .replace(/[\s,，、;；+|]+/g,' ').trim();
@@ -113,13 +144,13 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
    for(let n=Math.min(4,words.length-i);n>=2;n--){
     const part=words.slice(i,i+n).join(' '),key=fold(part);
     const group=directory.match(part);
-    if(group&&!group.optional||terms.has(key)||topics.has(key)||special.has(key)){word=part;i+=n-1;break}
+    if(group&&!group.optional||terms.has(key)||topics.has(key)||special.has(key)||types.has(key)){word=part;i+=n-1;break}
    }
    const pieces=[];
    while(splitHan.test(word)){
     const suffixWord=suffix.find(t=>word.endsWith(t));
     if(!suffixWord||suffixWord.length===word.length)break;
-    pieces.unshift(suffixWord);word=word.slice(0,-suffixWord.length);
+    pieces.unshift(suffixWord);word=word.slice(0,-suffixWord.length).replace(/的$/,'').trim();
    }
    if(word&&!/^(?:地震|震例|主震|earthquakes?)$/i.test(word))out.push(word);
    out.push(...pieces)
@@ -144,6 +175,7 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
    if(['usgs','usgs有限断层模型','finitefaultmodel'].includes(key))return {label,model:true,eventIds:new Set(events.filter(e=>e.finite).map(e=>e.i)),hard:true};
    const journal=directory.match(word);
    if(journal&&!journal.optional)return {label,journal,research:true};
+   if(types.has(key))return {label,kind:types.get(key),research:true};
    const method=terms.get(key),topic=method?null:topics.get(key),test=special.get(key);
    const methodTopic=method&&({'Back-projection':'bp','Multi-point source':'multi','Tsunami inversion':'tsunami','Waveform inversion':'waveform','Finite fault':'source',SWOT:'swot'})[method];
    if(method||topic||test)return {label,key,method,topic,test,research:true,methodTopic};
@@ -164,22 +196,46 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
    }
    return field
  }
+ const titleKeys=new WeakMap();
+ function titlesOf(p){
+  if(!titleKeys.has(p))titleKeys.set(p,[p.title,p.translation].filter(Boolean).map(titleKey));
+  return titleKeys.get(p)
+ }
  let previous=null;
  function compile(raw){
    if(previous?.raw===raw&&previous.metrics===metrics.size)return previous;
    const literal=plain(raw),id=doi(literal),journal=!id&&directory.match(literal);
-   const words=id?[]:journal&&!journal.optional?[literal]:tokenize(literal),parts=words.map(w=>token(w,words.length===1));
+   // A dataset title can end in the DOI of a *different* work.
+   const pureID=id&&/^(?:[\s(《“"]*doi\s*[:：]?\s*10\.|(?:https?:\/\/)?(?:dx\.)?doi\.org\/|10\.\d{4,9}\/)/i.test(literal);
+   const title=!journal&&!pureID?titleProbe(literal):null;
+   const words=id||title?.literal?[]:journal&&!journal.optional?[literal]:tokenize(literal),parts=words.map(w=>token(w,words.length===1));
    const phrase=fold(raw),hasPlace=parts.some(x=>x.place||x.hard);
    const tight=hasPlace&&parts.length<=6&&parts.some(x=>x.research||x.date||x.hard||splitHan.test(x.label));
    const strict=parts.filter(x=>x.hard||(tight&&(x.date||x.place)));
    const rest=parts.filter(x=>!strict.includes(x));
-   const research=!!id||parts.some(x=>x.research);
+   const research=!!id||!!title?.literal||parts.some(x=>x.research);
+   const sameTitle=p=>!!title&&titlesOf(p).includes(title.key);
+   const matchesDOI=(p,prefix=false)=>[p.id,...(p.versions||[]).map(v=>v.id||v)].some(v=>prefix?String(v).toLowerCase().startsWith(id):String(v).toLowerCase()===id);
+   const selected=new WeakMap();
+   // Use a single interpretation for results, type counts and the journal picker.
+   // Disambiguate before applying UI filters, even when an exact row is hidden.
+   function forRows(rows){
+     if(!id&&!title)return {mode:'query',matches:paper};
+     if(!selected.has(rows)){
+       const exactDOI=p=>matchesDOI(p);
+       selected.set(rows,title&&rows.some(sameTitle)?{mode:'title',matches:sameTitle}:
+         id&&rows.some(exactDOI)?{mode:'doi',matches:exactDOI}:{mode:'query',matches:paper})
+     }
+     return selected.get(rows)
+   }
    function event(e){
-     return !id&&parts.every(x=>x.journal?x.label==='中国地震'&&!!e.cn:x.eventIds?x.eventIds.has(e.i):
+     return !id&&!title?.literal&&parts.every(x=>x.kind?!!e.k?.[x.kind]:x.journal?x.label==='中国地震'&&!!e.cn:x.eventIds?x.eventIds.has(e.i):
        !!(x.method?e.tech?.includes(x.method)||e.finite&&x.method==='Finite fault':e.g[x.topic]))
    }
    function paper(p){
-     if(id)return [p.id,...(p.versions||[]).map(v=>v.id||v)].some(v=>String(v).toLowerCase().startsWith(id));
+     if(title&&sameTitle(p))return true;
+     if(title?.literal)return titlesOf(p).some(s=>s.includes(title.key));
+     if(id)return matchesDOI(p,true);
      if(!parts.length)return true;
      if(!strict.length&&/[a-z].*\d/i.test(raw)&&[p.id,...(p.versions||[]).map(v=>v.id||v)].some(v=>v===raw))return true;
      if(strict.length&&!p.events.some(i=>strict.every(x=>x.eventIds.has(i))))return false;
@@ -187,6 +243,7 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
      const {titles,text}=index(p);
      if(!strict.length&&parts.length>1&&!parts.some(x=>x.journal)&&phrase&&text.includes(phrase))return true;
      return rest.every(x=>{
+       if(x.kind)return p.kind===x.kind;
        if(x.journal)return isJournal(p,x.journal);
        if(x.date)return p.date?.startsWith(x.date);
        if(x.method)return (p.terms||[]).includes(x.method)||titles.replace(/[\u3400-\u9fff]/g,' ').toLowerCase().split(/[^a-z0-9-]+/).includes(x.method.toLowerCase())||((x.method==='Back-projection'||x.method==='Multi-point source')&&p.tags.includes(x.methodTopic));
@@ -197,12 +254,12 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
      })
    }
    const candidates=strict.length?[...strict[0].eventIds].filter(i=>strict.every(x=>x.eventIds.has(i))):null;
-   return previous={raw,id,words,research,event,paper,parts,place:hasPlace,candidates,journal,metrics:metrics.size}
+   return previous={raw,id,title,sameTitle,forRows,words,research,event,paper,parts,place:hasPlace,candidates,journal,metrics:metrics.size}
  }
  compile.addTitles=names=>{directory.add(names);previous=null};
  return compile
 }
-const api={create,doi,fold};
+const api={create,doi,fold,titleKey};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else scope.AtlasSearch=api
 })(globalThis);

@@ -638,11 +638,6 @@
     "zh": "现场调查把沿断层的地表开裂、液化与边坡失稳同不同房屋的受损情况相对照。作者指出老旧、缺少抗震措施的砖混房屋破坏较重，并讨论钢筋混凝土框架在不利构造条件下的失效。",
     "en": "Surveys compare surface rupture and secondary hazards with damage across building types. Older unreinforced masonry was vulnerable, and unfavorable details reduced the performance of some concrete frames."
   },
-  "10.19994/j.cnki.wee.2026.0045": {
-    "translation": "Key Technologies for zoning of building anti-lethality levels in seismic damage loss assessment: a case study of Shandong province",
-    "zh": "作者结合建筑类型、区域差异及人口格网，把山东省房屋倒塌致死风险分区。以平原地震检验时，调整后的模型估计死亡人数为 0–1 人，传统易损性矩阵为 3–5 人。这两组数字均为模型估计。",
-    "en": "The study combines building classes and population grids to localize casualty estimates. In the Pingyuan test, the local model estimates 0–1 fatalities versus 3–5 for the conventional matrix."
-  },
   "10.20000/j.1000-0844.20210709001": {
     "translation": "Anomalous changes in the lithospheric magnetic field before and after the 2020 M 5.1 Guye earthquake in Tangshan",
     "zh": "研究用四期流动地磁观测重建唐山及周边磁场变化。部分测点在震前缓慢降低、同震时段升高、震后再降低。作者用断裂附近应力变化讨论这一现象，磁场观测本身无法唯一确定成因。",
@@ -856,16 +851,6 @@
     "translation": "新西兰坎特伯雷震群中，持续震动的经历如何改变余震信息需求与解读",
     "zh": "达菲尔德地震后，居民多次经历强余震、应急响应和恢复。研究比较机构与公众在不同时段想了解什么，以及怎样理解余震信息。需求从基础知识到技术参数都有，地图、表格和文字各有用途。个人经历、情绪和对发布者的信任都会影响解读。同一份预报在震后不同阶段可能需要不同说明。",
     "en": "The Canterbury sequence prompted different questions at successive stages of response and recovery. Needs ranged from basic explanations to technical detail. Prior experience, trust and context influenced how agencies and residents read the same information."
-  },
-  "10.1016/j.ijdrr.2024.104878": {
-    "translation": "长期余震预报如何沟通？新西兰坎特伯雷地震序列的经验",
-    "zh": "2016 年基督城再度发生有感强震后，研究者通过工作坊，请应急管理人员、公共卫生人员和市民评价不同的余震情景说明。过去受震经历会改变人们对概率的理解。作者建议同时说明预报的不确定性、可能影响和可采取的准备措施。研究评价的是预报如何被理解，不能据此判断哪一种概率模型更准。",
-    "en": "Workshops in Christchurch examined how residents and public officials understood forecast scenarios after the 2016 shock. The authors recommend pairing uncertainties with possible impacts and preparedness guidance. The study examined communication rather than testing forecasting skill.",
-    "roles": {
-      "us20005019": "震例核对 · 重点调查事件",
-      "usp000hk46": "震例核对 · 序列起点",
-      "usp000huvq": "震例核对 · 序列中的强余震"
-    }
   },
   "10.1016/j.tecto.2018.08.007": {
     "translation": "构造环境怎样影响地震的动态触发？综述与阿拉斯加火山案例",

@@ -5,7 +5,7 @@ const root=new URL(document.documentElement.dataset.root||'./',location.href);
 const repo='https://github.com/FuerYang0624/QuakeAtlas';
 const base=(file='')=>new URL(file,root).href;
 const mark=$('link[rel=icon]')?.href||base('mark.svg');
-const read=async (path,force=false)=>{const response=await fetch(base(path),{cache:force?'reload':(path.startsWith('search/')||path.startsWith('by-journal/'))?'default':'no-cache'});
+const read=async (path,force=false)=>{const response=await fetch(base(path),{cache:force?'reload':(path.startsWith('search/')||path.startsWith('by-journal/')||path.startsWith('by-title/'))?'default':'no-cache'});
   if(!response.ok)throw Error('HTTP '+response.status);return response.json()};
 const esc=(s='')=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const enc=encodeURIComponent,fmt=n=>Number(n||0).toLocaleString('en-US');
@@ -350,10 +350,11 @@ function pager(count,size){
 }
 let compileSearch;
 function eventMatch(e,q){return !q||compileSearch(q).event(e)}
-function pubMatch(p,q){return !q||compileSearch(q).paper(p)}
 function searchTokens(){
  if(!search)return '';
- const {words,parts,research,place,journal:found,id}=compileSearch(search);
+ const plan=compileSearch(search);
+ const {words,parts,research,place,journal:found,id}=plan;
+ if(plan.title&&plan.forRows(pickerRows).mode==='title')return `<div class="query-parts"><span>${t('完整题名','Full title')}</span><strong>${t('精确匹配','Exact match')}</strong></div>`;
  if(found){
   const title=found.issn?'ISSN '+found.title:found.title;
   const china=title==='中国地震'?`<a href="${base('?scope=all&region=cn#catalog')}">${t('浏览中国震例','Earthquakes in China')} ${ic('arrow',13)}</a>`:'';
@@ -508,11 +509,34 @@ async function journalSubset(plan,venue=''){
  if(venue)previewData=directory;
  return selected
 }
+// null means use the full library. undefined means the index has no
+// complete title, so the same input can still be a phrase or an event.
+async function titleSubset(plan){
+ if(!window.crypto?.subtle)return null;
+ const bytes=await window.crypto.subtle.digest('SHA-256',new TextEncoder().encode(plan.title.key));
+ const hash=Array.from(new Uint8Array(bytes),v=>v.toString(16).padStart(2,'0')).join('');
+ const info=await read('bookmarks.json');
+ const path=info.titles?.[hash.slice(0,2)];
+ if(info.revision!==meta.revision||!/^by-title\/[a-f0-9]{15}\.json$/.test(path))return null;
+ const bucket=await read(path);
+ if(!bucket||typeof bucket!=='object'||Array.isArray(bucket)||!Object.keys(bucket).length)return null;
+ const entries=bucket[hash.slice(2,20)];
+ if(entries===undefined)return undefined;
+ if(!Array.isArray(entries)||entries.some(i=>!Number.isInteger(i)))return null;
+ const parts=[...new Set(entries)].map(i=>info.parts[i]);
+ if(!parts.length||parts.length>8||parts.some(p=>!/^search\/[a-f0-9]{15}\.json$/.test(p)))return null;
+ const hits=(await Promise.all(parts.map(p=>read(p)))).flat().filter(plan.sameTitle);
+ return hits.length===entries.length&&new Set(hits.map(p=>p.id)).size===hits.length?hits:null
+}
 let limitedTo=null;
 async function querySubset(q){
  if(ready||loading)return null;
  if(!q)return exactVenue()?journalSubset(null,exactVenue()):null;
  const plan=compileSearch(q);
+ if(plan.title){
+   const hits=await titleSubset(plan);
+   if(hits!==undefined||plan.title.literal)return hits??null
+ }
  if(plan.id){
    const rows=await byIdentifier(new Set([plan.id]));
    return rows?.length===1?rows:null
@@ -787,8 +811,9 @@ function paperRows(baseList,forPicker=false,forTypes=false){
  const period=publicationWindow();
  const exact=D.titleKey(journal);
  const restrict=!!(journal||cas||jcr);
+ const matches=search?compileSearch(search).forRows(baseList).matches:null;
  let l=baseList.filter(p=>commonChoice(p)&&(!linkType||evidenceType(p)===linkType)&&(!term||p.terms?.includes(term))&&(forTypes||(forPicker?p.kind==='article':(!category||(category==='research'?scholarship(p)&&(!year||paperDated(p)):p.kind===category))))
-  &&(forTypes||forPicker||!restrict||(p.kind==='article'&&(!exact||D.journalKey(p)===exact)&&D.accepts(journals.data.get(D.journalKey(p)),cas,jcr)))&&(!method||(method==='core'?p.tags.slice(0,2).some(v=>primaryTopics.has(v)):p.tags.includes(method)))&&withinPeriod(p,period)&&pubMatch(p,search));
+  &&(forTypes||forPicker||!restrict||(p.kind==='article'&&(!exact||D.journalKey(p)===exact)&&D.accepts(journals.data.get(D.journalKey(p)),cas,jcr)))&&(!method||(method==='core'?p.tags.slice(0,2).some(v=>primaryTopics.has(v)):p.tags.includes(method)))&&withinPeriod(p,period)&&(!matches||matches(p)));
  if(forPicker||forTypes)return l;
  if(D.journalSorts.has(sort))return D.sortPapers(l,sort,journals.data);
  if(sort==='old')l.sort((a,b)=>a.date.localeCompare(b.date));
@@ -1305,7 +1330,7 @@ function about(){
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),deferred:t('已顺延','Deferred'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
- const names={venues:'Crossref · 60 journals by ISSN',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
+ const names={venues:'Crossref · 80 journals by ISSN',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
  $('#main').innerHTML=`<section class="sublead"><div class="wrap"><div class="eyebrow">${ic('layers',24)}</div><h1>${t('收录说明','Sources & methods')}</h1>
  <p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p></div></section>
  <div class="wrap methods"><div class="facts">${[[meta.events,t('震例','Events')],[meta.covered,t('已关联研究的震例','With records')],[meta.records,t('合并后条目','Unique records')],[meta.notes,t('双语导读','Bilingual notes')]].map(([n,s])=>`<div><strong>${fmt(n)}</strong><span>${s}</span></div>`).join('')}</div>

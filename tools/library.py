@@ -11,7 +11,7 @@ def files(folder=DATA):
 def public(p):
     """Keep a reviewed allow-list. The raw abstract never leaves the job."""
     whitelist=('id','kind','title','authors','authorCount','organizations','journal','date','basis','registered','updated','url','revision','revisedAt',
-               'sources','events','proof','tags','related','translation','model','zh','en','added','indexedAt','publisherTitle','abstractAvailable','mirror','terms','inferred','textKey')
+               'sources','events','proof','tags','related','translation','model','zh','en','added','indexedAt','publisherTitle','abstractAvailable','mirror','terms','inferred','textKey','scopeSignals')
     p=byline(p)
     return {k:p[k]for k in whitelist if k in p}
 def commit_works(items,day=None,folder=DATA):

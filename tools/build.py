@@ -8,7 +8,7 @@ from sweeps import label_list
 from email.utils import format_datetime
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
-import html, shutil
+import html, shutil, unicodedata
 OUT=ROOT/'public'
 SITE=os.getenv('SITE_URL','https://fueryang0624.github.io/QuakeAtlas/').rstrip('/')+'/'
 REG=read(CONFIG/'regions.json')
@@ -124,6 +124,30 @@ def journal_bins(papers,counts):
     # Slots are parallel to the distinct, sorted raw publication titles.
     return dict(slots=[slots[name]for name in sorted(counts)],paths=paths)
 
+def title_key(title):
+    """Match site/search.js exactly, including accented and superscript characters."""
+    return ''.join(c for c in unicodedata.normalize('NFKD',title).lower() if c.isalnum())
+
+def title_parts(blocks):
+    # Store only a short routing key, never duplicate article content.
+    # Equal titles can belong to multiple versions in the very same part.
+    index=defaultdict(dict)
+    for i,rows in sorted(blocks.items()):
+        for p in rows:
+            for name in sorted({title_key(p[k]) for k in ('title','translation') if p.get(k)}):
+                if not name:continue
+                digest=hashlib.sha256(name.encode()).hexdigest()
+                index[digest[:2]].setdefault(digest[2:20],[]).append(i)
+    return index
+
+def title_files(blocks):
+    paths={}
+    for key,part in title_parts(blocks).items():
+        data=pack(part)
+        paths[key]='by-title/'+hashlib.sha256(data.encode()).hexdigest()[:15]+'.json'
+        write_site(paths[key],data)
+    return paths
+
 def weighted(p):
     return (p['kind'] in ('article','preprint'),bool(set(p['tags'][:2]) & {'tsunami','bp','multi','swot','geodesy','source','waveform','rupture','aftershock'}))
 def build():
@@ -211,7 +235,7 @@ def build():
         name='search/'+hashlib.sha256(data.encode()).hexdigest()[:15]+'.json'
         write_site(name,data);shards.append(name)
     write_site('manifest.json',shards)
-    write_site('bookmarks.json',dict(parts=shards,versions={
+    write_site('bookmarks.json',dict(parts=shards,revision=meta['revision'],titles=title_files(blocks),versions={
         v['id']:i for i,part in blocks.items() for p in part for v in p.get('versions',[])
     }))
     front='震例文库 · QuakeAtlas | 地震与海啸文献检索'

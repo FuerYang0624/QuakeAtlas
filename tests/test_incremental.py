@@ -232,18 +232,22 @@ class Recovery(unittest.TestCase):
         p=update.Probe('venues')
         live=list(update.journal_queries(p))
         queries=list(update.journal_queries(p,True))
-        self.assertEqual((len(live),len(queries)),(3,6))
+        self.assertEqual((len(live),len(queries)),(4,8))
         self.assertTrue(all('type:journal-article' in r['filters'] for r in queries))
-        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),3)
-        self.assertIn('issn:1001-8956',live[-1]['filters'])
+        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),4)
+        self.assertIn('issn:1001-8956',live[2]['filters'])
         self.assertIn('issn:0037-1106',live[0]['filters'])
-        self.assertIn('issn:0949-7714',live[-1]['filters'])
+        self.assertIn('issn:0949-7714',live[2]['filters'])
+        for key in ('1793-4311','2169-9011','1558-0644','1873-1201','1616-7341'):
+            self.assertIn('issn:'+key,live[3]['filters'])
+        with patch.object(update,'JOURNAL_ROWS',update.JOURNAL_ROWS[:1]*2):
+            with self.assertRaisesRegex(ValueError,'Duplicate ISSN'):list(update.journal_queries(p))
         result={'message':{'total-results':0,'items':[]}}
         with patch('update.get',return_value=result)as net,patch('time.sleep'):
             for spec in live:update.cross(p,**spec)
             for call in net.call_args_list:
                 self.assertNotIn('query.title',call.args[1])
-        self.assertEqual(p.status()['queries'],['ISSN 1–20','ISSN 21–40','ISSN 41–60'])
+        self.assertEqual(p.status()['queries'],['ISSN 1–20','ISSN 21–40','ISSN 41–60','ISSN 61–80'])
 
     def test_short_crossref_page(self):
         from update import Probe,cross

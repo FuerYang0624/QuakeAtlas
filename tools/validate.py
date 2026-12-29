@@ -1,5 +1,5 @@
 """Fail closed before publishing if any event, reference, feed or generated link is broken."""
-from build import OUT, SITE
+from build import OUT, SITE, title_parts
 from library import *
 from xml.etree.ElementTree import parse as xmlparse
 from urllib.parse import urlsplit,parse_qs
@@ -81,12 +81,20 @@ def check():
     manifest=read(OUT/'manifest.json')
     lookup=read(OUT/'bookmarks.json')
     assert len(manifest)==32 and lookup['parts']==manifest
-    search=[]
+    search=[];indexed={}
+    assert lookup['revision']==meta['revision']
     for i,part in enumerate(manifest):
-        for p in read(OUT/part):
+        indexed[i]=read(OUT/part)
+        for p in indexed[i]:
             assert hashlib.sha256(p['id'].encode()).digest()[2]%32==i
             assert all(lookup['versions'].get(v)==i for v in p.get('versions',[]))
             search.append(p)
+    expected_titles=title_parts(indexed)
+    assert expected_titles.keys()==lookup['titles'].keys()
+    for key,part in expected_titles.items():
+        path=lookup['titles'][key]
+        assert path=='by-title/'+hashlib.sha256(pack(part).encode()).hexdigest()[:15]+'.json'
+        assert read(OUT/path)==part
     assert len(search)==meta['records']==sum(meta['counts'].values())
     by=collections.defaultdict(set);identifiers=set()
     for p in search:

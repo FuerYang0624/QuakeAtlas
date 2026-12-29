@@ -208,6 +208,28 @@ async function smoke(){
    await page.fill('#q','Science');await page.keyboard.press('Enter');
    await click('[data-act=only-title]');await checkAll('.paper .venue',v=>v==='Science');
    assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+   // A paper may use a different reported magnitude from the event catalogue.
+   const eventRows=await (await context.request.get(new URL('e/2609/papers.json',base).href)).json();
+   const exactTitle=eventRows.find(p=>p.id==='10.1007/s12665-024-11921-7');
+   const titleURL=s=>'?tab=library&q='+encodeURIComponent(s);
+   assert.ok(exactTitle?.translation);
+   for(const text of [exactTitle.title,exactTitle.translation]){
+     await goto(titleURL(text),'.paper');
+     assert.equal(await count(),1);
+     assert.equal(await one('.paper h3 a').getAttribute('data-key'),exactTitle.id);
+     assert.match(await get('.query-parts'),/精确匹配/);
+     assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/search/')).length),1);
+   }
+   await page.route('**/by-title/*.json',r=>r.fulfill({status:200,json:{}}));
+   await goto(titleURL(exactTitle.title),'.paper');
+   assert.equal(await count(),1);
+   assert.equal(await one('.paper h3 a').getAttribute('data-key'),exactTitle.id);
+   assert.equal(await page.evaluate(()=>performance.getEntriesByType('resource').filter(r=>r.name.includes('/search/')).length),32);
+   await page.unroute('**/by-title/*.json');
+   await page.fill('#q','10.1144/sp456.1');await page.keyboard.press('Enter');
+   await page.waitForFunction(()=>document.querySelector('.paper h3 a')?.dataset.key==='10.1144/sp456.1');
+   assert.equal(await count(),1);
+   console.log('Passed exact bilingual titles, title routing fallback and short DOI on a fully loaded index');
    await goto('?tab=library&q='+encodeURIComponent('巴青海啸SWOT'),'.matched-events');
    assert.equal(await count(),0);
    assert.match(await get('.empty-cases'),/巴青/);

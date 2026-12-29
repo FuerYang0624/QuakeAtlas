@@ -27,6 +27,7 @@ def documents(library):
                 p.update(events=ids,proof=['版本关联']*len(ids),tags=topics(p['title'],p.get('_abstract','')))
             if p.get('_abstract') or 'terms' not in p:
                 p['terms']=terms(p['title'],p.get('_abstract',''))
+            scope_filter.assess_abstract(p)
             counts[p['kind']]+=1
             yield p
 def collect(rows,index:Index,known=None):

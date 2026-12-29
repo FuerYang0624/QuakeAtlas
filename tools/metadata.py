@@ -84,6 +84,11 @@ def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**
     meeting=re.fullmatch(r'10\.5194/egusphere-egu((?:20)?[1-3]\d)-[0-9]+',key)
     if meeting and kind in ('article','preprint','conference'):
         kind='conference';journal='EGU General Assembly 20'+meeting[1][-2:]
+    # OpenAlex can expand AJG into a similarly abbreviated medical journal.
+    # The 10.14866/ajg series is the Japanese Geographers' General Meeting.
+    # https://www.jstage.jst.go.jp/article/ajg/2012a/0/2012a_100018/_article/-char/en
+    if re.fullmatch(r'10\.14866/ajg\.20\d{2}[as]\.0_\d+',key):
+        kind='conference';journal='日本地理学会発表要旨集'
     if kind=='preprint':
         platform=next((v for k,v in PREPRINTS.items()if key.startswith(k)),'')
         if src=='Crossref' and not platform:return
@@ -217,8 +222,9 @@ def merge(a,b):
     r={**b,**a}
     if revision and a.get('revision',0)>1:
         # Never carry over a superseded abstract or machine interpretation.
-        for k in ('_abstract','translation','zh','en','model','abstractAvailable','textKey','terms'):
+        for k in ('_abstract','translation','zh','en','model','abstractAvailable','textKey','terms','scopeSignals'):
             if k not in a:r.pop(k,None)
+    if a['title']!=b['title'] and 'scopeSignals' not in a:r.pop('scopeSignals',None)
     for key in ['_abstract','authors']:
         if revision and ((key=='_abstract' and a.get('revision',0)>1)or a.get(key)):continue
         if len(b.get(key)or'')>len(a.get(key)or''):r[key]=b[key]

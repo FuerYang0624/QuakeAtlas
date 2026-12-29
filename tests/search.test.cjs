@@ -85,3 +85,47 @@ test('selective file loading is restricted to known event predicates',()=>{
  assert.deepEqual(search('2010年堪察加').candidates,[]);
  assert.deepEqual(search('QA-03145').candidates,[3145]);
 });
+
+test('full titles with magnitude, date and journal words win over inferred event filters',()=>{
+ const a={...paper,title:'Rupture process of the Mw7.6 earthquake in Türkiye (2023) from Science Advances',translation:'2023 年土耳其 Mw 7.6 地震的破裂过程',events:[2609]};
+ const b={...a,id:'10.1029/other',title:'Rupture process of the Mw7.6 earthquake in Türkiye (2023) from Science Advances revisited',translation:''};
+ for(const q of [a.title,a.translation,'“'+a.title+'”','题名：'+a.translation,'Title: '+a.title.toUpperCase().replace('Mw7.6','Mw 7.6')]){
+   const plan=search(q),rows=[a,b];
+   assert.ok(plan.paper(a),q); assert.equal(plan.forRows(rows).mode,'title',q);
+   assert.deepEqual(rows.filter(plan.forRows(rows).matches),[a]);
+ }
+ assert.ok(search('题名：土耳其').paper(a));
+ assert.ok(!search('题名：土耳其').paper({...paper,events:[2609]}));
+ assert.equal(search('2025年堪察加地震').title,null);
+ assert.ok(!search('Mw7.6 土耳其').paper(a));
+});
+test('a dataset title beats an embedded reference to another paper',()=>{
+ const title='The results and datasets of the 2024 Mw 7.5 Noto earthquake (DOI: '+paper.id+')';
+ const data={...paper,title,id:'10.5281/zenodo.1234',kind:'data'};
+ const plan=search(title),rows=[data,paper];
+ assert.equal(plan.forRows(rows).mode,'title');
+ assert.deepEqual(rows.filter(plan.forRows(rows).matches),[data]);
+ assert.equal(search('Tsunamis of the Past').forRows([{...paper,title:'Tsunamis of the Past'}]).mode,'title');
+ assert.equal(search('DOI: '+paper.id).title,null);
+});
+test('a short DOI does not select other identifiers starting with it when already loaded',()=>{
+ const other={...paper,id:'10.1029/2025gl1234567',versions:['10.5194/egusphere-2025-11']};
+ const rows=[paper,other];
+ for(const q of ['10.1029/2025gl123456','DOI: 10.5194/egusphere-2025-1','Study, 2025. https://doi.org/10.1029/2025GL123456.','研究题名，doi：10.5194/egusphere-2025-1。']){
+  const plan=search(q);
+  assert.equal(plan.forRows(rows).mode,'doi',q);
+  assert.deepEqual(rows.filter(plan.forRows(rows).matches),[paper]);
+ }
+ assert.deepEqual(rows.filter(search('10.1029/2025').forRows(rows).matches),rows);
+});
+test('event names combine with record types, research terms and instrument pairs',()=>{
+ const a={...paper,title:'Focal mechanism solutions, surface rupture and postseismic deformation',kind:'preprint',events:[3387],terms:['InSAR','GNSS']};
+ for(const q of ['巴青地震震源机制','巴青地震的地表破裂','巴青震后形变','巴青地震预印本','巴青预印版','Baqing preprints','巴青 GNSS-InSAR','巴青GNSS与InSAR','巴青 GNSS and InSAR']){
+   assert.ok(search(q).paper(a),q);assert.ok(!search(q).paper(paper),q);
+ }
+ assert.ok(search('巴青预印本').event({...baqing,k:{preprint:1}}));
+ assert.ok(!search('巴青预印本').event({...baqing,k:{article:3}}));
+ assert.ok(!search('巴青GNSS和InSAR').paper({...a,terms:['InSAR']}));
+ assert.ok(!search('巴青期刊论文').paper(a));
+ assert.ok(!search('震源机制').paper({...paper,title:'Mechanism of bridge damage'}));
+});

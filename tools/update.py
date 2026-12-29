@@ -17,6 +17,7 @@ import supplement,bulletin,discover,sweeps,focus,cloud_plan,topics as topic_feed
 FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
 OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
 CR='https://api.crossref.org/works'
+JOURNAL_ROWS=tuple(row for row in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines() if row and not row.startswith('#'))
 SOURCES={
     'usgs':('USGS · ComCat','https://earthquake.usgs.gov/earthquakes/search/'),
     'emsc':('EMSC · Seismic Portal','https://www.seismicportal.eu/'),
@@ -24,7 +25,7 @@ SOURCES={
     'nedc':('国家地震科学数据中心 · 境内速报',bulletin.PAGE+'?PAGEID=earthquake_subao'),
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
-    'venues':('Crossref · 60 刊目录','https://github.com/FuerYang0624/QuakeAtlas/blob/main/config/journals.tsv'),
+    'venues':(f'Crossref · {len(JOURNAL_ROWS)} 刊目录','https://github.com/FuerYang0624/QuakeAtlas/blob/main/config/journals.tsv'),
     'warehouse':(usgs_works.NAME,usgs_works.DOCS),
     'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
     'egujournals':('EGUsphere · Copernicus 四刊',copernicus.LISTS['egusphere']),
@@ -137,11 +138,13 @@ def ncei(p):
 def journal_queries(p,deep=False):
     """Browse journal deposits independently of words in the article title."""
     groups=[]
-    for line in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines():
-        if not line or line.startswith('#'):continue
+    seen=set()
+    for line in JOURNAL_ROWS:
         _,keys=line.split('\t')
         if not keys.split():raise ValueError('Empty ISSN set')
         for key in keys.split():
+            if key in seen:raise ValueError('Duplicate ISSN in journals.tsv')
+            seen.add(key)
             digits=key.replace('-','')
             if (not re.fullmatch(r'[0-9]{4}-[0-9]{3}[0-9X]',key) or
                 sum((8-index)*(10 if x=='X'else int(x))for index,x in enumerate(digits))%11):

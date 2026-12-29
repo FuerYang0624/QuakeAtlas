@@ -8,7 +8,9 @@ sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 import discover
 import intake
 import leads
-from scope_filter import reason, verify
+from scope_filter import reason, verify, assess_abstract
+from metadata import merge, record
+from library import public
 
 def work(title, journal='Example', key='10.1234/unit'):
     return dict(id=key,kind='article',title=title,journal=journal,authors=['A. Example'],
@@ -18,6 +20,14 @@ class EarthScope(unittest.TestCase):
     def test_medical_and_social_studies_stay_out(self):
         for title in (
             'Earthquake exposure and PTSD after the 2023 Türkiye earthquake',
+            'Hemorrhagic Ulcers after the 2011 earthquake and tsunami',
+            'Casualty reduction and evacuation after the 2011 Japan tsunami',
+            'Community response to the earthquake and tsunami warning',
+            'Effect of earthquake sequences on catastrophe bond pricing',
+            'The 2011 earthquake, tsunami and nuclear crisis: the embassy response',
+            '2014年云南鲁甸6.5级地震致人死亡情况分析',
+            '缅甸地震人员死亡快速评估与经验死亡率模型修正',
+            '网络地震信息传播差异与政策启示',
             'Anxiety of healthcare workers following the earthquake doublet',
             'Psychological symptoms among nurses following the 2023 earthquakes',
             'Children with post-traumatic stress after the Gorkha earthquake',
@@ -43,6 +53,8 @@ class EarthScope(unittest.TestCase):
 
     def test_observations_take_priority_over_ambiguous_vocabulary(self):
         for title in (
+            'Ground motion at Portoviejo during the 2016 Mw 7.8 Jama-Pedernales earthquake',
+            'Ground motion and soil liquefaction in the city of Jama',
             'Strong ground motions recorded at a hospital following the 2023 earthquake',
             'Shaking intensity data from macroseismic questionnaires',
             'Tsunami surges in Hawaii after the Chile earthquake',
@@ -57,6 +69,38 @@ class EarthScope(unittest.TestCase):
             '震源区构造演化与活动断层地质调查',
         ):
             self.assertFalse(reason(work(title)),title)
+
+    def test_mapping_survey_is_not_a_medical_journal_article(self):
+        p=record('OpenAlex','10.14866/ajg.2012a.0_100018','article','Survey of tsunami inundation',[],
+                 'The American Journal of Gastroenterology','2012','indexed')
+        self.assertEqual((p['kind'],p['journal']),('conference','日本地理学会発表要旨集'))
+        self.assertFalse(reason(p))
+        self.assertTrue(reason(work('Zooplankton community response to the 2011 tsunami')))
+        self.assertTrue(reason(work('Impact of tsunami propagation on macroinvertebrate communities')))
+
+    def test_ambiguous_title_needs_independent_original_evidence(self):
+        text='The focal mechanism and aftershock distributions and GNSS offsets constrain the fault geometry.'
+        p=dict(work('Results for the 2025 Mw 8.8 event'),_abstract=text,revision=1)
+        self.assertEqual(reason(p),'unconfirmed')
+        assess_abstract(p)
+        self.assertEqual(set(p['scopeSignals']),{'mechanism','geodesy','fault'})
+        self.assertFalse(reason(p))
+        clean=public(p)
+        self.assertFalse(reason(clean))
+        self.assertNotIn('_abstract',clean)
+        self.assertNotIn('scopeSignals',merge(dict(work(p['title']),revision=2),clean))
+        self.assertNotIn('scopeSignals',merge(dict(work('Corrected title'),revision=1),clean))
+        for value in ('We examined the source parameters of this earthquake, especially its focal mechanism.',
+                      'We surveyed patients in regional hospitals. '+text,'This study evaluates structural fragility. '+text):
+            p['_abstract']=value
+            assess_abstract(p)
+            self.assertEqual(reason(p),'unconfirmed')
+        for title in ('Health implications of earthquakes','Earthquake and social inequality'):
+            subject=dict(work(title),_abstract=text,abstractAvailable=True,scopeSignals=list(clean['scopeSignals']))
+            self.assertIn(reason(subject),('health','social'))
+            assess_abstract(subject)
+            self.assertNotIn('scopeSignals',subject)
+        self.assertTrue(reason(dict(work('A new observation'),abstractAvailable=True,scopeSignals=['motion','guessed'])))
 
     def test_cross_source_recheck_versions_and_small_quakes(self):
         excluded=dict(work('Mental health after the 2023 Mw 7.8 Türkiye earthquake'),
