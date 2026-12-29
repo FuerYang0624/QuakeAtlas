@@ -3,6 +3,9 @@ from __future__ import annotations
 import gzip, json, os, sys, time, urllib.parse as url, urllib.request as req, urllib.error as err
 from datetime import datetime,timezone,timedelta
 from pathlib import Path
+from threading import Thread
+from concurrent.futures import Future
+from io import BytesIO
 
 ROOT=Path(__file__).resolve().parents[1]
 DATA=ROOT/'data'
@@ -27,27 +30,41 @@ def write(path,data):
     tmp.replace(path)
 
 class RateLimited(Exception):pass
+def _transfer(path,timeout,size,text):
+    r=req.Request(path,headers={'User-Agent':UA,'Accept-Encoding':'gzip'})
+    deadline=time.monotonic()+timeout
+    with req.urlopen(r,timeout=timeout) as f:
+        # Socket timeouts are per read. A slow upstream must not hold the whole refresh.
+        chunks=[];length=0
+        while length<=size:
+            if time.monotonic()>deadline:raise TimeoutError('transfer budget')
+            chunk=f.read1(min(131072,size+1-length))
+            if not chunk:break
+            length+=len(chunk);chunks.append(chunk)
+        raw=b''.join(chunks)
+        if len(raw)>size:raise ValueError('payload too large')
+        if f.headers.get('Content-Encoding')=='gzip':
+            with gzip.GzipFile(fileobj=BytesIO(raw)) as zipped:raw=zipped.read(size+1)
+        if len(raw)>size:raise ValueError('payload too large')
+        if f.status==204:return None
+        return raw.decode('utf-8-sig') if text else json.loads(raw)
+
+def _bounded(path,timeout,size,text):
+    # urlopen may try each IP for the entire socket timeout. Include DNS,
+    # redirects and slow response headers in one wall-clock allowance.
+    done=Future()
+    def read_remote():
+        try:done.set_result(_transfer(path,timeout,size,text))
+        except Exception as error:done.set_exception(error)
+    Thread(target=read_remote,daemon=True,name='atlas-http').start()
+    return done.result(timeout=timeout)
+
 def get(path, params=None, timeout=35, attempts=3, text=False, size=40_000_000):
     if not path.startswith('https://'):raise ValueError('HTTPS only')
     if params:path+='?'+url.urlencode(params,safe=',:|')
     for i in range(attempts):
         try:
-            r=req.Request(path,headers={'User-Agent':UA,'Accept-Encoding':'gzip'})
-            deadline=time.monotonic()+timeout
-            with req.urlopen(r,timeout=timeout) as f:
-                # Socket timeouts are per read. A slow upstream must not hold the whole refresh.
-                chunks=[];length=0
-                while length<=size:
-                    if time.monotonic()>deadline:raise TimeoutError('transfer budget')
-                    chunk=f.read1(min(131072,size+1-length))
-                    if not chunk:break
-                    length+=len(chunk);chunks.append(chunk)
-                raw=b''.join(chunks)
-                if len(raw)>size:raise ValueError('payload too large')
-                if f.headers.get('Content-Encoding')=='gzip':raw=gzip.decompress(raw)
-                if len(raw)>size:raise ValueError('payload too large')
-                if f.status==204:return None
-                return raw.decode('utf-8-sig') if text else json.loads(raw)
+            return _bounded(path,timeout,size,text)
         except err.HTTPError as exc:
             if exc.code==429:raise RateLimited(exc.headers.get('Retry-After','rate limited')) from None
             if exc.code in (400,401,403,404,410,422) or i==attempts-1:raise
@@ -60,7 +77,7 @@ EMSC='https://www.seismicportal.eu/fdsnws/event/1/query'
 CENC='https://www.ceic.ac.cn/data/data.json'
 def quakes(source,start,end,magnitude,china=False):
     if source=='cenc':
-        data=get(CENC,timeout=90,attempts=1)
+        data=get(CENC,timeout=42,attempts=1)
         if not isinstance(data,list) or not data or 'magnitude' not in data[0]:raise ValueError('CENC response')
         return data
     params=dict(starttime=start,endtime=end,minmag=magnitude,limit=19999)

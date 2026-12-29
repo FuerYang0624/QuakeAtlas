@@ -29,6 +29,8 @@ def check():
             assert p['tags'] and set(p['tags'])<=set(RULES.keys())
             assert bool(p.get('en'))==bool(p.get('zh'))
             assert p['title'] and (p['journal'] or p['kind']!='article') and valid_date(p['date']) and valid_date(p['added']),p['id']
+            if p.get('indexedAt'):
+                assert asdate(p['indexedAt']).astimezone(BJ).date().isoformat()==p['added'],p['id']
             assert legal_url(href(p)) and ('url' in p or doi(p['id'])),p['id']
             if p.get('mirror'):assert legal_url(p['mirror'])
             if p.get('url'):

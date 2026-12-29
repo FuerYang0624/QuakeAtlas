@@ -111,7 +111,7 @@ def openalex(a):
     absstr=' '.join(w for _,w in sorted((i,w) for w,idx in ab.items() for i in idx if 0<=i<2000))
     au=[(v.get('author')or{}).get('display_name')or v.get('raw_author_name') for v in a.get('authorships',[])]
     dt=a.get('publication_date') or ''
-    if link and dt.endswith('-01-01'):dt=dt[:4]
+    if dt.endswith('-01-01'):dt=dt[:4]
     return record('OpenAlex',key,kind,a.get('title'),au,name or ('Repository' if kind=='data' else ''),dt,'indexed',absstr,**link)
 def datacite(x):
     a=x.get('attributes')or x
@@ -151,11 +151,17 @@ def merge(a,b):
     # Refresh metadata for the same DOI without changing its original discovery date.
     if a.get('added') or b.get('added'):
         r['added']=min(v for v in (a.get('added'),b.get('added')) if v)
+    if a.get('indexedAt') or b.get('indexedAt'):
+        r['indexedAt']=min(v for v in (a.get('indexedAt'),b.get('indexedAt')) if v)
+    if a.get('basis')==b.get('basis')=='seen':
+        r['date']=min(a['date'],b['date'])
     if b.get('date') and b.get('basis')!='seen' and (a.get('basis')=='seen' or
            (len(b['date'])>len(a.get('date','')) and b['date'].startswith(a.get('date','')))):
         r.update(date=b['date'],basis=b['basis'])
+    if b.get('publisherTitle') and not a.get('publisherTitle') and b['title']==a['title']:
+        r['translation']=b['translation']
     if r.get('title')!=b.get('title') and b.get('model') and not a.get('model'):
-        for field in ('translation','zh','en','model'):r.pop(field,None)
+        for field in ('translation','zh','en','model','publisherTitle'):r.pop(field,None)
     return r
 def family(k):
     if k.startswith(('10.21203/','10.22541/')):return re.sub(r'/v\d+$','',k)

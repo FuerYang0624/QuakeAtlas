@@ -240,6 +240,7 @@ function eventMatch(e,q,includeTopic=true){
   const clue=normalize(word).replace(/(?:earthquake|地震|震例|主震)$/,'');
   if(!clue)return true;
   if(e.hay.includes(clue))return true;
+  if(includeTopic&&e.finite&&['usgs','usgs有限断层模型','有限断层','有限断层模型','finitefault','finitefaultmodel'].includes(clue))return true;
   return includeTopic&&articleTags(word).some(k=>e.g[k]);
  })
 }
@@ -258,11 +259,11 @@ function pubMatch(p,q){
  if(p.hay.includes(s))return true;
  const v=q.trim().split(/\s+/);return v.every(w=>p.hay.includes(normalize(w))||p.events.some(id=>byId.has(id)&&eventMatch(byId.get(id),w,false)));
 }
-function focusList(e){return e.n>0||e.m>=7.5||e.f&&e.m>=5.5||Date.parse(meta.at)-Date.parse(e.u)<7*86400000}
+function focusList(e){return e.n>0||!!e.finite||e.m>=7.5||e.f&&e.m>=5.5||Date.parse(meta.at)-Date.parse(e.u)<7*86400000}
 function eventRows(){
  const list=atlas.filter(e=>(tab!=='shelf'||saves.has(e.i))&&(scope!=='focus'||focusList(e))&&(scope!=='ocean'||e.w||e.g.tsunami)&&(scope!=='with'||paperCount(e)>0)
   &&(!region||(region==='cn'?e.cn:!e.cn))&&(!year||e.d.startsWith(year)||e.u.startsWith(year))&&(!mag||Math.max(...e.alt)>=Number(mag))
-  &&(!method||e.g[method])&&eventMatch(e,search));
+  &&(!method||(method==='usgs-model'?e.finite:e.g[method]))&&eventMatch(e,search));
  if(sort==='papers')list.sort((a,b)=>paperCount(b)-paperCount(a));
  if(sort==='largest')list.sort((a,b)=>b.m-a.m);
  if(sort==='new')list.sort((a,b)=>b.new.localeCompare(a.new));
@@ -319,7 +320,7 @@ function renderEventDirectory(){
  <div class="toolbar">${select('region',t('地区','Region'),[['cn',t('中国','China')],['other',t('其他地区','Other regions')]],region)}
  ${select('year',t('年份','Year'),years(),year)}
  ${select('mag',t('震级','Size'),['5','6','6.5','7','7.5','8'].map(m=>[m,'M ≥ '+m]),mag)}
- ${select('method',t('研究方向','Topic'),methods(),method)}
+ ${select('method',t('研究方向','Topic'),[['usgs-model',t('USGS 有限断层模型','USGS finite-fault models')],...methods()],method)}
  ${filt?button('reset','close',t('清空筛选','Clear filters'),'','','small-clear'):''}
  ${select('sort',t('发震时间','Newest events'),[['papers',t('论文最多','Most papers')],['largest',t('震级最高','Largest')],['new',t('文献最新','Latest paper')]],sort,'sort')}</div>`;
  let part=list.slice((pageNo-1)*size,pageNo*size);
@@ -327,7 +328,7 @@ function renderEventDirectory(){
  const empty=blank(t('没有匹配的震例','No matching events'),t('可换用另一种地名、UTC 日期或震例编号，或搜索论文标题、作者与 DOI。','Try a different place name, UTC date or event ID, or search articles by title, author or DOI.'),isHome);
  $('#results').innerHTML=helper+(part.length?`<div class="table-head"><span>${t('震级','Mag.')}</span><span>${t('震例','Location')}</span><span>${t('北京日期 / 编号','Date (UTC+8) / ID')}</span><span>${t('文献','Works')}</span></div>
  <div class="result-list">${part.map(listRow).join('')}</div>${pager(list.length,size)}
- <p class="hint">${t('日期按北京时间显示。重点包括近 7 天新震、已有资料的震例、重点追踪事件和 7.5 级以上大震。','Dates are UTC+8. Selected events include the last 7 days, those with research, curated cases and events of magnitude 7.5 or higher.')} <a href="${base(paths.about)}">${t('收录口径','Coverage')} ↗</a></p>`:empty);
+ <p class="hint">${t('日期按北京时间显示。重点包括近 7 天新震、已有资料或 USGS 有限断层模型的震例、重点追踪事件和 7.5 级以上大震。','Dates are UTC+8. Selected events include the last 7 days, those with research or USGS finite-fault models, curated cases and events of magnitude 7.5 or higher.')} <a href="${base(paths.about)}">${t('收录口径','Coverage')} ↗</a></p>`:empty);
 }
 function blank(title,txt,reset=false){return `<div class="blank">${ic('book',28)}<h3>${title}</h3><p>${txt}</p>${reset?`<button class="line" data-act="reset">${t('清除筛选','Clear filters')}</button>`:''}</div>`}
 const joinTopics=p=>p.tags.map(k=>topics[k]).join(' / ');
@@ -409,7 +410,7 @@ function iSafe(e){return Number.isInteger(e.i)}
 function paperRows(baseList){
  let l=baseList.filter(p=>(!term||p.terms?.includes(term))&&(!category||p.kind===category)&&(!method||p.tags.includes(method))&&(!year||p.date.startsWith(year))&&pubMatch(p,search));
  if(sort==='old')l.sort((a,b)=>a.date.localeCompare(b.date));
- else if(sort==='added')l.sort((a,b)=>b.changed.localeCompare(a.changed)||b.date.localeCompare(a.date));
+ else if(sort==='added')l.sort((a,b)=>b.changed.localeCompare(a.changed)||(b.changedAt||'').localeCompare(a.changedAt||'')||b.date.localeCompare(a.date));
  else if(sort==='notes')l.sort((a,b)=>Number(!!b.zh)-Number(!!a.zh)||b.date.localeCompare(a.date));
  else {
   const academic=tab==='event'&&!category&&!sort;
@@ -478,6 +479,14 @@ function readingRoute(route){
    ${ic('arrow',15)}</a></li>`
  }).join('')}</ol><div class="route-footer"><small>${t('依原文整理 · 点击任一条查看导读和来源','Based on original sources · Select a row for notes and evidence')}</small><button data-act="share" data-link="${eventURL(active)}#compare">${ic('share',14)} ${t('分享对照','Share')}</button></div></div></details>`
 }
+function productLinks(full){
+ const record=full.solutions?.usgs;
+ if(!record?.products?.length)return '';
+ const names={'finite-fault':t('有限断层模型','Finite-fault model'),'moment-tensor':t('矩张量解','Moment tensor'),shakemap:t('地震动分布','ShakeMap')};
+ return `<div class="usgs-products"><h3>${t('USGS 震源与地震动资料','USGS source products')}</h3>
+ ${record.products.filter(v=>Object.hasOwn(names,v)).map(v=>linkOut(agencyUrl('usgs',record)+'/'+v,names[v]+ic('upRight',13),'product')).join('')}
+ <small>${t('机构数据产品，单独列出，不计入论文数。','Agency products are separate from publications.')}</small></div>`
+}
 function eventHead(e,full,comparison){
  const c=full.solutions;
  const list=[full.src,...Object.keys(c).filter(k=>k!==full.src)];
@@ -500,6 +509,7 @@ function eventHead(e,full,comparison){
  <div class="case-layout">
  <div class="case-overview"><section class="summary-block"><h2>${t('震例资料','Event sources')}</h2>
  ${links}<p class="caption">${t('主显示采用','Preferred source')} ${agency(full.src)}${t('。各机构的震级标度和震源解可有差异。','. Magnitude scales and solutions may differ.')}</p>
+ ${productLinks(full)}
  ${full.wave?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/tsunami/event-more-info/'+full.wave.id,ic('tsunami',16)+' NOAA '+(full.wave.valid===4?t('海啸记录','tsunami record'):t('可能海啸记录','probable tsunami'))+' '+ic('upRight',13),'noaa'):''}
  ${full.ncei&&full.src!=='noaa'?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/earthquake/event-more-info/'+full.ncei,'NOAA '+t('显著地震记录','earthquake data')+' '+ic('upRight',13),'noaa'):''}
  </section>
@@ -511,6 +521,7 @@ function eventHead(e,full,comparison){
  <section class="case-main" id="catalog">
  <div class="ttl"><h2>${t('相关文献','Related works')}</h2><span class="count">${fmt(e.n)}</span></div>
  <p class="caption case-caption">${fmt(e.k.article)} ${t('篇期刊论文','journal articles')} · ${fmt(e.k.preprint)} ${t('篇独立预印本','standalone preprints')} · ${fmt(e.n-paperCount(e))} ${t('份其他资料','other items')}<span class="count-note">${t('同一研究的不同版本合并计数。序列研究也会出现在相关震例下。','Versions count once. Sequence studies can appear under multiple events.')}</span></p>
+ ${e.finite?linkOut(agencyUrl('usgs',full.solutions.usgs)+'/finite-fault',ic('waves',15)+' USGS · '+t('有限断层模型','Finite-fault model')+ic('upRight',12),'quick-product'):''}
  ${readingRoute(comparison)}
  ${e.n?searchBox(t('搜题名、作者、方法或 DOI','Search within this event')):''}
  <div id="edits"></div><div id="results" aria-live="polite"></div>
@@ -568,7 +579,7 @@ function noteBody(p){
  ${has?`<p>${esc(entries[0])}</p><p>${esc(entries[1])}</p>`:
  `<p>${p.abstractAvailable?t('有摘要线索，双语导读还在整理。请先查阅原文。','A bilingual note is pending. Read the source for details.'):t('当前只有可核验的题录和主题信息，未据标题推断方法或结论。','Only citation and topic information are available. No conclusions have been inferred from the title.')}</p>`}
  ${p.kind==='preprint'?`<p class="caution">${t('预印本可能尚未完成同行评议。引用前请核对修订记录。','This preprint may not be peer reviewed. Check for a later version.')}</p>`:''}
- <div class="caption">${p.model?.startsWith('Qwen')?t('译名和导读由模型辅助整理。数值、断层参数和结论请以原文为准。','Machine-assisted. Check numbers, source parameters and conclusions against the original.'):t('引用前请核对原始出版记录。','Verify the publication record before citing.')}</div>
+ <div class="caption">${p.publisherTitle?t('英文标题取自期刊。','English title supplied by the publisher. '):''}${p.model?.startsWith('Qwen')?p.publisherTitle?t('导读由模型辅助整理，引用时请核对原文。','AI-assisted notes. Check the source before citation.'):t('译名和导读由模型辅助整理。数值、断层参数和结论请以原文为准。','Machine-assisted. Check numbers, source parameters and conclusions against the original.'):t('引用前请核对原始出版记录。','Verify the publication record before citing.')}</div>
  </section>${versionInfo(p)}
  <section class="note-block"><h3>${t('震例关联依据','Event association')}</h3>${names.map(e=>`<a class="proof" href="${eventURL(e.i)}"><span>${esc(label(e))} · ${e.d} ${ic('upRight',13)}</span><small>${esc(english?proofEN(p.proof[p.events.indexOf(e.i)]):p.proof[p.events.indexOf(e.i)])}</small></a>`).join('')}
  <p class="caption">${t('题录来源','Metadata')} · ${esc(p.sources.join(' / '))}</p></section>
@@ -624,7 +635,7 @@ function about(){
  t('点击书签即可在这台设备的“我的关注”集中查看。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
- const names={pku:'Geophysics & Earthquake Source Research',cenc:'CENC',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
+ const names={pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
  $('#main').innerHTML=`<section class="sublead"><div class="wrap"><div class="eyebrow">QUAKEATLAS · METHODS</div><h1>${t('收录说明','Sources & methods')}</h1>
  <p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p></div></section>
  <div class="wrap methods"><div class="facts">${[[meta.events,t('震例','Events')],[meta.covered,t('已关联研究的震例','With records')],[meta.records,t('合并后条目','Unique records')],[meta.notes,t('双语导读','Bilingual notes')]].map(([n,s])=>`<div><strong>${fmt(n)}</strong><span>${s}</span></div>`).join('')}</div>
@@ -847,6 +858,7 @@ async function init(){
    for(const e of atlas)e.hay=normalize([e.z,e.e,e.d,e.u,...e.a,abbr(e.i)].join(' '));
    topics=Object.fromEntries(meta.topics.map(([k,z,e])=>[k,t(z,e)]));
    if(!['all','focus','ocean','with'].includes(scope))scope='focus';
+   if(tab==='shelf')scope='all';
    if(!['list','updates','saved'].includes(mode))mode='list';
    if(!Number.isInteger(pageNo))pageNo=1;
    header();

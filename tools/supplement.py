@@ -5,6 +5,22 @@ from collections import Counter
 
 OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
 API='https://api.openalex.org/works'
+CORE_VENUES={
+ 'S59098468':'Bulletin of the Seismological Society of America',
+ 'S183957208':'Seismological Research Letters',
+ 'S4387284412':'Seismica',
+ 'S130797008':'Earth, Planets and Space',
+ 'S4210228715':'Journal of Geophysical Research: Solid Earth',
+ 'S108821158':'Geophysical Journal International',
+ 'S195250905':'Tectonophysics',
+ 'S198209080':'Journal of Seismology',
+ 'S4306546413':'Earthquake Science',
+ 'S2764507095':'Geodesy and Geodynamics',
+ 'S2736757063':'Geoscience Letters',
+ 'S78180602':'Pure and Applied Geophysics',
+ 'S36624081':'Geophysical Research Letters',
+ 'S119230507':'Earth and Planetary Science Letters'}
+
 def lookup(keys,timeout=27):
     if not keys:return []
     assert len(keys)<=80

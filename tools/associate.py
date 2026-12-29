@@ -21,7 +21,7 @@ def topics(title,body=''):
     return (main+extra)[:6] or ['other']
 
 FOCUS=re.compile(r'earth[- ]?quake|(?:mega)?quake|fault(?:ing)?\b|tremor|seism|foreshocks?|aftershocks?|tsunami|rupture|ground motion|shaking|co[- ]?seismic|afterslip|geodetic|震|海啸|海嘯|断层|断裂|同震|破裂|津波|terremoto|sismo|deprem|gempa bumi|séisme',re.I)
-EXCLUDE=re.compile(r'\b(?:earthquake metaphor|political earthquake|electoral earthquake|economic earthquake|solar tsunami|tsunami of|tsunami in the sun|twitter tsunami|financial tsunami|silent tsunami|tsunami waves? in (?:the )?(?:solar|corona)|football earthquake|moonquake)\b',re.I)
+EXCLUDE=re.compile(r'\b(?:earthquake metaphor|political earthquake|electoral earthquake|economic earthquake|solar tsunami|tsunami of (?:orders|disinformation|rumou?rs|misinformation|cases|anxiety|debt|cancer|abuse|covid|data|tweets)|tsunami in the sun|twitter tsunami|financial tsunami|silent tsunami|tsunami waves? in (?:the )?(?:solar|corona)|football earthquake|moonquake)\b',re.I)
 IMPACT=re.compile(r'\b(?:victims?|recovery|impact|response|subsidence|evacuation|disaster|displacement|hazards?|damage|survey|liquefaction|landslides?|deformation|slip|faults?)\b|滑坡|形变|变形|位移|断层|液化',re.I)
 BROAD={fold(i)for i in 'China|Taiwan|Haiti|Russia|Tibet|Turkey|Turkey earthquake|Türkiye|Venezuela|Venezuelan|Iran|Mexico|Cuba|Chile|Sikkim|Nepal|Colombia|Albania|Morocco|Afghanistan|Costa Rica|Croatia|New Zealand|Ecuador|Myanmar|Burma|Tonga|Fiji|Gansu|Tajikistan|Shumagin|Indian Ocean|Guerrero|Alaska|Japan Trench|Kermadec|East Anatolian|central Italy|Luzon|Japan|Panama|Sabah|Hawaii|Mindanao|Hokkaido|Papua New Guinea|Solomon Islands|Tibet earthquake|Tibetan earthquake|Indonesia|Sumatra|Vanuatu|Puerto Rico|Sanriku|Pakistan|Kamchatka|Fukushima|日本|缅甸|尼泊尔|海地|智利|斐济|摩洛哥|新西兰|土耳其|菲律宾|台湾|东印度洋|委内瑞拉|哥伦比亚|爱琴海|阿富汗|印尼|印度|厄瓜多尔|千岛群岛|北海道|马来西亚|福岛|苏门答腊|巴拿马|汤加'.split('|')}
 EXACT_HIST={'tangshan':1976,'唐山':1976,'汶川':2008,'wenchuan':2008,'hualien':2018,'花莲':2018,'fukushima':2011,'福岛':2011}
@@ -101,6 +101,7 @@ class Index:
     def __init__(self,events):
         self.e={e['id']:e for e in events}
         self.c={c['id']:c for c in cases()}
+        self.associations=read(CONFIG/'associations.json',{})
         self.byname=defaultdict(dict);self.series=defaultdict(list)
         self.days={};self.local=defaultdict(set);self.special={}
         self.bykey={}
@@ -134,6 +135,9 @@ class Index:
             if w[0].isascii() and (j-len(w)>=0 and s[j-len(w)].isalpha() and s[j-len(w)].isascii() or j+1<len(s) and s[j+1].isalpha()and s[j+1].isascii()):continue
             yield w
     def assign(self,p):
+        verified=self.associations.get(p.get('id'))
+        if verified and all(k in self.bykey for k in verified):
+            return {self.bykey[k]:'震例核对' for k in verified}
         title=p['title'];ab=p.get('_abstract','')[:2500]
         if EXCLUDE.search(title) or not FOCUS.search(title+' '+ab[:850]):return {}
         if not (FOCUS.search(title)or IMPACT.search(title)or FOCUS.search(ab[:320])):return {}
@@ -191,6 +195,15 @@ class Index:
             matches.sort(reverse=True)
             value,i,how=matches[0]
             if len(matches)>1 and matches[1][0]==value:
+                # Include all identified members only for explicit series studies with a unique sequence name.
+                tied=[(n,w)for val,n,w in matches if val==value]
+                which={self.special.get(n,{}).get('series')for n,_ in tied}
+                if (len(which)==1 and next(iter(which))in ('perudeep','moro','newbritain','drake') and in_t and len(ty)==1
+                    and re.search(r'cluster|doublet|triplet|quadruplet|earthquakes|tsunamis|双震|震群|序列',title,re.I)
+                    and (key not in BROAD or re.search('deep|doublet|twin|深源|双震',title,re.I))):
+                    for n,w in tied:
+                        priority[n]=value;result[n]=w;evidence[n]=key
+                    continue
                 if in_t and len(ty)==2 and re.search(r'(?<!\d)20\d{2}\s*(?:年)?\s*(?:and|与|和|、|&)\s*20\d{2}',title,re.I):
                     pair=[(n,w)for val,n,w in matches if val==value and self.byname[key][n]=='specific']
                     if len(pair)==2 and {int(self.days[n][0][:4])for n,_ in pair}==ty:

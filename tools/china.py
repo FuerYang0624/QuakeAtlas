@@ -33,6 +33,10 @@ def toc(body,key):
         journal=ISSUES[key][0]
         item=dict(id=k,kind='article',title=title,journal=journal,authors=authors,
                   sources=['期刊官网'],date=year[1]if year else '',basis='published')
+        if key=='dd':
+            box=r.select_one('.white_content.zhaiyao')
+            ab=text(box.get_text('',strip=True),5400) if box else ''
+            if len(ab)>=100 and not re.search(r'@|https?://',ab):item['_abstract']=ab
         if key=='whu' and not re.match('^10.13203/',k):continue
         if key=='whu':item['url']='https://ch.whu.edu.cn/article/doi/'+k
         else:item['url']=url.urljoin(ISSUES[key][1],ref)
@@ -40,6 +44,29 @@ def toc(body,key):
         found[k]=item
     if not found:raise ValueError('Journal markup has changed')
     return list(found.values())
+
+def publisher_details(p,body):
+    """Read the abstract and bilingual metadata only after DOI verification."""
+    b=soup(body)
+    def values(name):
+        return [text(x.get('content'))for x in b.select('meta[name="citation_'+name+'"]')if x.get('content')]
+    def first(name):
+        return next(iter(values(name)),'')
+    if not p.get('id') or doi(first('doi'))!=p['id']:raise ValueError('Publisher DOI mismatch')
+    dates=[(valid_date(first(k).replace('/','-')),label)for k,label in
+        (('online_date','online'),('publication_date','published'),('date','published'))]
+    choices=sorted((date,kind)for date,kind in dates if len(date)==10 and '2010-01-01'<=date<=now().astimezone(BJ).date().isoformat())
+    if choices:p.update(date=choices[0][0],basis=choices[0][1])
+    if chinese(p['title']):
+        titles=[t for t in values('title')if not chinese(t) and len(re.findall('[A-Za-z]',t))>=10 and len(t)<510]
+        if titles:p.update(translation=titles[0],publisherTitle=True)
+    box=b.select_one('#collapseOne .panel-body > p')
+    if box:
+        source=box.get_text('',strip=True)
+        if re.match(r'^摘\s*要\s*[:：]',source):
+            ab=text(source,5400)
+            if len(ab)>=100 and chinese(ab) and not re.search(r'@|https?://|关键词[:：]|参考文献',ab):p['_abstract']=ab
+    return p
 
 def whu_details(p,body):
     b=soup(body)
@@ -49,11 +76,12 @@ def whu_details(p,body):
     identifier=b.select_one('meta[name="dc.identifier"]')
     verified=doi(attr('doi')) or (doi(identifier.get('content','')) if identifier else '')
     if verified!=p['id']:raise ValueError('No matching citation on publisher page')
-    dt=valid_date(attr('online_date')) or valid_date(attr('publication_date'))
+    online=valid_date(attr('online_date').replace('/','-'))
+    dt=online or valid_date(attr('publication_date').replace('/','-'))
     authors=[text(z.get('content'))for z in b.select('meta[name="citation_author"]')]
     if not authors:authors=[text(x)for x in re.split('[,，、;；]',attr('authors')) if text(x)]
     ab=val(b,'.abstract-cn, .article-abstract')
-    if dt:p.update(date=dt,basis='online')
+    if dt:p.update(date=dt,basis='online' if online else 'published')
     if authors:p.update(authors=authors)
     if ab:p['_abstract']=ab
     return p

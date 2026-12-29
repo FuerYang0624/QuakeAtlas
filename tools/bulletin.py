@@ -3,10 +3,10 @@ from fetch import *
 from html import unescape
 import re
 PAGE='https://data.earthquake.cn/datashare/report.shtml'
-def fetch_page(year,area,threshold,page=1,until=None):
+def fetch_page(year,area,threshold,page=1,until=None,*,attempts=3):
     p=dict(PAGEID='earthquake_subao',begtime=f'{year}-01-01',endtime=until or f'{year}-12-31',
           minM=threshold,maxM=10,locationselect=area,catalog_PAGENO=page)
-    s=get(PAGE,p,text=True,timeout=35)
+    s=get(PAGE,p,text=True,timeout=35,attempts=attempts)
     match=re.search(r'共\s*(\d+)\s*条.*?当前第\s*(\d+)\s*页/共\s*(\d+)\s*页',' '.join(unescape(re.sub('<[^>]+>',' ',s)).split()))
     if not match:raise ValueError('unrecognized pagination')
     n,current,pages=map(int,match.groups())

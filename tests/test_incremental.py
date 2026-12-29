@@ -6,7 +6,7 @@ from contextlib import ExitStack
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from library import *
 import apply_notes
-from china import whu_details
+from china import whu_details,publisher_details
 from versions import infer_links
 from notes import reusable
 
@@ -33,6 +33,14 @@ class Future(unittest.TestCase):
         self.assertFalse(ix.assign(p))
         dated=dict(p,title='2023年6月7日东溪源地震震源反演')
         self.assertEqual(list(ix.assign(dated)),[2])
+    def test_tsunami_phrase(self):
+        ev=Pool(jsonlines(DATA/'events.jsonl')).finish(cases())
+        ix=Index(ev)
+        p=dict(title='The Mw 7.5 Loyalty Islands earthquake and related tsunami of 5 December 2018',date='2021-11-16')
+        self.assertEqual(list(ix.assign(p)),[1769])
+        self.assertFalse(ix.assign(dict(p,title='A tsunami of tweets in Nepal in 2015')))
+        self.assertFalse(ix.assign(dict(p,title='Deep-sea measurements of the 2004 Sumatra tsunami in 2011')))
+        self.assertEqual(list(ix.assign(dict(p,id='10.1007/s10950-011-9269-0'))),[155,156,157,158])
     def test_method_and_acronyms(self):
         self.assertIn('GNSS',terms('高频GNSS同震观测'))
         self.assertIn('Back-projection',terms('P-wave backprojection'))
@@ -46,11 +54,37 @@ class Future(unittest.TestCase):
         self.assertEqual(p['authors'],['甲名','乙名','丙名'])
         self.assertEqual(p['date'],'2026-06-05')
         with self.assertRaises(ValueError):whu_details(dict(id='10.13203/new'),body)
+    def test_publisher_titles_and_evidence(self):
+        p={'id':'10.3969/example','title':'同震滑动分布及其反演'}
+        body=('<meta name="citation_doi" content="10.3969/Example"><meta name="citation_publication_date" content="2025-05-18">'
+              '<meta name="citation_online_date" content="2025-06-09"><meta name="citation_title" content="Coseismic slip distribution">'
+              '<div id="collapseOne"><div class="panel-body"><p><strong>摘要：</strong>'+('计算地震引起的形变。'*15)+'</p><form>参考文献</form></div></div>')
+        publisher_details(p,body)
+        self.assertEqual(p['translation'],'Coseismic slip distribution')
+        self.assertEqual(p['date'],'2025-05-18')
+        self.assertNotIn('参考文献',p['_abstract'])
+        self.assertNotIn('_abstract',public(p))
+        self.assertTrue(p['publisherTitle'])
+        with self.assertRaises(ValueError):publisher_details(dict(p,id='10.3969/another'),body)
     def test_years_and_length_units(self):
         self.assertEqual(YEAR.findall(fold('2026 M w 7.5 Off-Iwate')),['2026'])
         self.assertEqual(YEAR.findall('2026 M w 7.0 rupture at 2000 km'),['2026'])
         self.assertEqual(YEAR.findall('2025 M 8.8 mainshock 2010米'),['2025'])
         self.assertEqual(YEAR.findall('2024 m 6.8 mainshock 2000 m'),['2024'])
+    def test_discovery_order(self):
+        from build import change_order
+        p=fixture('10.8888/a','article','Tsunami record')
+        p.update(indexedAt='2026-03-01T00:00:00Z',basis='seen')
+        r=dict(p,date='2026-03-02')
+        self.assertEqual(merge(r,p)['date'],'2026-02-07')
+        q=dict(p,id='10.8888/b',date='2022-01-01',indexedAt='2026-03-01T03:15:12Z')
+        ordered=sorted(grouped({p['id']:p,q['id']:q}),key=change_order,reverse=True)
+        self.assertEqual(ordered[0]['id'],q['id'])
+        self.assertEqual(ordered[0]['changedAt'],q['indexedAt'])
+        q.update(kind='preprint',related=[p['id']])
+        groups=grouped({p['id']:p,q['id']:q})
+        self.assertEqual(len(groups),1)
+        self.assertEqual(groups[0]['changedAt'],q['indexedAt'])
     def test_more_precise(self):
         a=fixture('10.8888/sample','article','Rupture test')
         b=dict(a,date='2026',basis='published')
@@ -82,6 +116,31 @@ class Versions(unittest.TestCase):
         self.assertEqual(merged[0]['versions'][0]['inferred'],b['id'])
 
 class Recovery(unittest.TestCase):
+    def test_wall_clock(self):
+        import fetch,threading,time
+        stop=threading.Event()
+        with patch('fetch._transfer',side_effect=lambda *a:stop.wait(8)):
+            start=time.monotonic()
+            try:
+                with self.assertRaises(TimeoutError):fetch.get(fetch.CENC,timeout=.08,attempts=1)
+                self.assertLess(time.monotonic()-start,2)
+            finally:stop.set()
+    def test_nedc_supplements_ceic(self):
+        import update
+        source=dict(id='NE.20230102163500',time='2023-01-02 16:35:00',magnitude=4.7,
+           latitude=35.,longitude=105.,depth=12,location='甘肃省东溪源县',domestic=True)
+        p=update.Probe('nedc')
+        with patch('bulletin.fetch_page',return_value=([source],1,1)):
+            update.bulletin_cn(p)
+        pool=Pool()
+        pool.add('cenc',p.rows)
+        self.assertEqual(len(pool.finish([])),1)
+        pool.add('cenc',[dict(source,id='CC.example',magnitude=4.8)])
+        pool.add('cenc',p.rows)
+        ev=pool.finish([])
+        self.assertEqual(len(ev),1)
+        self.assertEqual(ev[0]['solutions']['cenc']['id'],'CC.example')
+        self.assertEqual(ev[0]['m'],4.8)
     def test_partial_ai_failure(self):
         p=fixture('10.8888/a','article','Measurements of the earthquake by GPS')
         metadata={p['id']:public(p)}

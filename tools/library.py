@@ -10,7 +10,7 @@ def files(folder=DATA):
 def public(p):
     """Keep a reviewed allow-list. The raw abstract never leaves the job."""
     whitelist=('id','kind','title','authors','authorCount','journal','date','basis','registered','updated','url',
-               'sources','events','proof','tags','related','translation','model','zh','en','added','abstractAvailable','mirror','terms','inferred')
+               'sources','events','proof','tags','related','translation','model','zh','en','added','indexedAt','publisherTitle','abstractAvailable','mirror','terms','inferred')
     return {k:p[k]for k in whitelist if k in p}
 def commit_works(items,day=None,folder=DATA):
     buckets=defaultdict(list)
@@ -20,11 +20,11 @@ def commit_works(items,day=None,folder=DATA):
         if p.get('_abstract'):p['abstractAvailable']=True
         if 'terms' not in p:
             p['terms']=terms(p['title'],p.get('_abstract',''))
-        if p.get('model') not in ('整理','题录'):
+        if p.get('model')!='整理':
             note=read(note_path(p),{})
             if note.get('k')==key:
                 output=reusable(note['result'],p)
-                if p.get('translation') and not p.get('model'):output.pop('translation',None)
+                if p.get('translation') and (p.get('publisherTitle') or p.get('model')in (None,'题录')):output.pop('translation',None)
                 p.update(output)
         buckets[hashlib.sha256(key.encode()).hexdigest()[:1]].append(public(p))
     for name,rows in buckets.items():save(folder/'works'/(name+'.jsonl'),rows)
@@ -39,6 +39,9 @@ def pinned(items,ix):
         if x['model']=='题录' and old.get('zh'):
             for n in ('zh','en','model'):q[n]=old[n]
         items[q['id']]=q
+    for key,ids in ix.associations.items():
+        if key in items and all(ident in ix.bykey for ident in ids):
+            items[key].update(events=[ix.bykey[k]for k in ids],proof=['震例核对']*len(ids))
     for key,note in read(CONFIG/'readings.json',{}).items():
         if key not in items:continue
         p=items[key]
@@ -69,6 +72,7 @@ def rebuild():
     def rows():
         yield from read_raw(CACHE/'harvest')
         yield from journal_rows()
+        for f in sorted((CACHE/'harvest'/'journal_details').glob('*.json')):yield read(f)
         yield from rapid.archived(CACHE)
         for f in sorted((CACHE/'harvest'/'ief').glob('ief-*.json')):yield read(f)
     works=pinned(collect(rows(),index),index)
@@ -89,6 +93,8 @@ def grouped(works):
             for i,why in zip(p['events'],p['proof']):lookup.setdefault(i,why)
         x.update(events=list(lookup),proof=list(lookup.values()),added=min(p['added']for p in g),
                  changed=max(p['added']for p in g))
+        stamps=[p['indexedAt']for p in g if p.get('indexedAt') and p['added']==x['changed']]
+        if stamps:x['changedAt']=max(stamps)
         if len(g)>1:
             x['versions']=[{k:v for k,v in p.items()if k in ('kind','id','title','journal','date','url','basis','added','inferred')}for p in g[1:]]
         combined.append(x)

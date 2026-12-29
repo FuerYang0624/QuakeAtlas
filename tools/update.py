@@ -3,11 +3,11 @@ from __future__ import annotations
 from library import *
 from ocean import hazard
 from fetch import quakes as earthquake_query
-from china import ISSUES,IEF,whu_details,institute,institutional_list
+from china import ISSUES,IEF,whu_details,publisher_details,institute,institutional_list
 import concurrent.futures as cf
 from dataclasses import dataclass,field
 import argparse
-import supplement
+import supplement,bulletin
 
 FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
 OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
@@ -16,12 +16,14 @@ SOURCES={
     'usgs':('USGS · ComCat','https://earthquake.usgs.gov/earthquakes/search/'),
     'emsc':('EMSC · Seismic Portal','https://www.seismicportal.eu/'),
     'cenc':('中国地震台网','https://www.ceic.ac.cn/'),
+    'nedc':('国家地震科学数据中心 · 境内速报',bulletin.PAGE+'?PAGEID=earthquake_subao'),
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
     'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
     'earth':('EarthArXiv · Crossref','https://eartharxiv.org/'),
     'oa':('OpenAlex','https://openalex.org/'),
     'domestic':('国内期刊目录 · OpenAlex','https://openalex.org/sources'),
+    'core':('地球物理期刊 · OpenAlex','https://openalex.org/sources'),
     'arxiv':('arXiv','https://arxiv.org/'),
     'dc':('DataCite','https://commons.datacite.org/'),
     'pku':(rapid.NAME,rapid.HOME),**ISSUES,'ief':('中国地震局地震预测研究所',IEF),
@@ -71,6 +73,24 @@ def seismic(probe):
             probe.accept(data)
         except Exception as e:probe.issue(e)
         if not cn:time.sleep(1.8)
+def bulletin_cn(p):
+    # Latest 20 domestic shocks per page. Cover New Year and short outages.
+    day=now().astimezone(BJ).date()
+    first=max(p.start(10),'2010-01-01')
+    for year in range(day.year,int(first[:4])-1,-1):
+        until=None
+        for _ in range(3):
+            if p.calls:time.sleep(3.5)
+            rows,n,_pages=bulletin.fetch_page(year,'china',4.5,until=until,attempts=1)
+            p.accept(rows)
+            if n<=20 or not rows:break
+            earliest=min(r['time'][:10]for r in rows)
+            if earliest<first:break
+            if earliest==until:
+                p.issue('dense day');break
+            until=earliest
+        else:p.issue('page limit')
+
 def ncei(p):
     p.accept(hazard(p.key,now().year-1))
 def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
@@ -95,7 +115,7 @@ def cross_stream(probes,retros,deep):
         qs=[]
         if key=='cr':
             qs=[dict(term=q,filters='from-created-date:'+p.start(),depth=4)for q in
-                ('earthquake','earthquakes','tsunami','coseismic','aftershock','backprojection','postseismic')]
+                ('earthquake','earthquakes','tsunami','coseismic','aftershock','backprojection','postseismic','rupture','地震','海啸')]
             if deep:
                 qs.extend(dict(term=q,filters='from-update-date:'+p.start(2),depth=4)for q in ('earthquake','tsunami'))
         if key=='earth':qs=[dict(filters='prefix:10.31223,from-created-date:'+p.start(7))]
@@ -122,6 +142,16 @@ def domestic_issues(p,deep,offset):
         r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',per_page=200,page=page),timeout=24,attempts=2)
         if not r.get('meta',{}).get('count') and page>1:continue
         p.accept([openalex(v)for v in r['results']],len(r['results']))
+
+def core_issues(p):
+    # A title can omit both the word earthquake and the event name.
+    where='primary_location.source.id:'+'|'.join(supplement.CORE_VENUES)+',type:article,from_publication_date:'+p.start(15)+',to_publication_date:'+now().date().isoformat()
+    for page in range(1,6):
+        time.sleep(2)
+        r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',per_page=200,page=page),timeout=25,attempts=2)
+        p.accept([openalex(v)for v in r['results']],len(r['results']))
+        if page*200>=r['meta']['count']or len(r['results'])<200:break
+    else:p.issue('page limit')
 
 def open_stream(p):
     # A compact, keyless fall-back search across titles and abstracts.
@@ -152,18 +182,22 @@ def arxiv_stream(p):
 
 def journal(p,known,index=None):
     rows=toc(get(ISSUES[p.key][1],text=True,timeout=25,attempts=2),p.key)
-    todo=[r for r in rows if FOCUS.search(r['title'])]
-    if p.key=='whu':
-        def relevant(row):
-            title=row['title']
-            return bool(YEAR.search(title) or mags(title) or (index and any(index.candidates(fold(title)))))
-        for r in [v for v in todo if v['id']not in known and relevant(v)][:5]:
-            if 'url'not in r:continue
-            try:
-                time.sleep(3.5)
-                whu_details(r,get(r['url'].replace('/article/doi/','/cn/article/doi/'),text=True,timeout=18,attempts=1))
-            except Exception as e:
-                p.issue(e);break
+    todo=[r for r in rows if FOCUS.search(r['title']+' '+r.get('_abstract','')[:640])]
+    def relevant(row):
+        title=row['title']
+        previous=known.get(row['id'],{})
+        if previous and previous.get('abstractAvailable') and len(previous['date'])==10:return False
+        return bool(previous or YEAR.search(title) or mags(title) or (index and (any(index.candidates(fold(title))) or
+                  (row.get('_abstract') and row['date'] and index.assign(row)))))
+    detail=whu_details if p.key=='whu' else publisher_details
+    for r in [v for v in todo if v.get('url') and relevant(v)][:5]:
+        try:
+            time.sleep(4)
+            h=r['url'].replace('/article/doi/','/cn/article/doi/')if p.key=='whu'else r['url']
+            detail(r,get(h,text=True,timeout=18,attempts=1,size=3_500_000))
+        except Exception as e:
+            p.issue(e)
+            if not isinstance(e,ValueError) or len(p.problems)>1:break
     for r in todo:
         if not r['date']:r.update(date=known.get(r['id'],{}).get('date') or now().date().isoformat(),basis=known.get(r['id'],{}).get('basis','seen'))
     p.accept(todo,len(rows))
@@ -229,22 +263,23 @@ def run_jobs(events,known,old,deep):
         for k,p in tasks.items():
             if k in ('cr','rotate','earth'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
-                  {'oa':open_stream,'domestic':domestic_issues,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports,'pku':rapid.fetch}.get(k,journal))
+                  {'nedc':bulletin_cn,'oa':open_stream,'core':core_issues,'domestic':domestic_issues,'arxiv':arxiv_stream,'dc':dc_stream,'ief':reports,'pku':rapid.fetch}.get(k,journal))
             params=[deep,int(old.get('domesticPosition',0))] if task==domestic_issues else [known,ix] if task==journal else [known] if task in (reports,rapid.fetch) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','ief','pku'))and not any(tasks[k].calls for k in ('cenc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','whu','dd','dz','ief','pku','core','domestic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     pool=Pool(events)
     for key in ('usgs','emsc','cenc'):
         pool.add(key,tasks[key].rows)
+    pool.add('cenc',tasks['nedc'].rows)
     for key in ('significant','waves'):
         if key in tasks:pool.supplement(key,tasks[key].rows)
     updated=pool.finish(cases())
-    rows=(p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','waves','significant') for p in t.rows)
+    rows=(p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant') for p in t.rows)
     fresh=Index(updated)
     works=pinned(collect(rows,fresh,known.copy()),fresh)
     if deep and tasks['cr'].calls and not tasks['cr'].problems:
@@ -271,8 +306,12 @@ def run_jobs(events,known,old,deep):
             except Exception as exc:tasks['oa'].issue(exc)
             checks['oa']=tasks['oa'].status()
     added=sorted(set(works)-set(known))
-    for k in added:works[k]['added']=now().date().isoformat()
     stamp=iso(now())
+    day=asdate(stamp).astimezone(BJ).date().isoformat()
+    for k in added:works[k].update(added=day,indexedAt=stamp)
+    old_ids={e['id']for e in events}
+    for event in updated:
+        if event['id']not in old_ids:event['indexedAt']=stamp
     state=dict(at=stamp,checks=checks,offset=int(old.get('offset',0))+(3 if checks['rotate']['status']=='ok' else 0),
         added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
     state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))

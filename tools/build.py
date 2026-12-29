@@ -43,9 +43,11 @@ def summary_event(e,ix,papers):
     d=dict(i=e['id'],d=fmt_day(e),u=e['t'][:10],z=zh,e=en,m=e['m'],mt=magnitude(e).split()[0],
           lat=round(e['lat'],3),lon=round(e['lon'],3),a=sorted(al),k=dict(kinds),g=dict(tagcount),n=len(papers),
           alt=sorted(set(v['m']for v in e['solutions'].values())),new=max((pub_day(p) for p in papers if p['kind'] in ('article','preprint')),default=''))
+    if e.get('indexedAt'):d['indexedAt']=e['indexedAt']
     if e['cn']:d['cn']=1
     if c:d['f']=1
     if e.get('wave'):d['w']=e['wave']['valid']
+    if 'finite-fault'in e['solutions'].get('usgs',{}).get('products',[]):d['finite']=1
     if c and c.get('series'):d['s']=c['series']
     return d
 def full_url(p):
@@ -63,14 +65,15 @@ def rss(title,desc,page,link,items):
     for name,urlstr,guid,day,body in items[:50]:
         parts.append('<item><title>'+esc(name)+'</title><guid isPermaLink="false">'+esc(guid)+'</guid><link>'+esc(urlstr)+'</link>')
         if day:
-            dt=datetime.fromisoformat(day[:10]).replace(tzinfo=BJ).astimezone(UTC)
+            dt=asdate(day) if 'T'in day else datetime.fromisoformat(day[:10]).replace(tzinfo=BJ).astimezone(UTC)
             parts.append('<pubDate>'+format_datetime(dt,usegmt=True)+'</pubDate>')
         parts.append('<description>'+esc(body)+'</description></item>')
     parts.append('</channel></rss>')
     write_site(link,'\n'.join(parts))
+def change_order(p):
+    return p['changed'],p.get('changedAt',''),pub_day(p),p['id']
 def feed(path,rows,name,events,pathMore=''):
-    def order(p):return (p['changed'],pub_day(p),p['id'])
-    r=sorted(rows,key=order,reverse=True)
+    r=sorted(rows,key=change_order,reverse=True)
     items=[]
     for p in r[:50]:
         e=events[p['events'][0]]
@@ -78,14 +81,14 @@ def feed(path,rows,name,events,pathMore=''):
         link=SITE+(pathMore or 'e/'+str(e['i'])+'/')+'?paper='+url.quote(p['id'],safe='')
         info=[p['title'],p.get('translation'),', '.join(p.get('authors',[])),p['journal']+' · '+p['date'],p.get('zh'),p.get('en')]
         text=''.join('<p>'+safe(z)+'</p>'for z in info if z)+'<p><a href="'+safe(href(p))+'">访问原文</a></p>'
-        items.append(('【'+NAMES[p['kind']]+'】'+(e['z']+' · ' if not pathMore else '')+cn,link,'quakeatlas:'+p['id'],p['changed'],text))
+        items.append(('【'+NAMES[p['kind']]+'】'+(e['z']+' · ' if not pathMore else '')+cn,link,'quakeatlas:'+p['id'],p.get('changedAt',p['changed']),text))
     rss(name+' · QuakeAtlas','按入库与版本更新排序，发表日期见条目正文。',pathMore,path,items)
 def page(frame,title,desc,path,version,preview=''):
     root='../../' if path.startswith('e/') else ''
     vals=dict(ROOT=root,TITLE=safe(title),DESC=safe(desc),CANON=safe(SITE+path),VERSION=version,PREVIEW=preview,BASE=safe(SITE))
     return re.sub(r'@@([A-Z]+)@@',lambda m:vals[m[1]],frame)
 def slim(p):
-    q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','terms','events','date','added','basis','url','model','changed','zh')}
+    q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','terms','events','date','added','basis','url','model','changed','changedAt','zh')}
     q['versions']=[v['id']for v in p.get('versions',[])]
     if 'zh'in q:q['zh']=q['zh'][:132]
     return q
@@ -126,6 +129,7 @@ def build():
     for f in [DATA/'events.jsonl',*sorted((DATA/'works').glob('*.jsonl'))]:stamp.update(f.read_bytes())
     meta['revision']=stamp.hexdigest()[:14]
     meta['redirects']=read(CONFIG/'redirects.json',{})
+    meta['finite']=sum(1 for e in atlas.values()if e.get('finite'))
     meta['major']=sum(int(max(v['m']for v in e['solutions'].values())>=6.5)for e in events)
     write_site('catalog.json',dict(meta=meta,events=list(atlas.values())))
     write_site('meta.json',meta)
@@ -136,7 +140,7 @@ def build():
     latest=[p for p in papers if p['kind']in ('article','preprint') and p['basis'] not in ('seen','registered')]
     recent=[p for p in latest if weighted(p)==(True,True)]
     write_site('recent.json',[slim(p)for p in recent[:45]])
-    changes=sorted((p for p in papers if p['kind'] in ('article','preprint')),key=lambda v:(v['changed'],pub_day(v),v['id']),reverse=True)
+    changes=sorted((p for p in papers if p['kind'] in ('article','preprint')),key=change_order,reverse=True)
     write_site('additions.json',[slim(p)for p in changes[:30]])
     # A newly inserted work changes only its own content-addressed shard.
     blocks=defaultdict(list)
@@ -176,7 +180,7 @@ def build():
         write_site(f'e/{old}/index.html',f'<!doctype html><meta charset="utf-8"><title>震例已合并</title><meta http-equiv="refresh" content="0;URL={target}"><a href="{target}">查看合并后的震例</a>')
         write_site(f'e/{old}/feed.xml',(OUT/f'e/{current}/feed.xml').read_text())
     rss('震例文库 · 新增震例','订阅新加入追踪的震例。','','events.xml',[
-        (ev['z']+' · '+ev['mt']+' '+str(ev['m']),SITE+'e/'+str(i)+'/',f'quakeatlas:event:{i}',ev['d'],ev['d']+' · '+ev['e'])for i,ev in sorted(atlas.items(),reverse=True)[:50]])
+        (ev['z']+' · '+ev['mt']+' '+str(ev['m']),SITE+'e/'+str(i)+'/',f'quakeatlas:event:{i}',ev.get('indexedAt',ev['d']),'发震日期（北京时间） '+ev['d']+' · '+ev['e'])for i,ev in sorted(atlas.items(),reverse=True)[:50]])
     write_site('404.html','<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>未找到震例</title><p>未找到这个地址，请回到<a href="'+safe(SITE)+'">震例文库</a>按日期或地名查找。</p></html>')
     write_site('sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/1.0">'+''.join('<url><loc>'+SITE+f+'</loc></url>' for f in ['']+[f'e/{i}/'for i in atlas])+'</urlset>')
 if __name__=='__main__':build()

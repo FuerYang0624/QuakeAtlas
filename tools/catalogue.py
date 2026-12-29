@@ -24,6 +24,10 @@ def distance(x,y):
     h=math.sin((a-b)/2)**2+math.cos(a)*math.cos(b)*math.sin(dlon/2)**2
     return 12742*math.asin(min(1,math.sqrt(h)))
 
+PRODUCTS=('finite-fault','moment-tensor','shakemap')
+def products(row):
+    types=set((row.get('properties',{}).get('types')or'').split(','))
+    return [p for p in PRODUCTS if p in types]
 def solution(src,row):
     if src=='usgs':
         p=row['properties']
@@ -48,7 +52,9 @@ def solution(src,row):
     if t<datetime(2010,1,1,tzinfo=UTC) or t>now()+timedelta(minutes=10):return
     info=dict(id=str(key),t=iso(t),lat=round(float(lat),4),lon=round(float(lon),4),z=round(float(depth),2) if depth is not None else None,
               m=round(float(mag),2),type=typ[:8],place=place)
-    if src=='usgs' and p.get('sig',0)>=600:info['sig']=int(p['sig'])
+    if src=='usgs':
+        if p.get('sig',0)>=600:info['sig']=int(p['sig'])
+        if items:=products(row):info['products']=items
     if src=='cenc' and (row.get('domestic') or place.startswith(tuple(REGIONS))):info['cn']=True
     return info
 
@@ -117,6 +123,8 @@ class Pool:
                 e={'solutions':{}};self.events.append(e)
             before=e['solutions'].get(src)
             if src=='cenc' and before and before['id'].startswith('CC.') and v['id'].startswith('NE.'):continue
+            if src=='usgs' and before and before.get('products') and 'types'not in row.get('properties',{}):
+                v['products']=before['products']
             if before==v:continue
             e['solutions'][src]=v
             self.remember(src,v,e)

@@ -34,7 +34,7 @@ usb000ije3	甘肃岷县–漳县	Minxian–Zhangxian, Gansu	Minxian|Zhangxian|Di
 usb000jyiv	巴基斯坦阿瓦兰	Awaran, Pakistan	Awaran|Balochistan|Baluchistan|Hoshab|阿瓦兰
 usb000kdb4	菲律宾薄荷岛	Bohol, Philippines	Bohol|薄荷岛|保和岛
 usc000mnvj	新疆于田	Yutian, Xinjiang	Yutian|Keriya|于田
-usc000nzvd	智利伊基克	Iquique, Chile	Iquique|Pisagua|northern Chile|伊基克
+usc000nzvd	智利伊基克	Iquique, Chile	Iquique|Pisagua|northern Chile|伊基克	iquique
 usc000rki5	美国阿留申群岛拉特岛	Rat Islands, Alaska	Rat Islands|Little Sitkin|拉特群岛
 usb000rzmg	云南鲁甸	Ludian, Yunnan	Ludian|龙头山|鲁甸
 nc72282711	美国南纳帕	South Napa, California	South Napa|Napa Valley|Napa earthquake|纳帕
@@ -71,7 +71,7 @@ us2000d7q6	巴布亚新几内亚高地	Papua New Guinea Highlands	Papua New Guin
 hv70116556	夏威夷基拉韦厄	Kīlauea, Hawaii	Kilauea|Hawaii|基拉韦厄
 us1000eu1c	日本大阪北部	Northern Osaka, Japan	Osaka|大阪
 us1000g3ub	印尼龙目岛	Lombok, Indonesia	Lombok|龙目岛
-us1000gcii	斐济深震	Fiji deep earthquake	Fiji|斐济
+us1000gcii	斐济深震	Fiji deep earthquake	Fiji|斐济	fiji
 us2000h8ty	日本北海道胆振东部	Eastern Iburi, Hokkaido	Iburi|Hokkaido|胆振|北海道
 us1000h3p4	印尼帕卢–苏拉威西	Palu–Sulawesi, Indonesia	Palu|Sulawesi|Donggala|苏拉威西|帕卢|帕鲁
 ak018fcnsk91	美国安克雷奇	Anchorage, Alaska	Anchorage|安克雷奇
@@ -95,7 +95,7 @@ us7000dflf	新西兰克马德克群岛	Kermadec Islands	Kermadec|克马德克
 us7000e532	云南漾濞	Yangbi, Yunnan	Yangbi|漾濞
 us7000e54r	青海玛多	Maduo, Qinghai	Maduo|Madoi|Jiangcuo|Kunlunshankou-Jiangcuo|玛多|江错
 ak0219neiszm	美国阿拉斯加奇格尼克	Chignik, Alaska	Chignik|Perryville|Alaska Peninsula|奇格尼克	alaska
-us6000f53e	南桑威奇群岛	South Sandwich Islands	South Sandwich|南桑威奇
+us6000f53e	南桑威奇群岛	South Sandwich Islands	South Sandwich|南桑威奇	sandwich
 us6000f65h	海地尼普斯	Nippes, Haiti	Nippes|Haiti|海地
 us7000fbky	四川泸县	Luxian, Sichuan	Luxian|Lu County|泸县
 us7000fd9v	澳大利亚曼斯菲尔德	Mansfield, Australia	Mansfield|Woods Point|Victoria earthquake|曼斯菲尔德
@@ -124,7 +124,7 @@ us7000nzf3	瓦努阿图维拉港	Port Vila, Vanuatu	Port Vila|Vanuatu|瓦努阿�
 us6000pi9w	西藏定日	Dingri, Tibet	Dingri|Tingri|Dingri County|Dinggye|定日|Tibet earthquake|Tibetan earthquake
 us7000pcdl	加勒比海开曼群岛	Cayman Islands	Cayman Islands|Caribbean Sea|开曼群岛
 us7000pn9s	缅甸曼德勒	Mandalay, Myanmar	Myanmar|Mandalay|Sagaing|Burma|缅甸|曼德勒|实皆
-us7000pwkn	德雷克海峡	Drake Passage	Drake Passage|德雷克海峡
+us7000pwkn	德雷克海峡（5 月）	Drake Passage, May	Drake Passage|德雷克海峡	drake
 us7000qdyl	堪察加近海前震	Kamchatka foreshock	Kamchatka foreshock|堪察加前震	kamchatka
 us6000qw60	俄罗斯堪察加半岛	Kamchatka, Russia	Kamchatka|Kamchatskii|Kamchatsky|Kuril-Kamchatka|堪察加|勘察加|堪察加半岛	kamchatka
 us7000qsvj	阿富汗库纳尔	Kunar, Afghanistan	Kunar|Jalalabad|Eastern Afghanistan|库纳尔
@@ -226,3 +226,22 @@ us7000fxq2	秘鲁北部亚马孙	Amazonas, Peru	Barranca earthquake|Amazonas ear
 us7000j36j	印尼班达海塔宁巴尔群岛	Tanimbar Islands, Banda Sea	Tanimbar|Kepulauan Tanimbar|Banda Sea|塔宁巴尔|班达海
 us600044zz	印尼班达海	Banda Sea, Indonesia	Banda Sea|班达海
 us7000g7lx	印尼班达海	Banda Sea, Indonesia	Banda Sea|班达海
+usp000hgmd	菲律宾莫罗湾深震 Ⅰ	Moro Gulf I, Philippines	Moro Gulf|莫罗湾	moro
+usp000hgmh	菲律宾莫罗湾深震 Ⅱ	Moro Gulf II, Philippines	Moro Gulf|莫罗湾	moro
+usp000hgmq	菲律宾莫罗湾深震 Ⅲ	Moro Gulf III, Philippines	Moro Gulf|莫罗湾	moro
+usp000hgnj	菲律宾莫罗湾深震 Ⅳ	Moro Gulf IV, Philippines	Moro Gulf|莫罗湾	moro
+usp000j48h	新西兰克马德克群岛	Kermadec Islands	Kermadec|克马德克
+usb000l0gq	南斯科舍海	South Scotia Sea	South Scotia|Scotia Sea|South Scotia Ridge|斯科舍海|斯科舍岭
+usc000p27i	智利伊基克强余震	Iquique aftershock, Chile	Iquique aftershock|Iquique Mw 7.7|伊基克余震	iquique
+usb000pr89	巴布亚新几内亚布干维尔	Bougainville, Papua New Guinea	Bougainville|Panguna|布干维尔
+us10001rvu	新不列颠岛（3 月）	New Britain, March	New Britain|Kokopo|新不列颠|Papua New Guinea	newbritain
+us20002bnf	新不列颠岛（5 月）	New Britain, May	New Britain|Kokopo|新不列颠|Papua New Guinea	newbritain
+us100040ww	秘鲁深源双震 Ⅰ	Deep Peru doublet I	Peru deep|Deep Peru|Peru doublet|Peru|秘鲁深震	perudeep
+us100040x6	秘鲁深源双震 Ⅱ	Deep Peru doublet II	Peru deep|Deep Peru|Peru doublet|Peru|秘鲁深震	perudeep
+us100068jg	北马里亚纳群岛帕甘岛	Pagan, Northern Mariana Islands	Pagan Island|Mariana Islands|Northern Mariana|马里亚纳群岛
+us200081v8	新爱尔兰地区	New Ireland, Papua New Guinea	New Ireland|Kokopo|新爱尔兰
+us10007uph	巴布亚新几内亚布干维尔	Bougainville, Papua New Guinea	Bougainville|Panguna|布干维尔
+us2000h9e2	斐济深震（9 月）	September Fiji deep earthquake	Fiji deep earthquake doublet|September 2018 Fiji|Fiji Mw 7.9|斐济双震	fiji
+us2000jlfv	厄瓜多尔帕洛拉	Palora, Ecuador	Palora|Peru Ecuador border|Ecuador Peru border|帕洛拉
+us6000f4ly	南桑威奇群岛序列首震	South Sandwich sequence, first event	South Sandwich sequence|South Sandwich doublet|南桑威奇序列	sandwich
+us6000kawn	汤加希希福	Hihifo, Tonga	Hihifo|Tonga|汤加

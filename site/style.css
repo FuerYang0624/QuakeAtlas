@@ -205,7 +205,7 @@ p{color:var(--body);text-wrap:pretty}
 .ev-lead{padding:32px clamp(24px,3vw,42px) 34px;align-self:center}
 .ev-time,.dates{font-size:13px;gap:10px;color:#526e7b;flex-wrap:wrap;row-gap:3px}
 .ev-time i,.dates i,.row-meta i{display:inline-block;width:1px;height:12px;background:#c1cdd2;margin-inline:2px}
-.ev-lead h1{font-size:clamp(30px,2.75vw,44px);font-weight:680;margin-block:11px 5px;overflow-wrap:anywhere}
+.ev-lead h1{text-wrap:balance;font-size:clamp(30px,2.75vw,44px);font-weight:680;margin-block:11px 5px;overflow-wrap:anywhere}
 .ev-lead h1 span{margin-left:18px;display:inline-flex;color:#bc411f;white-space:nowrap;letter-spacing:-.035em;font-size:.78em}
 .ev-lead p{color:#4f6674;font-size:15px;line-height:1.7;overflow-wrap:anywhere}
 .ev-lead .actions{margin-top:23px}
@@ -519,7 +519,8 @@ dialog::backdrop{background:#071e31a6;backdrop-filter:blur(3px)}
  .footer .tinybrand{font-size:15px}.footer .tinybrand img{width:19px;height:19px}
  .event-banner{display:flex;flex-direction:column;border-radius:10px}
  .ev-lead{width:100%;padding:20px 17px 18px}
- .ev-lead h1{font-size:25px;margin:12px 0 5px}
+ .ev-lead h1{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;font-size:clamp(20px,6vw,25px);line-height:1.35;margin:12px 0 5px}
+ .ev-lead h1 span{margin:0}
  .ev-lead .ev-time{font-size:12px;gap:6px}
  .ev-lead p{font-size:13px}
  .ev-lead .actions{margin-top:17px}
@@ -699,3 +700,9 @@ dialog::backdrop{background:#071e31a6;backdrop-filter:blur(3px)}
  .tabs.types{flex-wrap:nowrap;gap:18px;scrollbar-width:none}
  .tabs.types.more-right{mask-image:linear-gradient(90deg,#000 calc(100% - 22px),transparent)}
 }
+.usgs-products{border-top:1px solid var(--line);margin-top:18px;padding:16px 0 3px}
+.usgs-products h3{font-size:14px;margin:0 0 8px;color:var(--ink)}
+.usgs-products a,.quick-product{display:flex;gap:6px;color:var(--teal);align-items:center;font-size:14px;font-weight:580;line-height:1.5;padding:6px 0}
+.usgs-products small{display:block;font-size:12px;color:var(--muted);line-height:1.6;margin-top:5px}
+.quick-product{display:none}
+@media(max-width:780px){.quick-product{display:inline-flex;margin:-4px 0 9px;font-size:13px}}
