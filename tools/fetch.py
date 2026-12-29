@@ -1,0 +1,68 @@
+"""Small, bounded metadata client. Never sends browser cookies or local credentials."""
+from __future__ import annotations
+import gzip, json, os, sys, time, urllib.parse as url, urllib.request as req, urllib.error as err
+from datetime import datetime,timezone,timedelta
+from pathlib import Path
+
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/'data'
+CONFIG=ROOT/'config'
+CACHE=Path(os.environ.get('ATLAS_CACHE',ROOT/'.cache'))
+UA='QuakeAtlas/1.0 (+https://github.com/FuerYang0624/QuakeAtlas; earthquake bibliography)'
+UTC=timezone.utc
+BJ=timezone(timedelta(hours=8))
+
+def now():return datetime.now(UTC).replace(microsecond=0)
+def iso(at):return at.astimezone(UTC).isoformat(timespec='seconds').replace('+00:00','Z')
+def asdate(s):return datetime.fromisoformat(str(s).replace('Z','+00:00')).astimezone(UTC)
+def read(path,default=None):
+    try:return json.loads(Path(path).read_text(encoding='utf-8'))
+    except FileNotFoundError:return default
+
+def pack(obj):return json.dumps(obj,separators=(',',':'),ensure_ascii=False,allow_nan=False)
+def write(path,data):
+    path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
+    tmp=path.with_suffix(path.suffix+'.tmp')
+    tmp.write_text((data if isinstance(data,str) else pack(data))+'\n',encoding='utf-8')
+    tmp.replace(path)
+
+class RateLimited(Exception):pass
+def get(path, params=None, timeout=35, attempts=3, text=False, size=40_000_000):
+    if not path.startswith('https://'):raise ValueError('HTTPS only')
+    if params:path+='?'+url.urlencode(params,safe=',:|')
+    for i in range(attempts):
+        try:
+            r=req.Request(path,headers={'User-Agent':UA,'Accept-Encoding':'gzip'})
+            with req.urlopen(r,timeout=timeout) as f:
+                raw=f.read(size+1)
+                if len(raw)>size:raise ValueError('payload too large')
+                if f.headers.get('Content-Encoding')=='gzip':raw=gzip.decompress(raw)
+                if len(raw)>size:raise ValueError('payload too large')
+                if f.status==204:return None
+                return raw.decode('utf-8-sig') if text else json.loads(raw)
+        except err.HTTPError as exc:
+            if exc.code==429:raise RateLimited(exc.headers.get('Retry-After','rate limited')) from None
+            if exc.code in (400,401,403,404,410,422) or i==attempts-1:raise
+        except (OSError,ValueError,TimeoutError):
+            if i==attempts-1:raise
+        time.sleep(2.5*2**i)
+
+USGS='https://earthquake.usgs.gov/fdsnws/event/1/query'
+EMSC='https://www.seismicportal.eu/fdsnws/event/1/query'
+CENC='https://www.ceic.ac.cn/data/data.json'
+def quakes(source,start,end,magnitude,china=False):
+    if source=='cenc':
+        data=get(CENC)
+        if not isinstance(data,list) or not data or 'magnitude' not in data[0]:raise ValueError('CENC response')
+        return data
+    params=dict(starttime=start,endtime=end,minmag=magnitude,limit=19999)
+    if china:params.update(minlat=18,maxlat=54,minlon=73,maxlon=135)
+    if source=='usgs':
+        res=get(USGS,{**params,'format':'geojson','eventtype':'earthquake','orderby':'time-asc'})
+    else:
+        res=get(EMSC,{**params,'format':'json'})
+    if res is None:return []
+    if res.get('type')!='FeatureCollection':raise ValueError('invalid catalogue')
+    rows=res['features']
+    if len(rows)>=19999:raise ValueError('split the time window before ingesting')
+    return rows

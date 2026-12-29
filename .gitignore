@@ -1,0 +1,13 @@
+/.cache/
+/public/
+/dist/
+/tmp/
+**/__pycache__/
+*.py[cod]
+.venv/
+*.log
+.env*
+node_modules/
+.DS_Store
+playwright-report/
+test-results/
