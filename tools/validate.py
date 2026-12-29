@@ -1,5 +1,5 @@
 """Fail closed before publishing if any event, reference, feed or generated link is broken."""
-from build import OUT, SITE, title_parts
+from build import OUT, SITE, title_parts, publication_days
 from library import *
 from xml.etree.ElementTree import parse as xmlparse
 from urllib.parse import urlsplit,parse_qs
@@ -69,6 +69,11 @@ def check():
     assert count==len(works)
     index=read(OUT/'catalog.json')
     meta=index['meta']; entries=index['events']
+    assert read(OUT/'release.json')=={k:meta[k] for k in ('version','revision','at')}
+    for x in range(24):
+        for y in range(12):
+            tile=OUT/'terrain'/f'{x}-{y}.webp'
+            assert tile.stat().st_size>100 and tile.read_bytes()[:4]==b'RIFF'
     import ruptures
     if {ruptures.ARTICLE,ruptures.DATASET}<=works.keys():
         arrays={x['i'] for x in entries if x.get('imaging')}
@@ -113,6 +118,7 @@ def check():
         assert info['display']==x
         assert info.get('leads',[])==unconfirmed.get(x['i'],[])
         rows=read(folder/'papers.json',[])
+        assert x.get('pubDays',[])==publication_days(rows),x['i']
         xml=xmlparse(folder/'recent.xml')
         ordered=sorted(dated_science(rows,through),key=sort_key,reverse=True)[:50]
         expected_links=['quakeatlas:'+p['id'] for p in ordered]
@@ -172,7 +178,7 @@ def check():
     assert not expected_articles, 'journal lookup is incomplete'
     indexed={p['id']:p for p in search}
     assert all(indexed[p['id']]==p for p in preview['rows'])
-    for path in ['weekly/index.html','index.html','style.css','app.js','globe.js','discovery.js','search.js','journals.js',
+    for path in ['weekly/index.html','index.html','style.css','app.js','globe.js','atlas-map.js','terrain/pb2002.gmt','discovery.js','search.js','journals.js',
                  'metrics/journals.json','metrics/LICENSE.txt','manrope-latin.woff2','manrope-OFL.txt','imaging.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())

@@ -2,7 +2,7 @@
 
 ## 地震与海啸
 
-资料来自 [USGS ComCat](https://earthquake.usgs.gov/fdsnws/event/1/)、[EMSC Seismic Portal](https://www.seismicportal.eu/fdsnws/event/1/)、[中国地震台网](https://www.ceic.ac.cn/)及[国家地震科学数据中心速报](https://data.earthquake.cn/datashare/report.shtml?PAGEID=earthquake_subao)。补充 [NOAA 显著地震](https://doi.org/10.7289/V5TD9V7K) 与 [NOAA 历史海啸](https://doi.org/10.7289/V5PN93H7) 目录。地图地形由 [GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html) 的 SRTM15+ v2.7 全球 6′ 像元配准网格经 [terrain.py](../tools/terrain.py) 绘制。标记只代表目录震中。
+资料来自 [USGS ComCat](https://earthquake.usgs.gov/fdsnws/event/1/)、[EMSC Seismic Portal](https://www.seismicportal.eu/fdsnws/event/1/)、[中国地震台网](https://www.ceic.ac.cn/)及[国家地震科学数据中心速报](https://data.earthquake.cn/datashare/report.shtml?PAGEID=earthquake_subao)。补充 [NOAA 显著地震](https://doi.org/10.7289/V5TD9V7K) 与 [NOAA 历史海啸](https://doi.org/10.7289/V5PN93H7) 目录。地图地形由 [GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html) 的 SRTM15+ v2.7 全球 6′ 和 1′ 像元配准网格经 [terrain.py](../tools/terrain.py) 绘制。标记只代表目录震中。
 
 网页底图取自 [earth_relief_06m_p.grd](https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_06m_p.grd)，原网格为 3600 × 1800。经度从西向东，纬度翻转为北上，西北向光照，海陆分别设色。制图时将纹理抗锯齿缩放为 2880 × 1440，再由浏览器进行正射或等距圆柱投影。可用 `python tools/terrain.py earth_relief_06m_p.grd` 重绘，2026 年 12 月 29 日所用网格的 SHA-256 为 `b881500f34739b844658ecb00ce86d9352f9a2a45a1e88f26b914d496ea1b38e`。
 

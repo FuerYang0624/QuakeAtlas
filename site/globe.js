@@ -15,7 +15,25 @@ window.QuakeGlobe = (() => {
    texture = {canvas,pixels,w,h};
    return texture;
  }
- function draw(ctx,w,h,events,anchor,relief) {
+ let buffer,frame,source,quakes;
+ // A flight interpolates the actual centre of the same orthographic projection,
+ // following the short direction through 180°. No translated screenshots.
+ function flight(from, to, paint, finished) {
+   const degrees=(to.lon-from.lon+540)%360-180,delta=to.lat-from.lat;
+   const duration=345+Math.min(305, Math.hypot(degrees,delta)*2.3);
+   let start,frame;
+   function step(timestamp) {
+     start??=timestamp;
+     const f=Math.min(1,(timestamp-start)/duration);
+     if(f===1){finished();return}
+     const k=f*f*(3-2*f);
+     paint({lon:from.lon+k*degrees,lat:from.lat+k*delta});
+     frame=requestAnimationFrame(step);
+   }
+   frame=requestAnimationFrame(step);
+   return ()=>cancelAnimationFrame(frame);
+ }
+ function draw(ctx,w,h,events,anchor,relief,moving=false) {
    const mobile=w<=780, small=w<600;
    const radius=mobile?Math.max(228,w*.44):Math.min(545,Math.max(322,w*.323));
    const cx=mobile?w*.942:w*.5+Math.min(w*.242,355);
@@ -28,7 +46,7 @@ window.QuakeGlobe = (() => {
      if(k*co+b*si<=0)return;
      return [cx+radius*a*Math.sin(dl), cy-radius*(co*b-si*k)];
    }
-   const spot=project(anchor.lon,anchor.lat);
+   const spot=!moving&&project(anchor.lon,anchor.lat);
    // Fine limb and meridian guide, printed outside the projected disk.
    for(const offset of [10,17]){
      ctx.beginPath();ctx.arc(cx,cy,radius+offset,0,tau);
@@ -43,10 +61,14 @@ window.QuakeGlobe = (() => {
      // Sample only the visible portion. Going beyond the grid resolution on
      // high-DPI devices does not reveal additional topography.
      const x0=Math.max(0,Math.floor(cx-radius)), x1=Math.min(w,Math.ceil(cx+radius));
-     const scale=Math.min(1.35,ctx.canvas.width/w);
-     const layer=document.createElement('canvas');
-     const sw=layer.width=Math.ceil((x1-x0)*scale), sh=layer.height=Math.ceil(h*scale);
-     const c=layer.getContext('2d'), frame=c.createImageData(sw,sh), dst=frame.data;
+     const scale=moving?Math.min(.8,Math.sqrt(145000/(h*(x1-x0)))):Math.min(1.35,ctx.canvas.width/w);
+     const sw=Math.ceil((x1-x0)*scale),sh=Math.ceil(h*scale);
+     const layer=buffer ||= document.createElement('canvas');
+     if(layer.width!==sw || layer.height!==sh || !frame) {
+       layer.width=sw;layer.height=sh;
+       frame=layer.getContext('2d').createImageData(sw,sh);
+     }else frame.data.fill(0);
+     const c=layer.getContext('2d'),dst=frame.data;
      const {w:tw,h:th,pixels}=tex;
      for(let j=0;j<sh;j++){
        const v=(cy-(j+.5)*h/sh)/radius, r2=1-v*v;
@@ -56,11 +78,12 @@ window.QuakeGlobe = (() => {
          const z=Math.sqrt(r2-u*u);
          const lng=lon0+Math.atan2(u,z*co-v*si);
          const lat=Math.asin(v*co+z*si);
-         const x=Math.floor((lng/tau+1.5)*tw)%tw;
+         const x=(Math.floor((lng/tau+.5)*tw)%tw+tw)%tw;
          const y=Math.min(th-1,Math.floor((.5-lat/Math.PI)*th));
          const from=(y*tw+x)*4, to=(j*sw+i)*4;
          const light=.80+.21*z-.055*u+.08*v;
-         const haze=(1-z)**5;
+         const fog=1-z;
+         const haze=fog*fog*fog*fog*fog;
          dst[to]=pixels[from]*light+48*haze;
          dst[to+1]=pixels[from+1]*light+44*haze;
          dst[to+2]=pixels[from+2]*light+39*haze;
@@ -73,7 +96,7 @@ window.QuakeGlobe = (() => {
    ctx.beginPath();
    function curve(start,end,at){
      let pen=false;
-     for(let v=start;v<=end;v++){
+     for(let v=start;v<=end;v+=moving?3:1){
        const pos=at(v);
        if(pos){if(pen)ctx.lineTo(...pos);else ctx.moveTo(...pos)}
        pen=!!pos;
@@ -83,7 +106,12 @@ window.QuakeGlobe = (() => {
    for(let lat=-75;lat<90;lat+=15)curve(-180,180,lng=>project(lng,lat));
    ctx.strokeStyle='rgba(73,64,52,.30)';ctx.lineWidth=.65;ctx.stroke();
    const points=[];
-   for(const e of events.filter(e=>e.m>=6.5&&e.i!==anchor.i).sort((a,b)=>a.m-b.m)){
+   if(source!==events){
+     source=events;
+     quakes=events.filter(e=>e.m>=6.5).sort((a,b)=>a.m-b.m);
+   }
+   for(const e of quakes){
+     if(e.i===anchor.i)continue;
      const xy=project(e.lon,e.lat);if(!xy)continue;
      const [x,y]=xy;
      if(x<0||x>w||y<0||y>h)continue;
@@ -95,7 +123,7 @@ window.QuakeGlobe = (() => {
      if(large){
        ctx.lineWidth=1;ctx.strokeStyle='#ac3818';ctx.beginPath();ctx.arc(x,y,r+2,0,tau);ctx.stroke();
      }
-     points.push([x,y,r,e]);
+     if(!moving)points.push([x,y,r,e]);
    }
    if(spot){
      const glow=ctx.createRadialGradient(...spot,0,...spot,88);
@@ -110,5 +138,5 @@ window.QuakeGlobe = (() => {
    ctx.beginPath();ctx.arc(cx,cy,radius,0,tau);ctx.lineWidth=1.3;ctx.strokeStyle='rgba(99,90,78,.4)';ctx.stroke();
    return {spot, points};
  }
- return {draw,terrain}
+ return {draw,terrain,flight}
 })();

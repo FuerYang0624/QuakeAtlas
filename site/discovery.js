@@ -21,6 +21,63 @@
    const picks = candidates.sort((a, b) => b.score - a.score).slice(0, limit - 1);
    return [first, ...picks].sort((a,b)=>b.e.u.localeCompare(a.e.u)||a.index-b.index).map(x=>x.e);
  }
+ // Dates in the library are calendar dates. Count through the last
+ // catalogue check in Beijing time, exactly like the paper date filter.
+ function checkDay(stamp) {return Math.floor((Date.parse(stamp)+8*3600000)/day)}
+ function recentCount(e,stamp,days=90) {
+   const end=checkDay(stamp);
+   let n=0;
+   for(const d of e.pubDays||[]) if(d<=end && d>end-days)n++;
+   return n;
+ }
+ function researchFocus(events, stamp, minimum=6.5, limit=12) {
+   const today=checkDay(stamp);
+   if(!Number.isFinite(today)||limit<=0)return [];
+   const start=new Date(today*day);
+   start.setUTCFullYear(start.getUTCFullYear()-2);
+   const cases=[];
+   for(const e of events){
+     const date=Date.parse(e.d);
+     if(!(e.m>=minimum && date>=+start && date<=today*day))continue;
+     const n=recentCount(e,stamp);
+     if(n)cases.push({e,n,month:recentCount(e,stamp,30)});
+   }
+   cases.sort((a,b)=>b.n-a.n || b.month-a.month || b.e.m-a.e.m ||
+     b.e.d.localeCompare(a.e.d) || b.e.i-a.e.i);
+   // Do not add up counts across a doublet. The selected member's own
+   // date-filtered paper list is always the denominator of the link.
+   const series=new Set(),out=[];
+   for(const {e} of cases){
+     if(e.s&&series.has(e.s))continue;
+     if(e.s)series.add(e.s);
+     out.push(e);
+     if(out.length===limit)break;
+   }
+   return out;
+ }
+ // A short-lived USGS bulletin does not create an atlas ID or modify
+ // catalogue magnitudes. Only a known USGS event ID links the two.
+ function bulletin(data,now=Date.now()){
+   const stamp=data?.metadata?.generated;
+   if(data?.type!=='FeatureCollection'||data.metadata?.status!==200||!Number.isFinite(stamp)||
+      stamp>now+300000||!Array.isArray(data.features))throw Error('Invalid USGS bulletin');
+   const events=new Map();
+   for(const record of data.features){
+     const {id,properties:p,geometry:g}=record||{};
+     if(!/^[a-z0-9_-]{3,50}$/i.test(id||'')||p?.type!=='earthquake'||g?.type!=='Point'||
+        !Array.isArray(g.coordinates)||p.status==='deleted')continue;
+     const [lon,lat,depth]=g.coordinates;
+     if(![p.time,p.mag,lat,lon].every(Number.isFinite)||p.time>stamp||p.time<now-day||
+         p.mag<4.5||p.mag>10||Math.abs(lon)>180||Math.abs(lat)>90)continue;
+     if(events.has(id)&&events.get(id).updated>=p.updated)continue;
+     const scale=String(p.magType||'M');
+     const mt=/^mw/i.test(scale)?'Mw':/^[a-zA-Z]{1,5}$/.test(scale)?scale:'M';
+     events.set(id,{id,m:p.mag,mt,time:p.time,updated:p.updated,lat,lon,
+       depth:Number.isFinite(depth)?depth:null,reviewed:p.status==='reviewed',
+       place:String(p.place||'').slice(0,180)});
+   }
+   return {stamp,events:[...events.values()].sort((a,b)=>b.time-a.time)};
+ }
  // Keep in sync with tools/journal_metrics.py. Do not fuzzy-match or strip subtitles.
  function key(name) {
    return (name || '').normalize('NFKC').toLowerCase().replace(/&/g, ' and ')
@@ -112,7 +169,7 @@
  function accepts(m,cas,jcr) {
    return (!cas || m?.cas === +cas) && (!jcr || best(m) === +jcr);
  }
- const api = {significant,key,titleKey,journalKey,acronyms,best,jif,journalSorts,group,compare,sortPapers,accepts};
+ const api = {significant,researchFocus,recentCount,bulletin,key,titleKey,journalKey,acronyms,best,jif,journalSorts,group,compare,sortPapers,accepts};
  if (typeof module !== 'undefined' && module.exports) module.exports = api;
  else window.QuakeDiscovery = api;
 })();

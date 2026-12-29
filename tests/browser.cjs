@@ -42,7 +42,7 @@ async function smoke(){
    const catalog=await (await context.request.get(new URL('catalog.json',base).href)).json();
    for(const min of [6.5,7]){
      await click('[data-act="quick"][data-value="'+min+'"]');
-     const expected=D.significant(catalog.events,catalog.meta.at,min).map(e=>e.i);
+     const expected=D.researchFocus(catalog.events,catalog.meta.at,min).map(e=>e.i);
      const shown=await page.locator('.quick-item').evaluateAll(items=>items.map(el=>Number(el.dataset.id)));
      assert.deepEqual(shown,expected);
      assert.equal(query('quick'),min===7?'7':null);

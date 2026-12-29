@@ -51,6 +51,11 @@ def summary_event(e,ix,papers):
     # Stable across display order, translation edits, and new supporting files.
     research=sorted((p['kind'],revision_key(p),sorted(revision_key(v)for v in p.get('versions',[]) if v['kind']in ('article','preprint')))for p in papers if p['kind'] in ('article','preprint'))
     if research:d['researchKey']=hashlib.sha256(pack(research).encode()).hexdigest()[:16]
+    # One exact publication day per grouped article or standalone preprint.
+    # Integer calendar days let a tab recompute rolling counts at midnight
+    # even when only the source-check timestamp changed.
+    days=publication_days(papers)
+    if days:d['pubDays']=days
     if e.get('indexedAt'):d['indexedAt']=e['indexedAt']
     sig=e['solutions'].get('usgs',{}).get('sig')
     if isinstance(sig,(float,int)) and sig>0 and e['m']>=6.5:d['sig']=sig
@@ -64,6 +69,10 @@ def full_url(p):
     return SITE+'e/'+str(p['events'][0])+'/?paper='+url.quote(p['id'],safe='')
 def pub_day(p):
     return p['date'] if p.get('basis')not in ('seen','registered') else ''
+def publication_days(rows):
+    epoch=datetime(1970,1,1)
+    return sorted((datetime.fromisoformat(pub_day(p))-epoch).days for p in rows
+                  if p['kind'] in ('article','preprint') and len(pub_day(p))==10)
 def sort_key(p):
     return (pub_day(p),p['added'],p['id'])
 def revision_key(p):
@@ -212,6 +221,7 @@ def build():
     meta['major']=sum(int(max(v['m']for v in e['solutions'].values())>=6.5)for e in events)
     write_site('catalog.json',dict(meta=meta,events=list(atlas.values())))
     write_site('meta.json',meta)
+    write_site('release.json',{k:meta[k] for k in ('version','revision','at')})
     print('Index',len(atlas),len(papers),totals,'translated',meta['translations'],'bilingual',meta['notes'])
     def preview(title,ps):
         content=''.join('<li><a href="'+safe(href(p))+'">'+safe(p['title'])+'</a> · '+safe(p['journal'])+'</li>' for p in ps[:8])

@@ -28,7 +28,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 | 缅甸曼德勒 | [QA-03086](https://fueryang0624.github.io/QuakeAtlas/e/3086/) | [RSS](https://fueryang0624.github.io/QuakeAtlas/e/3086/feed.xml) |
 | 委内瑞拉双震 | [第一震](https://fueryang0624.github.io/QuakeAtlas/e/3309/) · [第二震](https://fueryang0624.github.io/QuakeAtlas/e/3310/) | [第二震 RSS](https://fueryang0624.github.io/QuakeAtlas/e/3310/feed.xml) |
 
-- 首页[近期大震](https://fueryang0624.github.io/QuakeAtlas/?quick=7)可切换 M ≥ 6.5 与 M ≥ 7.0。快捷入口随目录更新，使用近期震级、USGS 显著性和已收录研究选择震例。见[选取方法](docs/design.md#近期大震)。
+- 首页[近期研究焦点](https://fueryang0624.github.io/QuakeAtlas/)可切换 M ≥ 6.5 与 M ≥ 7.0，按近 90 天发表的研究排序。点击栏目名查看近期强震，点击篇数阅读论文。单击目录行定位地球，箭头进入详情。全球地图支持滚轮、双指缩放和按视野浏览。详见[选取方法](docs/design.md#近期研究焦点)和[地图来源](docs/design.md#交互地图)。
+- 最新动态中的 USGS 速报独立核对近 24 小时 M ≥ 4.5 的地震。速报与已审核目录分开，网站不用于地震预警。
 - [浏览期刊](https://fueryang0624.github.io/QuakeAtlas/?tab=library#journals)支持刊名、缩写和 ISSN。点击刊名筛选，点击指标查看年份和学科。试试[JCR Q1 按影响因子排序](https://fueryang0624.github.io/QuakeAtlas/?tab=library&kind=article&jcr=1&sort=impact)。指标采用独立年度快照，见[来源、分区和缺失值说明](docs/design.md#查找期刊)。
 - [按最新编号查看全部震例](https://fueryang0624.github.io/QuakeAtlas/?scope=all&sort=id)可以查到后来补录的历史地震。首页默认按发震时间倒排。
 - [一周震例文献](https://fueryang0624.github.io/QuakeAtlas/weekly/)可选择截止日期，回看连续七天公开的论文。按震例分组，可复制带震例链接的分享文案或复制本期链接。日期相同的简报会反映后来补录的论文。

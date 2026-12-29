@@ -1,0 +1,59 @@
+'use strict';
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const {readFileSync}=require('node:fs');
+const {join}=require('node:path');
+const D=require('../site/discovery.js');
+const M=require('../site/atlas-map.js');
+test('research focus uses publication day, not a proxy for public interest',()=>{
+ const stamp='2026-05-01T16:04:12Z',today=Date.parse('2026-05-02')/86400000;
+ const event=(i,m,days,s,d='2025-06-01')=>({i,m,d,s,pubDays:days.map(n=>today-n)});
+ const events=[event(1,8.8,[0,89,30,29,90,-1]),event(2,7.1,[0,25,64],'one'),event(3,7.3,[0,25,64],'one'),
+   event(4,6.5,[0,10,29]),event(5,8.1,[90,119]),event(6,8,[0],'','2024-05-01'),event(7,6.4,[3,4,10]),
+   event(8,7,[2],'','2024-05-02'),event(9,7,[0],'','2026-05-03'),{i:10,m:9,d:'2025-12-12',k:{article:400}}];
+ assert.equal(D.recentCount(events[0],stamp),4);
+ assert.equal(D.recentCount(events[0],stamp,30),2);
+ assert.deepEqual(D.researchFocus(events,stamp).map(e=>e.i),[1,4,3,8]);
+ assert.deepEqual(D.researchFocus(events,stamp,7,2).map(e=>e.i),[1,3]);
+ assert.deepEqual(D.researchFocus(events,'invalid'),[]);
+});
+test('USGS feed handles corrections and rejects wrong days, type, magnitudes and coordinates',()=>{
+ const now=Date.parse('2026-09-03T06:00Z');
+ const make=(id,props={},coordinates=[170,-18,30])=>({id,properties:{type:'earthquake',mag:7,time:now-1000,updated:now-10,...props},geometry:{type:'Point',coordinates}});
+ const data={type:'FeatureCollection',metadata:{generated:now,status:200},features:[
+   make('abc'),make('abc',{mag:6.6,updated:now}),make('old',{time:now-86400001}),make('def',{type:'quarry blast'}),
+   make('xyz',{mag:4.4}),make('bad',{},[181,42,7]),make('retired',{status:'deleted'}),make('near',{time:now-500}),
+   make('broken!',{mag:8}),make('new',{time:now+1}),make('nan',{mag:null}),null]};
+ assert.deepEqual(D.bulletin(data,now).events.map(e=>[e.id,e.m]),[['near',7],['abc',6.6]]);
+ assert.throws(()=>D.bulletin({},now));
+});
+test('zoom and drag preserve coordinates through the date line and across hemispheres',()=>{
+ const size=[1080,742];
+ for(const [lon,lat] of [[179.99,48],[-179.95,-23],[28,73],[102,0],[-65,10]]){
+   const v=M.camera(...size,lon,lat,7);
+   for(const [x,y] of [[20,360],[725,200],[1070,490],[540,371]]){
+     const before=v.position(x,y),after=M.zoomAbout(v,...size,x,y,17).position(x,y);
+     assert(Math.abs(M.wrap(before[0]-after[0]))<1e-7);
+     assert(Math.abs(before[1]-after[1])<1e-7);
+     const hit=v.point(...before);
+     assert(Math.hypot(x-hit[0],y-hit[1])<1e-6)
+   }
+ }
+ const seam=M.camera(1080,742,179,0,3);
+ assert(Math.abs(seam.point(-179,0)[0]-558)<1e-6);
+});
+test('PB2002 segments keep their original breaks and valid coordinates',()=>{
+ const lines=M.boundaries(readFileSync(join(__dirname,'../site/terrain/pb2002.gmt'),'utf8'));
+ assert(lines.length>200&&lines.flat().length>5500);
+ assert(lines.every(line=>line.length>1&&line.every(([x,y])=>Math.abs(x)<=180&&Math.abs(y)<=90)));
+});
+test('selected label takes precedence at high density without hiding unrelated controls',()=>{
+ const e=i=>({i,m:7.8,k:{},z:'Japan'});
+ const points=Array.from({length:200},(_,i)=>({e:e(i),hot:i===0,x:60+i%31*12,y:44+i%17*13,r:5}));
+ const labels=M.spaced(points,480,300,{measureText:()=>({width:45})},13,v=>v.z,[{l:330,t:0,r:480,b:60}]);
+ assert.equal(labels[0].e.i,0);assert(labels.length>1);
+ for(const [i,a]of labels.entries()){
+   for(const b of labels.slice(i+1))assert(a.l+a.width<=b.l||b.l+b.width<=a.l||a.t+a.height<=b.t||b.t+b.height<=a.t);
+   assert(a.l+a.width<=330||a.t>=60)
+ }
+});

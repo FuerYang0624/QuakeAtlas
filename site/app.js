@@ -4,7 +4,9 @@ const $=(q,r=document)=>r.querySelector(q), $$=(q,r=document)=>[...r.querySelect
 const root=new URL(document.documentElement.dataset.root||'./',location.href);
 const repo='https://github.com/FuerYang0624/QuakeAtlas';
 const base=(file='')=>new URL(file,root).href;
-const mark=$('link[rel=icon]')?.href||base('mark.svg');
+// Browsers resolve a relative favicon again after history.pushState().
+const icon=$('link[rel=icon]'),mark=icon?.href||base('mark.svg');
+if(icon)icon.href=mark;
 // In-memory caches belong to one verified catalogue revision. Keep metadata
 // checks live. Only hold small route files, not every full-text shard, here.
 const localFiles=new Map();
@@ -68,6 +70,7 @@ const icons={
  check:'<path d="m4 13 5 5L20 6"/>',
  info:'<circle cx="12" cy="12" r="9.5"/><path d="M12 11v6m0-10v.25"/>',
  plus:'<path d="M5 12h14M12 5v14"/>',
+ minus:'<path d="M5 12h14"/>',
  waves:'<path d="M2 12h4l2-5 3 13 3-17 3 12 1-3h4"/>',
  calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/>',
  tsunami:'<path d="M3 16c2-7 12-13 17-6-3-1-6 3-3 5M2 19q3-3 7 0t7 0q3-2 6 0"/>',
@@ -131,7 +134,7 @@ function restoreQuery(){
  search=value('q');region=value('region');method=value('method');year=value('year');
  mag=value('min');sort=value('sort');category=value('kind');term=value('term');
  mode=['list','updates','saved'].includes(value('mode'))?value('mode'):'list';
- if(['7','30'].includes(value('days'))&&tab!=='home')year='last'+value('days');
+ if(['7','30','90'].includes(value('days'))&&tab!=='home')year='last'+value('days');
  linkType=active&&/^(title|named|abstract|sequence|versions|verified|sample)$/.test(value('evidence'))?value('evidence'):'';
  shared=active&&/^(?:only|any|[1-9]\d{0,8})$/.test(value('shared'))?value('shared'):'';
  const rank=name=>/^[1-4]$/.test(value(name))?value(name):'';
@@ -158,7 +161,7 @@ const pageKey=()=>tab==='event'?current?.i||0:0;
 function notify(s){const node=$('#toast');const host=$('#modal').open?$('#modal'):document.body;if(node.parentNode!==host)host.append(node);clearTimeout(toastTimeout);node.textContent=s;node.classList.add('on');toastTimeout=setTimeout(()=>node.classList.remove('on'),3000)}
 function setQuery(){
  const u=new URL(location.href);
- for(const [key,v]of Object.entries({q:search,journal,cas,jcr,quick:tab==='home'&&quickMin===7?'7':'',scope:tab==='home'&&scope!=='focus'?scope:'',region,year:year.startsWith('last')?'':year,days:year.startsWith('last')?year.slice(4):'',method,min:mag,kind:category,term,sort,evidence:linkType,shared,mode:mode==='list'?'':mode,page:pageNo>1?pageNo:''})){
+ for(const [key,v]of Object.entries({q:search,journal,cas,jcr,quick:tab==='home'&&quickMin===7?'7':'',locate:tab==='home'&&selectedId||'',focus:tab==='home'&&quickMode==='recent'?'recent':'',scope:tab==='home'&&scope!=='focus'?scope:'',region,year:year.startsWith('last')?'':year,days:year.startsWith('last')?year.slice(4):'',method,min:mag,kind:category,term,sort,evidence:linkType,shared,mode:mode==='list'?'':mode,page:pageNo>1?pageNo:''})){
     if(v)u.searchParams.set(key,v);else u.searchParams.delete(key);
  }
  history.replaceState(history.state,'',u);
@@ -228,8 +231,10 @@ function stats(){
 }
 const short=(str,n)=>str.length>n?str.slice(0,n)+'…':str;
 let quickMin=query.get('quick')==='7'?7:6.5, heroEvent=null, quickPool=[], quickStamp='';
-let quickTimer, shownAnchor=0;
-const focusHint=()=>t('从最近 120 天的目录中选取，保留最新一场，其余综合 USGS 显著性、震级、已收录论文数和时间选出。','From the last 120 days, the newest event and others selected by USGS significance, magnitude, papers and recency.');
+let quickTimer,shownAnchor=0,selectedId=0,quickMode='research',cancelFlight,quickReturn,holdPreview=0;
+const reduce=matchMedia('(prefers-reduced-motion: reduce)');
+const focusHint=()=>t('取近两年发生、近 90 天有论文或独立预印本发表的震例。先按 90 天篇数，再按 30 天篇数、主震级和发震时间排序。','Earthquakes in the last two years with research published in the last 90 days. Sorted by 90-day count, then 30-day count, preferred magnitude and origin date.');
+const quickTitles=()=>({research:t('近期研究焦点','Research focus'),recent:t('近期强震','Recent quakes')});
 function spotlight(){
  return `<section class="hero"><div id="hero-map" class="ocean"></div><div class="hero-shade"></div>
  <div class="wrap hero-inner"><div class="hero-copy">
@@ -238,57 +243,178 @@ function spotlight(){
  <div class="metrics">${stats()}</div>
  ${searchBox(t('搜震例、地名、研究方法、作者或 DOI…','Search events, methods, authors or DOI…'),true)}
  </div></div>
- <div class="mapbuttons"><button data-act="map" title="${t('查看筛选结果的全球分布','Map current results')}">${ic('world',16)} ${t('全球地图','World map')}${ic('zoom',13)}</button></div></section>
- <section class="quick-band" aria-label="${t('快速访问近期大震','Quick access to recent earthquakes')}">
+ <div class="mapbuttons"><button data-act="map" aria-haspopup="dialog" title="${t('放大地图并查找震例','Zoom and find earthquakes')}">${ic('world',16)} ${t('全球地图','World map')}${ic('zoom',13)}</button></div>
+ <div id="location-note" class="wrap" role="status"></div></section>
+ <section class="quick-band" aria-label="${t('快速访问震例','Quick access to earthquakes')}">
  <div class="wrap quick-wrap"><div class="quick-caption">
-  <div><h2>${ic('waves',20)} ${t('近期大震','Major quakes')}</h2>${button('quick-help','info',t('快速访问的入选规则','Selection criteria'),'','','quick-info')}</div>
+  <div><h2>${ic('waves',20)}<label class="quick-order"><span>${quickTitles()[quickMode]}</span>${ic('chevron',14)}
+  <select id="quick-order" aria-label="${t('快速访问排序','Quick access order')}">${Object.entries(quickTitles()).map(([key,title])=>`<option value="${key}" ${quickMode===key?'selected':''}>${title}</option>`).join('')}</select></label>
+  </h2>${button('quick-help','info',t('快速访问的入选规则','Selection criteria'),'','','quick-info')}</div>
   <div class="quick-switch" role="group" aria-label="${t('快速访问震级门槛','Quick access minimum magnitude')}">
   ${[6.5,7].map(m=>`<button type="button" data-act="quick" data-value="${m}" aria-pressed="${m===quickMin}">M ≥ ${f1(m)}</button>`).join('')}</div>
- </div><div id="quick-events" aria-live="polite" aria-atomic="true"></div></div></section>`
+ </div><div class="quick-reel">
+ ${button('slide','prev',t('上一组震例','Previous events'),'data-dir="-1" aria-controls="quick-events"','','quick-arrow')}
+ <div id="quick-events" aria-live="polite" aria-atomic="true"></div>
+ ${button('slide','next',t('下一组震例','Next events'),'data-dir="1" aria-controls="quick-events"','','quick-arrow')}
+ </div></div></section>`
 }
 function quickHelp(){
- showDialog(`<div class="eyebrow">${t('快速访问','Quick access')}</div><h2 id="dialog-title">${t('近期大震如何入选？','How are events selected?')}</h2>
+ showDialog(`<div class="eyebrow">${t('快速访问','Quick access')} · ${beijing(quickStamp).slice(0,10)}</div><h2 id="dialog-title">${t('哪些震例进入研究焦点？','How are events selected?')}</h2>
  <p class="dialog-intro">${focusHint()}</p>
- <p class="dialog-intro">${t('按震例页主震级筛选，不混用其他机构的最大值。显著性包含震级、公众震感报告及 PAGER 警报等信息。未提供该值时只采用其中的震级项。','The threshold uses the preferred magnitude on each page. Significance considers magnitude, felt reports and PAGER. If absent, only its magnitude component is used.')}</p>
- <p class="dialog-intro">${t('以最近一次目录检查为准，按时间倒序列出最多 4 场。该列表随目录更新，不代表点击量或灾情排名。','Up to four events are shown in date order as of the last check. This list updates with the catalogue and does not measure clicks or damage.')}</p>
+ <p class="dialog-intro">${t('同一序列只列排名最高的震例，篇数只算该场。只统计有完整发表日期的期刊论文与独立预印本，同一研究合并计数。点击篇数即可查看清单。','One event per sequence, with its own count. Only journal articles and standalone preprints with exact publication dates count. Versions are grouped. Follow the count to see the list.')}</p>
+ <p class="dialog-intro">${t('点击栏目名可切换至「近期强震」，查看近 120 天内最新一场及综合显著性、震级、时间和研究数量选出的强震。两栏均按震例页主震级筛选，最多 12 场，随目录更新。','Switch to Recent quakes to see the newest event in the last 120 days and others selected by significance, magnitude, recency and research. Both lists use the preferred magnitude, show up to 12 events and update with the catalogue.')}</p>
  <div class="actions">${linkOut('https://earthquake.usgs.gov/earthquakes/browse/significant.php',t('USGS 显著性说明','USGS definition')+ic('upRight',14),'line')}
- ${linkOut(repo+'/blob/main/docs/design.md',t('选取方法','Selection formula')+ic('upRight',14),'line')}</div>`);
+ ${linkOut(repo+'/blob/main/docs/design.md',t('选取方法','Method')+ic('upRight',14),'line')}</div>`);
+}
+function syncSelection(){
+ for(const a of $$('[data-act=locate]')){
+   const on=Number(a.dataset.id)===selectedId;
+   if(on)a.setAttribute('aria-current','location');else a.removeAttribute('aria-current');
+   a.closest('article')?.classList.toggle('located',on);
+ }
+ const e=byId.get(selectedId)||quickPool.find(item=>item.i===selectedId);
+ const el=$('#location-note');
+ if(el)el.innerHTML=e?`<a class="now-here" href="${eventURL(e.i)}">${ic('pinpoint',15)}<strong>${esc(label(e))}</strong><span>${esc(e.mt)} ${f1(e.m)}</span>${ic('upRight',14)}</a>
+ ${quickReturn?`<button data-act="back-to-row">${ic('down',14)} ${t('返回所选行','Back to row')}</button>`:''}`:'';
 }
 function focusGlobe(e,delay=0){
  clearTimeout(quickTimer);
  if(!e||shownAnchor===e.i)return;
  const paint=()=>{
-   if(!$('#hero-map'))return;
+   const el=$('#hero-map');if(!el||!el.clientWidth)return;
    heroEvent=e;shownAnchor=e.i;
-   drawMap($('#hero-map'),quickPool,e,'hero');
-   for(const a of $$('#quick-events a'))a.classList.toggle('shown',a.dataset.id===String(e.i));
+   const prior=el.position;
+   cancelFlight?.();cancelFlight=null;
+   const land=()=>{el.position=e;el.classList.remove('turning');drawMap(el,quickPool,e,'hero')};
+   if(prior&&el.querySelector('canvas')&&!reduce.matches&&relief.naturalWidth&&Math.abs(prior.lon-e.lon)+Math.abs(prior.lat-e.lat)>.2){
+     const a=el.querySelector('canvas');
+     el.classList.add('turning');
+     const ctx=a.getContext('2d'),w=el.clientWidth,h=el.clientHeight;
+     cancelFlight=window.QuakeGlobe.flight(prior,e,pose=>{
+       el.position=pose;
+       ctx.clearRect(0,0,w,h);
+       window.QuakeGlobe.draw(ctx,w,h,quickPool,pose,relief,true);
+     },land);
+   }else land();
+   for(const item of $$('.focus-card'))item.classList.toggle('shown',item.dataset.id===String(e.i));
  };
  if(delay)quickTimer=setTimeout(paint,delay);else paint();
+}
+function locateOnGlobe(node){
+ const id=Number(node.dataset.id);
+ const e=byId.get(id)||quickPool.find(item=>item.i===id);
+ if(!e)return;
+ if(selectedId===id){navigate(node.href);return}
+ const row=node.closest('.event-row');
+ const clipped=$('#hero-map').getBoundingClientRect().top<-20;
+ holdPreview=performance.now()+800;
+ selectedId=id;
+ quickReturn=row&&clipped?{id,y:scrollY}:null;
+ focusGlobe(e);
+ syncSelection();
+ setQuery();
+ if(clipped)scrollTo({top:0,behavior:reduce.matches?'instant':'smooth'});
+}
+function scrollReel(dir){
+ const box=$('#quick-events'),step=box.querySelector('.focus-card')?.offsetWidth;
+ if(step)box.scrollBy({left:dir*step*Math.max(1,Math.floor(box.clientWidth/step)-1),behavior:reduce.matches?'instant':'smooth'});
+}
+function connectReel(box,first){
+ const buttons=$$('.quick-arrow');
+ function state(){
+   buttons[0].disabled=box.scrollLeft<=1;
+   buttons[1].disabled=box.scrollWidth-box.clientWidth-box.scrollLeft<=1;
+ }
+ let settle;
+ function snap(){
+   clearTimeout(settle);
+   settle=setTimeout(()=>{
+     if(!box.isConnected||drag)return;
+     const width=box.querySelector('.focus-card')?.getBoundingClientRect().width;
+     if(width)box.scrollTo({left:Math.round(box.scrollLeft/width)*width,behavior:reduce.matches?'instant':'smooth'});
+     box.classList.remove('wheeling')
+   },160);
+ }
+ box.onscroll=state;
+ box.onwheel=ev=>{
+   if(ev.ctrlKey||ev.metaKey||Math.abs(ev.deltaX)>Math.abs(ev.deltaY)||ev.shiftKey)return;
+   const delta=ev.deltaY*(ev.deltaMode===1?20:ev.deltaMode===2?box.clientWidth:1);
+   if((delta>0&&buttons[1].disabled)||(delta<0&&buttons[0].disabled))return;
+   ev.preventDefault();holdPreview=performance.now()+380;
+   box.classList.add('wheeling');box.scrollLeft+=delta;
+   state();snap();
+ };
+ let drag=null,blocked=false;
+ box.ondragstart=ev=>ev.preventDefault();
+ box.onpointerdown=ev=>{
+   blocked=false;
+   if(ev.pointerType==='mouse'&&ev.button===0)drag={id:ev.pointerId,x:ev.clientX,offset:box.scrollLeft};
+ };
+ box.onpointermove=ev=>{
+   if(!drag||drag.id!==ev.pointerId||!(ev.buttons&1))return;
+   if(!blocked&&Math.abs(ev.clientX-drag.x)<5)return;
+   if(!blocked){
+     box.setPointerCapture(ev.pointerId);blocked=true;
+     clearTimeout(quickTimer);box.classList.add('dragging');
+   }
+   box.scrollLeft=drag.offset+drag.x-ev.clientX;
+ };
+ box.onpointerup=box.onpointercancel=box.onlostpointercapture=()=>{
+   if(!drag)return;
+   drag=null;
+   box.classList.remove('dragging');
+   if(blocked){snap();holdPreview=performance.now()+280;setTimeout(()=>{blocked=false},240)}
+ };
+ box.onclick=ev=>{if(blocked&&ev.detail){ev.preventDefault();ev.stopPropagation()}};
+ box.onkeydown=ev=>{
+   const ix=$$('.quick-item',box),j=ix.indexOf(ev.target);
+   if(j<0||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+   const to={ArrowLeft:j-1,ArrowRight:j+1,Home:0,End:ix.length-1}[ev.key];
+   if(to===undefined)return;
+   ev.preventDefault();ix[Math.max(0,Math.min(ix.length-1,to))]?.focus();
+ };
+ const restore=()=>focusGlobe(byId.get(selectedId)||quickPool.find(e=>e.i===selectedId)||first,170);
+ box.onpointerleave=()=>{if(!drag&&!box.contains(document.activeElement))restore()};
+ box.onfocusout=ev=>{if(!box.contains(ev.relatedTarget))restore()};
+ box.sizeObserver?.disconnect();
+ box.sizeObserver=new ResizeObserver(state);box.sizeObserver.observe(box);
+ state()
 }
 function quickEvents(events=quickPool,stamp=quickStamp){
  const box=$('#quick-events');
  if(!box)return;
+ const keep=quickStamp!==stamp&&box.scrollLeft;
  quickPool=events;quickStamp=stamp;
- const list=D.significant(events,stamp,quickMin);
- const selected=list[0]||events.find(e=>e.m>=quickMin);
+ const research=quickMode==='research';
+ const list=research?D.researchFocus(events,stamp,quickMin):D.significant(events,stamp,quickMin,12);
+ const selected=events.find(e=>e.i===selectedId)||list[0]||events.find(e=>e.m>=quickMin);
  for(const b of $$('[data-act="quick"]'))b.setAttribute('aria-pressed',String(+b.dataset.value===quickMin));
- box.innerHTML=list.map(e=>`<a class="quick-item" data-id="${e.i}" href="${eventURL(e.i)}" title="${esc(label(e)+' · '+e.mt+' '+f1(e.m)+' · '+e.d)}">
+ $('.quick-order span').textContent=quickTitles()[quickMode];
+ box.innerHTML=list.map(e=>{
+  const count=D.recentCount(e,stamp),title=esc(label(e)+' · '+e.mt+' '+f1(e.m)+' · '+e.d);
+  return `<article class="focus-card" data-id="${e.i}">
+  <a class="quick-item" data-id="${e.i}" href="${eventURL(e.i)}" data-act="locate" title="${t('在地球上定位','Locate on globe')} · ${title}" draggable="false">
   <strong class="quick-mag ${e.m>=7?'strong':''}"><small>${esc(e.mt)}</small>${f1(e.m)}</strong>
-  <span><b>${esc(label(e))}</b><time datetime="${e.d}">${esc(e.d.replaceAll('-','.'))}</time></span>${ic('next',14)}
- </a>`).join('')||`<p>${t('近 120 天暂无达到该震级的震例。','No qualifying event in the last 120 days.')}</p>`;
- box.style.setProperty('--items',Math.max(1,list.length));
- for(const [i,a] of $$('#quick-events a').entries()){
-   a.addEventListener('pointerenter',ev=>{if(ev.pointerType==='mouse')focusGlobe(list[i],110)});
-   a.addEventListener('focus',()=>{if(a.matches(':focus-visible'))focusGlobe(list[i])});
+  <b>${esc(label(e))}</b></a>
+  <a class="focus-open" href="${eventURL(e.i)}" title="${title}" aria-label="${t('查看震例','Open event')} · ${title}">${ic('upRight',15)}</a>
+  <div class="focus-stat"><time datetime="${e.d}">${e.d.replaceAll('-','.')}</time>
+  ${count?`<a href="${eventURL(e.i)}?kind=research&days=90#catalog" title="${t('查看近 90 天的论文和独立预印本','Papers and preprints from the last 90 days')}">${t('近 90 天 ','90d ')}<b>${fmt(count)}</b>${t(' 篇',' papers')}</a>`:''}</div></article>`
+ }).join('')||`<p>${t('本期暂无符合条件的震例，可以调整震级或切换栏目。','No qualifying events. Try another threshold or list.')}</p>`;
+ for(const [i,card] of $$('.focus-card',box).entries()){
+   card.onpointerenter=ev=>{if(ev.pointerType==='mouse'&&!ev.buttons&&performance.now()>holdPreview)focusGlobe(list[i],165)};
+   card.onfocusin=ev=>{if(ev.target.matches(':focus-visible'))focusGlobe(list[i])};
  }
- box.onpointerleave=()=>{if(!box.contains(document.activeElement))focusGlobe(selected,160)};
- box.onfocusout=ev=>{if(!box.contains(ev.relatedTarget))focusGlobe(selected,160)};
+ box.scrollLeft=keep||0;
+ const card=box.querySelector('.focus-card[data-id="'+selectedId+'"]');
+ if(card&&!keep&&card.offsetLeft+card.clientWidth>box.clientWidth+1)box.scrollLeft=card.offsetLeft;
+ connectReel(box,list[0]);
  shownAnchor=0;
  if(selected)focusGlobe(selected);
+ syncSelection();
 }
 function drawMap(el,events,anchor,kind='hero'){
  if(!el||!el.clientWidth||!anchor)return;
- const isHero=kind==='hero', global=kind==='world',w=el.clientWidth,h=el.clientHeight;
+ const isHero=kind==='hero', w=el.clientWidth,h=el.clientHeight;
  if(!h)return;
  const dpr=Math.min(2,devicePixelRatio||1);
  const a=document.createElement('canvas');a.width=w*dpr;a.height=h*dpr;a.style.width=w+'px';a.style.height=h+'px';a.setAttribute('aria-hidden','true');
@@ -297,10 +423,10 @@ function drawMap(el,events,anchor,kind='hero'){
  if(isHero){
    ({points,spot}=window.QuakeGlobe.draw(ctx,w,h,events,anchor,relief));
  }else{
- const scale=global?Math.min(w/360,h/180):Math.max(w/50,h/32);
- const center=global?12:anchor.lon;
- const ox=w/2,oy=h/2,latitude=global?0:anchor.lat;
- const top=global?oy-90*scale:Math.max(h-180*scale,Math.min(oy+(latitude-90)*scale,0));
+ const scale=Math.max(w/50,h/32);
+ const center=anchor.lon;
+ const ox=w/2,oy=h/2,latitude=anchor.lat;
+ const top=Math.max(h-180*scale,Math.min(oy+(latitude-90)*scale,0));
  const y0=top+scale*90;
  const left=ox-(center+180)*scale;
  const width=scale*360;
@@ -313,13 +439,13 @@ function drawMap(el,events,anchor,kind='hero'){
  }
  if(!texture){ctx.fillStyle='#edeae2';ctx.fillRect(0,0,w,h)}
  ctx.beginPath();
- const step=global?30:10;
+ const step=10;
  for(let v=-180;v<180;v+=step){let x=xof(v);ctx.moveTo(x,0);ctx.lineTo(x,h)}
  for(let v=-90;v<90;v+=step){let y=yof(v);ctx.moveTo(0,y);ctx.lineTo(w,y)}
  ctx.lineWidth=.65;ctx.strokeStyle='rgba(82,65,49,.26)';ctx.stroke();
  for(const e of [...events].sort((a,b)=>a.m-b.m)){
    const x=xof(e.lon),y=yof(e.lat);
-   if(x<0||y<0||x>w||y>h||(!global&&e.i===anchor.i))continue;
+   if(x<0||y<0||x>w||y>h||e.i===anchor.i)continue;
    const r=Math.max(1,Math.pow(Math.max(e.m-4.3,.5),1.95)*.27);
    const emph=e.m>=7.5;
    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
@@ -331,7 +457,7 @@ function drawMap(el,events,anchor,kind='hero'){
  spot=[xof(anchor.lon),yof(latitude)];
  }
  el.replaceChildren(a);
- if(!global&&spot){
+ if(spot){
   const [x,y]=spot;
   const tag=document.createElement('a');tag.className='mappin '+(isHero?'hero-pin':'localpin');
   if(isHero)tag.style.setProperty('--pin-width',Math.max(134,w-x-(w<=980?36:65))+'px');
@@ -367,7 +493,10 @@ function observeMap(el,list,anchor,kind){
    const size=[el.clientWidth,el.clientHeight,relief.naturalWidth].join('/');
    if(size===prev)return;
    prev=size;
-   if(kind==='hero')drawMap(el,quickPool,heroEvent,kind);else drawMap(el,list,anchor,kind);
+   if(kind==='hero'){
+     cancelFlight?.();cancelFlight=null;el.position=heroEvent;el.classList.remove('turning');
+     drawMap(el,quickPool,heroEvent,kind);
+   }else drawMap(el,list,anchor,kind);
  };
  const o=new ResizeObserver(paint);o.observe(el);observers.push([o,el]);if(!relief.complete)relief.addEventListener('load',paint,{once:true});paint();
 }
@@ -379,7 +508,7 @@ function tabstrip(vals,key,on,cls='tabs'){
 }
 function select(id,display,choices,selected,icon=''){
  const label=choices.find(([k])=>String(k)===String(selected))?.[1]||display;
- const concise={impact:'IF ↓',cas:t('中科院优先','CAS 1 first'),jcr:'JCR Q1 ↑',volume:t('篇数 ↓','Papers ↓'),journal:t('刊名 A–Z','A–Z'),old:t('最早发表','Oldest'),latest:t('发表时间','Newest'),added:t('收录时间','Added ↓'),notes:t('导读优先','Notes'),id:t('最新编号','ID ↓'),papers:t('论文最多','Papers ↓'),largest:t('震级最高','Mag. ↓'),new:t('文献最新','Latest')};
+ const concise={impact:'IF ↓',cas:t('中科院优先','CAS 1 first'),jcr:'JCR Q1 ↑',volume:t('篇数 ↓','Papers ↓'),journal:t('刊名 A–Z','A–Z'),old:t('最早发表','Oldest'),latest:t('发表时间','Newest'),added:t('收录时间','Added ↓'),notes:t('导读优先','Notes'),id:t('最新编号','ID ↓'),papers:t('论文最多','Papers ↓'),activity:t('90 天篇数 ↓','90d ↓'),largest:t('震级最高','Mag. ↓'),new:t('文献最新','Latest')};
  const tiny=id==='sort'?(concise[selected]||(tab==='home'?t('时间','Newest'):label)):
    id==='method'&&tab==='home'&&!selected?t('方向','Topic'):null;
  return `<label class="select ${selected?'chosen':''}">${icon?ic(icon,15):''}<span>${tiny?`<span class="full-selector">${esc(label)}</span><span class="small-selector">${esc(tiny)}</span>`:esc(label)}</span>${ic('chevron',14)}
@@ -419,6 +548,7 @@ function eventRows(){
   &&(!method||(method==='usgs-model'?e.finite:method==='bp-figure'?e.imaging:e.g[method]))&&eventMatch(e,search));
  if(tab==='shelf'&&!sort)list.sort((a,b)=>Number(updatedResearch(b))-Number(updatedResearch(a)));
  if(sort==='papers')list.sort((a,b)=>paperCount(b)-paperCount(a));
+ if(sort==='activity')list.sort((a,b)=>D.recentCount(b,meta.at)-D.recentCount(a,meta.at));
  if(sort==='id')list.sort((a,b)=>b.i-a.i);
  if(sort==='largest')list.sort((a,b)=>b.m-a.m);
  if(sort==='new')list.sort((a,b)=>b.new.localeCompare(a.new));
@@ -433,13 +563,80 @@ function listRow(e){
  const follow=star(e.i);
  const brief=(e.k.report||0)+(e.k.data||0)+(e.k.conference||0);
  const detail=`<span class="row-meta">${e.d.replaceAll('-','.')}<i></i>${abbr(e.i)}</span>`;
- return `<article class="event-row"><a class="ev-link" href="${eventURL(e.i)}${method==='bp-figure'&&e.imaging?'#imaging':''}">
+ const url=eventURL(e.i)+(method==='bp-figure'&&e.imaging?'#imaging':'');
+ const locate=tab==='home';
+ const selected=locate&&e.i===selectedId;
+ const help=t('点选定位，再点查看震例','Select to locate, select again for details');
+ return `<article class="event-row${selected?' located':''}"><a class="ev-link" href="${url}" ${locate?`data-act="locate" data-id="${e.i}" title="${help}" ${selected?'aria-current="location"':''}`:''}>
  <div class="e-mag ${magnitudeClass(e.m)}"><i aria-hidden="true"></i><span><small>${e.mt}</small>${f1(e.m)}</span></div>
  <div class="event-title"><h3>${esc(label(e))}${e.imaging?`<span class="bp-tag" title="${t('反投影图解','Back-projection plot')}">${ic('waves',13)} BP</span>`:''}${updatedResearch(e)?`<span class="unseen-tag">${t('有更新','Updated')}</span>`:''}${e.w?`<span title="${t('有 NOAA 海啸记录','NOAA tsunami record')}" class="wavebadge">${ic('tsunami',17)}</span>`:''}</h3>
  <p>${esc(english?e.z:e.e)}</p>${detail}</div>
  <div class="e-date"><b>${e.d.replaceAll('-','.')}</b><small>${abbr(e.i)}</small></div>
- <div class="e-count">${e.k.article?`<strong>${fmt(e.k.article)}</strong>${t(' 篇',e.k.article===1?' article':' articles')}${e.k.preprint?`<small>${fmt(e.k.preprint)} ${t('预印本','preprints')}</small>`:''}`:e.k.preprint?`<strong>${fmt(e.k.preprint)}</strong>${t(' 篇','')}<small>${t('仅预印本','Preprints only')}</small>`:brief?`<strong>${brief}</strong>${t(' 份','')}<small>${t('其他资料','Other items')}</small>`:`<small>${t('暂无匹配','No matches')}</small>`}</div>
- ${ic('next',16)}</a>${follow}</article>`
+ <div class="e-count">${sort==='activity'?`<strong>${D.recentCount(e,meta.at)}</strong>${t(' 篇','')}<small>${t('近 90 天','Last 90d')}</small>`:e.k.article?`<strong>${fmt(e.k.article)}</strong>${t(' 篇',e.k.article===1?' article':' articles')}${e.k.preprint?`<small>${fmt(e.k.preprint)} ${t('预印本','preprints')}</small>`:''}`:e.k.preprint?`<strong>${fmt(e.k.preprint)}</strong>${t(' 篇','')}<small>${t('仅预印本','Preprints only')}</small>`:brief?`<strong>${brief}</strong>${t(' 份','')}<small>${t('其他资料','Other items')}</small>`:`<small>${t('暂无匹配','No matches')}</small>`}</div>
+ ${locate?'':ic('next',16)}</a>${locate?`<a class="event-open" href="${url}" aria-label="${t('查看震例','Open event')} · ${esc(label(e))}" title="${t('查看震例与文献','Open event and papers')}">${ic('upRight',17)}</a>`:''}${follow}</article>`
+}
+const usgsDay='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson';
+const usgsHome='https://earthquake.usgs.gov/earthquakes/map/';
+let showLive=false,report=null,liveBusy=false,liveError=false,liveAt=0,liveTimer;
+function feedAge(){return report?Date.now()-report.stamp:Infinity}
+function currentBulletins(){
+ return report?.events.filter(e=>Date.now()-e.time<86400000)||[];
+}
+function liveBadge(){
+ const b=$('[data-act=changes][data-value=live]');
+ if(!b)return;
+ const n=feedAge()<15*60000&&!liveError?currentBulletins().filter(e=>e.m>=6.5).length:0;
+ b.classList.toggle('strong-day',n>0);
+ b.title=n?t('24 小时内 M ≥ 6.5 速报有 '+n+' 场','M 6.5+ in past 24 hours: '+n):t('查看美国地质调查局过去 24 小时的地震速报','Open USGS earthquakes from the past day');
+}
+function liveCards(){
+ const fallback=linkOut(usgsHome,t('打开 USGS 地图','Open USGS map')+ic('upRight',13),'more');
+ if(!report){
+   return liveError?`<p class="caption">${t('USGS 速报暂不可用，震例目录仍可查询。','USGS is unavailable. The catalogue remains accessible.')} ${fallback}</p>
+   <button class="line" data-act="live-retry">${t('重试','Retry')}</button>`:
+   `<p class="caption">${t('正在核对 USGS 速报…','Checking the USGS feed…')}</p>`
+ }
+ const known=new Map();
+ for(const e of atlas)for(const id of e.ids||[])known.set(id,e);
+ const stamp=beijing(report.stamp).slice(5);
+ const stale=liveError||feedAge()>15*60000;
+ const feed=currentBulletins();
+ return `<p class="caption wire-note">${t('过去 24 小时','Past 24 h')} · M ≥ 4.5 · ${t('北京时间','UTC+8')}<br>${t('来源时间','USGS feed')} ${stamp}${stale?' · '+t('同步延迟','Delayed'):''}</p>
+ ${feedAge()<2*3600000?feed.map(e=>{
+   const match=known.get(e.id);
+   const geo=coord(e.lat,true)+' '+coord(e.lon,false);
+   const title=esc(match?label(match):e.place||geo);
+   const external='https://earthquake.usgs.gov/earthquakes/eventpage/'+enc(e.id);
+   const dt=new Date(e.time).toISOString();
+   return `<article class="wire-row">
+    <div class="wire-meta"><time datetime="${dt}">${beijing(e.time).slice(5)}</time>${linkOut(external,'USGS '+ic('upRight',13),'wire-usgs')}</div>
+    <div class="wire-entry"><strong class="quick-mag ${e.m>=6.5?'strong':''}"><small>${esc(e.mt)}</small>${f1(e.m)}</strong>
+    ${match?`<a href="${eventURL(match.i)}">${title} ${ic('arrow',14)}</a>`:linkOut(external,title)}</div>
+    <p>${geo}${e.depth!==null?' · '+f1(e.depth)+' km':''}<br>${e.reviewed?t('USGS 已复核','USGS reviewed'):t('自动解，待复核','Automatic solution')} · ${match?abbr(match.i):t('暂未匹配本库编号','No atlas ID matched')}</p></article>`
+ }).join('')||`<p class="caption">${t('该时段内暂无符合条件的速报。','No matching reports in this time window.')}</p>`:fallback}
+ <p class="caption wire-note">${t('USGS 速报可能修订。仅按机构编号匹配，速报不计入文献统计。','USGS solutions may change. Matched by agency ID only. These reports are excluded from library totals.')}</p>`;
+}
+async function fetchLive(force=false){
+ if(tab!=='home'||document.hidden||liveBusy||(!force&&Date.now()-liveAt<48000))return;
+ liveAt=Date.now();liveBusy=true;
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6500);
+ try{
+   // No search, bookmark, location or personal data are sent with this request.
+   const res=await fetch(usgsDay,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal});
+   if(!res.ok)throw Error('USGS '+res.status);
+   const feed=D.bulletin(await res.json());
+   if(!report||feed.stamp>=report.stamp)report=feed;
+   liveError=false;
+ }catch{liveError=true}
+ finally{liveBusy=false;clearTimeout(timer)}
+ if(tab!=='home')return;
+ liveBadge();
+ const box=$('#live-feed');
+ if(box&&(force||(!box.contains(document.activeElement)&&!box.querySelector('.wire-row:hover')&&!window.getSelection()?.toString()))){
+   const retry=box.contains(document.activeElement);
+   box.innerHTML=liveCards();
+   if(retry)$('[data-value=live]')?.focus({preventScroll:true});
+ }
 }
 function latestCard(p){
  let e=byId.get(p.events[0]);
@@ -464,16 +661,23 @@ function home(){
  quickEvents(atlas,meta.at);
  observeMap($('#hero-map'),atlas,heroEvent,'hero');
  renderEventDirectory();showLatest();
+ // Live data is supplementary and must never block the map or catalogue.
+ if(showLive)fetchLive();
+ else if(!navigator.connection?.saveData)liveTimer=setTimeout(()=>fetchLive(),4500);
 }
 function showLatest(){
  const area=$('#latest');if(!area)return;
- area.innerHTML=`<div class="aside-top"><h2>${ic('papers',21)}${t('研究动态','Research')}</h2><a class="more" href="${base(paths.library+(showNew?'&sort=added&kind=research':'&days=30&kind=research&method=core'))}">${t('更多','More')}${ic('arrow',15)}</a></div>
+ const more=showLive?linkOut(usgsHome,'USGS '+ic('upRight',15),'more'):
+   `<a class="more" href="${base(paths.library+(showNew?'&sort=added&kind=research':'&days=30&kind=research&method=core'))}">${t('更多','More')}${ic('arrow',15)}</a>`;
+ area.innerHTML=`<div class="aside-top"><h2>${ic('papers',21)}${t('最新动态','Latest')}</h2>${more}</div>
  <div class="change-tabs">
-  ${tabstrip([['latest',t('新近发表','Published')],['updates',t('最近收录','Added here')]],'changes',showNew?'updates':'latest')}
- </div>
- <p class="caption">${showNew?t('按新收录或版本更新排序，含历史补录','Includes newly indexed older studies'):t('震源、形变、地震波与海啸 · 含预印本','Sources, geodesy, waves and tsunamis')}</p>
+  ${tabstrip([['latest',t('新近发表','Published')],['updates',t('最近收录','Added')],['live',t('USGS 速报','USGS 24h')]],'changes',showLive?'live':showNew?'updates':'latest')}
+ </div>`;
+ liveBadge();
+ if(showLive){area.insertAdjacentHTML('beforeend',`<div id="live-feed">${liveCards()}</div>`);return}
+ area.insertAdjacentHTML('beforeend',` <p class="caption">${showNew?t('按新收录或版本更新排序，含历史补录','Includes newly indexed older studies'):t('震源、形变、地震波与海啸 · 含预印本','Sources, geodesy, waves and tsunamis')}</p>
  ${(showNew?newRows:recentRows).slice(0,6).map(latestCard).join('')||`<a class="more" href="${base(paths.library)}">${t('进入文献检索','Browse research')} →</a>`}
- <div class="aside-bottom">${lastSync()}</div>`
+ <div class="aside-bottom">${lastSync()}</div>`)
 }
 function renderEventDirectory(){
  const list=eventRows(),size=15,isHome=tab==='home';
@@ -487,7 +691,7 @@ function renderEventDirectory(){
  ${select('mag',t('震级','Size'),['5','6','6.5','7','7.5','8'].map(m=>[m,'M ≥ '+m]),mag)}
  ${select('method',t('研究方向','Topic'),[['bp-figure',t('反投影图解 · 56 场','Back-projection plots · 56')],['usgs-model',t('USGS 有限断层模型','USGS finite-fault models')],...methods()],method)}
  ${filt?button('reset','close',t('清空筛选','Clear filters'),'',t('清空筛选','Clear filters'),'small-clear directory-reset'):''}
- ${select('sort',t('发震时间','Newest events'),[['id',t('最新编号','Newest IDs')],['papers',t('论文最多','Most papers')],['largest',t('震级最高','Largest')],['new',t('文献最新','Latest paper')]],sort,'sort')}</div>`;
+ ${select('sort',t('发震时间','Newest events'),[['id',t('最新编号','Newest IDs')],['papers',t('论文最多','Most papers')],['activity',t('近 90 天发表最多','Most in 90 days')],['largest',t('震级最高','Largest')],['new',t('文献最新','Latest paper')]],sort,'sort')}</div>`;
  let part=list.slice((pageNo-1)*size,pageNo*size);
  const helper=isHome&&search?`<a class="search-deeper" href="${base('?tab=library&q='+enc(search))}">${ic('search',15)}${t('在全部论文中搜索','Find in all papers')} “${esc(short(search,47))}” ${ic('arrow',16)}</a>`:'';
  const empty=blank(t('没有匹配的震例','No matching events'),t('可换用另一种地名、UTC 日期或震例编号，或搜索论文标题、作者与 DOI。','Try a different place name, UTC date or event ID, or search articles by title, author or DOI.'),isHome)+(isHome?linkOut(repo+'/issues/new?template=event.yml',t('建议补录震例','Suggest an earthquake')+ic('upRight'),'search-deeper'):'');
@@ -833,7 +1037,7 @@ function breakout(node){
 
 
 function publicationWindow(){
- if(!['last7','last30'].includes(year))return null;
+ if(!['last7','last30','last90'].includes(year))return null;
  const days=Number(year.slice(4));
  const last=beijing(meta.at||Date.now()).slice(0,10);
  return [dateTime(Date.parse(last)-(days-1)*86400000).slice(0,10),last]
@@ -944,7 +1148,7 @@ function filterPanel(rows){
  <div id="techniques" class="filter-choices ${filtersOpen?'show':''}">
  ${select('method',t('研究方向','Topic'),options,method)}
  ${words.length?select('term',t('观测与方法','Techniques'),words,term):''}
- ${select('year',t('文献日期','Date'),[['last7',t('近 7 天发表','Last 7 days')],['last30',t('近 30 天发表','Last 30 days')],...years()],year)}
+ ${select('year',t('文献日期','Date'),[['last7',t('近 7 天发表','Last 7 days')],['last30',t('近 30 天发表','Last 30 days')],['last90',t('近 90 天发表','Last 90 days')],...years()],year)}
  ${(linkOptions.length>1||linkType)?select('evidence',t('关联依据','Matched by'),linkOptions,linkType):''}
  ${(sharedCounts.length||shared)?select('shared',t('共同震例','Also indexed under'),companions,shared):''}</div>
  ${byJournal||category||term||method||year||search||sort||linkType||shared?button('reset','close',t('清空','Clear'),'','','small-clear'):''}
@@ -1104,6 +1308,7 @@ function detail([data,rows]){
  }
 }
 function showDialog(content,cls=''){
+ disposeMap();
  const d=$('#modal');
  d.dataset.view=String(view);
  if(!d.open)focusBefore=document.activeElement;
@@ -1117,6 +1322,7 @@ function showDialog(content,cls=''){
 }
 function finishDialog(){
  if(modal.open)return;
+ disposeMap();
  if(Number(modal.dataset.view)!==view){modal.replaceChildren();return}
  document.documentElement.classList.remove('locked');
  activePaper=null;
@@ -1242,13 +1448,18 @@ function rssDialog(){
  <p class="dialog-intro">${t('在 NetNewsWire 等阅读器中新建订阅并粘贴地址。“新发表”只收有明确日期的期刊论文和预印本。“含补录”也会推送刚找到的旧论文和新版本。','Paste a feed URL into NetNewsWire or another RSS reader. Publication feeds use verified release dates. Index feeds include newly found older works and revisions.')}</p>
  <div class="feeds">${all.map(([label,path])=>`<div><a href="${base(path)}" target="_blank" rel="noopener">${ic('rss',15)} ${esc(label)} ${ic('upRight',12)}</a><button class="line" data-act="copy" data-link="${base(path)}">${ic('copy',14)}${t('复制地址','Copy URL')}</button></div>`).join('')}</div>`)
 }
-function worldMap(){
- const list=eventRows();
- showDialog(`<p class="eyebrow">QUAKEATLAS · ${fmt(list.length)}</p><h2 id="dialog-title">${t('震中分布','Epicentres')}</h2><p class="dialog-intro">${t('显示当前筛选结果。圆点越大，震级越高。点选震中可查看震例。','Results for current filters. Larger symbols indicate larger magnitudes. Select a point for details.')}</p>
- <div class="bigmap" id="world-map"></div><p class="caption">${t('底图','Terrain')} · GMT SRTM15+ 6′ / ${t('震中为目录位置，非破裂范围。','Catalogue epicentres, not rupture extents.')}</p>`,'map-modal');
- observeMap($('#world-map'),list,current||atlas[0],'world')
+let mapView=null;
+function disposeMap(){
+ mapView?.destroy();mapView=null;
 }
-
+function worldMap(initial){
+ const filtering=!!(scope!=='focus'||region||mag||year||search||method||query.has('scope'));
+ mapView=window.QuakeMap.open({
+   all:atlas,subset:eventRows(),filtering,selected:byId.get(selectedId),
+   base,version:new URL(mark).search,relief,label,t,esc,fmt,ic,abbr,eventURL,coord,
+   match:q=>compileSearch(q).event,showDialog,initial
+ })
+}
 
 let weeklyCopy='',weeklyURL='';
 const weekShift=(iso,d)=>dateTime(Date.parse(iso+'T00:00:00Z')+86400000*d).slice(0,10);
@@ -1401,8 +1612,11 @@ function about(){
  [t('还没有收录的地震怎么办？','Suggest an event'),
  t('先切换到「全部」再用日期或不同地名检索。仍然找不到时，可从上方的「补充文献与纠错」提交机构震例页和地名，或附一篇相关论文的 DOI。','Search All events by date and local names. Use Suggest a correction to send a catalogue link, location or related DOI if a case is missing.'),
  t('维护者可在 GitHub 的运行记录中选择 Run workflow，填写震例编号或 USGS 事件页。核实后会加入重点回查，和浏览器里的个人关注分开。','Maintainers can enter a catalogue ID or USGS event link in Run workflow. Verified requests join priority searches. Browser bookmarks stay on your device.')],
+ [t('USGS 速报与目录有什么区别？','How do USGS reports differ from the catalogue?'),
+ t('首页在前台时约每分钟读取 USGS 过去 24 小时 M ≥ 4.5 的公开速报。打开节省流量选项时，切到速报栏才会请求。站内搜索、关注、浏览位置和登录信息不会随请求发送。USGS 的自动解可能修订，震级、时间及震中以原始记录为准。','The visible homepage checks the USGS M4.5+ past-day public feed about once a minute. With data saver enabled, the feed starts when selected. Requests omit credentials, referrers, searches and bookmarks. USGS may revise its solutions.'),
+ t('速报只按机构编号链接震例，暂未匹配的条目直接打开 USGS 原页。文献检索和目录更新有独立的核查流程，页面不提供地震预警。','An exact agency identifier links reports to the catalogue. Other reports lead to USGS. Papers and catalogue records have a separate review process. This site does not provide early warning.')],
  [t('怎样持续追踪？','Keeping up with new work'),
- t('GitHub Actions 计划每小时检查一次震例、论文和预印本。已上线的近期结果自动跳过。每天另查 NOAA 目录，并轮换回查历史震例。调度和上游入库都可能延迟。单个来源异常时保留上次已收录数据。页面在前台时约每 10 分钟检查新版，切回页面时也会检查。停留在首页顶部时自动同步目录，检索或阅读中会提示载入新版。','GitHub Actions is scheduled to check events, papers and preprints hourly with daily NOAA checks and rotating historical searches. Recently published runs are skipped. Schedules and indexing can be delayed. Existing records are retained if a source fails. Foreground tabs check for new releases about every 10 minutes and when revisited. The idle homepage updates automatically. Searches and reading notes keep their position.'),
+ t('GitHub Actions 计划每小时检查一次震例、论文和预印本。已上线的近期结果自动跳过。每天另查 NOAA 目录，并轮换回查历史震例。调度和上游入库都可能延迟。单个来源异常时保留上次已收录数据。页面在前台时约每分钟检查一次网站发布版本，切回页面或网络恢复时也会检查。停留在首页顶部时自动同步目录，检索或阅读中会提示载入新版。','GitHub Actions is scheduled to check events, papers and preprints hourly with daily NOAA checks and rotating historical searches. Recently published runs are skipped. Schedules and indexing can be delayed. Existing records are retained if a source fails. Foreground tabs check for new releases about once a minute, on returning to the tab and on reconnecting. The idle homepage updates automatically. Searches and reading notes keep their position.'),
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),deferred:t('已顺延','Deferred'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
@@ -1418,7 +1632,7 @@ function about(){
  ${runHistory()}${checkSummary(names)}
  <div class="check-row check-label"><span>${t('来源','Source')}</span><span>${t('状态','Status')}</span><span>${t('最近尝试','Attempted')}</span><span>${t('最近成功','Successful')}</span></div>
  ${Object.entries(meta.sources).map(([k,a])=>`<div class="check-row">${linkOut(a.url,esc(english&&names[k]||a.name)+ic('upRight',12))}<span class="s-${a.status==='ok'?'ok':'warn'}">${statuses[a.status]||t('待检查','Pending')}</span><time>${beijing(a.checked).slice(5)||'—'}</time><time>${beijing(a.success).slice(5)||'—'}</time></div>`).join('')}
- <p class="hint">${t('地形数据','Topography')} · ${linkOut('https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html','GMT Earth Relief / SRTM15+ 6′')} · ${t('圆点仅表示目录震中位置。本站用于文献研究，不提供地震预警。','Symbols show catalogue epicentres only. For research use. No early warning service.')}</p></section></div>`
+ <p class="hint">${t('地形数据','Topography')} · ${linkOut('https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html','GMT Earth Relief / SRTM15+ 6′ · 1′')} · ${linkOut('https://github.com/DOI-USGS/neic-finitefault/blob/main/pb2002_boundaries.gmt','PB2002')} · ${linkOut('https://doi.org/10.1029/2001GC000252','P. Bird (2003)')} / C. Heine · ${linkOut('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} · ${t('板块边界为全球尺度模型，不能用来定位具体发震断层。圆点仅表示目录震中位置。本站用于文献研究，不提供地震预警。','The global plate model does not resolve individual faults. Symbols show catalogue epicentres. For research use. No early warning service.')}</p></section></div>`
 }
 function inShelf(p){
  if(mode==='updates')return p.events.some(i=>saves.has(i));
@@ -1548,6 +1762,9 @@ document.addEventListener('keydown',e=>{
 });
 document.addEventListener('change',e=>{
  const el=e.target,k=el.id,s=el.value;
+ if(k==='quick-order'){
+   quickMode=s;selectedId=0;quickReturn=null;quickEvents();setQuery();return
+ }
  if(k==='import'&&el.files?.[0]){restore(el.files[0]);return}
  if(k==='shared')shared=s;else if(k==='evidence')linkType=s;else if(k==='term')term=s;else if(k==='region')region=s;else if(k==='mag')mag=s;else if(k==='year')year=s;
  else if(k==='method')method=s;else if(k==='sort')sort=s;else return;
@@ -1566,9 +1783,17 @@ document.addEventListener('click',async evt=>{
    else navigate(node.href);
    return
  }
+ if(act==='back-to-row'){
+   const a=$('.ev-link[data-id="'+selectedId+'"]');
+   if(a){a.focus({preventScroll:true});scrollTo({top:quickReturn?.y||0,behavior:reduce.matches?'instant':'smooth'})}
+   else scrollToList();
+   return
+ }
+ if(act==='slide'){scrollReel(Number(node.dataset.dir));return}
+ if(act==='locate'){locateOnGlobe(node);return}
  if(act==='quick-help'){quickHelp();return}
  if(act==='quick'){
-   if(quickMin!==+value){quickMin=+value;quickEvents();setQuery()}
+   if(quickMin!==+value){quickMin=+value;selectedId=0;quickReturn=null;quickEvents();setQuery()}
    return
  }
  if(act==='journals'){openJournals();return}
@@ -1591,8 +1816,10 @@ document.addEventListener('click',async evt=>{
   filtersOpen=!filtersOpen;node.setAttribute('aria-expanded',String(filtersOpen));
   $('#techniques').classList.toggle('show',filtersOpen);return
  }
+ if(act==='live-retry'){fetchLive(true);return}
  if(act==='changes'){
-   showNew=value==='updates';
+   showLive=value==='live';showNew=value==='updates';
+   if(showLive)fetchLive(liveError||!report);
    if(showNew&&!newRows.length){
      try{newRows=await read('additions.json')}catch{showNew=false;notify(t('暂未读取到收录记录','Could not load additions'))}
    }
@@ -1688,7 +1915,7 @@ const pageKeyOf=url=>{
  return u.href
 };
 function rememberPage(){
- visits.set(entry,{y:scrollY,href:document.activeElement?.closest('a')?.href,latest:showNew});
+ visits.set(entry,{y:scrollY,map:mapView?.state(),row:quickReturn,live:showLive,offset:$('#quick-events')?.scrollLeft,href:document.activeElement?.closest('a')?.href,latest:showNew});
  if(visits.size>60){const oldest=visits.keys().next().value;directories.delete(oldest);visits.delete(oldest)}
 }
 function samePlace(url){return pageKeyOf(url)===mainKey}
@@ -1721,8 +1948,11 @@ function discardIndex(){
  ++loadSequence;
 }
 function leave(){
+ disposeMap();
  ++loadSequence;++view;++opening;
- clearTimeout(tick);clearTimeout(quickTimer);clearTimeout(warmTimer);
+ clearTimeout(tick);clearTimeout(quickTimer);clearTimeout(warmTimer);clearTimeout(liveTimer);
+ cancelFlight?.();cancelFlight=null;
+ $('#quick-events')?.sizeObserver?.disconnect();
  if(modal.open)modal.close();
  document.documentElement.classList.remove('locked');
  focusBefore=activePaper=null;
@@ -1781,7 +2011,7 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
    location.assign(url.href);return
  }
  const token=++attempt;
- const back=pop?visits.get(state?.atlasEntry):replace?{y:scrollY,latest:showNew}:null;
+ const back=pop?visits.get(state?.atlasEntry):replace?{y:scrollY,latest:showNew,live:showLive}:null;
  if(!initial&&!pop&&!replace&&url.href===location.href&&!modal.open){
    transition(false);
    const node=url.hash&&document.getElementById(url.hash.slice(1));
@@ -1823,11 +2053,16 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
  }
  document.documentElement.lang=english?'en':'zh-CN';
  restoreQuery();quickMin=query.get('quick')==='7'?7:6.5;
+ quickMode=query.get('focus')==='recent'?'recent':'research';
+ selectedId=tab==='home'&&byId.has(+query.get('locate'))?+query.get('locate'):0;
+ quickReturn=back?.row||null;holdPreview=0;
  showNew=!!back?.latest&&!!newRows.length;
+ showLive=tab==='home'&&!!back?.live;
  header();
  let complete;
  if(tab==='home'){
     home();
+    if(back?.offset)$('#quick-events').scrollLeft=back.offset;
     if(!recentRows.length)read('recent.json').then(rows=>{
       if(view===mine){recentRows=rows;showLatest()}
     }).catch(()=>{
@@ -1849,6 +2084,7 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
  if(back){
     if(back.href)$$('a[href]').find(a=>a.href===back.href)?.focus({preventScroll:true});
     scrollTo(0,back.y);
+    if(tab==='home'&&back.map)worldMap(back.map);
  }else if(tab==='home'&&pageNo>1||location.hash==='#catalog')$('#catalog')?.scrollIntoView();
  else if(tab==='about'&&['#checks','#journal-metrics'].includes(location.hash))$(location.hash)?.scrollIntoView();
  else if(!initial&&url.hash&&!document.getElementById(url.hash.slice(1)))scrollTo(0,0);
@@ -1898,9 +2134,20 @@ function useCatalogue(res){
 
 }
 let checked=Date.now(),querying=false,dismissed='';
+async function published(path,version){
+ // Minute buckets are shared across visitors. GitHub Pages can cache them
+ // without hiding a newer deployment behind an old unversioned response.
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),15000);
+ try{
+   const response=await fetch(base(path)+'?v='+enc(version),{signal:controller.signal,cache:'no-cache'});
+   if(!response.ok)throw Error('HTTP '+response.status);
+   return await response.json()
+ }finally{clearTimeout(timer)}
+}
 function idleHome(){
  return !waiting&&tab==='home'&&scrollY<50&&pageNo===1&&scope==='focus'&&
-   !(search||region||mag||year||method||sort||showNew||location.hash||$('#q')?.value)&&
+   !(search||region||mag||year||method||sort||showNew||showLive||location.hash||$('#q')?.value)&&
    !modal.open&&!document.hidden&&[document.body,$('#main')].includes(document.activeElement)&&
    !window.getSelection()?.toString()&&!$('#quick-events')?.matches(':hover');
 }
@@ -1914,12 +2161,17 @@ function offerRelease(next){
  $('#new-index')?.remove();document.body.append(note)
 }
 async function checkRelease(){
- if(document.hidden||!meta.at||querying||Date.now()-checked<9*60000)return;
+ if(meta.at&&(showLive||!navigator.connection?.saveData))fetchLive();
+ if(document.hidden||!meta.at||querying||Date.now()-checked<12000)return;
  checked=Date.now();querying=true;
  try{
-  const next=await read('meta.json');
-  if(!next.at||Date.parse(next.at)<Date.parse(meta.at))return;
-  if(next.version!==meta.version){offerRelease(next);return}
+  const release=await published('release.json',Math.floor(checked/60000));
+  if(!release?.revision||!release.version||!(Date.parse(release.at)>=Date.parse(meta.at)))return;
+  if(release.version!==meta.version){offerRelease(release);return}
+  const key=release.revision+'-'+Date.parse(release.at);
+  const same=release.revision===meta.revision&&release.at===meta.at;
+  const next=same?meta:await published('meta.json',key);
+  if(next.at!==release.at||next.version!==release.version||next.revision!==release.revision)return;
   if(next.revision===meta.revision){
    if(!journals.available&&idleHome()){
      const ranks=await fetchMetrics(next.journalKey);
@@ -1932,11 +2184,11 @@ async function checkRelease(){
      }
      return
    }
-   const priorDay=meta.at.slice(0,10);
+   const priorDay=beijing(meta.at).slice(0,10);
    Object.assign(meta,next);
    for(const path of localFiles.keys())if(path.endsWith('/info.json')||path==='weekly/dates.json')localFiles.delete(path);
    $$('.brief-sync').forEach(a=>{a.outerHTML=compactSync()});
-   if(tab==='home'&&priorDay!==next.at.slice(0,10)&&!$('#quick-events')?.contains(document.activeElement))quickEvents(atlas,next.at);
+   if(tab==='home'&&priorDay!==beijing(next.at).slice(0,10)&&!$('#quick-events')?.contains(document.activeElement))quickEvents(atlas,next.at);
    if(tab==='event'){
      const panel=$('.lookup-info');
      try{
@@ -1952,7 +2204,7 @@ async function checkRelease(){
   if(tab==='home'&&(idleHome()||quickStamp!==next.at)&&!modal.open){
     try{
       const reloadRanks=next.journalKey!==meta.journalKey||!journals.available;
-      const [updated,latest,ranks]=await Promise.all([read('catalog.json',true),read('recent.json',true),
+      const [updated,latest,ranks]=await Promise.all([published('catalog.json',key),published('recent.json',key),
         reloadRanks?fetchMetrics(next.journalKey):null]);
       if(updated.meta.revision===next.revision&&updated.meta.at===next.at&&updated.meta.version===next.version&&updated.meta.journalKey===next.journalKey){
        const ids=new Set(updated.events.map(e=>e.i));
@@ -1977,7 +2229,9 @@ async function checkRelease(){
 }
 document.addEventListener('visibilitychange',checkRelease);
 window.addEventListener('pageshow',checkRelease);
-setInterval(checkRelease,10*60000);
+window.addEventListener('focus',checkRelease);
+window.addEventListener('online',checkRelease);
+setInterval(checkRelease,60000);
 async function fetchMetrics(expected=''){
  const controller=new AbortController();
  const timeout=setTimeout(()=>controller.abort(),4500);

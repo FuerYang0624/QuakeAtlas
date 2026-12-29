@@ -15,21 +15,35 @@ async function run(){
   const original=await (await page.request.get(url('catalog.json'))).json();
   const {meta,events}=original;
   const stamp=new Date(Date.parse(meta.at)+3600000).toISOString();
-  const sample={...events[0],z:'Test Event',u:stamp.slice(0,10),d:stamp.slice(0,10),m:7.8,mt:'Mw',i:998877};
+  const sample={...events[0],z:'Test Event',u:stamp.slice(0,10),d:stamp.slice(0,10),m:7.8,mt:'Mw',i:998877,s:'fixture',pubDays:Array(120).fill(Math.floor(Date.parse(stamp)/86400000))};
   const fresh={...meta,at:stamp,revision:'fixture-index',events:events.length+1};
   let next=fresh,checks=0,active=false;
-  await page.route(url('meta.json'),route=>{checks++;return route.fulfill({json:next})});
+  let offline=true;
+  const wire=[];
+  await page.route('https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson',route=>{
+    wire.push(route.request().headers().referer);
+    if(offline)return route.abort();
+    const now=Date.now();
+    return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+     type:'FeatureCollection',metadata:{generated:now,status:200},features:[
+       {id:'testa001',properties:{place:'Synthetic <em>event</em>',type:'earthquake',time:now-60000,mag:7.4},geometry:{type:'Point',coordinates:[169,29,30]}},
+       {id:'us6000qw60',properties:{place:'Known',type:'earthquake',time:now-62000,mag:8.8,status:'reviewed'},geometry:{type:'Point',coordinates:[160,52,35]}}
+     ]}});
+  });
+  await page.route('**/release.json?*',route=>{checks++;return route.fulfill({json:{at:next.at,revision:next.revision,version:next.version}})});
+  await page.route('**/meta.json?*',route=>route.fulfill({json:next}));
+  await page.route('**/catalog.json?*',route=>route.fulfill({json:active?{meta:fresh,events:[sample,...events]}:original}));
   await page.route(url('catalog.json'),route=>route.fulfill({json:active?{meta:fresh,events:[sample,...events]}:original}));
   await page.addInitScript(()=>{
     const interval=window.setInterval,now=Date.now;
     let time=0;
     Date.now=()=>now()+time;
     window.setInterval=(fn,ms,...args)=>{
-      if(ms===600000){window.stepCheck=async minutes=>{time+=minutes*60000;await fn()};return 0}
+      if(ms===60000){window.stepCheck=async minutes=>{time+=minutes*60000;await fn()};return 0}
       return interval(fn,ms,...args)
     };
   });
-  const step=async (minutes=10)=>page.evaluate(m=>window.stepCheck(m),minutes);
+  const step=async (minutes=1)=>page.evaluate(m=>window.stepCheck(m),minutes);
   const goto=async path=>{
     active=false;await page.goto(url(path),{waitUntil:'networkidle'});
     await page.waitForSelector('h1');active=true;
@@ -37,15 +51,15 @@ async function run(){
   const text=q=>page.locator(q).first().innerText();
   const count=q=>page.locator(q).count();
   await goto('');
-  await step(3);assert.equal(checks,0);
-  await step(7);
+  await step(.1);assert.equal(checks,0);
+  await step(.9);assert.equal(checks,1);
   assert.equal(await text('.quick-item b'),'Test Event');
   assert.equal(await text('.event-row h3'),'Test Event');
   assert.equal(await count('#new-index'),0);
   assert.equal(await text('.metrics strong'),fresh.events.toLocaleString('en-US'));
   await step();
   assert.equal(await count('#new-index'),0);
-  console.log('Passed hourly snapshot adoption and client check throttling');
+  console.log('Passed 60s foreground snapshot adoption and client check throttling');
   await goto('');
   await page.fill('#q','QA-03145');
   await page.keyboard.press('Enter');
@@ -59,6 +73,21 @@ async function run(){
   assert.equal(await count('.event-row'),1);
   await page.click('#new-index .square');await step();assert.equal(await count('#new-index'),0);
   console.log('Passed preserved search, URL, scroll, quick links and dismissal');
+  await goto('');
+  await page.click('[data-value=live]');
+  await page.locator('[data-act=live-retry]').waitFor();
+  assert(await count('.event-row')>0);
+  offline=false;
+  await page.click('[data-act=live-retry]');
+  await page.locator('.wire-row').first().waitFor();
+  assert.equal(await count('.wire-entry em'),0);
+  assert.match(await text('.wire-entry'),/Synthetic <em>event/);
+  assert.equal(await count('.wire-entry a[href*="/e/3145/"]'),1);
+  assert.equal(await count('.wire-row'),2);
+  assert(wire.length>=2&&wire.every(h=>!h));
+  assert.equal(await count('[data-value=live].strong-day'),1);
+  assert.equal(await text('.metrics strong'),meta.events.toLocaleString('en-US'));
+  console.log('Passed independent USGS feed, offline recovery, ID association and no-referrer checks');
   await goto('e/3145/');
   await page.locator('.paper h3 a').first().click();
   await page.waitForSelector('.paper-dialog');
@@ -90,6 +119,7 @@ async function run(){
   next=fresh;
   const revised=t=>url('metrics/journals.json?rev='+t);
   await page.route(url('recent.json'),r=>r.fulfill({json:[grl]}));
+  await page.route('**/recent.json?*',r=>r.fulfill({json:[grl]}));
   await page.route(url('metrics/journals.json'),r=>r.fulfill({json:{...titles,journals:{}}}));
   let delayed=true;
   await page.route(revised(fresh.journalKey),r=>r.fulfill({json:delayed?titles:{...titles,catalogue:fresh.journalKey}}));
@@ -105,6 +135,7 @@ async function run(){
   assert.equal(await text('.rail .rank-set .rank-if'),'IF 5.0');
   assert.equal(await count('#new-index'),0);
   await page.unroute(url('recent.json'));
+  await page.unroute('**/recent.json?*');
   await page.unroute(url('metrics/journals.json'));
   await page.unroute(revised(fresh.journalKey));
   fresh.journalKey=oldKey;

@@ -14,6 +14,7 @@ async function verify(){
   const page=await context.newPage();
   page.setDefaultTimeout(local?9000:70000);
   const data=[];
+  const icons=()=>page.locator('link[rel=icon]').evaluate(n=>n.href.split('?')[0]);
   page.on('pageerror',err=>errors.push(err.message));
   page.on('request',r=>{if(r.resourceType()==='document'||r.url().includes('.json'))data.push(r.url())});
   const click=q=>page.locator(q).first().click();
@@ -39,8 +40,13 @@ async function verify(){
   });
   await page.fill('#q','QA-03387');await page.keyboard.press('Enter');
   await wait('.ev-link[href*="/3387/"]');
+  await click('.ev-link');
+  await wait('.hero-pin[href*="/3387/"]');
+  assert.equal(new URL(page.url()).searchParams.get('locate'),'3387');
+  assert.equal(await page.locator('.ev-lead').count(),0);
   const from=page.url(),top=await page.evaluate(()=>scrollY);
-  await click('.ev-link');await same('巴青');
+  await click('.event-open');await same('巴青');
+  assert.equal(await icons(),url('mark.svg'));
   const csb='.paper:has([data-key="10.1360/csb-2026-1675"])';
   assert.match(await get(csb+' .venue'),/科学通报/);
   assert.match(await get(csb+' .rank-cas'),/1区/);
@@ -68,6 +74,7 @@ async function verify(){
   assert(Math.abs(await page.evaluate(()=>scrollY)-top)<5,'breadcrumb lost position');
   await next();await same('巴青');
   await click(nav('weekly'));await wait('#week-end');
+  assert.equal(await icons(),url('mark.svg'));
   await click('.week-tabs a:nth-child(2)');
   await page.waitForFunction(()=>location.search.includes('scope=core'));
   await click(nav('shelf'));await same('我的关注');
@@ -100,19 +107,20 @@ async function verify(){
     await page.fill('#q','QA-03145');await page.keyboard.press('Enter');
     await wait('.ev-link[href*="/3145/"]');
     const delayed=page.waitForRequest(url('e/3145/info.json'));
-    await click('.ev-link');await delayed;
+    await click('.event-open');await delayed;
     await page.waitForTimeout(250);
     assert.equal(await get('h1'),home);
-    await click(nav('weekly'));await wait('#week-end');unblock();
+    await click(nav('weekly'));await wait('#week-end');
+  assert.equal(await icons(),url('mark.svg'));unblock();
     await page.waitForTimeout(400);
     assert.equal(await page.locator('#week-end').count(),1,'outdated response replaced the week');
     await click(nav('home'));await same(home);
     await page.route(url('e/3144/info.json'),r=>r.abort('failed'));
     await page.fill('#q','QA-03144');await page.keyboard.press('Enter');
-    await click('.ev-link[href*="/3144/"]');await wait('#toast.on');
+    await click('.event-open[href*="/3144/"]');await wait('#toast.on');
     assert.equal(await get('h1'),home);
     await page.unroute(url('e/3144/info.json'));
-    await click('.ev-link');await wait('.ev-lead');
+    await click('.event-open');await wait('.ev-lead');
   }
   const status=await page.evaluate(()=>({empty:window.vacant,reload:window.seenReload,docs:performance.getEntriesByType('navigation').length}));
   assert.deepEqual(status,{empty:0,reload:false,docs:1});
