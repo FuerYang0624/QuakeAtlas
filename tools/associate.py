@@ -1,6 +1,7 @@
 """Conservative assignment of scientific works to independently registered earthquakes."""
 from __future__ import annotations
 from metadata import *
+import leads
 from catalogue import cases, REGIONS
 from collections import defaultdict
 from functools import lru_cache
@@ -30,6 +31,27 @@ BROAD.update(map(fold,('Papua New Guinea','Marmara Sea','Sea of Marmara','Peru',
 BROAD.update(map(fold,('Mizoram','米佐拉姆','Eastern Crete','Bay of Bengal','孟加拉湾','Devon Island','Petermann')))
 # Geography alone must not reassign a paper from one large earthquake to a later one.
 STRICT_DATE=set(map(fold,('Drake Passage','德雷克海峡','Banda Sea','班达海','Marmara Sea','Sea of Marmara','Taitung','East Azerbaijan')))
+# A place name may identify the study area rather than a particular rupture.
+# For titles without dates or magnitudes, require an actual named event.
+NAMED_HAZARD=r'(?:earth ?quakes?|quakes?|aftershocks?|foreshocks?|main ?shocks?|seismic sequence|tsunamis?|doublet|tremor|temblor|terremot[oi]|sism[oa]|deprem(?:ler)?i?|gempa(?: bumi)?|seisme|disaster)'
+@lru_cache(maxsize=2000)
+def _name_pattern(key):
+    name=re.escape(key)
+    if re.search(r'[\u3400-\u9fff]',key):
+        return re.compile(name+r'(?:近海|沿岸|海域|半岛|半島|县|縣|市|区|地方|太平洋沖|冲|沖|强烈|巨大|特大)?(?:特大|巨大|大|强)?(?:地震|海啸|海嘯|余震|震災|震灾|震后|震後|强震|津波|双震|震群|[与和及、][\u3400-\u9fff]{2,6}地震)' if not re.search(r'地震|海啸|海嘯|津波|余震|强震',key) else name)
+    return re.compile(r'\b(?:'+name+r'(?: (?:oki|islands?|peninsula|bay|coast|pacific ocean|turkiye|turkey|greece|japan|china|nepal|indonesia|iran|italy|syria|region|centered|centred|and wenchuan|seismic|great|mega|megathrust|subduction|intraslab|strong|major|destructive|twin|damaging|reverse|normal|hasar|offshore|strike slip|swarm|large|deadly|double|catastrophic|induced|devastating)){0,2} '+NAMED_HAZARD+
+                      r'|'+NAMED_HAZARD+r'(?: (?:and tsunami|centered|centred|in|of|at|de|del|di|da|near|off|on|around|the|coast|island|struck|hit|affected|impacted|north|south|east|west|northern|southern|northeast|northwest|north eastern|province|city|merkezli|kota|kabupaten|wilayah|bencana)){0,4} '+name+r')\b')
+def named_hazard(ts,key):
+    if key.isascii() and re.search(r'\b(?:earthquake|tsunami|foreshock|aftershock|quake|doublet)\b',key):return True
+    if _name_pattern(key).search(ts):return True
+    if key.isascii() and re.search(r'\b'+re.escape(key)+r' and (?:[a-z]+ ){1,3}earthquakes\b',ts):return True
+    # Impacts or measurements explicitly tied to an event can precede a
+    # locality by more than one adjective. Exclude generic regional hazard.
+    if key not in BROAD and key not in STRICT_DATE and len(key)>=4:
+        around=ts[max(0,ts.find(key)-85):ts.find(key)+len(key)+65]
+        return bool(re.search(r'\b(?:post ?(?:tsunami|earthquake|quake)|(?:after|following|during|since|pasca) (?:the |a |an |bencana )?(?:[\w]+ ){0,3}(?:earthquakes?|tsunami|gempa)|(?:earthquake|tsunami) (?:victims|survivors|recovery|damage|reconstruction|demolition))\b',around))
+    return False
+
 def region_aliases(e):
     """Coarse regional terms are only used with a date or a distinctive magnitude."""
     s=e['solutions'];place=s.get('usgs',{}).get('place','')
@@ -51,7 +73,7 @@ def region_aliases(e):
     return words-{'new south wales','continental','southern','eastern','central','western','northern','near the coast','china','中国','南海','太平洋','西部','near east coast','north','south','islands','offshore','海域','云南省'}
 
 NUMBER=r'([4-9]\s*[.．]\s*\d)'
-MAG=re.compile(r'(?:(?<![a-z])m(?:agnitude|\s*[wsbl]w?|ww)?[\s=~:≈_-]*|震级\s*)'+NUMBER+r'|'+NUMBER+r'\s*级',re.I)
+MAG=re.compile(r'(?:(?<![a-z])m(?:agnitude|[\s_]*[wsbl]w?|ww)?[\s=~:≈_-]*|震级\s*)'+NUMBER+r'|'+NUMBER+r'\s*级',re.I)
 YEAR=re.compile(r'(?<![\d.])(?:19\d\d|20[0-3]\d)(?!\d|\s*(?:(?i:km|hz)\b|m\b(?!\s*(?:[wW]\s*)?[4-9](?:\.|\s+)\d)|公里|千米|米|千帕|个测站))')
 IGNORE_LOCATION={'地区','附近','海域','交界','西藏','台湾','新疆','青海','四川','海西','云南','中国','甘肃','西部','东部','南部','北部','平原','本州','沿岸','东北','西南','大陆','北海','西北','二连','东海','海峡','内蒙古','南海','伊朗','地震','中部','福岛','缅甸','智利','印度','日本','土耳其','海地','秘鲁','汤加','斐济','台湾海峡','巴基斯坦','中美洲','海北','共和','和田','门源地区','自治区','直辖区','阿克苏','唐山','南投','花莲','宜兰','台东','花蓮','九寨沟地区','四川盆地'}
 @lru_cache(20000)
@@ -89,8 +111,16 @@ def day_variants(e):
 MONTHS={datetime(2000,m,1).strftime('%b').lower():m for m in range(1,13)}
 _MONTH='(?:jan(?:uary)?|feb(?:ruary)?|mar(?:ch)?|apr(?:il)?|may|jun(?:e)?|jul(?:y)?|aug(?:ust)?|sep(?:t(?:ember)?)?|oct(?:ober)?|nov(?:ember)?|dec(?:ember)?)'
 _FULL_DATES=re.compile(rf'(?<!\d)(?<!\d\.)(?:(20\d\d)\s*[./年-]\s*(\d{{1,2}})\s*[./月-]\s*(\d{{1,2}})日?|(\d{{1,2}})(?:st|rd|th|nd)?[\s-]+({_MONTH})[.,\s-]+(20\d\d)|(?<![a-z])({_MONTH})[.\s-]+(\d{{1,2}})(?:st|rd|th|nd)?[,\s-]+(20\d\d))(?!\d)',re.I)
+_NUMERIC_DATE=re.compile(r'(?<![\d.])(\d{1,2})([./-])(\d{1,2})\2(20\d\d)(?!\d)')
 def explicit_dates(title):
     values=set()
+    # 25.04.2015 and 04/25/2015 identify the same day. Do not guess 04/05.
+    for a,_,b,y in _NUMERIC_DATE.findall(title):
+        day,month=int(a),int(b)
+        if day<=12 and month<=12 and day!=month:continue
+        if month>12:day,month=month,day
+        try:values.add(datetime(int(y),month,day).date().isoformat())
+        except ValueError:continue
     # Expand dates such as "26 and 30 October 2016" and "24 August and 30 October 2016".
     earlier=re.compile(r'(?<![\d.])(\d{1,2})(?:st|nd|rd|th)?(?:\s+('+_MONTH+r'))?\s*(?:[-‐–—]|and|&)\s*(\d{1,2})(?:st|nd|rd|th)?\s+('+_MONTH+r')[,\s]+(20\d\d)',re.I)
     for d,m,_,mo,y in earlier.findall(title):
@@ -140,6 +170,7 @@ class Index:
     def __init__(self,events):
         self.e={e['id']:e for e in events}
         self.c={c['id']:c for c in cases()}
+        self.leads={}
         self.associations=read(CONFIG/'associations.json',{})
         self.byname=defaultdict(dict);self.series=defaultdict(list)
         self.days={};self.local=defaultdict(set);self.special={}
@@ -200,6 +231,7 @@ class Index:
         if not(names or ba):return {}
         ty=set(map(int,YEAR.findall(title)));tm=mags(title)
         exact=explicit_dates(title)
+        ty.update(int(d[:4]) for d in exact)
         # A magnitude range can denote two shocks even when only the first
         # value carries a scale, e.g. Mw 7.5–7.8.
         if tm:
@@ -237,9 +269,22 @@ class Index:
                 if level=='broad' and not in_t and (parts.find(key)>300 or not FOCUS.search(title)):continue
                 if level=='broad' and in_t and not ty and key not in ba and not tm:continue
                 if level=='specific' and not yr and not FOCUS.search(title)and not tm:continue
-                title_day=fixed or dayMatch(title,days)
+                title_day=fixed or bool(exact.intersection(days)) or dayMatch(title,days)
                 day=title_day or dayMatch(ab[:340],days)
                 mag=matchesmag(event,tm)
+                # Never transfer undated Aceh reconstruction literature (often the
+                # 2004 tsunami) to the 2012 strike-slip doublet. A small shock
+                # discovered through a paper also needs independent evidence for
+                # each subsequent work, even if a local alias is now curated.
+                if not yr and not mag and not day:
+                    if self.special.get(i,{}).get('series')=='wharton':continue
+                    if not named_hazard(ts,key) or (event.get('discovered') and event['m']<5.5):
+                        if in_t and not tm and not exact:leads.consider(self.leads,p,event)
+                        continue
+                if event.get('discovered') and not day and not mag:
+                    if not (in_t and yr and named_hazard(ts,key)):
+                        if in_t and not tm and not exact:leads.consider(self.leads,p,event)
+                        continue
                 if tm and not mag and not day and not (level=='specific' and yr and any(abs(event['m']-m)<.46 for m in tm)):continue
                 if level=='auto' and not (mag or day):
                     # Omit ambiguous cities, competing shock sequences, reviews, and mismatched dates.

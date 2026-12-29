@@ -68,7 +68,7 @@ const dateTime=time=>time?new Date(time).toISOString().slice(0,16).replace('T','
 const beijing=time=>time?dateTime((typeof time==='number'?time:Date.parse(time))+8*3600000):'—';
 const normalize=s=>(s||'').toString().normalize('NFKD').toLowerCase().replace(/\u0131/g,'i').replace(/[\u0300-\u036f]/g,'').replace(/[\s\-–—_.，,()（）·:/\\]/g,'');
 const numberId=s=>/^(?:qa[- ]?|#)0*\d+$/i.test(s.trim())?parseInt(s.match(/\d+/)[0],10):null;
-let extraNames=[],atlas=[],meta={},current=null,evInfo=null,evPapers=[],recentRows=[],newRows=[],showNew=false,topics={},byId=new Map();
+let extraNames=[],verificationLeads=[],atlas=[],meta={},current=null,evInfo=null,evPapers=[],recentRows=[],newRows=[],showNew=false,topics={},byId=new Map();
 let allRows=[],paperMap=new Map(),loading=null,ready=false,fetchError=false;
 const savedList=k=>{let items=storage.get(k,[]);return new Set(Array.isArray(items)?items:[])};
 const saves=savedList('stars'),savedPapers=savedList('articles');
@@ -87,7 +87,7 @@ let scope=query.get('scope')||(query.get('q')?'all':'focus'),pageNo=Math.max(1,+
  search=query.get('q')||'',region=query.get('region')||'',method=query.get('method')||'',year=query.get('year')||'',mag=query.get('min')||'',sort=query.get('sort')||'',
  category=query.get('kind')||'',term=query.get('term')||'',mode=query.get('mode')||'list';
 if(['7','30'].includes(query.get('days'))&&tab!=='home')year='last'+query.get('days');
-let linkType=active&&['title','abstract','sequence','versions','verified'].includes(query.get('evidence'))?query.get('evidence'):'';
+let linkType=active&&['title','named','abstract','sequence','versions','verified'].includes(query.get('evidence'))?query.get('evidence'):'';
 let filtersOpen=!!(term||year||method||linkType),hiddenTopics=false,toastTimeout,activePaper=null,focusBefore=null,smallMapObserver=null;
 const star=(id,paper=false)=>{
  const yes=(paper?savedPapers:saves).has(id)||(paper&&familyIds(paperMap.get(id)).some(k=>savedPapers.has(k)));
@@ -473,11 +473,12 @@ function metaLink(p){
  return linkOut(ext(p),`${doi?'<strong>DOI</strong> '+esc(p.id):p.id.startsWith('oa-')?t('OpenAlex 题录','OpenAlex record'):p.id.startsWith('zgdz-')?t('期刊原文','Journal record'):t('机构原文','Institutional source')} ${ic('upRight',13)}`,'doi')
 }
 const linkLabels={
- title:t('题名关联','Title match'),abstract:t('摘要关联','Abstract match'),sequence:t('双震序列','Doublet'),
+ title:t('题名关联','Title match'),named:t('按震名匹配','Event name only'),abstract:t('摘要关联','Abstract match'),sequence:t('双震序列','Doublet'),
  verified:t('震例核对','Verified match'),versions:t('版本关联','Linked version')
 };
 function evidenceType(p){
  const proof=p.proof?.[p.events.indexOf(active)]||'';
+ if(proof==='标题地名')return 'named';
  if(proof.startsWith('标题'))return 'title';
  if(proof.startsWith('摘要'))return 'abstract';
  if(proof.startsWith('双震'))return 'sequence';
@@ -487,7 +488,7 @@ function evidenceType(p){
 function evidenceHint(p){
  if(!active)return '';
  const role=evidenceType(p);
- if(!['abstract','sequence','versions'].includes(role))return '';
+ if(!['named','abstract','sequence','versions'].includes(role))return '';
  return `<button class="match-tag" data-act="paper" data-key="${esc(p.id)}" title="${t('查看关联依据','View match evidence')}">${ic('info',12)} ${linkLabels[role]}</button>`
 }
 function pcard(p){
@@ -709,7 +710,7 @@ function eventHead(e,full,comparison,lookup){
  <section class="case-main" id="catalog">
  <div id="changes">${deltaBar(e)}</div>
  <div class="ttl case-title"><h2>${t('相关文献','Related works')}</h2><span class="count">${fmt(e.n)}</span>${paperCount(e)?`<button data-act="overview" class="overview-button">${ic('graph',16)}${t('研究概览','Overview')}</button>`:''}</div>
- <p class="caption case-caption">${fmt(e.k.article)} ${t('篇期刊论文','journal articles')} · ${fmt(e.k.preprint)} ${t('篇独立预印本','standalone preprints')} · ${fmt(e.n-paperCount(e))} ${t('份其他资料','other items')} <button class="cross-query" data-act="cross">${ic('search',13)}${t('跨库核查','Cross-check')}</button><span class="count-note">${t('同一研究的不同版本合并计数。序列研究也会出现在相关震例下。','Versions count once. Sequence studies can appear under multiple events.')}</span></p>
+ <p class="caption case-caption">${fmt(e.k.article)} ${t('篇期刊论文','journal articles')} · ${fmt(e.k.preprint)} ${t('篇独立预印本','standalone preprints')} · ${fmt(e.n-paperCount(e))} ${t('份其他资料','other items')} <button class="cross-query" data-act="cross">${ic('search',13)}${t('跨库核查','Cross-check')}${verificationLeads.length?' · '+t('待核 ','leads ')+fmt(verificationLeads.length):''}</button><span class="count-note">${t('同一研究的不同版本合并计数。序列研究也会出现在相关震例下。','Versions count once. Sequence studies can appear under multiple events.')}</span></p>
  ${e.finite?linkOut(agencyUrl('usgs',full.solutions.usgs)+'/finite-fault',ic('waves',15)+' USGS · '+t('有限断层模型','Finite-fault model')+ic('upRight',12),'quick-product'):''}
  ${readingRoute(comparison)}
  ${e.n?searchBox(t('搜题名、作者、方法或 DOI','Search within this event')):''}
@@ -719,7 +720,7 @@ function eventHead(e,full,comparison,lookup){
 async function detail(){
  current=byId.get(active);if(!current)throw Error('missing event');
  const [data,rows]=await Promise.all([read('e/'+active+'/info.json'),current.n?loadPaperList(active):Promise.resolve([])]);
- evInfo=data.event;evPapers=rows;extraNames=data.searchNames||[];
+ evInfo=data.event;evPapers=rows;extraNames=data.searchNames||[];verificationLeads=data.leads||[];
  $('#main').innerHTML=eventHead(current,evInfo,data.compare,data.lookup);
  if(location.hash==='#overview'&&paperCount(current)&&!query.get('paper'))overview();
  if(location.hash==='#compare')requestAnimationFrame(()=>$('#compare')?.scrollIntoView());
@@ -795,6 +796,15 @@ async function showWork(key,historyUpdate=true){
  if(historyUpdate){const u=new URL(location.href);u.searchParams.set('paper',p.id);history.pushState({paper:p.id},'',u)}
  showDialog(noteBody(p),'reading');
 }
+function leadPanel(){
+ if(!verificationLeads.length)return '';
+ return `<details class="source-hints"><summary>${t('待核线索','Unconfirmed leads')} · ${fmt(verificationLeads.length)}</summary>
+ <p>${t('题名提到震区，但缺少足够信息确认是哪一次地震。请先核对原文里的发震时间或震中。这些线索不计入收录数量，也不发送到订阅。','The title names this region but the event is uncertain. Verify the origin time or epicentre in the source. These leads are excluded from counts and subscriptions.')}</p>
+ <ol>${verificationLeads.map(p=>`<li>
+ <small>${kind(p.kind)} · ${esc(p.date)} · ${esc(p.journal)}</small>
+ ${linkOut(ext(p),esc(p.title)+' '+ic('upRight',12))}
+ <span>DOI ${esc(p.id)}${p.checkedAt?' · '+t('上次查 DOI ','DOI checked ')+beijing(p.checkedAt):''}</span></li>`).join('')}</ol></details>`;
+}
 function crossLookup(){
  const e=current, origin=Date.parse(evInfo.t);
  const [a,b]=[-1,1].map(k=>new Date(origin+k*300000).toISOString());
@@ -808,6 +818,7 @@ function crossLookup(){
  const xlink=ic('upRight',13);
  showDialog(`<p class="eyebrow">${abbr(e.i)} · ${e.u}</p><h2 id="dialog-title">${t('跨库核查','Cross-check sources')}</h2>
  <p class="dialog-intro">${esc(label(e))} · ${dateTime(evInfo.t)} UTC<br>${t('先用发震时刻查事件书目，再用地名补查不同译名的论文。外站结果需核对后才计入本库。','Search by origin time, then by place. External results still require event verification.')}</p>
+ ${leadPanel()}
  <div class="xref">
  <h3>${linkOut(isc,t('国际地震中心 · 事件书目','ISC Event Bibliography')+xlink)}</h3>
  <p>${t('发震前后各 5 分钟，全球范围。请比对经纬度和震级。','Within five minutes of the origin worldwide. Check coordinates and magnitude.')} ${coord(e.lat,true)} ${coord(e.lon,false)} · ${esc(e.mt)} ${f1(e.m)}</p>
@@ -969,7 +980,7 @@ function about(){
  t('日期明确时还要对上具体日期。国外 5.5 级以下候选震例自动补录还需完整日期。仅有省份或国家名时不能单凭年份和震级入库。只有唯一匹配才分配震例编号，在震例资料中可打开最初的依据文献。','Dates must agree where stated. Smaller international candidates below M5.5 require an explicit date for automatic admission. A country or province, year and magnitude alone are insufficient. Only a unique match earns an ID, and the event page links to the supporting work.')],
  [t('怎样判断论文研究的是哪场地震？','Linking publications to events'),
  t('将中英文地名、断层与序列别名同题名和可用摘要比对，再核查年份、日期或震级等线索。地点过宽、年份不符或证据不足时暂缓关联。双震和比较研究可能同时出现在多个震例中。点击题名可查看具体依据。','The matcher compares multilingual place and sequence names with titles and available abstracts, then checks dates, years or magnitude. Ambiguous matches are held back. A doublet or a comparative paper can appear under multiple events. Open a title to see the evidence.'),
- t('震例页可按“关联依据”筛选。摘要关联的研究可能只用这场地震做对比。双震序列指两场地震共同的研究线索，部分论文未区分单次事件。点开题名可逐项核实。','Use Matched by to distinguish title and abstract matches. An abstract may mention the event for comparison. Doublet labels mark sequence-level links where individual shocks may be unspecified.'),
+ t('震例页可按“关联依据”筛选。“按震名匹配”表示题名写出了地震名称，但缺少时间和震级。仅能定位到地区的部分线索另放在“跨库核查”，不计入统计和订阅。摘要关联的研究可能只用这场地震做对比。双震序列指两场地震共同的研究线索，部分论文未区分单次事件。点开题名可逐项核实。','Use Matched by to distinguish title and abstract matches. Event name only means a named earthquake without corroborating date or magnitude. Some regional leads are available under Cross-check and do not enter counts or feeds. An abstract may mention the event for comparison. Doublet labels mark sequence-level links where individual shocks may be unspecified.'),
  t('优先按 DOI 和明确版本关系合并。题名高度吻合、作者相符的预印本与正式版也可归为一项。合并后优先展示期刊版本，保留可追溯的预印本。方法标签可同时命中，多种方法的数量不能直接相加。','DOIs and explicit publication links are preferred. Matching titles and authors can link a preprint to its journal version. Each work counts once globally and retains its version history. Topic tags may overlap.')],
  [t('哪些条目计入论文数？','What counts as a paper?'),
  t('“论文与预印本”只统计期刊论文和预印本。EGU 年会摘要归入会议资料。研究简报和数据集另列。引用时请核对版本、作者和 DOI。','Research counts include journals and preprints. EGU meeting abstracts are conference records. Reports and datasets are also separate. Check the version, authors and DOI before citing.'),

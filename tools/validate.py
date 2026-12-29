@@ -29,6 +29,13 @@ def check():
     works=files()
     assert set(works).isdisjoint(read(DATA/'status.json',{}).get('withdrawn',{}))
     assert set(works).isdisjoint(read(CONFIG/'exclude.json',{}))
+    unconfirmed=leads.by_event(works,events,read(DATA/'status.json',{}).get('withdrawn',{}))
+    if leads.PATH.is_file():
+        for candidate in jsonlines(leads.PATH):
+            assert set(candidate)-{'checkedAt'}==set(leads.FIELDS)|{'events'}
+            if 'checkedAt'in candidate:assert asdate(candidate['checkedAt'])
+            assert candidate['kind']in('article','preprint')and candidate['id']not in works
+            assert doi(candidate['id'])==candidate['id'] and set(candidate['events']).issubset(keys)
     for e in events:
         if e.get('discovered'):
             p=works[e['discovered']]
@@ -79,7 +86,9 @@ def check():
     for x in entries:
         folder=OUT/'e'/str(x['i'])
         assert (folder/'index.html').is_file() and (folder/'feed.xml').is_file() and (folder/'papers.xml').is_file()
-        assert read(folder/'info.json')['display']==x
+        info=read(folder/'info.json')
+        assert info['display']==x
+        assert info.get('leads',[])==unconfirmed.get(x['i'],[])
         rows=read(folder/'papers.json',[])
         assert len(rows)==x['n']==sum(x['k'].values()) and by[x['i']]=={p['id']for p in rows}
         for p in rows:

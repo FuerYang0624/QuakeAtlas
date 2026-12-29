@@ -347,12 +347,12 @@ def related_records(works,probe,offset):
     except Exception as exc:
         probe.issue(exc);return []
 
-def screen_notices(works,probes,old,day):
+def screen_notices(works,probes,old,day,potential=()):
     """Only update matching holdings. Keep reasons without adding unrelated retraction data."""
     notices=old.get('withdrawn',{}).copy()
     for p in probes:
         for k,why in p.notices.items():
-            if k in works:notices.setdefault(k,{**why,'firstSeen':day})
+            if k in works or k in potential:notices.setdefault(k,{**why,'firstSeen':day})
     if len(set(notices)-set(old.get('withdrawn',{})))>25:
         raise RuntimeError('Unexpected volume of notices, requires source review')
     for k in notices:works.pop(k,None)
@@ -411,6 +411,8 @@ def run_jobs(events,known,old,deep,track='',place=''):
         checks['cr']=tasks['cr'].status()
     # Fill missing abstracts by exact DOI. Keep the time and number of lookups bounded.
     queue=old.get('pending',{})
+    previous_leads=list(jsonlines(leads.PATH)) if leads.PATH.is_file()else []
+    lead_checks={}
     if tasks['oa'].calls and not tasks['oa'].problems and not any('HTTP 429'in tasks[k].problems for k in ('oa','core','domestic','thematic')):
         needed=[k for k in queue if k in works and doi(k) and not works[k].get('_abstract') and not works[k].get('zh')
                 and not any(c in k for c in '|:,')]
@@ -418,18 +420,22 @@ def run_jobs(events,known,old,deep,track='',place=''):
         older=sorted(supplement.candidates(works.values()))
         start=int(old.get('backfill',0))%max(1,len(older))
         sample=(older[start:]+older[:start])[:16]
-        batch=list(dict.fromkeys(latest+needed[:48]+sample+needed[48:]))[:80]
+        revisits=leads.due(previous_leads,works)
+        batch=list(dict.fromkeys(latest+needed[:32]+revisits+sample+needed[32:]))[:80]
         if batch:
             try:
                 additional=supplement.lookup(batch)
                 tasks['oa'].accept([],len(additional))
+                lead_checks={k:iso(now()) for k in revisits if k in batch}
+                print('Unconfirmed DOIs rechecked',len(lead_checks),flush=True)
                 for a in additional:tasks['oa'].notices.update(oa_alerts(a))
                 metadata=[openalex(v)for v in additional]
                 if any(metadata):works=pinned(collect(metadata,fresh,works),fresh)
                 old['backfill']=start+len([v for v in sample if v in batch])
             except Exception as exc:tasks['oa'].issue(exc)
             checks['oa']=tasks['oa'].status()
-    withdrawn=screen_notices(works,tasks.values(),old,now().astimezone(BJ).date().isoformat())
+    lead_ids={r['id'] for r in previous_leads}|set(fresh.leads)
+    withdrawn=screen_notices(works,tasks.values(),old,now().astimezone(BJ).date().isoformat(),lead_ids)
     for e in updated:
         if e.get('discovered') in withdrawn:
             e['retiredWitness']=e.pop('discovered')
@@ -459,6 +465,8 @@ def run_jobs(events,known,old,deep,track='',place=''):
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn
     if watch is not None:state['_watch']=watch
+    state['_leads']=list(leads.available(fresh.leads,works,updated,withdrawn,previous_leads,lead_checks))
+    state['leadReview']=dict(pending=len(state['_leads']),queried=len(lead_checks),included=len(lead_ids.intersection(added)))
     state['candidateEvents']=len(reserve)
     state['lookups']=lookups
     cloud_plan.record(state,old,os.environ)
@@ -471,6 +479,7 @@ def update(args):
     deep=args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)
     updated,works,added,state,reserve=run_jobs(events,known,old,deep,args.track.strip(),args.place.strip())
     watch=state.pop('_watch',None)
+    pointers=state.pop('_leads',[])
     if len(updated)<len(events) or (set(known)-set(works))-set(state['withdrawn'])-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
         raise RuntimeError('Unexpected deletion')
     if len(added)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
@@ -488,6 +497,7 @@ def update(args):
         if watch is not None:focus.commit(watch)
         save(DATA/'events.jsonl',updated)
         save(discover.RESERVE,reserve)
+        save(leads.PATH,pointers)
         commit_works(works)
         write(DATA/'status.json',json.dumps(state,ensure_ascii=False,indent=2))
     else:write(CACHE/'preview.json',state)

@@ -96,6 +96,50 @@ class Associations(unittest.TestCase):
             with self.subTest(title=name):self.assertFalse(self.assign(name))
         self.assertFalse(self.assign('2026 Baqing earthquake',date='2026-09-01'))
         self.assertFalse(self.assign('2026 Venezuela election analysis'))
+    def test_undated_earthquake_needs_more_than_a_region(self):
+        self.assertEqual(self.assign('Local air pollution in Sanliurfa-Türkiye after Kahramanmaras earthquakes'),[2609,2612])
+        self.assertFalse(self.assign('The tsunami in Aceh',date='2014-01-01'))
+        self.assertFalse(self.assign('Structure of the seismically active Kachchh region',date='2022-01-01'))
+        self.assertEqual(self.assign('Geodetic analysis of the 2020 Kachchh earthquake',date='2022-01-01'),[3482])
+        self.assertEqual(self.assign('Postseismic slip of the Lushan M_s7.0 earthquake',date='2015-12-30'),[683])
+        self.assertEqual(self.assign('Satellite data for the Tohoku-Pacific Ocean earthquake',date='2012-04-26'),[277])
+
+    def test_calendar_formats(self):
+        from associate import explicit_dates
+        for day in ('04/25/2015','25.04.2015','25-04-2015'):
+            self.assertEqual(explicit_dates(day),{'2015-04-25'})
+            self.assertEqual(self.assign('The Gorkha, Nepal earthquake of '+day),[1078])
+        self.assertFalse(explicit_dates('04/05/2015'))
+        self.assertFalse(explicit_dates('31/02/2015'))
+
+    def test_unconfirmed_is_separate_until_evidence_arrives(self):
+        from leads import available
+        from unittest.mock import patch
+        ix=self.ix
+        with patch.object(ix,'leads',{}):
+            p=dict(id='10.1234/example',kind='article',basis='issued',date='2021-06',journal='Example',
+                   title='Earthquake response from dense array data in Kutch',_abstract='Private excerpt.')
+            self.assertFalse(ix.assign(p))
+            test=lambda w,blocked={}:list(available(ix.leads,w,ix.e.values(),blocked,[]))
+            self.assertEqual(len(test({})),1)
+            self.assertNotIn('_abstract',test({})[0])
+            self.assertFalse(test({p['id']:p}))
+            self.assertFalse(test({}, {p['id']:'withdrawn'}))
+            self.assertFalse(test({'10.1234/equivalent':p}))
+
+    def test_automatic_recheck_prioritises_never_requested_dois(self):
+        from leads import available,due
+        p=dict(id='10.1234/old',kind='article',title='Older earthquake response study',events=[3482],
+               journal='Example',date='2020-11',checkedAt='2026-12-29T01:00:00Z')
+        v=dict(p,id='10.1234/new',title='New earthquake response study')
+        v.pop('checkedAt')
+        self.assertEqual(due([p,v],{},1),[v['id']])
+        marker='2026-12-29T03:00:00Z'
+        new=list(available({}, {},self.ix.e.values(),{},[p,v],{v['id']:marker}))
+        self.assertEqual(due(new,{},1),[p['id']])
+        self.assertEqual(due(new,{p['id']:p},2),[v['id']])
+        self.assertFalse(list(available({}, {p['id']:p},self.ix.e.values(),{v['id']:{}},new)))
+
     def test_methods(self):
         self.assertIn('bp',topics('Teleseismic back-projection of the main shock'))
         self.assertIn('tsunami',topics('Tsunami propagation and InSAR displacements'))

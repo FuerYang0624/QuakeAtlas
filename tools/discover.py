@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import re
 from collections import defaultdict
-from associate import Index, FOCUS, EXCLUDE, YEAR, dayMatch, matchesmag, mags, near_year
+from associate import Index, FOCUS, EXCLUDE, YEAR, dayMatch, explicit_dates, matchesmag, mags, near_year
 from catalogue import present, Pool
 from metadata import DATA, CONFIG, doi, fold, read
 
@@ -31,7 +31,7 @@ def prefilter(rows,known):
         if not doi(p['id']) and not original:continue
         title=p['title']
         if not FOCUS.search(title) or EXCLUDE.search(title) or SEQUENCE.search(title):continue
-        years=set(YEAR.findall(title));mag=mags(title)
+        years=set(YEAR.findall(title))|{s[:4]for s in explicit_dates(title)};mag=mags(title)
         if len(years)!=1 or len(mag)!=1 or max(mag)>6.6 or min(mag)<4:continue
         y=next(iter(years))
         if not ('2010'<=y<=p['date'][:4]):continue
@@ -39,7 +39,7 @@ def prefilter(rows,known):
 
 def identify(ix,p,year,mag):
     """A publication must be unambiguous among *all* known and candidate earthquakes."""
-    title=p['title'];txt=fold(title);full_date=bool(CALENDAR.search(title))
+    title=p['title'];txt=fold(title);exact=explicit_dates(title);full_date=bool(exact or CALENDAR.search(title))
     if not full_date and re.search(r'aftershock|foreshock|余震|前震',title,re.I):return None
     found=set()
     for name in set(ix.candidates(txt)):
@@ -52,7 +52,7 @@ def identify(ix,p,year,mag):
             # within a dense aftershock sequence.
             if not full_date and not e['cn'] and max(v['m']for v in e['solutions'].values())<5.5:continue
             if full_date:
-                if not dayMatch(title,days):continue
+                if not (exact.intersection(days) or dayMatch(title,days)):continue
             else:
                 if i not in ix.local[name] and i not in ix.special:continue
                 # A loose region and a magnitude alone are insufficient.

@@ -15,6 +15,32 @@ def fixture(key,kind,title,event=2,authors=('A. Example','M Prober')):
         title=title,authors=list(authors),journal='Journal',sources=['Crossref'],tags=['source'],
         _abstract=' '.join('word'+str(i)for i in range(100)))
 
+class ServerNotes(unittest.TestCase):
+    def test_ask_only_for_missing_fields(self):
+        from cloud_notes import task,validated
+        p=dict(title='Testing the fault planes using geodetic observations')
+        mode,msg,_=task(p,'')
+        self.assertEqual(mode,'title')
+        out=validated(p,mode,'通过大地测量观测检验断层面\nDo not save commentary.')
+        self.assertEqual(out['translation'],'通过大地测量观测检验断层面')
+        self.assertNotIn('zh',out)
+        p['_abstract']='Two candidate fault models were tested by computing vertical displacements. Predictions vary in polarity at the station near the fault.'
+        self.assertEqual(task(p,'')[0],'new')
+        p.update(out)
+        mode,msg,_=task(p,'')
+        self.assertEqual(mode,'abstract')
+        out=validated(p,mode,'<think>private</think>\n作者分别计算两个候选模型的地表位移。靠近断层的测站在两种模型下给出相反的垂向位移。\nTwo possible fault geometries predict opposite vertical motions at a station close to the rupture.')
+        self.assertNotIn('translation',out)
+        self.assertIn('zh',out)
+        self.assertIn('en',out)
+        p.pop('translation')
+        p.update(out)
+        mode,msg,_=task(p,'')
+        self.assertEqual(mode,'title')
+        self.assertNotIn('Two candidate',str(msg))
+        self.assertFalse(validated(p,'title','2026年新地震的研究'))
+        self.assertFalse(validated(p,'new','<think>不能显示的数据'))
+
 class Future(unittest.TestCase):
     def test_new_locality_without_manual_edit(self):
         # No entry for this town in the manual list.

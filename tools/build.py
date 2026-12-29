@@ -111,6 +111,7 @@ def build():
     ix=Index(events)
     works=files()
     papers=grouped(works)
+    unconfirmed=leads.by_event(works,events,read(DATA/'status.json',{}).get('withdrawn',{}))
     day=now().astimezone(BJ).date().isoformat()
     for p in papers:
         if p['date']>day:
@@ -142,7 +143,7 @@ def build():
     meta['terms']=list(TERMS)
     meta['ai']=state.get('ai',{})
     stamp=hashlib.sha256()
-    for f in [DATA/'events.jsonl',*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())
+    for f in [DATA/'events.jsonl',*([leads.PATH] if leads.PATH.is_file() else []),*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())
     meta['revision']=stamp.hexdigest()[:14]
     meta['redirects']=read(CONFIG/'redirects.json',{})
     meta['finite']=sum(1 for e in atlas.values()if e.get('finite'))
@@ -198,6 +199,7 @@ def build():
         summary=f"{ev['d']}（北京时间）{ev['e']} · 已收录期刊论文 {ev['k'].get('article',0)} 篇、预印本 {ev['k'].get('preprint',0)} 篇。查看研究方法、双语导读与原始来源。"
         write_site(path+'index.html',page(detail_template,title,summary,path,version,preview(title,rows)))
         info=dict(event=e,display=ev,searchNames=label_list(e,ix.special)[:5])
+        if unconfirmed.get(i):info['leads']=unconfirmed[i]
         if lookup:=state.get('lookups',{}).get(str(i)):info['lookup']=lookup
         if route:=routes.get(str(i)):
             visible={v['id'] for p in rows for v in [p]+p.get('versions',[])}

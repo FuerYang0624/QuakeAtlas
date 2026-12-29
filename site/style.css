@@ -245,6 +245,14 @@ p{color:var(--body);text-wrap:pretty}
 .cross-query{font-size:13px;color:var(--teal);gap:4px;margin-left:5px;font-weight:600;vertical-align:baseline;white-space:nowrap}
 .cross-query:hover,.xref a:hover{text-decoration:underline;text-underline-offset:3px}
 .xref{margin-bottom:19px}
+.source-hints{margin:0 0 20px;background:var(--cloud);border-radius:10px;padding:13px 16px;color:var(--muted);font-size:13px;line-height:1.6}
+.source-hints summary{cursor:pointer;color:var(--ink);font-weight:650;font-size:15px}
+.source-hints p{margin:9px 0 13px}
+.source-hints ol{padding:0;margin:0;list-style:none;max-height:min(43dvh,340px);overflow-y:auto;overscroll-behavior:contain}
+.source-hints li{border-top:1px solid var(--line);padding:12px 6px 12px 0;overflow-wrap:anywhere}
+.source-hints a{display:block;color:var(--teal);font-weight:550;font-size:14px;line-height:1.5;margin:3px 0}
+.source-hints small,.source-hints span{font-size:12px}
+.source-hints a:hover{text-decoration:underline}
 .xref h3{font-size:16px}
 .xref p{margin:5px 0;font-size:13px;line-height:1.6;color:var(--muted)}
 .xref a{color:var(--teal);font-weight:550}

@@ -25,7 +25,7 @@ def stage(works,added,state,limit):
     def rank(p):
         return (p['id'] not in fresh,p['id'] not in backlog,p['kind']not in ('article','preprint'),
                 not bool(set(p['tags'][:2])&CORE),not p.get('_abstract'),backlog.get(p['id'],0),
-                -int(p['date'][:4]),p['id'])
+                -int(p['date'].replace('-','').ljust(8,'0')),p['id'])
     pending=sorted([p for p in candidates if needs(p) and (p['id'] in fresh or p['id']in backlog or p.get('_abstract'))],key=rank)
     state['pending']={p['id']:backlog.get(p['id'],0)for p in pending[:240]}
     # An unavailable abstract cannot be replaced with a title-only conclusion.
@@ -46,8 +46,10 @@ def generate(budget=185):
         for p in todo:
             if time.monotonic()-start>=budget:break
             try:note=run(p,glossary(p,events))
-            except (TimeoutError,ValueError,KeyError,TypeError,OSError):
-                note={}
+            except (TimeoutError,ValueError,KeyError,TypeError,IndexError,OSError) as exc:
+                print('Reading interrupted',type(exc).__name__,flush=True)
+                # Preserve the entry for retry without consuming a validation attempt.
+                continue
             results[note_key(p)]=note
             # Persist validated successes even if the next item times out.
             write(DONE,results)
