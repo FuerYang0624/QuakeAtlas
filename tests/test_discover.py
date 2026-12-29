@@ -31,6 +31,13 @@ class Discover(unittest.TestCase):
         pool=Pool(ev+stash)
         self.assertEqual([e['id'] for e in pool.finish([])],[59,60])
         self.assertEqual(len(discover.candidates(pool)),1)
+    def test_lower_global_search_floor_keeps_date_requirement(self):
+        waiting=town('new',mag=5.2)
+        self.assertTrue(discover.eligible(waiting))
+        self.assertFalse(discover.eligible(town('small',mag=4.9)))
+        self.assertFalse(discover.promote([],[waiting],[study('The 2021 Mw 5.2 Northville earthquake')],{}))
+        assertive=study('The 2 January 2021 Mw 5.2 Northville earthquake')
+        self.assertEqual(discover.promote([],[waiting],[assertive],{}),{1:[assertive['id']]})
     def test_reject_ambiguous_or_preexisting(self):
         ev=[dict(town('other','2021-02-01T01:20:30Z'),id=24)]
         other=town('candidate')

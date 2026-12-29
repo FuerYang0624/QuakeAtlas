@@ -12,7 +12,7 @@ CALENDAR = re.compile(r'\d{1,2}月\s*\d{1,2}日|\d{4}[./-]\d{1,2}[./-]\d{1,2}|\b
 SEQUENCE = re.compile(r'earthquakes\b|(?:double|trip)let|sequence of|twin\s+|两次|双震|多次|震群',re.I)
 def eligible(event):
     mag=max(v['m'] for v in event['solutions'].values())
-    return mag>=5.5 or (event['cn'] and mag>=4.0)
+    return mag>=5.0 or (event['cn'] and mag>=4.0)
 
 def candidates(pool):
     """Keep only agency solutions, never unverified names or borrowed article metadata."""
@@ -48,6 +48,9 @@ def identify(ix,p,year,mag):
             e=ix.e[i];days=ix.days[i]
             if year!=days[0][:4] or p['date']<days[0][:len(p['date'])]:continue
             if not matchesmag(e,mag):continue
+            # A local place and year alone do not resolve a moderate shock
+            # within a dense aftershock sequence.
+            if not full_date and not e['cn'] and max(v['m']for v in e['solutions'].values())<5.5:continue
             if full_date:
                 if not dayMatch(title,days):continue
             else:

@@ -363,5 +363,20 @@
     "translation": "评估货船 GNSS 观测网对所罗门群岛区域海啸的探测能力",
     "zh": "研究的问题是，在验潮站和 DART 浮标稀少的海域，航行中的货船能否补充海面高度观测。论文回顾了 2016 年 12 月 8 日基拉基拉附近地震引发的海啸，利用已有资料模拟海啸传播，再沿移动船位估计波到时和振幅，检验航向、水深及船舶运动的影响。结果支持把搭载测地级 GNSS 的船舶作为补充观测平台。这是对潜在探测能力的评估，不能把模拟船位处的波形当作当时的实测记录。",
     "en": "The study asks how shipborne geodetic GNSS might complement sparse coastal gauges and DART stations. Using the 2016 Solomon Islands tsunami as a case, the authors model wave arrivals and amplitudes along moving ship tracks. Results support the potential value of ship observations. The predicted waveforms at ship locations are not measurements from an operational fleet."
+  },
+  "10.31223/x52v6x": {
+    "translation": "土耳其东部凡湖 2026 年 12 月穆拉迪耶双震快速评估，断层面、应力传递与短期地震危险性",
+    "zh": "两次地震相隔约 39 小时。作者用公开的震相到时重新定位地震，检验早期余震是否沿某一候选节面排列。11 组检验均倾向北北东走向的左旋走滑面。库仑应力模型估计，首震在次震震源附近带来约 0.02 MPa 的应力增加。应力变化是模型计算量，不能单独证明两震之间的因果关系。",
+    "en": "Phase-pick relocations and early aftershock geometry favour a north-northeast sinistral fault in eleven tests. The estimated Coulomb increase near the second hypocentre is model dependent and does not establish causation."
+  },
+  "10.31223/x59g01": {
+    "translation": "1976 年恰尔德兰与 2011 年凡城地震破裂区之间的 2026 年 12 月 20 日土耳其东部穆拉迪耶 Mw 5.7 地震",
+    "zh": "作者选择走向 285° 至 298° 的右旋节面，依据包括多机构矩张量和附近埃尔吉什断裂带的走向。在沿断层截面附近筛选出的 369 次余震中，366 次位于首震西北西侧，作者据此推测破裂偏向该方向扩展，并讨论了 12 月 21 日次震可能破裂的较深部位。模型还显示，1976 年与 2011 年两次地震的静态应力作用方向相反。",
+    "en": "Moment tensors and mapped fault strike support a west-northwest dextral interpretation. The selected aftershock distribution suggests directional rupture. Calculations indicate opposing static stress contributions from the 1976 and 2011 events."
+  },
+  "10.22541/essoar.15014971/v1": {
+    "translation": "利用可解释人工智能识别地震周期内断层带演化的地震学特征",
+    "zh": "研究利用意大利中部 2016 年地震序列的四个台站，把三分量波形转换为时频图，训练卷积神经网络区分诺尔恰主震前后的记录。SHAP 归因和空间注意力图均指向约 30 至 40 Hz 的频带。作者讨论了微裂隙与散射变化的可能作用，同时指出传播路径和场地效应的影响。此处分类的是已有记录，不能据此推定未来发震时间。",
+    "en": "Classifiers trained on three-component spectrograms distinguish recordings before and after the Norcia mainshock. Two interpretation techniques highlight 30–40 Hz. Station and path effects complicate a direct interpretation in terms of fault properties."
   }
 }

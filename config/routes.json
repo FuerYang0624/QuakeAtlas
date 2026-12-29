@@ -131,5 +131,57 @@
         "The monthly signal combines two events, limiting discrimination between the two initial planes."
       ]
     ]
+  },
+  "3419": {
+    "title": [
+      "两篇预印本为何选了不同的断层面？",
+      "Why do two preprints select different fault planes?"
+    ],
+    "intro": [
+      "同一组走滑机制可以对应两个节面。先看余震如何定位、截面如何选择，再核对断层迹线与应力计算。首震对应 UTC 12 月 19 日，土耳其当地和北京时间均为 12 月 20 日。两篇均为预印本。",
+      "The nodal planes permit different strike-slip interpretations. Compare how each study selects and locates aftershocks before interpreting the stress models. The first shock was on 19 December UTC and 20 December locally. Both studies are preprints."
+    ],
+    "items": [
+      [
+        "10.31223/x52v6x",
+        "北北东向左旋",
+        "NNE sinistral",
+        "用到时重定位和早期余震面状分布检验两组节面，另评估次震震源处的应力变化。",
+        "Phase relocations and early aftershock planarity inform the plane choice. Stress changes at the second hypocentre are model estimates."
+      ],
+      [
+        "10.31223/x59g01",
+        "西北西向右旋",
+        "WNW dextral",
+        "对照多机构矩张量、地表断层走向和沿走向的余震剖面。注意剖面是沿假定断层方向提取的。",
+        "Compare moment tensors, mapped traces and an aftershock section taken along the proposed fault. The section orientation is part of the hypothesis."
+      ]
+    ]
+  },
+  "3474": {
+    "title": [
+      "两篇预印本为何选了不同的断层面？",
+      "Why do two preprints select different fault planes?"
+    ],
+    "intro": [
+      "同一组走滑机制可以对应两个节面。先看余震如何定位、截面如何选择，再核对断层迹线与应力计算。首震对应 UTC 12 月 19 日，土耳其当地和北京时间均为 12 月 20 日。两篇均为预印本。",
+      "The nodal planes permit different strike-slip interpretations. Compare how each study selects and locates aftershocks before interpreting the stress models. The first shock was on 19 December UTC and 20 December locally. Both studies are preprints."
+    ],
+    "items": [
+      [
+        "10.31223/x52v6x",
+        "北北东向左旋",
+        "NNE sinistral",
+        "用到时重定位和早期余震面状分布检验两组节面，另评估次震震源处的应力变化。",
+        "Phase relocations and early aftershock planarity inform the plane choice. Stress changes at the second hypocentre are model estimates."
+      ],
+      [
+        "10.31223/x59g01",
+        "西北西向右旋",
+        "WNW dextral",
+        "对照多机构矩张量、地表断层走向和沿走向的余震剖面。注意剖面是沿假定断层方向提取的。",
+        "Compare moment tensors, mapped traces and an aftershock section taken along the proposed fault. The section orientation is part of the hypothesis."
+      ]
+    ]
   }
 }

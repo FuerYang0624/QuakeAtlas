@@ -71,7 +71,7 @@ def seismic(probe):
     if probe.key=='cenc':
         rows=earthquake_query('cenc',None,None,0)
         probe.accept([r for r in rows if float(r['magnitude'])>=4.0],len(rows));return
-    for m,cn in [(5.5,False),(4.5,True)]:
+    for m,cn in [(5.0,False),(4.5,True)]:
         try:
             data=earthquake_query(probe.key,probe.start(10),now().strftime('%Y-%m-%dT%H:%M:%S'),m,cn)
             probe.accept(data)
