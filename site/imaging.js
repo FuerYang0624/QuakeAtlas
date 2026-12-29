@@ -45,7 +45,7 @@ window.QuakeImaging=({t,ic,esc,download,linkOut,eventURL,abbr,base})=>{
   return {x,y,limited,end,graph:`<svg viewBox="0 0 312 174" data-curve role="img" aria-label="${t('归一化短周期辐射能量随时间的变化','Normalised short-period energy versus time')}">
     ${[0,.5,1].map(r=>`<path class="grid" d="M29 ${f(y(r))}h268"/>${axis(23,y(r)+4,r,'end')}`).join('')}
     ${ticks.map(s=>axis(x(s),149,s)).join('')}${axis(164,168,t('时间 / s','Time / s'))}
-    <path d="${path} L297 133 L29 133 Z" fill="#d2eeec"/><path d="${path}" stroke="#087477" stroke-width="1.7" fill="none"/>
+    <path d="${path} L297 133 L29 133 Z" fill="#dae7ff"/><path d="${path}" stroke="#2453ce" stroke-width="1.7" fill="none"/>
     <path d="M${f(x(o.duration))} 14V133" stroke="#284965" stroke-width="1.4"/>
     ${o.auto<=end?`<path d="M${f(x(o.auto))} 14V133" stroke="#a74222" stroke-dasharray="4 3" stroke-width="1.5"/>`:''}
     <path data-line d="" stroke="#122a3a" opacity=".65"/>${circle(0,0,4.5,'data-spot fill="#122a3a" stroke="white" stroke-width="1.5"')}
@@ -85,9 +85,9 @@ window.QuakeImaging=({t,ic,esc,download,linkOut,eventURL,abbr,base})=>{
    let curve=renderCurve(o),full=false;
    const find=q=>el.querySelector(q),times=[...new Set(pts.map(p=>p.time))];
    const series=new Map(o.curve);
-   find('[data-figures]').innerHTML=`<div><h4>${t('辐射位置','Radiation maxima')}</h4>${map.graph}
+   find('[data-figures]').innerHTML=`<div><h3>${t('辐射位置','Radiation maxima')}</h3>${map.graph}
     <div class="bp-legend"><span>0 s</span><i></i><span>${o.duration} s</span></div></div>
-    <div><h4>${t('归一化辐射能量','Normalised energy')}</h4> <div data-canvas>${curve.graph}</div>
+    <div><h3>${t('归一化辐射能量','Normalised energy')}</h3> <div data-canvas>${curve.graph}</div>
     ${curve.limited?`<button type="button" data-view-toggle aria-pressed="false"></button>`:''}
     <div class="bp-values"><span>${t('人工判定终点','Visual end')}<b>${o.duration} s</b></span>
     <span>${t('自动判定终点','Automatic end')}<b>${o.auto} s</b></span>

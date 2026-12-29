@@ -48,6 +48,8 @@ def summary_event(e,ix,papers):
     research=sorted((p['kind'],revision_key(p),sorted(revision_key(v)for v in p.get('versions',[]) if v['kind']in ('article','preprint')))for p in papers if p['kind'] in ('article','preprint'))
     if research:d['researchKey']=hashlib.sha256(pack(research).encode()).hexdigest()[:16]
     if e.get('indexedAt'):d['indexedAt']=e['indexedAt']
+    sig=e['solutions'].get('usgs',{}).get('sig')
+    if isinstance(sig,(float,int)) and sig>0 and e['m']>=6.5:d['sig']=sig
     if e['cn']:d['cn']=1
     if c:d['f']=1
     if e.get('wave'):d['w']=e['wave']['valid']
@@ -133,8 +135,12 @@ def build():
     state=read(DATA/'status.json',{})
     totals=Counter(p['kind']for p in papers)
     frame=(ROOT/'site'/'index.html').read_text()
-    code=''.join((ROOT/'site'/f).read_text()for f in ('style.css','app.js','imaging.js','index.html'))
-    version=hashlib.sha256(code.encode()).hexdigest()[:10]
+    assets=hashlib.sha256()
+    for asset in sorted((ROOT/'site').rglob('*')):
+        if asset.is_file() and not asset.name.startswith('.'):
+            assets.update(asset.relative_to(ROOT/'site').as_posix().encode())
+            assets.update(asset.read_bytes())
+    version=assets.hexdigest()[:10]
     source_info={k:dict(name=v[0],url=v[1],**state.get('checks',{}).get(k,{}))for k,v in SOURCES.items()}
     meta=dict(version=version,events=len(events),counts=dict(totals),records=len(papers),identifiers=len(works),
         translations=sum(bool(p.get('translation'))for p in papers),notes=sum(bool(p.get('zh'))for p in papers),
@@ -162,6 +168,14 @@ def build():
     write_site('recent.json',[slim(p)for p in recent[:45]])
     changes=sorted((p for p in papers if p['kind'] in ('article','preprint')),key=change_order,reverse=True)
     write_site('additions.json',[slim(p)for p in changes[:30]])
+    # Serve the title picker and first page before downloading every search shard.
+    # Include ties on the boundary day so the client's identifier ordering wins.
+    journal_counts=Counter(p['journal']for p in papers if p['kind']=='article')
+    opening=sorted((p for p in papers if p['basis'] not in ('seen','registered')),key=lambda p:p['date'],reverse=True)
+    dated_articles=[p for p in opening if p['kind']=='article']
+    cutoff=dated_articles[min(11,len(dated_articles)-1)]['date'] if dated_articles else '9999'
+    write_site('library-preview.json',dict(revision=meta['revision'],titles=sorted(journal_counts.items()),
+        rows=[slim(p) for p in opening if p['date']>=cutoff]))
     # A newly inserted work changes only its own content-addressed shard.
     blocks=defaultdict(list)
     for item in papers:blocks[int(hashlib.sha256(item['id'].encode()).hexdigest()[:6],16)%32].append(item)

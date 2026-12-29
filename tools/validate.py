@@ -141,7 +141,13 @@ def check():
             found.add(p['id'])
     assert expected==found
     assert 'data-root="../"' in (OUT/'weekly/index.html').read_text()
-    for path in ['weekly/index.html','index.html','style.css','app.js','imaging.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
+    preview=read(OUT/'library-preview.json')
+    assert preview['revision']==meta['revision']
+    assert dict(preview['titles'])==collections.Counter(p['journal']for p in search if p['kind']=='article')
+    indexed={p['id']:p for p in search}
+    assert all(indexed[p['id']]==p for p in preview['rows'])
+    for path in ['weekly/index.html','index.html','style.css','app.js','globe.js','discovery.js','journals.js',
+                 'metrics/journals.json','metrics/LICENSE.txt','manrope-latin.woff2','manrope-OFL.txt','imaging.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
     assert totalsize<900_000_000

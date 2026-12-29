@@ -1,0 +1,162 @@
+"""Make a small, independent ShowJCR lookup for the journals in QuakeAtlas.
+
+Run from the repository root with Python 3.12. No new network dependency for
+normal builds. Review changes to the two releases independently before updating.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import io
+import json
+from collections import Counter, defaultdict
+from pathlib import Path
+import re
+import unicodedata
+from urllib.parse import quote
+from urllib.request import urlopen
+
+ROOT = Path(__file__).resolve().parents[1]
+DEST = ROOT / 'site' / 'metrics'
+REV = '4687a8f608f20aaf004299992f5d347dba009361'
+UPSTREAM = f'https://github.com/hitfyd/ShowJCR/tree/{REV}'
+FOLDER = quote('中科院分区表及JCR原始数据文件')
+SOURCES = {
+    'CAS.csv': ('FQBJCR2025-UTF8.csv', '481224dca2cacc1cce49afb44c968d734c834e498e5ff054f15efb5a548789fc'),
+    'JCR.csv': ('JCR2025-UTF8.csv', 'e9a0402f505264a796615bcec697f843af08dbce023ce67164c0f6f4709207c4'),
+    'LICENSE': ('LICENSE', '8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903'),
+}
+# Explicitly distinguish translated editions and similarly named journals.
+# Use ISSNs from the local watchlist where possible. Never inherit a rating by
+# substring, a shared prefix, or an unqualified English translation.
+IDENTITIES = {
+    # Restrict the Chinese-language editions even if a discovery watchlist
+    # also covers translations. The two editions need not share indicators.
+    '地球物理学报 · Chinese Journal of Geophysics': '0001-5733',
+    '地球物理学报': '0001-5733',
+    '地震学报': '0253-3782',
+    '中国地震': '1001-4683',  # https://zgdz.ijournals.cn/
+    '地震工程学报': '1000-0844',  # tools/china.py, HEP
+    '世界地震工程': '1007-6069',
+    'Applied Sciences': '2076-3417',
+    'The Tohoku Journal of Experimental Medicine': '0040-8727',
+    'Geofísica Internacional': '0016-7169',
+}
+ISSN = re.compile(r'\b\d{4}-\d{3}[\dX]\b')
+
+
+def key(value):
+    name = unicodedata.normalize('NFKC', value).lower().replace('&', ' and ')
+    return re.sub(r'[\s\u2010-\u2015.,:;/()_\-]+', ' ', name).strip()
+
+
+def files(directory):
+    directory.mkdir(exist_ok=True, parents=True)
+    result = {}
+    for local, (filename, expected) in SOURCES.items():
+        target = directory / local
+        if target.is_file():
+            content = target.read_bytes()
+        else:
+            path = (FOLDER + '/' if local.endswith('.csv') else '') + filename
+            with urlopen(f'https://raw.githubusercontent.com/hitfyd/ShowJCR/{REV}/{path}', timeout=45) as response:
+                content = response.read(10_000_000)
+        if hashlib.sha256(content).hexdigest() != expected:
+            raise ValueError(f'Unexpected bytes in {target}. Review the upstream edition first.')
+        if not target.is_file():
+            target.write_bytes(content)
+        result[local] = content.decode('utf-8-sig')
+    return result
+
+
+class Index:
+    def __init__(self, rows, columns):
+        self.titles, self.numbers = defaultdict(set), defaultdict(set)
+        self.rows = {}
+        for row in rows:
+            title = key(row['Journal'])
+            codes = frozenset(ISSN.findall(' '.join(row[k] for k in columns)))
+            identity = (title, codes)
+            self.titles[title].add(identity)
+            for code in codes:
+                self.numbers[code].add(identity)
+            self.rows[identity] = row
+
+    def find(self, title, issn):
+        candidates = set().union(*(self.numbers[code] for code in issn)) if issn else self.titles[title]
+        if len(candidates) == 1:
+            identity = next(iter(candidates))
+            return self.rows[identity], identity[1]
+        return None, frozenset()
+
+
+def lookup(name, numbers, cas, jcr):
+    # If only one table matched the preferred name, look up the other by ISSN.
+    c, ci = cas.find(name, numbers)
+    j, ji = jcr.find(name, numbers)
+    if ci and ji and ci.isdisjoint(ji):
+        return None
+    if not c and ji:
+        c, ci = cas.find(name, ji)
+    if not j and ci:
+        j, ji = jcr.find(name, ci)
+    if not (ci or ji):
+        return None
+    row = {'issn': sorted(ci | ji)}
+    if c and c['年份'] == '2025' and re.match('^[1-4]\\b', c['大类分区']):
+        row['cas'] = int(c['大类分区'][0])
+        row['area'] = c['大类']
+    if j:
+        jif = j['IF(2025)'].strip()
+        if jif == '<0.1' or re.fullmatch(r'\d+(?:\.\d+)?', jif):
+            row['if'] = jif
+        quartiles = {}
+        for i in range(1, 7):
+            category = j[f'Category_{i}'].strip()
+            quartile = j[f'IF Quartile(2025)_{i}'].strip()
+            if category and re.fullmatch('Q[1-4]', quartile):
+                quartiles[category] = int(quartile[1])
+        if quartiles:
+            row['jcr'] = dict(sorted(quartiles.items(), key=lambda p: (p[1], p[0])))
+    return row if len(row) > 1 else None
+
+
+def generate(directory):
+    raw = files(directory)
+    cas = Index(csv.DictReader(io.StringIO(raw['CAS.csv'])), ['ISSN/EISSN'])
+    jcr = Index(csv.DictReader(io.StringIO(raw['JCR.csv'])), ['ISSN', 'EISSN'])
+    known = {}
+    for line in (ROOT / 'config/journals.tsv').read_text().splitlines():
+        if line and not line.startswith('#'):
+            title, codes = line.split('\t')
+            known[key(title)] = set(ISSN.findall(codes))
+    known.update({key(k): {v} for k, v in IDENTITIES.items()})
+    journals = Counter()
+    for path in sorted((ROOT / 'data/works').glob('*.jsonl')):
+        for line in path.read_text().splitlines():
+            work = json.loads(line)
+            if work['kind'] == 'article' and work.get('journal'):
+                journals[key(work['journal'])] += 1
+    rows = {}
+    for name in sorted(journals.keys() | known.keys()):
+        match = lookup(name, known.get(name), cas, jcr)
+        if match:
+            rows[name] = match
+    if not rows.get('geophysical research letters', {}).get('jcr'):
+        raise ValueError('Check input schema')
+    # Keep single, verified identifiers searchable even outside the metric tables.
+    serials = {k: sorted(v) for k, v in sorted(known.items()) if len(v) == 1 and k not in rows}
+    result = dict(source=UPSTREAM, license='GPL-3.0', casYear=2025, jcrYear=2025, serials=serials, journals=rows)
+    DEST.mkdir(exist_ok=True, parents=True)
+    (DEST / 'LICENSE.txt').write_text(raw['LICENSE'])
+    # Keep one line per journal for reviewable updates.
+    body = json.dumps(result, ensure_ascii=False, separators=(',', ':')).replace('},"', '},\n"')
+    (DEST / 'journals.json').write_text(body + '\n')
+    print('Matched titles', len(rows), 'articles', sum(journals[k] for k in rows), '/', journals.total())
+
+
+if __name__ == '__main__':
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cache', type=Path, default=ROOT / '.cache' / 'showjcr' / REV)
+    generate(parser.parse_args().cache)

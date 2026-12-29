@@ -1,0 +1,185 @@
+/* Optional end-to-end smoke checks. Requires Playwright and a built, served site.
+ * QA_URL=http://127.0.0.1:8000/ node tests/browser.cjs
+ * This opens an isolated browser. All changes are local to that browser.
+ */
+'use strict';
+const assert=require('node:assert/strict');
+const fs=require('node:fs/promises');
+const {chromium}=require('playwright');
+const base=process.env.QA_URL||'http://127.0.0.1:8000/';
+const D=require('../site/discovery.js');
+const GRL='Geophysical Research Letters';
+
+async function smoke(){
+ const browser=await chromium.launch({channel:process.env.QA_CHANNEL||'chrome',headless:true});
+ const errors=[];
+ const context=await browser.newContext({locale:'zh-CN',reducedMotion:'reduce',viewport:{width:1400,height:970}});
+ const page=await context.newPage();
+ page.setDefaultTimeout(15000);
+ page.on('pageerror',error=>errors.push(error.message));
+ const one=s=>page.locator(s).first(),click=s=>one(s).click();
+ const get=s=>one(s).textContent();
+ const goto=async (path,selector)=>{
+   await page.goto(new URL(path,base).href,{waitUntil:'domcontentloaded'});
+   await one(selector).waitFor({state:'visible'});
+ };
+ const query=k=>new URL(page.url()).searchParams.get(k);
+ const count=async()=>parseInt((await get('.paper-tools strong')).replaceAll(',',''),10);
+ const download=async selector=>{
+   const [file]=await Promise.all([page.waitForEvent('download'),click(selector)]);
+   return fs.readFile(await file.path(),'utf8');
+ };
+ const close=async()=>{
+   await page.keyboard.press('Escape');
+   await page.waitForFunction(()=>!document.querySelector('dialog').open);
+ };
+ const checkAll=async (selector,test)=>{
+   const texts=await page.locator(selector).allTextContents();
+   assert(texts.length>0&&texts.every(test),JSON.stringify(texts));
+ };
+ try{
+   await goto('','.event-row');
+   const catalog=await (await context.request.get(new URL('catalog.json',base).href)).json();
+   for(const min of [6.5,7]){
+     await click('[data-act="quick"][data-value="'+min+'"]');
+     const expected=D.significant(catalog.events,catalog.meta.at,min).map(e=>e.i);
+     const shown=await page.locator('.quick-item').evaluateAll(items=>items.map(el=>Number(el.dataset.id)));
+     assert.deepEqual(shown,expected);
+     assert.equal(query('quick'),min===7?'7':null);
+     if(shown.length>1){
+       await page.locator('.quick-item').nth(1).hover();
+       await page.waitForFunction(id=>document.querySelector('.hero-pin')?.href.endsWith('/e/'+id+'/'),shown[1]);
+     }
+   }
+   await click('.quick-info');
+   assert.match(await get('#modal'),/120/);
+   await close();
+   await click('[data-act="map"]');await one('#world-map canvas').waitFor();await close();
+   await page.locator('.header-rss').blur();
+   await page.locator('body').press('/');
+   assert(await page.locator('#q').evaluate(el=>el===document.activeElement));
+   await page.fill('#q','QA-03145');
+   await page.keyboard.press('Enter');
+   assert.equal(await page.locator('.event-row').count(),1);
+   assert((await one('.ev-link').getAttribute('href')).endsWith('/e/3145/'));
+   console.log('Passed quick access, projection, map, keyboard and ID search');
+   await goto('?tab=library&kind=research#journals','.journal-picker');
+   const popular=await get('#journal-list [data-pick]');
+   await page.fill('#journal-q','0253-4967');
+   assert.match(await get('#journal-list [data-pick]'),/地震地质/);
+   await page.fill('#journal-q','Nature');
+   assert.equal(await get('#journal-list [data-pick]'),'Nature');
+   await click('#journal-reset');
+   assert.equal(await page.locator('#journal-list tr').count(),36);
+   await click('#journal-more');
+   assert.equal(await page.locator('#journal-list tr').count(),72);
+   await click('[data-column=impact]');
+   assert.equal(await one('[data-column=impact]').evaluate(n=>n.parentElement.ariaSort),'descending');
+   const firstIF=Number(await get('#journal-list .rank-if'));
+   await click('[data-column=impact]');
+   assert(firstIF>parseFloat((await get('#journal-list .rank-if')).replace('<','')));
+   await click('[data-column=journal]');
+   assert.equal(await one('[data-column=journal]').evaluate(n=>n.parentElement.ariaSort),'ascending');
+   await page.fill('#journal-q','zzz no such journal 101917');
+   assert(await one('#journal-apply').isDisabled());
+   assert.equal(await page.locator('[data-pick]').count(),0);
+   await click('#journal-reset');
+   for(const name of ['0094-8276','19448007','GRL']){
+     await page.fill('#journal-q',name);
+     assert.equal(await get('[data-pick="0"]'),GRL);
+     assert.equal(await page.locator('[data-pick]').count(),1);
+   }
+   const expectedGRL=Number((await get('#journal-list td:last-child')).replaceAll(',',''));
+   await page.keyboard.press('Enter');
+   assert.equal(query('journal'),GRL);assert.equal(await page.locator('dialog[open]').count(),0);
+   assert.equal(query('kind'),'article');
+   assert.equal(await count(),expectedGRL);
+   const grlRIS=await download('[data-act=risall]');
+   assert.equal(grlRIS.split(/\r?\n/).filter(line=>line==='T2  - '+GRL).length,expectedGRL);
+   await checkAll('.paper .venue',v=>v===GRL);
+   await click('.paper .rank-set');
+   assert.match(await get('#modal'),/0094-8276/);
+   assert.match(await get('#modal'),/ShowJCR/);
+   await close();
+   await click('.paper h3 a');
+   await one('#modal.reading').waitFor();
+   assert(query('paper'));
+   await click('[data-act="note-ranks"]');
+   assert(await page.locator('#journal-detail').evaluate(el=>el.open));
+   assert.match(await get('#journal-detail'),/Geosciences|Geophysics/i);
+   await close();
+   assert.equal(query('paper'),null);
+   assert.equal(query('journal'),GRL);assert.equal(await page.locator('dialog[open]').count(),0);
+   await click('[data-act="clear-journal"]');
+   assert.equal(query('journal'),null);
+   await page.selectOption('#sort','impact');
+   const values=(await page.locator('.paper .rank-if').allTextContents()).map(x=>Number(x.replace('IF ','')));
+   assert.equal(values[0],firstIF);
+   assert(values.every((v,i)=>!i||v<=values[i-1]));
+   await page.selectOption('#sort','volume');
+   await checkAll('.paper .venue',v=>v===popular);
+   await page.selectOption('#sort','journal');
+   const first=await get('.paper .venue');assert(first);
+   await click('.pick-journal');
+   await page.selectOption('#choose-cas','2');
+   await page.selectOption('#choose-jcr','1');
+   const n=parseInt((await get('#journal-apply')).replace(/\D/g,''),10);
+   await click('#journal-apply');
+   assert.equal(query('cas'),'2');assert.equal(query('jcr'),'1');assert.equal(await count(),n);
+   await checkAll('.paper .rank-jcr',v=>v.startsWith('JCR Q1'));
+   await checkAll('.paper .rank-cas',v=>v==='中科院 2区');
+   await page.reload();await one('.paper').waitFor();
+   assert.equal(await count(),n);
+   await click('[data-act="kind"][data-value="preprint"]');
+   assert.equal(query('cas'),null);assert.equal(query('jcr'),null);assert.equal(query('sort'),null);
+   assert.equal(await page.locator('.paper .rank-set').count(),0);
+   await click('[data-act="reset"]');
+   await page.fill('#q','0094-8276');await page.keyboard.press('Enter');
+   assert.equal(await count(),expectedGRL);
+   await click('.paper a.venue');assert.equal(query('journal'),GRL);assert.equal(await page.locator('dialog[open]').count(),0);
+   console.log('Passed title, ISSN, acronym, paper, CAS, JCR, IF, URL restore and non-journal checks');
+   await goto('e/3145/','.paper');
+   await click('.ev-lead [data-act=follow]');
+   await click('.pick-journal');await page.fill('#journal-q','GRL');await click('#journal-list [data-pick]');
+   const total=await count();
+   assert(total>0&&total<expectedGRL);
+   const ris=await download('[data-act=risall]');
+   const titles=ris.split(/\r?\n/).filter(line=>line.startsWith('T2  - '));
+   assert.equal(titles.length,total);
+   assert(titles.every(t=>t==='T2  - '+GRL));
+   const doi=await one('.paper h3 a').getAttribute('data-key');
+   await click('.paper .save');
+   await goto('?tab=shelf','.event-row');
+   const saved=JSON.parse(await download('[data-act=export]'));
+   assert.deepEqual(saved.stars,[3145]);assert.deepEqual(saved.articles,[doi]);
+   await click('[data-act=mode][data-value=saved]');
+   await one('.paper').waitFor();assert.equal(await count(),1);
+   await checkAll('.paper .venue',v=>v===GRL);
+   await click('.paper .save');
+   await page.locator('#import').setInputFiles({name:'qa.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
+   await one('.paper').waitFor();
+   assert.equal(await count(),1);
+   console.log('Passed event-scoped filtering, RIS export and private bookmarks');
+   await page.setViewportSize({width:375,height:812});
+   await goto('e/2609/?shared=2612&kind=research&method=geodesy#catalog','.paper');
+   await click('.pick-journal');await click('[data-pick="0"]');
+   assert.equal(query('shared'),'2612');assert.equal(query('method'),'geodesy');assert(query('journal'));
+   assert(await count()>0);
+   await click('[data-act=clear-journal]');
+   await click('.paper .tag');
+   assert.equal(query('journal'),null);
+   await goto('weekly/','.week-heading');
+   await goto('e/277/#imaging','#imaging');
+   assert(await page.locator('#imaging').evaluate(d=>d.open));
+   await goto('?tab=about#journal-metrics','#journal-metrics');
+   assert.match(await get('#journal-metrics'),/ShowJCR/);
+   await click('[data-act=lang]');
+   await page.waitForFunction(()=>document.documentElement.lang==='en'&&document.querySelector('#journal-metrics'));
+   assert.deepEqual(errors,[]);
+   console.log('Passed small screen joint filters, topics, weekly, imaging and language switch');
+ }finally{
+   if(errors.length)console.error(errors);
+   await browser.close();
+ }
+}
+smoke().catch(err=>{console.error(err);process.exitCode=1});
