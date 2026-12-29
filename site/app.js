@@ -476,13 +476,14 @@ function metaLink(p){
 const imaging=window.QuakeImaging({t,ic,esc,download,linkOut,eventURL,abbr,base});
 const samplePaper=p=>['10.1029/2023jb027260','10.5281/zenodo.10495468'].includes(p.id);
 const linkLabels={
- sample:t('多震例样本','Catalogue sample'),
+ sample:t('多震例样本','Catalogue sample'),context:t('余震对照','Aftershock context'),
  title:t('题名关联','Title match'),named:t('按震名匹配','Event name only'),abstract:t('摘要关联','Abstract match'),sequence:t('双震序列','Doublet'),
  verified:t('震例核对','Verified match'),versions:t('版本关联','Linked version')
 };
 function evidenceType(p){
  const proof=p.proof?.[p.events.indexOf(active)]||'';
- if(proof.startsWith('补充表'))return 'sample';
+ if(proof.startsWith('补充表')||proof.startsWith('表 '))return 'sample';
+ if(proof.includes('余震机制'))return 'context';
  if(proof==='标题地名')return 'named';
  if(proof.startsWith('标题'))return 'title';
  if(proof.startsWith('摘要'))return 'abstract';
@@ -493,7 +494,8 @@ function evidenceType(p){
 function evidenceHint(p){
  if(!active)return '';
  const role=evidenceType(p);
- if(!['named','abstract','sequence','versions','sample'].includes(role))return '';
+ if(role==='sample'&&p.events.length>6)return '';
+ if(!['named','abstract','sequence','versions','sample','context'].includes(role))return '';
  return `<button class="match-tag" data-act="paper" data-key="${esc(p.id)}" title="${t('查看关联依据','View match evidence')}">${ic('info',12)} ${linkLabels[role]}</button>`
 }
 function pcard(p){
@@ -506,7 +508,7 @@ function pcard(p){
   <h3><a href="${eventURL(active||p.events[0],p.id)}" data-act="paper" data-key="${key}">${esc(title)}</a></h3>
   ${other?`<p class="p-original" lang="${enZh(other)?'zh-CN':'en'}">${esc(other)}</p>`:''}
   ${auth?`<p class="authors">${esc(short(auth,158))}${auth.length>158?` <button data-act="paper" data-key="${key}">${t('全部作者','All authors')} (${p.authorCount||p.authors.length})</button>`:''}</p>`:''}
-  <div class="p-tags">${samplePaper(p)?`<a href="${active&&current?.imaging?eventURL(active)+'#imaging':base('?scope=all&method=bp-figure')}">${t('56 场反投影图解','56 BP plots')}</a>`:evs.slice(0,3).map(e=>`<a href="${eventURL(e.i)}">${esc(label(e))} · ${e.d.slice(0,4)}</a>`).join('')}${chips(p.tags,4)}${evidenceHint(p)}</div>
+  <div class="p-tags">${samplePaper(p)?`<a href="${active&&current?.imaging?eventURL(active)+'#imaging':base('?scope=all&method=bp-figure')}">${t('56 场反投影图解','56 BP plots')}</a>`:p.events.length>6?`<button class="match-tag" data-act="paper" data-key="${key}">${ic('info',12)} ${(p.proof?.some(v=>v.startsWith('表 '))?t('多震例样本 · '+p.events.length+' 场',p.events.length+' samples'):t('涉及 '+p.events.length+' 场地震',p.events.length+' events'))}</button>`:evs.slice(0,3).map(e=>`<a href="${eventURL(e.i)}">${esc(label(e))} · ${e.d.slice(0,4)}</a>`).join('')}${chips(p.tags,4)}${evidenceHint(p)}</div>
   <div class="p-foot">${metaLink(p)}<button data-act="paper" data-key="${key}" class="open-paper">${p.zh?t('阅读导读','Read summary'):t('题录详情','Details')} ${ic('arrow',15)}</button></div>
  </article>`;
 }
@@ -530,11 +532,13 @@ function commonLabel(i){
  return e?e.d+' · '+label(e):abbr(i)
 }
 function commonBlock(items){
- const common=relatedCounts(items).slice(0,6);
+ const specific=items.filter(p=>p.events.length<=6);
+ const priority=new Map(relatedCounts(specific));
+ const common=relatedCounts(items).sort(([a],[b])=>(priority.get(b)||0)-(priority.get(a)||0)).slice(0,6);
  if(!common.length)return '';
  return `<section class="analysis-block"><h3>${t('与其他震例共同收录','Papers also indexed under')}</h3>
- <p class="caption">${t('含双震序列和用作对照的震例。同一篇可列在多场地震下，全站只计一次。','Includes earthquake sequences and comparisons. Each work is counted once across the library.')}</p>
- <div class="intersections together">${common.map(([i,n])=>`<button data-act="breakout" data-shared="${i}"><span>${esc(label(byId.get(i)))}<small>${byId.get(i).d} · ${abbr(i)}</small></span><b>${fmt(n)}</b>${ic('next',13)}</button>`).join('')}</div></section>`
+ <p class="caption">${t('优先列出共同研究的震例。数字包含大样本论文，每篇在全站只计一次。','Pairs from focused studies appear first. Counts include large samples. Each work is counted once sitewide.')}</p>
+ <div class="intersections together">${common.map(([i,n])=>`<button data-act="breakout" data-shared="${i}"><span>${esc(label(byId.get(i)))}<small>${byId.get(i).d} · ${abbr(i)}</small></span><b>${!priority.has(i)?`<small>${t('仅多震例','Large samples only')}</small>`:''}${fmt(n)}</b>${ic('next',13)}</button>`).join('')}</div></section>`
 }
 function overview(){
  const items=evPapers.filter(scholarship),dated=items.filter(paperDated);
@@ -785,13 +789,18 @@ function showDialog(content,cls=''){
  const d=$('#modal');
  if(!d.open)focusBefore=document.activeElement;
  if($('#toast'))document.body.append($('#toast'));d.className=cls;d.innerHTML=`<div class="dialog-panel">${button('close','close',t('关闭','Close'),'autofocus','','square dismiss')}${content}</div>`;
+ const heading=d.querySelector('.dialog-panel > .eyebrow, .paper-dialog > .p-line');
+ if(heading){
+   const bar=document.createElement('div');bar.className='dialog-bar';
+   bar.append(heading,d.querySelector('.dismiss'));d.prepend(bar);
+ }
  if(!d.open)d.showModal();d.scrollTop=0;document.documentElement.classList.add('locked');
 }
 function finishDialog(){
  document.documentElement.classList.remove('locked');
  activePaper=null;
  const url=new URL(location.href);if(url.searchParams.has('paper')){url.searchParams.delete('paper');history.replaceState(null,'',url)}
- if(url.hash==='#overview'){url.hash='';history.replaceState(null,'',url)}
+ if(url.hash==='#overview'&&$('#modal').classList.contains('study-modal')){url.hash='';history.replaceState(null,'',url)}
  if(focusBefore?.isConnected)focusBefore.focus({preventScroll:true});
  if($('#toast'))document.body.append($('#toast'));$('#modal').replaceChildren();tidyMaps();
 }
@@ -803,7 +812,7 @@ function versionInfo(p){
 function noteBody(p){
  const has=p.zh&&p.en;
  const names=p.events.map(i=>byId.get(i)).filter(Boolean);
- if(active&&names.length>8)names.sort((a,b)=>Number(b.i===active)-Number(a.i===active));
+ if(active&&names.length>1)names.sort((a,b)=>Number(b.i===active)-Number(a.i===active));
  const other=!!p.translation;
  const description=has?(p.model==='整理'?t('据原文整理','Source-based note'):t('AI 摘要导读','AI reading note')):t('题录信息','Citation only');
  const title=english&&enZh(p.title)?p.translation||p.title:p.title;
@@ -827,7 +836,7 @@ function noteBody(p){
  ${p.kind==='preprint'?`<p class="caution">${t('预印本可能尚未完成同行评议。引用前请核对修订记录。','This preprint may not be peer reviewed. Check for a later version.')}</p>`:''}
  <div class="caption">${p.publisherTitle?t('英文标题取自期刊。','English title supplied by the publisher. '):''}${p.model?.startsWith('Qwen')?p.publisherTitle?t('导读由模型辅助整理，引用时请核对原文。','AI-assisted notes. Check the source before citation.'):t('译名和导读由模型辅助整理。数值、断层参数和结论请以原文为准。','Machine-assisted. Check numbers, source parameters and conclusions against the original.'):t('引用前请核对原始出版记录。','Verify the publication record before citing.')}</div>
  </section>${versionInfo(p)}
- <section class="note-block"><h3>${t('震例关联依据','Event association')}</h3>${samplePaper(p)?`<a class="bp-all" href="${base('?scope=all&method=bp-figure')}">${t('打开 56 场反投影图解','Explore 56 back-projection plots')} ↗</a>`:''}${names.map(e=>`<a class="proof" href="${eventURL(e.i)}${samplePaper(p)?'#imaging':''}"><span>${esc(label(e))} · ${e.d} ${ic('upRight',13)}</span><small>${esc(english?proofEN(p.proof[p.events.indexOf(e.i)]):p.proof[p.events.indexOf(e.i)])}</small></a>`).join('')}
+ <section class="note-block"><h3>${t('震例关联依据','Event association')}</h3>${p.proof.some(v=>v.startsWith('表 '))?`<p class="caption">${t('按原论文表中数据行核对，从 1 起算，不含表头。入选样本仅说明研究使用了这场地震。','Rows are numbered from 1, excluding headers. Inclusion means this earthquake was used as a sample.')}${p.id==='10.1093/gji/ggz081'?linkOut('https://academic.oup.com/view-large/136097941',t('查看表 1','View Table 1')+' ↗'):''}</p>`:''}${samplePaper(p)?`<a class="bp-all" href="${base('?scope=all&method=bp-figure')}">${t('打开 56 场反投影图解','Explore 56 back-projection plots')} ↗</a>`:''}${names.map(e=>`<a class="proof" href="${eventURL(e.i)}${samplePaper(p)?'#imaging':''}"><span>${esc(label(e))} · ${e.d} ${ic('upRight',13)}</span><small>${esc(english?proofEN(p.proof[p.events.indexOf(e.i)]):p.proof[p.events.indexOf(e.i)])}</small></a>`).join('')}
  <p class="caption">${t('题录来源','Metadata')} · ${esc(p.sources.join(' / '))}</p></section>
  <div class="modal-actions">${linkOut(ext(p),(p.id.startsWith('oa-')?t('访问索引','Open index'):t('查看原文','Open source'))+' '+ic('upRight'),'primary-button')}
  <button class="line" data-act="cite">${ic('copy',15)} ${t('复制引文','Copy citation')}</button>
@@ -836,7 +845,7 @@ function noteBody(p){
  ${button('share','share',t('复制分享链接','Share'),`data-link="${esc(eventURL(active||p.events[0],p.id))}"`)}
  ${star(p.id,true)}</div></div>`;
 }
-function proofEN(z){return String(z||'').replaceAll('补充表 S2 · 样本','Table S2 · Sample').replaceAll('灾区关联','Affected area').replaceAll('机构简报','Institutional bulletin').replaceAll('震中','Epicentre').replaceAll('团队发布页','Research group').replaceAll('时刻核对','Matched origin time').replaceAll('标题地名','Title location').replaceAll('摘要地名','Abstract location').replaceAll('年份','year').replaceAll('震级','magnitude').replaceAll('日期','date').replaceAll('双震序列 · 共同研究','Sequence study').replaceAll('震例核对','Source review').replaceAll('版本关联','Linked version')}
+function proofEN(z){return String(z||'').replace(/^表 (\d+) · 样本行 /,'Table $1 · Row ').replace(/^图 (\d+) · 主震$/,'Fig. $1 · Mainshock').replace(/^图 (\d+) · 余震机制$/,'Fig. $1 · Aftershock mechanism').replaceAll('补充表 S2 · 样本','Table S2 · Sample').replaceAll('灾区关联','Affected area').replaceAll('机构简报','Institutional bulletin').replaceAll('震中','Epicentre').replaceAll('团队发布页','Research group').replaceAll('时刻核对','Matched origin time').replaceAll('标题地名','Title location').replaceAll('摘要地名','Abstract location').replaceAll('年份','year').replaceAll('震级','magnitude').replaceAll('日期','date').replaceAll('双震序列 · 共同研究','Sequence study').replaceAll('震例核对','Source review').replaceAll('版本关联','Linked version')}
 function findWork(v,key){return v.find(p=>p.id===key||p.versions?.some(k=>(k.id||k)===key))}
 async function showWork(key,historyUpdate=true){
  let p=findWork(evPapers,key);
@@ -1051,7 +1060,7 @@ function about(){
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
- const names={venues:'Crossref · 60 journals by ISSN',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
+ const names={venues:'Crossref · 60 journals by ISSN',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
  $('#main').innerHTML=`<section class="sublead"><div class="wrap"><div class="eyebrow">QUAKEATLAS · METHODS</div><h1>${t('收录说明','Sources & methods')}</h1>
  <p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p></div></section>
  <div class="wrap methods"><div class="facts">${[[meta.events,t('震例','Events')],[meta.covered,t('已关联研究的震例','With records')],[meta.records,t('合并后条目','Unique records')],[meta.notes,t('双语导读','Bilingual notes')]].map(([n,s])=>`<div><strong>${fmt(n)}</strong><span>${s}</span></div>`).join('')}</div>
@@ -1269,7 +1278,17 @@ modal.addEventListener('cancel',ev=>{ev.preventDefault();closeDialog()});
 modal.addEventListener('close',finishDialog);
 window.addEventListener('popstate',()=>{
  const id=new URL(location.href).searchParams.get('paper');
- if(!id&&modal.open)modal.close();else if(id)showWork(id,false)
+ if(id){showWork(id,false);return}
+ if(location.hash==='#overview'&&active&&current&&paperCount(current)){overview();return}
+ if(modal.open)modal.close()
+});
+window.addEventListener('hashchange',()=>{
+ if(!active||!current||new URL(location.href).searchParams.has('paper'))return;
+ if(location.hash==='#overview'&&!modal.open&&paperCount(current))overview();
+ if(['#imaging','#compare'].includes(location.hash)){
+   const section=document.getElementById(location.hash.slice(1));
+   if(section){section.open=true;requestAnimationFrame(()=>section.scrollIntoView())}
+ }
 });
 // Announce an available release without replacing a reader's in-progress search or open note.
 let checked=Date.now(),querying=false;

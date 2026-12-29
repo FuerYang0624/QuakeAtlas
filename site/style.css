@@ -358,6 +358,20 @@ dialog::backdrop{background:#071e31a6;backdrop-filter:blur(3px)}
 .dialog-panel>h2{font-size:26px;padding-right:28px;margin:8px 0}
 .dismiss{position:absolute;right:20px;top:20px;background:var(--cloud);color:#425c69;z-index:1}
 .dismiss:hover{background:#e9f0f0}
+.dialog-bar{position:sticky;top:0;z-index:4;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px clamp(18px,4vw,38px);background:#fff;border-bottom:1px solid var(--thin)}
+.dialog-bar .dismiss{position:static;flex-shrink:0;width:38px;height:38px}
+dialog .dialog-bar .p-line,dialog .dialog-bar .eyebrow{margin:0;padding:0;overflow-wrap:anywhere;min-width:0}
+dialog .dialog-bar .p-line{flex-wrap:wrap}
+dialog .dialog-bar .venue{line-height:1.35;white-space:normal}
+dialog .dialog-bar+.dialog-panel{padding-top:12px}
+dialog .dialog-bar+.dialog-panel>h2{padding-right:0}
+dialog .dialog-bar+.dialog-panel .paper-dialog h2{margin-top:8px}
+@media(max-width:640px){
+ .dialog-bar{padding:9px var(--gutter)}
+ .dialog-bar .dismiss{width:42px;height:42px}
+ .dialog-bar .venue{font-size:13px}
+}
+@media print{.dialog-bar{position:static}}
 .dialog-intro{font-size:14px;margin:8px 0 20px}
 .feeds>div,.version,.proof{display:flex;gap:14px;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--thin);font-size:14px}
 .feeds>div:last-child{border-bottom:none}
