@@ -966,5 +966,230 @@
     "translation": "Activity of the Lenglongling fault system and seismotectonics of the 2016 M 6.4 Menyuan earthquake",
     "zh": "研究将地质填图、探槽和碳十四年代资料与震源机制和余震分布对照。冷龙岭主断裂的运动性质与此次逆冲破裂有差别，作者提出其北侧一条伴生逆断裂可能更符合这些约束。",
     "en": "Mapping, trenching and radiocarbon dating constrain fault activity. The focal mechanism and aftershock distribution led the authors to favor a subsidiary thrust north of the Lenglongling fault."
+  },
+  "10.1016/j.ijdrr.2018.12.009": {
+    "translation": "新西兰坎特伯雷震群中，持续震动的经历如何改变余震信息需求与解读",
+    "zh": "达菲尔德地震后，居民多次经历强余震、应急响应和恢复。研究比较机构与公众在不同时段想了解什么，以及怎样理解余震信息。需求从基础知识到技术参数都有，地图、表格和文字各有用途。个人经历、情绪和对发布者的信任都会影响解读。同一份预报在震后不同阶段可能需要不同说明。",
+    "en": "The Canterbury sequence prompted different questions at successive stages of response and recovery. Needs ranged from basic explanations to technical detail. Prior experience, trust and context influenced how agencies and residents read the same information."
+  },
+  "10.1016/j.ijdrr.2024.104878": {
+    "translation": "长期余震预报如何沟通？新西兰坎特伯雷地震序列的经验",
+    "zh": "2016 年基督城再度发生有感强震后，研究者通过工作坊，请应急管理人员、公共卫生人员和市民评价不同的余震情景说明。过去受震经历会改变人们对概率的理解。作者建议同时说明预报的不确定性、可能影响和可采取的准备措施。研究评价的是预报如何被理解，不能据此判断哪一种概率模型更准。",
+    "en": "Workshops in Christchurch examined how residents and public officials understood forecast scenarios after the 2016 shock. The authors recommend pairing uncertainties with possible impacts and preparedness guidance. The study examined communication rather than testing forecasting skill.",
+    "roles": {
+      "us20005019": "震例核对 · 重点调查事件",
+      "usp000hk46": "震例核对 · 序列起点",
+      "usp000huvq": "震例核对 · 序列中的强余震"
+    }
+  },
+  "10.1016/j.tecto.2018.08.007": {
+    "translation": "构造环境怎样影响地震的动态触发？综述与阿拉斯加火山案例",
+    "zh": "作者检查 2006—2013 年阿拉斯加 19 个火山区的地震活动，比较 M≥7 地震后三天内的小震频率与背景水平。9 座火山共出现 12 次可能的触发响应，2011 年日本东北地震后帕夫洛夫火山的反应最明显。数百次其他事件没有出现同样信号，远震波幅和背景地震率很难单独解释差异。这里的观测量是小震活动，不能等同于喷发。",
+    "en": "A three-day test at 19 Alaskan volcanic areas identified 12 possible seismicity responses at nine volcanoes. Pavlof responded strongly to the 2011 Tohoku earthquake. Most large earthquakes produced no detectable response. A change in local earthquake rate does not establish that an eruption was triggered."
+  },
+  "10.1038/ngeo991": {
+    "translation": "从古地震记录评估海地恩里基约–芭蕉园断层的地震危险性",
+    "zh": "2010 年海地地震究竟释放了哪条断层上的应变？作者把卫星影像、航空照片、激光雷达与野外调查结合起来，识别长期左旋错动及可能与 18 世纪地震有关的小位移。沿这条主要走滑断层没有找到对应 2010 年的地表破裂。结合地震学和大地测量约束，作者推断该断层积累的应变在此次地震中释放很少，其危险性仍需关注。",
+    "en": "Remote imagery, lidar and field evidence distinguish older left-lateral offsets from the 2010 Haiti rupture. The lack of a fresh surface break along the Enriquillo–Plantain Garden fault, together with geodetic and seismic observations, suggests little accumulated strain was released on this strand."
+  },
+  "10.1038/s43017-021-00245-w": {
+    "translation": "俯冲带巨震的发生条件与地震、海啸危险性",
+    "zh": "这篇综述用日本东北等巨震检验关于俯冲带最大震级的早期假说。作者讨论了破裂向海沟和陆地方向能延伸多远、强震动产生区在哪里，以及这些特征怎样影响陆上震害。评估海啸时，海底的大幅滑动与位移尤为关键。对联合反演而言，海床位移与高频辐射需要用不同观测约束。文章没有为日本东北地震给出一套新滑动模型。",
+    "en": "The review uses well-instrumented events, including Tohoku, to revisit assumptions about very large megathrust ruptures. Rupture extent and strong-motion sources matter for shaking. Near-trench slip and seafloor displacement are especially important for tsunami hazard. It is a synthesis, with no new event-specific slip inversion."
+  },
+  "10.1126/science.aav7046": {
+    "translation": "2018 年基拉韦厄火山裂谷喷发与山顶塌陷",
+    "zh": "研究按时间梳理裂隙开启、岩浆迁移、山顶塌陷和地震。5 月 4 日发生 M6.9 地震，作者报告断层滑动约 5 米。随后山顶多次塌陷，每次释放的能量相当于 M4.7–5.4 地震。塌陷体积与熔岩流体积估计均约 0.8 立方千米。这些量指向岩浆系统的物质转移，不能把塌陷事件都当作同一断层上的构造余震。",
+    "en": "The 4 May M6.9 earthquake produced about five metres of reported slip during the Kīlauea eruption. Repeated summit collapses released seismic energy comparable to smaller earthquakes. Similar estimated collapse and lava volumes help connect observations at the summit with those along the rift."
+  },
+  "10.1130/ges00687.1": {
+    "translation": "交互式地形可视化支持 2010 年海地地震后的快速虚拟野外调查",
+    "zh": "震后数周内取得的大范围激光雷达数据，让研究者能沿约 75 千米长的断层带交互观察地貌。作者比较错断地形的沿走向变化，区分长期累积的错距和本次地震的破裂痕迹。他们提出，震中附近的断层阶区可能长期分隔不同破裂段，有助于解释 2010 年为何缺少清晰地表破裂。这是对地形证据的解释，不能直接给出深部滑动分布。",
+    "en": "An interactive lidar survey traced changes in fault landforms over roughly 75 km. Older geomorphic offsets were separated from evidence of fresh rupture. A persistent stepover may have limited surface expression of the 2010 Haiti earthquake, although terrain observations alone cannot recover deep slip."
+  },
+  "10.1193/1.3637947": {
+    "translation": "海地太子港的场地特征与地震动放大",
+    "zh": "研究用 2010 年海地地震的余震波形比较不同场地与硬岩参考站的峰值加速度，并用 ASTER 影像辨认地形。市中心低地沉积层的放大约为 1.8 倍，南部狭窄陡峭山脊约为 2.5–3 倍。山脊上的放大方向和周期与地形效应相符。这是余震弱动条件下的场地比值，直接套到主震强动需要额外验证。",
+    "en": "Aftershock recordings relative to a hard-rock station indicate amplification near 1.8 on lowland deposits and 2.5–3 on a steep ridge in Port-au-Prince. Satellite imagery helped identify the relevant landforms. These weak-motion ratios require further validation for strong mainshock shaking."
+  },
+  "10.1785/0120120069": {
+    "translation": "利用远震 P 波快速反演有限断层震源的简化参数化方法",
+    "zh": "作者用 2010 年达菲尔德与埃尔马约尔–库卡帕两次地震的宽频带远震 P 波位移记录检验快速反演。用固定滑动角的单个平面近似复杂断层，并根据波形反演系数矩阵的幅值预估平滑约束。获得的主要大滑动区与多类数据研究大体相符。结果适合震后迅速定位主要滑动斑块，但单平面假设无法据此验证真实断层的分段几何。",
+    "en": "For Darfield and El Mayor–Cucapah, a fixed-rake planar inversion of teleseismic P displacements recovered principal slip patches. A rule based on the inversion matrix helped select regularization in advance. The method targets a rapid first image and cannot resolve the full fault geometry.",
+    "roles": {
+      "ci14607652": "震例核对 · 同震滑动反演",
+      "usp000hk46": "震例核对 · 同震滑动反演"
+    }
+  },
+  "10.1785/0120150108": {
+    "translation": "利用高频峰值振幅的到时快速估算震级",
+    "zh": "作者从加速度记录中量取体波初至与高频振幅峰值之间的时间差，用这个时间尺度估算震级。高于 2 Hz 的记录给出的震级均方根残差约为 0.5 级。回放 2011 年日本东北地震时，算法在发震后 120 秒给出 M9.0 的最终估计。该结果来自事后回放，120 秒不能理解为每场地震都能获得的预警提前量。",
+    "en": "The method uses the delay from body-wave onset to the peak of high-frequency acceleration. Frequencies above 2 Hz yielded an RMS magnitude residual of about 0.5. A retrospective Tohoku replay reached M9.0 after 120 s. That elapsed time is specific to the replay."
+  },
+  "10.1785/0120150141": {
+    "translation": "地震诱发滑坡最远分布边界上的地面运动强度",
+    "zh": "研究把包括弗吉尼亚州米纳勒地震在内的多次野外滑坡调查与地震动资料对照，估计最远失稳点附近的峰值地面加速度。野外调查对应的下限范围约为 0.02–0.08 g，航片判读对应的范围约为 0.05–0.11 g。岩土强度、坡面地形和含水条件都会改变阈值，因此这些数值只适合作为易滑坡斜坡的经验参考。",
+    "en": "Mapped landslide limits, including those from Mineral, were compared with ground shaking. The outermost failures in field inventories corresponded to about 0.02–0.08 g, versus 0.05–0.11 g in aerial inventories. Material and slope conditions limit transfer of these ranges."
+  },
+  "10.1785/0120200015": {
+    "translation": "用应力相似度解释里奇克雷斯特 Mw6.4 与 Mw7.1 地震的余震分布",
+    "zh": "研究从震源机制反演区域背景应力，再用两次地震的有限震源模型计算静态应力变化。作者用归一化偏应力张量的点积描述两者方向是否一致。高相似区的 M≥2 余震密度约为低相似区的 15 倍，部分离断层余震簇也能得到解释。仍有偏离这一趋势的区域，研究提出温度、流体压力等可能参与调节。这个比值描述空间统计关系，不能用作单次余震的发生概率。",
+    "en": "The study compares background stress inferred from focal mechanisms with finite-source stress changes using normalized deviatoric tensors. M≥2 aftershock density varied by about a factor of 15 between high- and low-similarity regions. Exceptions point to possible local controls such as fluids or temperature.",
+    "roles": {
+      "ci38443183": "震例核对 · 前震应力变化",
+      "ci38457511": "震例核对 · 主震应力变化"
+    }
+  },
+  "10.1785/0320230054": {
+    "translation": "提高神经网络震相拾取结果的一致性与可解释性",
+    "zh": "同一条波形只改变截取窗口，神经网络给出的震相拾取分数就可能明显变化。作者在训练时系统平移波形，并在网络中加入抗混叠滤波，用 2019 年里奇克雷斯特地震序列的记录检验。改动减少了窗口位置造成的评分波动，输出分数也更能随信噪比变化。使用这些分数给到时加权时，仍要单独验证其与拾取误差之间的关系。",
+    "en": "Shifting training windows and adding antialias filtering reduced the sensitivity of phase-picking scores to window placement on Ridgecrest waveforms. Scores tracked signal quality more consistently. Their use as arrival-time uncertainty estimates still requires calibration.",
+    "roles": {
+      "ci38443183": "震例核对 · 序列波形",
+      "ci38457511": "震例核对 · 序列波形"
+    }
+  },
+  "10.1785/gssrl.82.6.800": {
+    "translation": "主震模型与接收断层参数对库仑应力变化估算的影响，以新西兰基督城地震序列为例",
+    "zh": "文章以 2010 年达菲尔德主震和 2011 年基督城强余震为例，考察改变震源模型、接收断层取向和有关参数时，库仑应力变化的估计会怎样改变。对于同一地点，计算需要同时指定源断层的滑动和接收断层的几何。公开条目没有给出各模型的具体差异或优劣排序，比较应力正负和幅值须核对正文。",
+    "en": "The Darfield–Christchurch sequence is used to examine how mainshock source models and receiver-fault assumptions affect Coulomb stress estimates. The public record lacks quantitative comparisons. The stress signs, amplitudes and parameter sensitivities require the full analysis.",
+    "roles": {
+      "usp000hk46": "震例核对 · 主震模型",
+      "usp000huvq": "震例核对 · 强余震"
+    }
+  },
+  "10.3133/gip101": {
+    "translation": "2010 年海地地震后太子港卫星影像图（红外）",
+    "zh": "美国地质调查局把震后高、中分辨率遥感影像制成比例尺 1∶24,000 的底图，其中包括 1 月 15 日获取的 QuickBird 多光谱数据。红外版可与同一地区的自然色版配合，用于定位道路、城区及地表覆盖变化。它记录的是震后地表状态，缺少震前对照时不能直接从色差估算同震位移。",
+    "en": "The USGS compiled a 1:24,000 infrared base map of Port-au-Prince using post-event imagery, including QuickBird multispectral data from 15 January. It provides spatial context for reconnaissance. Displacement measurement would require pre-event control and careful registration."
+  },
+  "10.3133/gip102": {
+    "translation": "2010 年海地地震后太子港卫星影像图（自然色）",
+    "zh": "这幅 1∶24,000 自然色底图由震后多源卫星影像编制，与红外图覆盖相同的太子港地区。可用它把街道、建筑和调查点放到同一空间背景下，再与红外版对照识别地表类型。用于震害统计前还需要震前影像或现场资料，单张图不能给出建筑物损毁率。",
+    "en": "A natural-colour base map combines high- and medium-resolution post-earthquake imagery at 1:24,000. It can locate survey sites and urban features alongside the infrared edition. Damage rates would need additional observations or pre-event comparisons."
+  },
+  "10.3133/ofr20101019": {
+    "translation": "2010 年海地 Mw7.0 地震的库仑应力传递模型",
+    "zh": "研究把假定主震破裂产生的断层应力变化，与 2010 年 1 月 12—26 日观测的余震活动结合，估算当年 1 月 27 日至 2 月 22 日的短时情景。报告给出太子港段与破裂以西段发生 Mw7 事件的不同概率估计。结果依赖当时的震源模型、资料时段和接收断层设定，只适合作为震后快速评估的历史案例。",
+    "en": "USGS, WHOI and DPRI used early aftershock productivity and modelled Coulomb changes for a time-limited Haiti forecast in January–February 2010. Estimates varied between the Port-au-Prince section and the western segment. Interpretation depends on the early source geometry and forecast window."
+  },
+  "10.3133/ofr20101067": {
+    "translation": "海地初步地震危险性地图编制说明",
+    "zh": "2010 年地震后，作者利用已有断层滑动速率、历史地震和仪器地震记录，编制海地地震危险性初图并交代数据局限。报告指出部分邻近震源的贡献没有完整纳入，后续需要补充参数不确定性分析。读图时要区分长期危险性估计与 2010 年这一次地震的实测震动。",
+    "en": "Early hazard maps for Haiti combined available fault rates with historical and instrumental seismicity. The report describes incomplete regional source coverage and parameter uncertainty. The maps characterize longer-term hazard and should be kept distinct from recorded shaking during the 2010 event."
+  },
+  "10.3133/ofr20101083l": {
+    "translation": "1900—2012 年全球地震活动图集之苏门答腊及邻区",
+    "zh": "这份区域图集将地震分布放到巽他俯冲带及印度洋板块内部变形的背景下。报告用 2012 年 4 月 11 日两次大型走滑地震及余震说明板内变形，同时指出 2010 年明打威浅部逆冲地震在岛屿西岸引起海啸。可用来比较不同构造部位的震例，不能替代各场地震的有限断层反演。",
+    "en": "A regional seismicity map separates Sunda megathrust activity from deformation within the incoming oceanic plate. It discusses the April 2012 strike-slip doublet as well as the shallow 2010 Mentawai tsunami earthquake. The product supplies tectonic context for comparing those sources.",
+    "roles": {
+      "official20120411083836720_20": "震例核对 · 板内走滑双震",
+      "usp000jhjb": "震例核对 · 板内走滑双震",
+      "usp000hnj4": "震例核对 · 浅部逆冲与海啸"
+    }
+  },
+  "10.3133/ofr20101116": {
+    "translation": "2010 年智利海啸的海岸地质影响与沉积记录，从拉特林切拉到康塞普西翁",
+    "zh": "美国与智利研究人员沿震中附近约 200 千米海岸调查 5 处地点，记录侵蚀、沉积及水流方向。部分海岸平原的地表高程变化可达米级，河口附近沉积物供应充足，留下较厚的海啸层。用沉积物重建淹没范围时，必须把物源和冲刷条件纳入解释，不能仅凭厚度反推浪高。",
+    "en": "Surveys at five sites along about 200 km of the Chilean coast documented both erosion and deposition. Abundant sediment near river mouths favoured thick deposits. Deposit thickness alone is an unreliable proxy for wave height without accounting for sediment supply and scour."
+  },
+  "10.3133/ofr20101333": {
+    "translation": "2010 年墨西哥埃尔马约尔–库卡帕地震触发的南加州地表滑动",
+    "zh": "研究沿索尔顿海槽及尤哈沙漠调查远离主破裂带的次生地表滑动。尤哈沙漠有二十多条断层出现触发滑移，部分此前未被填图识别。报告在奥科蒂约断层记录到约 85 毫米位移。反演主断层滑动时，需要区分这些既有断层上的局地位移与主破裂产生的较平滑形变场。",
+    "en": "Field mapping after El Mayor–Cucapah identified triggered slip on more than two dozen pre-existing faults in the Yuha Desert. Reported offsets reach about 85 mm on the Ocotillo fault. These local discontinuities need separate consideration when interpreting mainshock deformation."
+  },
+  "10.3133/ofr20111023": {
+    "translation": "2010 年 1 月 12 日海地地震诱发滑坡的野外踏勘",
+    "zh": "作者结合震后卫星影像与现场踏勘，在报告正文第 6 页将滑坡数量初估为 4,000–5,000 处，多为破碎风化石灰岩和玄武岩上的滑落与崩塌。报告还记录了堵河、残留不稳定坡体及河道泥沙输入。这个数字反映快速调查时的识别能力，与后来高分辨率完整编目的数量不能直接比较。",
+    "en": "Satellite interpretation and field reconnaissance gave an early estimate of 4,000–5,000 landslides, largely in weathered or fractured limestone and basalt. The report also describes channel obstruction and unstable material. The early estimate on printed page 6 is sensitive to inventory completeness."
+  },
+  "10.3133/ofr20111053": {
+    "translation": "2010 年智利地震及海啸的应急响应调查",
+    "zh": "美国红十字会组织跨学科团队赴智利考察，把强震动、沿海海啸和应急体系放在一起评估。报告讨论建筑规范、各级机构的协作、通信中断时地方组织的作用，以及居民既有地震和海啸知识如何影响行动。其证据来自灾后调查，适合分析风险沟通与恢复能力。",
+    "en": "A multidisciplinary team examined Chile’s earthquake and tsunami response. The report discusses building standards, local coordination during communication outages and residents’ prior hazard knowledge. These field observations inform preparedness and recovery planning."
+  },
+  "10.3133/ofr20111071": {
+    "translation": "埃尔马约尔–库卡帕地震在加州因皮里尔县造成的液化与地基破坏",
+    "zh": "作者把现场发现的液化和地面破坏位置与可用强震记录对照。多数液化现象所在区域的地面加速度约为 0.3–0.6 g，个别距离更远的地点约为 0.2 g。部分道路损坏与桥头填土下的砂质河流沉积层有关。台站分布稀疏，不能把区域估计视作每处液化点的直接测量。",
+    "en": "Mapped ground failures were compared with available recordings in Imperial County. Most liquefaction occurred in areas with estimated accelerations near 0.3–0.6 g, with some more distant sites near 0.2 g. Sparse station coverage limits interpretation at individual failures."
+  },
+  "10.3133/ofr20121198": {
+    "translation": "2011 年弗吉尼亚州米纳勒地震现场震害调查与评估",
+    "zh": "研究人员在里士满、夏洛茨维尔、路易莎和米纳勒实地记录墙体、基础等结构的损坏。调查点震害与修订麦加利烈度 V—VII 度大体相符。报告提供可定位的震害资料，适合与震动分布或场地效应研究比对，烈度值还受建筑脆弱性影响。",
+    "en": "A USGS team catalogued structural damage in four Virginia communities. Observed effects were consistent with Modified Mercalli intensities V–VII. These observations provide context for ground-motion comparisons, subject to differences in local construction."
+  },
+  "10.3133/ofr20121229": {
+    "translation": "2011 年日本东北地震海啸在夏威夷岛各岸段的爬高与淹没观测",
+    "zh": "海啸过后，夏威夷火山观测站人员沿岸测量水流最远到达位置，并拍照记录。淹没距离描述海水从岸边向陆地推进多远，爬高描述最远淹没位置的高程。调查在受损较明确的西岸之外，也记录了东岸受到的影响。用于检验海啸模拟时，应按测点配准岸线与高程基准，分别比较这两个量。",
+    "en": "Field teams measured inland penetration and elevation at the inundation limit around Hawaiʻi Island. Observations also documented impacts on the eastern coast. Testing a tsunami model requires distinct horizontal-distance and vertical-runup comparisons with consistent shoreline and elevation references."
+  },
+  "10.3133/ofr20131170l": {
+    "translation": "加利福尼亚海啸减灾与应急准备工作",
+    "zh": "报告比较 2010 年智利和 2011 年日本东北两次远场海啸在加州的影响。两次事件在陆上的明显淹没有限，港口设施却遭受较大损失。作者讨论如何把真实事件经验与情景演练结合，改善港区风险识别。评估港口危险性时，仅看陆上淹没范围会遗漏部分风险。",
+    "en": "The 2010 Chile and 2011 Tohoku tsunamis caused substantial California harbour damage despite limited flooding of dry land. The report links these observations with scenario planning. Inland inundation extent alone misses part of the harbour hazard.",
+    "roles": {
+      "official20100227063411530_30": "震例核对 · 港区影响对比",
+      "official20110311054624120_30": "震例核对 · 港区影响对比"
+    }
+  },
+  "10.3133/ofr20141249": {
+    "translation": "2014 年南纳帕地震后恢复重建的关键地学问题",
+    "zh": "美国地质调查局与应急管理机构把恢复阶段所需的地学信息分成四组，包括居民区持续余滑、地面震动影响、西纳帕断层的活动历史和滑动速率，以及影像与空间数据处理。报告可帮助判断哪类现场观测适合回答哪类恢复问题，不能据此把震后继续发生的位移都算入同震滑动。",
+    "en": "USGS and FEMA organized recovery needs around continuing slip, shaking, fault history and geospatial observations. The report identifies post-event measurements relevant to communities such as Browns Valley. Afterslip needs its own time window in deformation analyses."
+  },
+  "10.3133/ofr20151099": {
+    "translation": "2011 年米纳勒地震影响区 25 个强震台站的横波速度与场地放大系数",
+    "zh": "研究用可控震源激发连续正弦振动，测量面波频散并反演 25 个场地的一维横波速度剖面。作者计算上部 30 米平均横波速度和场地类别，并比较不同处理结果的离散程度。将这些参数与地震记录结合，可检查振幅差异中浅层介质可能贡献多少。场地放大估计仍受一维速度结构假设约束。",
+    "en": "Active-source surface-wave dispersion was used to infer one-dimensional shear-wave velocity profiles at 25 sites. The report gives shallow average velocities and site classes, and evaluates uncertainty across processing methods. These profiles help evaluate site effects in recordings of the Mineral earthquake."
+  },
+  "10.3133/ofr20161134": {
+    "translation": "2011 年米纳勒地震序列在卡特农场引起的厘米级形变与第四纪次级构造",
+    "zh": "沿约 1.4 千米的变形带，研究人员观察到不连续、彼此平行的低脊和浅槽，起伏仅数厘米。作者考察近地表地质与地形证据，并讨论断层附近的缓慢弯曲、浅部余震及非构造过程等解释。现有观测允许多种机制共同作用，这些地表起伏不能直接当作深部震源断层的滑动量。",
+    "en": "Discontinuous ridges and swales a few centimetres high span a roughly 1.4 km zone at Carter Farm. Geological evidence supports several possible contributions, including flexure, shallow aftershocks and nontectonic effects. Surface relief alone does not measure main-fault slip."
+  },
+  "10.3133/ofr20161145": {
+    "translation": "2013 年坎永丹地震的断层活动、震害与烈度",
+    "zh": "研究人员在阿尔马诺湖以南预期的断层出露区寻找破裂，同时汇集环湖社区的震感与震害资料。调查没有发现明确的地表破裂，各地烈度却有明显差异。解读震源模型时应把“未发现露头”作为现场搜索范围内的观测约束，不能推出地下没有发生滑动。",
+    "en": "Investigators searched south of Lake Almanor for surface rupture and compiled local intensity and damage observations. They found no clear surface break, although shaking varied across nearby communities. The reconnaissance constrains surface expression within the surveyed area."
+  },
+  "10.3133/ofr20181161": {
+    "translation": "纳帕市中心、3 号消防站与克罗策巷强震台站的浅层平均横波速度",
+    "zh": "作者分别用横波折射层析、瑞利波和勒夫波多道面波分析估计地表以下 30 米的平均横波速度 Vs30。三个台站的估值依次为 281–286、297–371 和 885–916 米/秒。不同站点的速度差异明显，勒夫波估值更接近折射法。解释 2014 年南纳帕地震的强震动记录时，需要先考虑这些浅层条件。",
+    "en": "Shear-wave refraction and surface-wave analysis gave Vs30 ranges of 281–286, 297–371 and 885–916 m/s at the three stations. Love-wave results were closer to refraction estimates than Rayleigh-wave results. These site contrasts affect comparisons of recorded shaking."
+  },
+  "10.3133/ofr20181162": {
+    "translation": "纳帕和索拉诺两县三处强震台站的 Vs30 测量与反演方法对比",
+    "zh": "研究在洛瓦尔谷环路、百老汇街与塞雷诺路交会处、瓦列霍消防站开展阵列测量。折射层析与勒夫波多道面波分析给出的 Vs30 范围，按台站依次为 711–767、455–673 和 490–583 米/秒。不同面波类型给出的结果并不完全相同。选取场地参数时应同时保留台站位置与反演方法。",
+    "en": "Refraction tomography and Love-wave analysis gave Vs30 ranges of 711–767, 455–673 and 490–583 m/s at three Napa and Solano County stations. The comparison with Rayleigh-wave estimates shows why the wave type and analysis method matter for site characterization."
+  },
+  "10.3133/ofr20191018": {
+    "translation": "2014 年南纳帕 Mw6.0 地震的地表破裂、地面形变与震后调查建议",
+    "zh": "作者将 1,200 多处现场记录与航空影像、激光雷达和 InSAR 形变场叠加，追踪主破裂和位移较小的次级破裂。雷达干涉图帮助定位野外容易遗漏的异常带，但其中有些地方没有可见破裂，另一些变形也不符合构造断层活动。用形变梯度约束断层几何前，宜逐段对照现场照片、地貌和位移方向。",
+    "en": "More than 1,200 field observations were combined with airborne imagery, lidar and InSAR. The radar data helped identify weak secondary traces, but several anomalies lacked field evidence of tectonic slip. Identifying candidate ruptures and confirming their origin require distinct checks."
+  },
+  "10.3133/ofr20201009": {
+    "translation": "2020 年波多黎各西南地震后余震可能持续多久",
+    "zh": "报告用截至 2020 年 1 月 17 日的观测更新余震统计模型，估计不同震级余震的年发生概率降到给定阈值需要多长时间。模型显示，频率会逐渐衰减，低水平活动仍可能持续多年甚至数十年。较大新余震会改变估计。这里描述当时的序列演化情景，不能拿来判断今天的实时风险。",
+    "en": "Aftershock observations through 17 January 2020 informed a statistical estimate of how quickly annual exceedance probabilities might decline. The model allowed a long tail of progressively less frequent activity. Estimates apply to the sequence and information available at that time."
+  },
+  "10.3133/ofr20231074": {
+    "translation": "2020 年北卡罗来纳州斯巴达 Mw5.1 地震地表破裂初图与小河断层特征",
+    "zh": "作者用野外测量与震前、震后激光雷达地形差分追踪约 4 千米长的小河断层。地表多表现为 5–30 厘米的陡坎或挠曲，局部可达 50 厘米，西南侧上升与逆冲运动相符。两端肉眼难以追踪的区域在差分地形上仍有信号。陡坎高度是地表几何量，换算断层面滑动还需断层倾角等约束。",
+    "en": "Field observations and lidar differencing traced the Little River fault for about 4 km. Typical scarp or flexure heights were 5–30 cm, with local heights reaching 50 cm. Southwest-side uplift is consistent with thrust motion. Fault dip is needed to relate surface relief to slip on the fault plane."
+  },
+  "10.3133/ofr20261010": {
+    "translation": "斯巴达及邻区地质初图与 2020 年 Mw5.1 地震的震中区地质背景",
+    "zh": "报告把地震形成的地表破裂、基岩脆性构造、主要岩层接触带和松散沉积层绘在同一套区域地质图上。研究重点是辨别新生破裂与既有地质构造的空间关系。可将图上断裂走向与震源机制、地表位移或余震分布对照，检验断层几何假设。图件本身没有唯一确定深部断层产状。",
+    "en": "The map documents the 2020 Sparta rupture alongside bedrock structures, geological contacts and surficial deposits. It provides a framework for comparing candidate fault traces with geodetic and seismic data. The surface map alone does not uniquely determine the fault geometry at depth."
+  },
+  "10.14744/dajpns.2026.00350": {
+    "translation": "2023 年 2 月 6 日卡赫拉曼马拉什双震后某大学医院医护人员的创伤后应激障碍及相关因素",
+    "zh": "作者在一家大学医院按比例分层抽取 240 名受震医护人员，结合问卷和症状量表，考察灾害经历与创伤后应激症状的关系。39.2% 的受访者达到可能存在创伤后应激障碍的筛查标准。亲属死亡、住宅严重损坏与情绪耗竭等因素与筛查结果有关。这是单家医院的量表筛查，不能当作整个震区的临床确诊比例。",
+    "en": "A stratified survey of 240 healthcare workers at one university hospital found that 39.2% met the screening threshold for probable PTSD. Bereavement, severe housing damage and emotional exhaustion were among the associated factors. The figure is a screening result for this sample."
+  },
+  "10.14744/dajpns.2026.00356": {
+    "translation": "2023 年卡赫拉曼马拉什双震灾区医护人员心理症状的前瞻性研究",
+    "zh": "研究对 61 名医护人员进行两次随访，分别在地震后第 6 个月和第 13 个月测量创伤后应激、抑郁、焦虑及创伤后成长。两次测量间，应激和焦虑症状下降，抑郁和创伤后成长评分未见显著变化。初始成长评分较高与此后部分症状降幅较大相关。研究追踪的是同一组人的变化，无法单凭相关性确定因果。",
+    "en": "Sixty-one healthcare workers completed assessments six and thirteen months after the earthquakes. PTSD and anxiety symptoms declined, while depression and posttraumatic growth scores showed no significant change. Higher initial growth scores were associated with greater subsequent reductions in some symptoms. The association alone does not establish causality."
   }
 }
