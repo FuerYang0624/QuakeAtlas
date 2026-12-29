@@ -9,8 +9,9 @@ def files(folder=DATA):
     return {p['id']:p for f in sorted((folder/'works').glob('*.jsonl')) for p in jsonlines(f)}
 def public(p):
     """Keep a reviewed allow-list. The raw abstract never leaves the job."""
-    whitelist=('id','kind','title','authors','authorCount','journal','date','basis','registered','updated','url','revision','revisedAt',
+    whitelist=('id','kind','title','authors','authorCount','organizations','journal','date','basis','registered','updated','url','revision','revisedAt',
                'sources','events','proof','tags','related','translation','model','zh','en','added','indexedAt','publisherTitle','abstractAvailable','mirror','terms','inferred')
+    p=byline(p)
     return {k:p[k]for k in whitelist if k in p}
 def commit_works(items,day=None,folder=DATA):
     buckets=defaultdict(list)
@@ -84,6 +85,7 @@ def rebuild():
         yield from rapid.archived(CACHE)
         for f in sorted((CACHE/'harvest'/'fieldnotes').glob('*.json')):yield read(f)
         for f in sorted((CACHE/'harvest'/'eartharxiv').glob('*.json')):yield read(f)
+        for f in sorted((CACHE/'harvest'/'copernicus').glob('*.json')):yield read(f)
         for f in sorted((CACHE/'harvest'/'ief').glob('ief-*.json')):yield read(f)
     works=pinned(collect(rows(),index),index)
     counts=Counter()

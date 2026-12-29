@@ -49,6 +49,31 @@ def crdate(a,key):
         x=a[key]['date-parts'][0]
         return valid_date('-'.join(f'{int(i):02}' for i in x[:3]))
     except (KeyError,IndexError,TypeError,ValueError):return ''
+# Some Crossref deposits interleave personal names and their postal affiliations.
+# Retain uncertain organisations in the record and never strip an institutional byline.
+INSTITUTION=re.compile(r'\b(?:universit\w*|faculty of|department of|department\b|school of|laborator(?:y|ies)|institute of|institution of|research institute|college of|college\b|academy of sciences|corporation|earthquake administration|co[., ]+ltd|inc\.|geological survey|prefectural government)\b|大学|研究所|学院',re.I)
+COLLECTIVE=re.compile(r'\b(?:project|cruise|consortium|collaboration|expedition|members|network|team|group|collaborators|investigators|committee|task force)\b|项目组|专家组|工作组|研究团队|课题组',re.I)
+
+def byline(p):
+    names=p.get('authors')or[]
+    if p.get('kind')not in ('preprint','article','conference') or 'Crossref'not in p.get('sources',[]) or len(names)<2:return p
+    if not any(',' in s or len(s)>24 or re.search(r'\d{3}',s)for s in names):return p
+    def likely_person(s):
+        if not 3<=len(s)<=55 or INSTITUTION.search(s) or COLLECTIVE.search(s):return False
+        return not re.search(r'\d|[,;/@]',s) and (2<=len(s.split())<=6 or bool(re.fullmatch(r'[\u3400-\u9fff]{2,5}',s)))
+    def affiliation(s):
+        if COLLECTIVE.search(s):return False
+        if s.startswith(',') and len(s)>22:return True
+        return INSTITUTION.search(s) and (','in s or re.search(r'\d{3}',s) or re.match(
+           r'^(?:faculty|institute|department|school|college|laboratory) of ',s,re.I) and len(s)>28)
+    if not any(likely_person(s) for s in names):return p
+    extra=[s for s in names if affiliation(s)]
+    if not extra:return p
+    out=dict(p,authors=[s for s in names if s not in extra])
+    out['organizations']=list(dict.fromkeys(p.get('organizations',[])+[s.lstrip(', ').strip()for s in extra]))
+    if p.get('authorCount'):out['authorCount']=max(len(out['authors']),p['authorCount']-len(extra))
+    return out
+
 def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**more):
     title=text(title,850);date=valid_date(date);abstract=text(abstract,10500)
     if not key or not kind or not date or int(date[:4])<2010 or len(title)<9 or title.endswith('...'):return
@@ -73,7 +98,7 @@ def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**
     links=sorted(set(k for k in (rel or []) if k and k!=key))
     if links:p['related']=links
     p.update({k:v for k,v in more.items()if v})
-    return p
+    return byline(p)
 def crossref_alerts(record):
     """A correction to a paper is not a withdrawal of that paper."""
     marker=doi(record.get('DOI'))
@@ -186,7 +211,7 @@ def merge(a,b):
     if not a:return b
     if not b:return a
     def weight(r):
-        return max([{'编辑核对':10,'期刊官网':9,'arXiv':8,'EarthArXiv':8,'Crossref':6,'DataCite':5,'OpenAlex':2}.get(k,3)for k in r['sources']])
+        return max([{'编辑核对':10,'期刊官网':9,'arXiv':8,'EarthArXiv':8,'Copernicus':8,'Crossref':6,'DataCite':5,'OpenAlex':2}.get(k,3)for k in r['sources']])
     if (a.get('revision',0),weight(a))<(b.get('revision',0),weight(b)):a,b=b,a
     revision=a.get('revision',0)>b.get('revision',0)
     r={**b,**a}

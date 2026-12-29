@@ -214,5 +214,45 @@
       ["10.3390/geohazards7030100","无人机测绘","Drone survey","震后多次测量显示岩溶塌陷范围还在扩大。","Repeated mapping captures continued expansion of karst collapse."],
       ["10.48550/arxiv.2612.20792","电性结构","Electrical structure","预印本将震源精定位结果与三维电阻率放在一起比较。","The preprint compares relocated events with three-dimensional resistivity."]
     ]
+  },
+  "3344": {
+    "title": [
+      "从向西破裂到海啸上岸，哪些量可以直接比较？",
+      "From westward rupture to coastal flooding"
+    ],
+    "intro": [
+      "先把高频辐射的位置与滑动量分开，再看潮位怎样改变淹没范围。最后用实测波高与预警时间核对两个不同的问题。",
+      "Separate high-frequency radiation from slip, examine the effect of tide level, then check coastal observations and bulletin timing."
+    ],
+    "items": [
+      [
+        "10.1016/j.eqrea.2026.100503",
+        "反投影",
+        "Back-projection",
+        "远震 P 波的高频辐射主要向西迁移，峰值在起裂后 18 至 22 秒。",
+        "High-frequency radiation migrates west and peaks 18–22 s after onset."
+      ],
+      [
+        "bmkg-20260821-flores",
+        "运动学反演",
+        "Kinematic inversion",
+        "波形反演显示浅部强滑动。对比前一篇时，要区分辐射峰值与全程破裂时长。",
+        "The waveform model places major slip updip. Peak radiation and rupture duration measure different aspects of the source."
+      ],
+      [
+        "10.5194/egusphere-2026-5978",
+        "潮位情景",
+        "Tidal scenario",
+        "同一海啸在假设的高潮位下会淹没多大面积？11.84 平方千米是模拟结果。",
+        "A high-tide scenario gives 11.84 km² of inundation above the highest astronomical tide."
+      ],
+      [
+        "bmkg-20260902-flores",
+        "沿岸记录",
+        "Coastal records",
+        "Maurole 站最大波高为 0.94 米。震后 2 分 16 秒指首报发出时间。",
+        "The Maurole record reached 0.94 m. The 2 min 16 s interval is the delay to the first bulletin."
+      ]
+    ]
   }
 }

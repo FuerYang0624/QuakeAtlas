@@ -369,6 +369,9 @@ dialog::backdrop{background:#071e31a6;backdrop-filter:blur(3px)}
 .paper-dialog h2{font-size:25px;line-height:1.38;margin:16px 0 10px;letter-spacing:-.018em}
 .translation{font-size:19px;color:#225572;font-weight:560;margin-bottom:15px}
 .all-authors{font-size:15px}
+.credit-extra{margin:5px 0 11px;color:var(--muted);font-size:13px;line-height:1.6;overflow-wrap:anywhere}
+.credit-extra summary{cursor:pointer;color:var(--teal)}
+.credit-extra ul{padding-left:1.3rem;margin:6px 0}
 .dates{margin-top:11px;font-size:13px}
 .doi-line{margin-top:6px;gap:6px}
 .doi-line .doi{font-size:15px}

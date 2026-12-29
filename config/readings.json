@@ -398,5 +398,30 @@
     "translation": "Focal mechanism of the 23 June 2016 Shangyi, Hebei, Ms 4.0 earthquake from CAP waveform inversion",
     "zh": "研究利用宽频带波形做 CAP 分段拟合，将不同震源机制与深度的理论波形同观测比较，得到约 8 千米的震源深度和 Mw 3.93。作者结合当地隐伏断层，倾向于带有正断分量的左旋走滑解释。震源机制本身给出两个候选节面，断层归属还依赖地质证据。",
     "en": "CAP waveform modelling gives a depth near 8 km and Mw 3.93. The proposed left-lateral rupture with normal slip depends in part on mapped subsurface structures."
+  },
+  "10.37497/eaglesustainable.v16i.628": {
+    "translation": "巴西南里奥格兰德州气候灾害与既往灾害的比较分析",
+    "zh": "这项研究以巴西南里奥格兰德州的灾害为主线，用官方报告和既有研究做定性比较。日本东北地震及海啸、卡特里娜飓风和两起巴西溃坝是比较案例。作者归纳了灾前规划不足、基础设施韧性较弱和跨部门协调不足等问题。本文适合查灾害治理，未对日本地震的震源或海啸波形开展独立反演。",
+    "en": "The authors compare disasters in Rio Grande do Sul with cases including the Tohoku earthquake and tsunami. Their qualitative review highlights preparedness, infrastructure resilience and coordination. Tohoku serves as a governance comparison."
+  },
+  "10.1016/j.eqrea.2026.100503": {
+    "translation": "2026 年印度尼西亚弗洛勒斯 Mw 7.7 地震的烈度初报",
+    "zh": "研究使用澳大利亚台阵记录的远震 P 波做多频段反投影，将震源约束输入地震动预测关系，估算震后烈度分布。高频辐射在起裂后 18 至 22 秒达到峰值，主要向西迁移。预测最高烈度为修订麦加利烈度 VIII 度，高值集中在岛屿中北部。对比有限断层模型时应注意，高频辐射亮点不等同于大滑动区。",
+    "en": "Multiband back-projection of teleseismic P waves at an Australian array indicates mainly westward high-frequency radiation, peaking 18–22 s after onset. Combining source constraints with a ground-motion model yields a predicted maximum MMI of VIII, concentrated in north-central Flores."
+  },
+  "10.5194/egusphere-2026-5978": {
+    "translation": "简报｜2026 年 8 月 15 日弗洛勒斯海啸中的潮位与应对时间",
+    "zh": "作者用震后观测约束 Delft3D 与 SFINCS 耦合模型，重建实际海啸，再只改变潮位，模拟同一海啸若在当日大潮高潮位发生的情形。以最高天文潮位以上的区域为统计范围，淹没面积由重建的 3.81 平方千米增至 11.84 平方千米。约 3.1 倍的差异来自设定情景，不能把后一个数字当作实测灾情。",
+    "en": "A coupled Delft3D–SFINCS reconstruction is compared with a high-tide scenario for the same tsunami. Inundated area above highest astronomical tide increases from 3.81 to 11.84 km² in the simulation. The larger extent is hypothetical."
+  },
+  "10.5194/se-17-1325-2026": {
+    "translation": "伊基克 Mw 8.1 地震后八年的形变对智利北部岩石圈结构和流变性质的约束",
+    "zh": "作者用 Sentinel-1 InSAR 与 GNSS 时间序列追踪伊基克地震后八年的形变，重点检查垂向运动如何随时间和距海沟距离变化。为同时解释隆升幅度及其时间演化，优选模型在阿尔蒂普拉诺高原西部下方引入较弱区域，以 Burgers 流变描述短期与长期响应。弱带的位置和性质来自形变拟合，不能直接由一幅干涉图读出。",
+    "en": "Eight years of Sentinel-1 InSAR and GNSS measurements constrain postseismic motion after Iquique. The preferred fit to uplift amplitude and its time evolution includes a weak zone beneath the western Altiplano with transient and long-term rheological responses."
+  },
+  "10.5194/essd-2026-753": {
+    "translation": "SeismicX-Cont｜面向业务地震监测、标明台站时段覆盖的连续波形数据产品",
+    "zh": "这个预印本把连续波形、台站有效时段、仪器响应和人工到时标记关联起来。两段各七天的数据分别涵盖 2019 年里奇克雷斯特序列开始阶段与 2021 年较平静时段。数据保留实际缺测，便于检验震相拾取和事件检出算法在信号重叠、背景噪声及台站缺测时的表现。文中的里奇克雷斯特地震主要作为监测算法的测试样本。",
+    "en": "Two week-long windows capture the onset of the Ridgecrest sequence and a quieter period. The product preserves gaps and connects continuous records with station availability, response information and reference arrivals for evaluating monitoring pipelines."
   }
 }

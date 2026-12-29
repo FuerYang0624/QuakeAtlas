@@ -204,6 +204,30 @@ class Recovery(unittest.TestCase):
         with patch('update.get',side_effect=[pages[0],pages[0]]),patch('time.sleep'):
             cross(fail,'earthquake',rows=5)
         self.assertEqual(fail.status()['status'],'partial')
+    def test_stalled_cursor_confirmation(self):
+        from update import Probe,cross
+        short={'message':{'total-results':2,'items':[dict(DOI='10.8888/a')],'next-cursor':'x'}}
+        good={'message':{'total-results':2,'items':[dict(DOI='10.8888/a'),dict(DOI='10.8888/b')]}}
+        for response,result in ((good,'ok'),(short,'partial')):
+            p=Probe('cr')
+            with patch('update.get',side_effect=[short,short,response])as net,patch('time.sleep'):
+                cross(p,'earthquake',filters='from-created-date:2026-11-11',rows=5,depth=4)
+            self.assertEqual(p.status()['status'],result)
+            self.assertNotIn('cursor',net.call_args.args[1])
+            self.assertEqual(net.call_count,3)
+
+    def test_byline_keeps_teams(self):
+        from metadata import byline
+        p=dict(authors=['Ada Wang','Geodesy Research Group, Yale University','Graduate School of Science, Example University, Tokyo','Bob Chen'],
+               kind='article',sources=['Crossref'])
+        clean=byline(p)
+        self.assertEqual(clean['authors'],[p['authors'][i]for i in [0,1,3]])
+        self.assertEqual(clean['organizations'],[p['authors'][2]])
+        self.assertEqual(byline(clean),clean)
+        group=dict(p,authors=['University of Maryland, College Park','Institute of Geophysics, Beijing'])
+        self.assertEqual(byline(group),group)
+        self.assertEqual(byline(dict(p,kind='report'))['authors'],p['authors'])
+
     def test_topic_window_and_notice_propagation(self):
         import update
         probe=update.Probe('thematic')

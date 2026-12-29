@@ -7,6 +7,7 @@ from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,
 import concurrent.futures as cf
 import fieldnotes
 import earth_archive
+import copernicus
 from dataclasses import dataclass,field
 import argparse
 import supplement,bulletin,discover,sweeps,focus,cloud_plan,topics as topic_feed
@@ -22,6 +23,7 @@ SOURCES={
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
     'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
+    'egujournals':('EGUsphere · Copernicus 四刊',copernicus.LISTS['egusphere']),
     'eadirect':('EarthArXiv · 预印本原站',earth_archive.FEED),
     'earth':('EarthArXiv · Crossref','https://eartharxiv.org/'),
     'oa':('OpenAlex','https://openalex.org/'),
@@ -117,6 +119,18 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True):
         seen.update(v.get('DOI')for v in items if v.get('DOI'))
         if not cursor or len(seen)>=a['total-results']:break
         if previous==len(seen) or not a.get('next-cursor'):
+            # A short, stalled cursor may reflect changing index counts. Confirm
+            # once with a bounded first-page request for a small recent query.
+            if p.key=='cr' and filters and a['total-results']<=rows and page<depth-1:
+                confirmation={k:v for k,v in params.items()if k!='cursor'}
+                time.sleep(2.1)
+                verify=get(CR,confirmation,timeout=25,attempts=1)['message']
+                other=verify['items']
+                for v in other:p.notices.update(crossref_alerts(v))
+                fresh_rows=[v for v in other if v.get('DOI') and v['DOI']not in seen]
+                p.accept([crossref(v)for v in fresh_rows],len(fresh_rows))
+                new_ids={v.get('DOI')for v in other if v.get('DOI')}
+                if len(new_ids)>=max(a['total-results'],verify['total-results']):break
             p.issue('incomplete page');break
         params['cursor']=a['next-cursor']
     else:p.issue('page limit')
@@ -378,6 +392,9 @@ def run_jobs(events,known,old,deep,track='',place=''):
         retros=list(dict.fromkeys([(query,since),*retros]))
         targets.setdefault(query,set()).add(n)
         print('Requested event QA-%05d'%n,flush=True)
+    publisher=old.get('copernicus',{}).copy()
+    def read_publisher(probe):
+        publisher.update(copernicus.monitor(probe,publisher))
     direct=old.get('earthDirect',{}).copy()
     def direct_earth(probe):
         direct.update(earth_archive.monitor(probe,direct,deep))
@@ -387,14 +404,14 @@ def run_jobs(events,known,old,deep,track='',place=''):
             if k in ('cr','rotate','earth','oa','core','domestic','thematic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
-                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'eadirect':direct_earth,'geoatom':geoatom_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
+                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
             params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch,fieldnotes.monitor) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','eadirect','geoatom','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','egujournals','eadirect','geoatom','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     for key in ('usgs','emsc','cenc'):
         pool.add(key,tasks[key].rows)
@@ -473,6 +490,7 @@ def run_jobs(events,known,old,deep,track='',place=''):
     state['_leads']=list(leads.available(fresh.leads,works,updated,withdrawn,previous_leads,lead_checks))
     state['leadReview']=dict(pending=len(state['_leads']),queried=len(lead_checks),included=len(lead_ids.intersection(added)))
     state['earthDirect']=direct
+    state['copernicus']=publisher
     state['candidateEvents']=len(reserve)
     state['lookups']=lookups
     cloud_plan.record(state,old,os.environ)
