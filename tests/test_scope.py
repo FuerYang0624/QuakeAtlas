@@ -22,6 +22,8 @@ class EarthScope(unittest.TestCase):
         for title in ('Multiclass post-earthquake building assessment integrating optical and SAR satellite imagery',
                       'Block-based damage assessment of the 2012 Ahar-Varzaghan earthquake through SAR remote sensing',
                       'GIS-based assessment of vulnerability to landslide hazards in Lushan earthquake-stricken areas',
+                      'Seismic performance assessment of structures in Malatya Province after the earthquake',
+                      'Seismic performance of RC buildings subjected to mainshock-aftershock ground motions',
                       '基于全极化Radarsat-2影像的建筑物震害评估'):
             p=work(title,'Remote Sensing')
             p['terms']=['InSAR']
@@ -31,8 +33,45 @@ class EarthScope(unittest.TestCase):
             self.assertTrue(reason(p))
         for title in ('Classification of surface ruptures from InSAR ground deformation',
                       'Earthquake building damage assessment and measured coseismic displacement from GNSS',
+                      'Evaluation of ground motions and seismic performance of RC buildings after the Kahramanmaras earthquakes',
                       'Integrating strong ground motion simulation with satellite observations for seismic damage assessment'):
             self.assertFalse(reason(work(title,'Remote Sensing')),title)
+
+    def test_datacite_queries_include_observations_and_filter_by_type(self):
+        from unittest.mock import patch
+        from update import dc_stream,Probe
+        p=Probe('dc')
+        with patch('update.get',return_value={'data':[],'meta':{'total':0}}) as fetch:
+            dc_stream(p)
+        q=fetch.call_args.args[1]['query']
+        for term in ('titles.title:InSAR','titles.title:NISAR','titles.title:"地震"',
+                     'titles.title:"海啸"','titles.title:"余震"','titles.title:aftershocks',
+                     'titles.title:rupture','types.resourceTypeGeneral:(Dataset OR Preprint OR ConferencePaper OR Report)',
+                     ' AND created:['):
+            self.assertIn(term,q)
+        self.assertEqual(p.status()['status'],'ok')
+
+    def test_place_and_year_in_a_radar_title_are_only_a_lead(self):
+        from associate import Index
+        from catalogue import DATA,jsonlines
+        ix=Index(list(jsonlines(DATA/'events.jsonl')))
+        raw=dict(work('2026 Baqing InSAR and Offset data','Zenodo'),kind='data',sources=['DataCite'],
+                 date='2026-12-29',basis='issued')
+        for title in (raw['title'],'2026 年巴青 InSAR 位移场数据'):
+            ix.leads={}
+            self.assertFalse(intake.collect([dict(raw,title=title)],ix))
+            self.assertEqual(ix.leads[raw['id']]['events'],[3387])
+        for title in ('2026 Baqing InSAR land subsidence offsets','2026 Baqing InSAR urban building displacement data',
+                      'Baqing InSAR and offset data','2026 Baqing InSAR offset data for a scenario',
+                      '2026 Baqing Glacier surface displacements with InSAR'):
+            ix.leads={}
+            self.assertFalse(intake.collect([dict(raw,title=title)],ix),title)
+            self.assertFalse(ix.leads,title)
+        self.assertEqual(set(ix.assign(dict(raw,title='2026 Baqing Mw 7.0 InSAR and Offset data'))),{3387})
+        self.assertEqual(set(ix.assign(dict(raw,title='2026 Baqing Mw 5.7 InSAR and Offset data'))),{3397})
+        self.assertFalse(ix.assign(dict(raw,title='2026 Baqing Mw 8.6 InSAR and Offset data')))
+        self.assertFalse(ix.assign(dict(raw,date='2026-10-01')))
+        self.assertEqual(set(ix.assign(dict(raw,title='2026 Baqing Aftershock and Focal Mechanism Catalog'))),{3387})
 
     def test_earthquake_as_scenario_or_observable(self):
         # A Hayward scenario is a load input. A Nankai GIS map can be about

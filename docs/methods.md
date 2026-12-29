@@ -36,6 +36,8 @@
 
 元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的[原站新稿](https://eartharxiv.org/rss/preprints/)与 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html) 检索与 [physics.geo-ph 逐日公告](https://rss.arxiv.org/atom/physics.geo-ph)、[内陆地震](https://nldz.magtechjournal.com/CN/current)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。部分 Crossref 条目将机构地址写在作者列表中。存在个人署名且机构地址特征明确时，单独展示疑似机构行，作者检索和引文导出使用其余署名。集体作者和单独机构署名按原表保留。
 
+[DataCite](https://support.datacite.org/docs/queries) 按登记日期回查，限定为数据集、预印本、会议论文和报告。除地震、海啸与破裂关键词，还查 InSAR、NISAR、震源和余震等题名。只有地点和年份的干涉图或偏移量产品先做待核线索，不发订阅。影像获取日和发震日须分开判断。以[巴青数据](https://doi.org/10.5281/zenodo.25743163)为例，L060A 文件名中的 20260929 和 20261023 跨过 10 月 22 日主震，N091D 的 20261018 和 20261030 还跨过 25 日较强余震。归到主震资料不代表每份位移都能单独解释为主震形变。版本 DOI 和总记录 DOI 只计一项。
+
 EarthArXiv 每轮读取原站新稿，每日加查地球物理与地震学、构造、海洋学、遥感四个主题的[更新索引](https://eartharxiv.org/sitemap.xml)，回看至少六天。先取题录和版本号，再按震例匹配。每轮最多核对 18 份详情，优先查新稿，同时为积压与重试条目留位。到达时间预算或遇到限流时保留未读编号与原日期。原站明确指向正式发表版本时才提取该链接。相同 DOI 的版本更新沿用最早可核实的投稿日期，修订时间单列。原站与 DOI 登记互相补充，受收录延迟、分类和元数据完整度影响。
 
 [EGUsphere](https://egusphere.copernicus.org/) 与四刊 [Solid Earth](https://se.copernicus.org/)、[Natural Hazards and Earth System Sciences](https://nhess.copernicus.org/)、[Earth System Science Data](https://essd.copernicus.org/) 和 [Ocean Science](https://os.copernicus.org/) 每轮检查近期列表。短介绍用于筛选线索，导读以题录页摘要为据。核对出版者、期刊、文章地址和 DOI，区分公开讨论的预印本和正式文章。外部预印本在此开展讨论时，采用原预印本 DOI。若原始公开日期不详，使用首次发现日期，暂不列入按发表日期计算的周报。
@@ -123,7 +125,7 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 - [Run workflow](https://github.com/FuerYang0624/QuakeAtlas/actions/workflows/site.yml) 的 `track` 与 `place` 对应 `python tools/update.py --track QA-03387 --place Baqing`。可以先加 `--dry` 检查，不写入正式索引。若本库和候选目录均无该事件，仅凭事件 ID 向 [USGS](https://earthquake.usgs.gov/fdsnws/event/1/) 官方面向事件的接口取回震源参数。时刻、震级、地震类型或标识检查不通过时拒绝补录。输入的自定义地名只进入轮查清单，不给论文匹配增加证据。移除某一额外回查词，删除 [watch.json](../config/watch.json) 中对应的一行并保持合法 JSON 即可。原有编号、全库匹配和已收录文献仍保留。
 - [cases.tsv](../config/cases.tsv) 每行依次为机构事件 ID、中文名、英文名、用竖线分隔的检索别名和可选序列名。需用制表符分隔。可在震例原始资料中查询事件标识。选择地名时优先具体地名，避免把省份别称当作特定断层。
 - [associations.json](../config/associations.json) 特别记录已核实的多震例比较、海啸远场观测等关联。论文列出多场地震时，在各相关震例下都能检索，全站只计一项。
-- [titles.json](../config/titles.json) 为逐条核对的译题，保存原题和修订号。两者同时匹配才使用该译文，期刊提供的对译优先保留。新增的[双语导读](../config/readings.json)也核对原题与修订号。对记录、反演与解释分开表述，论文震级和地震目录震级各保留原标度。
+- [titles.json](../config/titles.json) 为逐条核对的译题，保存原题和修订号。两者同时匹配才使用该译文，期刊提供的对译优先保留。新增的[双语导读](../config/readings.json)也核对原题与修订号。对记录、反演与解释分开表述，论文震级和地震目录震级各保留原标度。译题逐项核对明确的年月日。只有原题给出单一、无歧义的日期，译题年份相符且恰好交换了月日，才自动对调。多震对比和观测时段不据此改写。能登、实皆等译名由原题地名约束。
 - [selected.json](../config/selected.json) 用于核实过的补充资料，`attach` 为机构事件标识列表。提供 DOI 或官方链接和公开日期；查不到结论时保留题录。已知误报可将标识和理由加入 [exclude.json](../config/exclude.json)。
 - 更改后执行在线刷新以合并补充条目，再构建并校验。已收录的历史条目不会因某次源站缺失而移除。重新归并现有文献时需复核影响范围和保留原有首次收录日期。
 - 每日查询 [Crossref 撤稿元数据](https://www.crossref.org/documentation/retrieve-metadata/retraction-watch/)。如果题名明确标为撤回、撤稿，或 Crossref 的 `update-to` 指向本库 DOI 且类型为撤稿或撤回，移出相应版本并保留排除记录。普通更正不移除原论文。OpenAlex 明确返回 [is_retracted](https://help.openalex.org/data/works/attributes/) 标记时，也会隐藏对应 DOI，待复核。排除清单可追溯人工核实的撤稿和重复出版通知。源站未标注、缺少对应 DOI 或早期元数据未覆盖时仍可能漏查。

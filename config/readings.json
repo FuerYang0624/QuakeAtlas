@@ -1779,5 +1779,117 @@
     "en": "The authors compare a prior forecast for Yingjiang with two subsequent earthquakes. This retrospective case report does not establish how frequently comparable forecasts succeed across other sequences.",
     "sourceTitle": "2014年云南盈江5.6和6.1级地震前中短临异常特征",
     "sourceRevision": 0
+  },
+  "10.1126/science.1224030": {
+    "translation": "断层迷宫中的地震——2012 年苏门答腊 Mw 8.6 地震中的挤压侧破裂分支",
+    "zh": "2012 年 4 月 11 日苏门答腊外海地震怎样在多条断层之间延伸？作者用日本和欧洲台网记录的远震波形做反投影，追踪高频地震波的辐射位置。辐射源随时间沿多条断层迁移，显示破裂整体推进较慢，并向受挤压的一侧分支。图中的亮区代表高频辐射集中，不能直接当作滑移量最大的区域。",
+    "en": "Back-projection of teleseismic records from Japan and Europe traces the high-frequency radiation of the 11 April 2012 offshore Sumatra earthquake. The images suggest relatively slow propagation across several faults and branching on the compressional side. The strongest radiators need not coincide with the largest slip.",
+    "sourceTitle": "Earthquake in a Maze: Compressional Rupture Branching During the 2012 M w 8.6 Sumatra Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1029/2024gl112923": {
+    "translation": "2023 年土耳其卡赫拉曼马拉什双震中埃尔比斯坦地震向西南的强瑞利波辐射——来自电离层观测的证据",
+    "zh": "研究聚焦土耳其双震的第二次事件，即埃尔比斯坦 Mw 7.6 地震。作者用密集 GNSS 台网提取瑞利波在电离层中留下的扰动，发现西南方向的信号明显更强，卫星视线几何不足以解释这一差异。地震仪和 GNSS 动态位移也支持这种方向性。向西南传播的超剪切破裂是可能的解释，仅凭电离层信号还不能独立判定破裂速度。",
+    "en": "Dense GNSS observations reveal a strong southwest beam in the ionospheric signature of Rayleigh waves from the second shock, the Mw 7.6 Elbistan earthquake. Viewing geometry alone cannot explain it. Seismometers and kinematic GNSS support the directivity. Southwestward supershear rupture is a possible explanation.",
+    "sourceTitle": "Strong Rayleigh Wave Radiation Toward Southwest From Ionospheric Observations of the Elbistan Earthquake of the 2023 Kahramanmaras, Türkiye, Doublet",
+    "sourceRevision": 0
+  },
+  "10.1029/2024jb029961": {
+    "translation": "2024 年能登 M 7.6 地震期间近地表土层的软化与恢复",
+    "zh": "作者分析了 160 个台站在 1996–2024 年记录的区域地震波形，用水平与垂直分量谱比追踪 0.1–25 Hz 内的场地主频。主震前后比较，主频的持续降幅最大为 21%。在强震动过程中，个别台站瞬时降幅达到 93%，随后近似按对数规律恢复。这两个百分比描述的是主频变化，作者据此讨论浅层土体剪切刚度的变化。",
+    "en": "Horizontal-to-vertical spectral ratios from 160 sites track changes in site response across the 2024 Noto earthquake. Peak frequencies fell by as much as 21% over longer intervals and by up to 93% during shaking, followed by approximately logarithmic recovery. These are frequency changes. The interpretation involves transient changes in shallow shear stiffness.",
+    "sourceTitle": "Softening and Recovery of Near‐Surface Layers During the 2024 M7.6 Noto Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggag516": {
+    "translation": "中等震级正断层地震后的显著震后形变——以西藏定日 2020 年 Mw 5.6 地震为例",
+    "zh": "这项研究关注 2020 年定日 Mw 5.6 地震。研究者用大地测量观测和模型估算同震滑动与后续余滑各自释放的地震矩。约五年的余滑矩相当于同震矩的 56.6%，在相近震级的正断层地震中偏高。作者提出，局部高应变率与浅部沉积盖层可能有利于浅层无震滑动。该比例的分母是同震矩。",
+    "en": "Geodetic observations and modeling of the 2020 Mw 5.6 Dingri normal-fault earthquake indicate that roughly five years of afterslip released a moment equivalent to 56.6% of the coseismic moment. The authors suggest that sedimentary cover and a high local strain rate may favor shallow aseismic slip.",
+    "sourceTitle": "Pronounced post-seismic deformation following a moderate normal-faulting earthquake: insights from the 2020 M w 5.6 Dingri earthquake, Tibet",
+    "sourceRevision": 0
+  },
+  "10.1002/2015ja021035": {
+    "translation": "再论 2008 年汶川地震引起的电离层与地磁扰动",
+    "zh": "作者重新分析汶川地震后的电离层和地磁记录，并与 2011 年日本东北地震比较。汶川地震的相关扰动主要出现在距震中约 1,000 公里内，电离层响应偏向东南，只有震中以东和东南的三台磁力仪记录到相应变化。日本东北地震的扰动传播更远，方向性较弱。两种震源环境下地表与大气的耦合差异是作者提出的一种解释。",
+    "en": "The study revisits the 2008 Wenchuan earthquake and compares its ionospheric and geomagnetic signals with those of the 2011 Tohoku event. Wenchuan disturbances were detected within about 1,000 km and concentrated toward the southeast. Differences in how inland and offshore slip couple to the atmosphere may contribute to the contrast.",
+    "sourceTitle": "Ionospheric and geomagnetic disturbances caused by the 2008 Wenchuan earthquake: A revisit",
+    "sourceRevision": 0
+  },
+  "10.1002/2014jb011707": {
+    "translation": "俯冲带地震后的黏弹性松弛及其对余滑估计的影响",
+    "zh": "2011 年日本东北地震后，近海沟测点的运动很快出现方向反转。作者建立含黏弹性地幔的有限元模型，考察同震应力松弛能在多大程度上解释震后位移。模型表明，对大震只考虑弹性响应，可能高估破裂区下倾侧的余滑、低估浅部余滑。以 2005 年尼亚斯地震为例，二维黏弹性模型估计的浅部余滑可比弹性模型高出 50% 以上。",
+    "en": "A reversal in near-trench motion after the 2011 Tohoku earthquake motivates finite-element tests of mantle relaxation. For large earthquakes, elastic models may assign too much afterslip downdip and too little at shallow depths. In a two-dimensional Nias example, inferred shallow afterslip can exceed the elastic estimate by more than 50%.",
+    "sourceTitle": "Viscoelastic relaxation following subduction earthquakes and its effects on afterslip determination",
+    "sourceRevision": 0
+  },
+  "10.1126/sciadv.adv5938": {
+    "translation": "曾阻碍震群迁移的古岩浆凝固体发生破裂，引发 2024 年能登地震",
+    "zh": "密集地震观测揭示，能登半岛地下有一个高速体，与 2024 年主震的大滑移区重合，早先的震群却沿它的边缘迁移。作者依据波速和空间分布，将高速体解释为古岩浆凝固形成的岩体。它可能先以低渗透性阻挡流体迁移，后来作为断层上较强的闭锁斑块在主震中破裂。岩体成因与渗透性来自地震成像和震群分布的联合推断。",
+    "en": "Dense seismic imaging identifies a high-velocity body where the 2024 Noto earthquake had large slip. Earlier swarms skirted it. The authors interpret this body as solidified ancient magma that impeded fluid flow before failing as an asperity. Composition and permeability are inferred from the seismic evidence.",
+    "sourceTitle": "Rupture of solidified ancient magma that impeded preceding swarm migrations led to the 2024 Noto earthquake",
+    "sourceRevision": 0
+  },
+  "10.1029/2023gl106023": {
+    "translation": "日本能登半岛东北部地壳流体沿断层上倾方向运移，触发震群中的 2023 年珠洲 Mw 6.2 地震",
+    "zh": "作者反演了 2023 年 5 月 5 日珠洲地震的破裂过程，并重新定位周围两万多次小震。主震前约两年半，震群沿复杂断层网由深向浅迁移，主震从震群的浅部边缘附近起裂，继续向上倾方向扩展。作者据此推断上升流体参与触发。重定位直接约束的是地震位置，流体路径仍需其他观测验证。",
+    "en": "Rupture modeling and relocation of more than 20,000 smaller events place the 2023 Suzu nucleation near the shallow edge of a migrating swarm. Rupture continued updip. The authors infer upward fluid flow from the seismicity pattern. The relocations constrain earthquake positions directly.",
+    "sourceTitle": "Updip Fluid Flow in the Crust of the Northeastern Noto Peninsula, Japan, Triggered the 2023 M w 6.2 Suzu Earthquake During Swarm Activity",
+    "sourceRevision": 0
+  },
+  "10.1007/s11430-025-2019-1": {
+    "translation": "2025 年缅甸实皆 Mw 7.8 走滑地震中缺失的地表形变",
+    "zh": "研究者联合 Sentinel-1、ALOS-2 和 Sentinel-2 观测，提取同震形变并反演实皆断层的几何与滑移。模型显示，断层从北段向东陡倾过渡到南段向西陡倾，多数区段没有明显的浅部滑移亏损。地表形变缺失带平均宽约 1.8 公里，在破裂端部等处变宽。作者认为局部断层外变形可以解释这一现象。",
+    "en": "Combining Sentinel-1, ALOS-2 and Sentinel-2, the authors model fault geometry and slip along the 2025 Sagaing rupture. The preferred geometry changes from eastward to westward dip. The roughly 1.8 km wide zone of absent surface deformation is interpreted largely in terms of localized off-fault deformation, with little shallow slip deficit along most of the fault.",
+    "sourceTitle": "Absent surface deformation from the 2025 MW 7.8 strike-slip Sagaing (Myanmar) earthquake",
+    "sourceRevision": 0
+  },
+  "10.1186/s40623-017-0614-6": {
+    "translation": "日本气象厅熊本地震序列目录的完整性及其对 ETAS 参数估计的影响",
+    "zh": "强震后小震密集，漏记会怎样影响余震模型？作者假定震级与发生时刻相互独立，用双尺度变换补齐短时间内可能漏记的小震。改变最低震级阈值时，原始目录拟合的 ETAS 参数变化较大，补齐后的参数更稳定。文中讨论的相对平静来自回溯分析，解释时需要考虑补录假设。",
+    "en": "The authors reconstruct missing small earthquakes using a bi-scale transformation that assumes independence of magnitude and occurrence time. ETAS estimates vary less with the magnitude cutoff after replenishment. The reported quiescence is retrospective and depends on the treatment of catalog incompleteness.",
+    "sourceTitle": "Data completeness of the Kumamoto earthquake sequence in the JMA catalog and its influence on the estimation of the ETAS parameters",
+    "sourceRevision": 0
+  },
+  "10.1002/2016gl068083": {
+    "translation": "2015 年廓尔喀地震揭示的喜马拉雅主逆冲断层几何形态",
+    "zh": "为约束喜马拉雅主逆冲断层的地下几何，作者在三维地球模型中反演主震及大余震的矩心矩张量，并用 Hi-CLIMB 台阵重新计算 S 转 P 和 P 转 S 接收函数。反演的矩心位于深约 10–15 公里的低速带内，对应近水平的断层段。主震起裂点北侧的北倾界面可能是连接深浅断层段的中地壳斜坡。",
+    "en": "Three-dimensional centroid moment tensor inversions and Hi-CLIMB receiver functions constrain the Main Himalayan Thrust. Centroids at about 10–15 km depth coincide with a low-velocity zone along its subhorizontal segment. A north-dipping feature north of the hypocenter may be the midcrustal ramp.",
+    "sourceTitle": "The 2015 Gorkha earthquake: A large event illuminating the Main Himalayan Thrust fault",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu24-22128": {
+    "translation": "GNSS 观测揭示的哈塔伊三联点地震周期——震间、同震与震后形变",
+    "zh": "这篇会议摘要用 GNSS 资料讨论土耳其哈塔伊三联点附近的断层闭锁和 2023 年双震同震位移。研究者利用 73 个连续站与 40 个流动站，报告最大地表位移为 466 厘米，对两次地震分别估计出 494 和 391 厘米的左旋滑动。台站位移与断层滑动量是不同物理量。摘要将震后余滑及其与余震的关系列为后续研究。",
+    "en": "This conference abstract examines interseismic locking and coseismic deformation near the Hatay Triple Junction. A network of 73 continuous and 40 campaign GNSS stations recorded up to 466 cm of surface displacement. Estimated left-lateral fault slips were 494 and 391 cm for the two shocks. The analysis of postseismic slip was planned.",
+    "sourceTitle": "The seismic cycle of the Hatay Triple Junction from GNSS analysis: interseismic, coseismic and postseismic deformations",
+    "sourceRevision": 0
+  },
+  "10.1017/jog.2022.17": {
+    "translation": "Sentinel 卫星观测的蒙古国图尔特 2021 年 Mw 6.7 地震前后及同震期间库苏古尔湖湖冰形变",
+    "zh": "研究者用 Sentinel-1 雷达和 Sentinel-2 光学影像追踪湖冰纹理，结合多个观测方向恢复冰脊位置和三维相对位移。同震时段，湖冰东西向位移最大约 10.3 米，垂向最大约 4.6 米，明显区别于地震前后的冰面运动。这些数值描述湖冰位移。作者推测地震激发的湖水静振可能推动了冰层。",
+    "en": "Multi-geometry pixel tracking of Sentinel-1 and Sentinel-2 images resolves relative lake-ice displacements during the Turt earthquake. Peak east–west and vertical movements of the ice were 10.3 m and 4.6 m. A seismic seiche is proposed as a possible driver of the anomalous ice motion.",
+    "sourceTitle": "Lake ice deformation on Khovsgol Lake from Sentinel data before, during and after the 2021 Mw 6.7 earthquake in Turt, Mongolia",
+    "sourceRevision": 0
+  },
+  "10.13168/agg.2016.0028": {
+    "translation": "2011 年日本东北 Mw 9.1 地震前后阜新地热区井水位与体应变的耦合机制",
+    "zh": "作者在阜新地热区比较井水位与体应变记录，研究遥远的日本东北地震怎样影响当地地下水。震前水位对潮汐体应变的响应有滞后，同震时两者相位关系突然改变，震后短时间内相位差接近零。作者提出，远震波可能提高岩体渗透性，改变孔隙压力分布，进而影响井水位与体应变的耦合。",
+    "en": "Water level and volumetric strain at the Fuxin geothermal well show a tidal lag before the distant Tohoku earthquake, a sudden change during shaking and near-zero phase difference shortly afterward. Enhanced permeability and redistribution of pore pressure are proposed to explain the changes.",
+    "sourceTitle": "Coupling mechanism of volume strain and water level in the Fuxin well located in a geothermal area before and after the 2011 Mw 9.1 Tohoku earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s00024-015-1055-4": {
+    "translation": "地震序列与电磁信号的时移相关分析——以甘肃 2013 年岷县—漳县 ML 6.5（Mw 6.1）地震为例",
+    "zh": "作者以天为单位固定地震序列，逐步平移各台站的电磁时间序列，考察不同频段在不同时间差下的相关性。研究报告震前、同震及震后阶段的相关程度和正负号发生变化，不同台站的敏感频段与时段也不同。这是对单个震例的事后统计，无法单凭相关性判定因果关系或预测能力。",
+    "en": "The authors shift daily electromagnetic time series relative to the Minxian–Zhangxian earthquake sequence and compare correlations across time lags and frequency bands. The correlations vary by station and earthquake phase. This retrospective case study alone cannot establish causality or forecasting skill.",
+    "sourceTitle": "Shifting Correlation Between Earthquakes and Electromagnetic Signals: A Case Study of the 2013 Minxian–Zhangxian M L 6.5 (M W 6.1) Earthquake in Gansu, China",
+    "sourceRevision": 0
+  },
+  "10.1029/2019ea000766": {
+    "translation": "美国夏威夷基拉韦厄火山 2018 年准周期塌陷事件之间的地震活动统计",
+    "zh": "研究者比较 2018 年 6 月至 8 月基拉韦厄火山口 47 次塌陷之间的小震活动。每次塌陷后先有一段相对平静期，随后地震活动突然增强，活跃时段平均每天约 397 次，直至下一次塌陷。6 月中旬以后平静期缩短，活跃期震率升高。这一规律描述的是该次火山口塌陷序列。",
+    "en": "The authors compare intervals between 47 summit collapses at Kīlauea in 2018. Relative quiescence after a collapse gave way to an active interval averaging about 397 earthquakes per day until the next collapse. By mid-June the quiet intervals shortened and active rates rose.",
+    "sourceTitle": "Interevent Seismicity Statistics Associated With the 2018 Quasiperiodic Collapse Events at Kīlauea, HI, USA",
+    "sourceRevision": 0
   }
 }

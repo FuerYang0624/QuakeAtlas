@@ -9,6 +9,30 @@ from notes import (audit_public_note, clean_output, consistent_subject, match_ma
 
 
 class BilingualMagnitudes(unittest.TestCase):
+    def test_calendar_checks_reversed_month_day_and_keeps_ambiguous_dates(self):
+        from notes import calendar_title, matches_calendar
+        title='The 6 February 2023 earthquake in Türkiye'
+        for t in ('2023 年 6 月 2 日土耳其地震','6 月 2 日 2023 年土耳其地震'):
+            self.assertFalse(translated_title(t,title))
+            self.assertEqual(calendar_title(t,title),'2023 年 2 月 6 日土耳其地震')
+        self.assertFalse(matches_calendar('2023 年 2 月 6 日土耳其地震','The 2 June 2023 earthquake'))
+        self.assertTrue(matches_calendar('GPS data July 1 to Dec 31, 2018','2018 年 7 月 1 日至 12 月 31 日 GPS 资料'))
+        self.assertFalse(matches_calendar(title,'2023 年 2 月 6 日和 4 月 8 日土耳其地震'))
+        numeric='2023 年 6 月 2 日地震'
+        self.assertEqual(calendar_title(numeric,'02.06.2023 earthquake'),numeric)
+        self.assertEqual(calendar_title(numeric,'Earthquakes on 6 and 9 February 2023'),numeric)
+
+    def test_english_locations_and_catalogue_scope(self):
+        from notes import reviewed_candidate, glossary
+        t='The 2024 M7.6 Noto earthquake'
+        self.assertFalse(translated_title('2024 年 M7.6 那霸地震',t))
+        self.assertEqual(reviewed_candidate('2024 年 M7.6 那霸地震',t),'2024 年 M7.6 能登地震')
+        self.assertEqual(reviewed_candidate('那霸地震','The Naha earthquake'),'那霸地震')
+        self.assertEqual(reviewed_candidate('意大利诺托','Noto, Italy'),'意大利诺托')
+        self.assertFalse(translated_title('库尔德斯坦地震','Elbistan earthquake'))
+        self.assertFalse(translated_title('2012 年印度洋双震','2012 Indian Ocean earthquake'))
+        self.assertIn('埃尔比斯坦',glossary({'title':'2023 Elbistan earthquake','events':[2612]},{}))
+
     def test_shared_scale(self):
         title = 'The Varzaghan–Ahar earthquake doublet ( M w 6.4, 6.2)'
         self.assertEqual(scales(title), {('w', 6.4), ('w', 6.2)})

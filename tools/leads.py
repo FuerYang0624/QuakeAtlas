@@ -11,12 +11,24 @@ FIELDS=('id','kind','date','title','journal')
 EVENT=re.compile(r'\b(?:earth[ -]?quakes?|aftershocks?|co[- ]?seismic|post[- ]?seismic|ruptures?|tsunamis?|depremleri|gempa|terremoto)\b|地震|余震|海啸|同震|震后|地表破裂|津波',re.I)
 GENERIC=re.compile(r'prediction|forecasting|scenarios?|prehistoric|pala?eo|holocene|[1][6789]\d{2}\b|hazard (?:maps?|assessment)|historical|preparedness|probabilistic|susceptibility|microzonation|ancient|drill|prospective|震前预测|危险性|古地震|历史地震|演练',re.I)
 
+def instrument_data(p):
+    """A measured geodetic product, not an earthquake assignment."""
+    if p.get('kind')!='data':return False
+    t=scope_filter.norm(scope_filter.positive_methods(p.get('title','')))
+    if GENERIC.search(t) or re.search(r'\b(?:urban|land subsidence|subsidence|glacier\w*|flood\w*|mining|volcan\w*|canopy|water level\w*|irrigation|buildings?|crop\w*)\b|地面沉降|矿区|建筑|冰川|水位|洪水|作物|林地|火山',t):return False
+    return bool(re.search(r'(?<![a-z])(?:d?insar|nisar|gnss|gps|sar interferometry)(?![a-z])|雷达干涉',t)
+                and re.search(r'\b(?:displacements?|offsets?|deformation|interferograms?|interferometry|surface motion)\b|位移|形变|偏移量|形变量|干涉图',t))
+
 def consider(buffer,p,event):
     """A yearless paper can be useful as a lead only if it still concerns an event."""
-    if p.get('kind')not in ('article','preprint') or p.get('basis')in ('seen','registered'):return
+    product=instrument_data(p)
+    if p.get('basis')in ('seen','registered') or not valid_date(p.get('date')):return
+    if product:
+        if event['t'][:4] not in p['title'] or p['date']<event['t'][:len(p['date'])]:return
+    elif p.get('kind')not in ('article','preprint'):return
     key=p.get('id','')
-    if not doi(key) or len(p.get('title',''))<12 or not valid_date(p.get('date')):return
-    if not EVENT.search(p['title']) or GENERIC.search(p['title']):return
+    if not doi(key) or len(p.get('title',''))<12:return
+    if not product and (not EVENT.search(p['title']) or GENERIC.search(p['title'])):return
     if not event.get('id') or event['id']<0 or p['date'][:4]<event['t'][:4]:return
     if int(p['date'][:4])-int(event['t'][:4])>4:return
     if key not in buffer:

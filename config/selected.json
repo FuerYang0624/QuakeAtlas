@@ -635,6 +635,31 @@
     "en": "This record describes aftershocks and focal mechanisms. Such a catalogue can help compare candidate fault planes. The public entry does not establish the location method, sample size or depth uncertainties."
   },
   {
+    "id": "10.5281/zenodo.25743163",
+    "title": "2026 Baqing InSAR and Offset data",
+    "authors": [
+      "Ping, He"
+    ],
+    "journal": "Zenodo",
+    "date": "2026-12-29",
+    "basis": "issued",
+    "sources": [
+      "DataCite",
+      "Zenodo"
+    ],
+    "kind": "data",
+    "translation": "2026 年巴青 InSAR 与偏移量数据",
+    "attach": [
+      "us6000u43g"
+    ],
+    "tags": [
+      "geodesy"
+    ],
+    "model": "整理",
+    "zh": "作者在 Zenodo 发布了 9 个压缩包。根据文件名，L060A 的影像对为 9 月 29 日至 10 月 23 日，跨过 10 月 22 日巴青主震，结束时间早于 25 日的强余震。N091D 和 N112A 的观测时段分别为 10 月 18 日至 30 日、19 日至 31 日，都覆盖了主震和强余震。用这组资料约束断层滑动时，应先核对各轨观测方向、单位和参考区域，再评估震后形变与余震的贡献。这里核对了文件目录和时间窗，未检验位移精度，也没有据此反演滑动量。",
+    "en": "Zenodo lists nine archives. Filenames date the L060A image pair to 29 September–23 October, spanning the 22 October Baqing mainshock but ending before the large 25 October aftershock. N091D (18–30 October) and N112A (19–31 October) span both shocks. Check measurement directions, units and reference areas before joint inversion. Displacements from the longer windows may include aftershock and postseismic contributions. Only the file inventory and acquisition windows were checked here."
+  },
+  {
     "id": "10.5281/zenodo.25711167",
     "title": "NISAR L-Band 4-Product Coseismic Geodetic Dataset for the 2026-10-22 Mw 7.0 Nagqu, Tibet Earthquake (InSAR, GMTSAR Ridgecrest Phase Gradient, K=4 Circular MLE MAI, and Subpixel Offsets)",
     "authors": [

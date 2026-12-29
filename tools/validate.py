@@ -46,7 +46,7 @@ def check():
             assert scope_filter.reason(candidate) in ('','unconfirmed'),candidate['id']
             assert set(candidate)-{'checkedAt'}==set(leads.FIELDS)|{'events'}
             if 'checkedAt'in candidate:assert asdate(candidate['checkedAt'])
-            assert candidate['kind']in('article','preprint')and candidate['id']not in works
+            assert (candidate['kind']in('article','preprint') or leads.instrument_data(candidate)) and candidate['id']not in works
             assert doi(candidate['id'])==candidate['id'] and set(candidate['events']).issubset(keys)
     for e in events:
         if e.get('discovered'):

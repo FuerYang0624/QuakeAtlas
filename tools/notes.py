@@ -72,7 +72,58 @@ def clean_output(raw,p,model):
 def chengduo(source):
     return bool(re.search(r'\bChengduo\b',source,re.I) and not re.search(r'\bChengdu\b|成都',source,re.I))
 
+# Dates must be checked as calendar values. A bag of numbers cannot
+# distinguish 6 February from 2 June. Leave ambiguous numeric dates alone.
+_MONTH_DAY=re.compile(r'(?<!\d)(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]')
+def matches_calendar(title,translation):
+    if not title or not translation:return False
+    if not (_MONTH_DAY.search(translation) or _MONTH_DAY.search(title)):return True
+    from associate import explicit_dates, _MONTH, shared_date
+    originals=explicit_dates(title)
+    if not originals:return True
+    if len(_MONTH_DAY.findall(translation))>len(originals):
+        # A year may apply to both ends of a date range. Do not infer
+        # additional origin dates from an acquisition or observation interval.
+        interval=rf'\b{_MONTH}\.?\s+\d{{1,2}}\s*(?:[-‐–—]|to|through|until)\s*{_MONTH}\b'
+        if shared_date(title) or re.search(interval,title,re.I):return True
+    stated=explicit_dates(translation)
+    if stated-originals:return False
+    allowed={(int(d[5:7]),int(d[8:])) for d in originals}
+    return all((int(a),int(b)) in allowed for a,b in _MONTH_DAY.findall(translation))
+
+def calendar_title(translation,title):
+    if not translation or not _MONTH_DAY.search(translation):return translation
+    from associate import explicit_dates,shared_date
+    dates=explicit_dates(title)
+    if len(dates)!=1 or shared_date(title) or len(_MONTH_DAY.findall(translation))!=1:return translation
+    y,m,d=map(int,next(iter(dates)).split('-'))
+    if m==d or d>12:return translation
+    pattern=rf'(?<!\d)0?{d}\s*月\s*0?{m}\s*[日号]'
+    # Correct only exact, unambiguous reversals with the corresponding year.
+    return re.sub(rf'(?:{y}\s*年\s*{pattern}|{pattern}\s*{y}\s*年)',f'{y} 年 {m} 月 {d} 日',translation)
+
+def earthquake_names(v,source):
+    # Restrict variants to explicit source names. Noto in Sicily and Naha
+    # in Okinawa, for example, must not be turned into the Noto Peninsula.
+    if not v or not source:return v
+    if re.search(r'\bnoto\b',source,re.I) and not re.search(r'\b(?:sicil\w*|italy|naha|noda)\b',source,re.I):
+        v=re.sub(r'(?:诺托|能登|Noto)[-– ]*(?:半田|哈顿|Hanto)|(?:诺托|野田|Noto)\s*半岛','能登半岛',v,flags=re.I)
+        v=re.sub(r'那霸(?=地震|半岛)|诺托|(?<![a-z])Noto(?![a-z])','能登',v,flags=re.I)
+        v=v.replace('能登半岛半岛','能登半岛')
+    if re.search(r'\bsagaing\b',source,re.I) and not re.search(r'\bsalween\b',source,re.I):
+        v=re.sub(r'萨(?:迦因|甘英|迦灵|甘廷|甘因|加因|尔瓦因|冈特)|(?<![a-z])Sagaing(?![a-z])','实皆',v,flags=re.I)
+    if re.search(r'kahramanmara[sş]',source,re.I):
+        v=re.sub(r'(?:卡哈尔曼?|凯拉曼|卡拉曼|卡哈兰|卡赫拉曼|科拉曼)马拉[什斯]|(?<![a-z])Kahramanmara[sş](?![a-z])','卡赫拉曼马拉什',v,flags=re.I)
+    if re.search(r'\belbistan\b',source,re.I):
+        v=re.sub(r'(?<![a-z])Elbistan(?![a-z])|[厄艾]尔比斯坦','埃尔比斯坦',v,flags=re.I)
+    return v
+
+def reviewed_candidate(t,title):
+    t=calendar_title(restore_scales(t,title),title)
+    return earthquake_names(t,title) if t and not chinese(title) else t
+
 def physical_terms(v,source):
+    v=earthquake_names(v,source)
     if chengduo(source):v=re.sub('成都市?|称多县县','称多',v)
     if (re.search(r'\bco[-‐‑−– ]?seismic\w*\b|同震',source,re.I) and
             not re.search(r'epicentr\w* (?:slip|displacement|strain|deformation|rupture)|震中(?:滑移|位移|应变|形变|破裂)',source,re.I)):
@@ -253,7 +304,14 @@ def preserved_names(title,translation):
                for choices in pairs.values())
 
 def translated_title(t,title):
-    if t and '成都'in t and chengduo(title):return False
+    if not matches_calendar(title,t):return False
+    if '成都'in t and chengduo(title):return False
+    if not chinese(title):
+        if re.search(r'\bnoto\b',title,re.I) and not re.search(r'\b(?:sicil\w*|italy|naha|noda)\b',title,re.I):
+            if not re.search('能登|Noto',t,re.I) or re.search(r'那霸|野田半岛|诺托',t):return False
+        if re.search(r'\belbistan\b',title,re.I) and not re.search('埃尔比斯坦|Elbistan',t,re.I):return False
+        if '库尔德斯坦' in t and not re.search(r'kurdistan',title,re.I):return False
+        if '双震' in t and not re.search(r'doublet|duplet|twin|pair|sequence|double |earthquakes|events|sequences|dual |two |depremler|gempa ganda|[4-9]\.\d.{0,30}[4-9]\.\d',title,re.I):return False
     if not t or not grounded(t,title) or not numbers_supported(t,title) or contradiction(t,title):return False
     if chinese(title) and not preserved_names(title,t):return False
     if re.search(r'[\u3400-\u9fff]',t) and chinese(title):return False
@@ -280,7 +338,7 @@ def audit_public_note(p):
     if not p.get('model','').startswith('Qwen'):return
     title=p['title']
     if not p.get('publisherTitle') and p.get('translation'):
-        t=restore_scales(p['translation'],title)
+        t=reviewed_candidate(p['translation'],title)
         if not translated_title(t,title):p.pop('translation',None)
         else:p['translation']=typeset(t,title)
     if p.get('zh') and not consistent_subject(title,p.get('zh','')+' '+p.get('en',''),p.get('_abstract')):
@@ -293,7 +351,7 @@ def reusable(v,p):
     if not v:return {}
     x={'model':v.get('model','Qwen3-4B')}
     title=p['title'];ab=p.get('_abstract','')
-    t=restore_scales(v.get('translation'),title)
+    t=reviewed_candidate(v.get('translation'),title)
     if translated_title(t,title):x['translation']=typeset(t,title)
     if v.get('zh') and v.get('en') and len(ab)>=100 and fold(ab)!=fold(title):
         src=title+' '+ab;both=v['zh']+' '+v['en']
@@ -313,8 +371,11 @@ def glossary(p,ix):
     pairs=local_names(p['title'])
     if pairs and chinese(p['title']):return '，'.join(k+'='+v[0] for k,v in pairs.items())[:148]
     ix={i:v for i,v in ix.items() if i in p['events'] and any(fold(part) in title for part in v.split('=')[0].split(',')[:1] if len(part)>3)}
+    places={'noto':'能登','noto peninsula':'能登半岛','sagaing':'实皆','elbistan':'埃尔比斯坦',
+            'kahramanmaras':'卡赫拉曼马拉什','pazarcik':'帕扎尔哲克','sumatra':'苏门答腊'}
+    fixed=[k+'='+v for k,v in places.items() if ' '+k+' ' in ' '+title+' ' and not (k=='noto' and ('noto peninsula'in title or 'italy'in title))]
     # A catalogue label for one of a pair is not a translation of its place name.
-    return '，'.join(dict.fromkeys(ix[i] for i in p['events'] if i in ix and '双震' not in ix[i]))[:148]
+    return '，'.join(dict.fromkeys(fixed+[ix[i] for i in p['events'] if i in ix and '双震' not in ix[i]]))[:148]
 def guide(events):
     mapping={c['id']:c['en']+'='+c['zh']for c in cases()}
     return {e['id']:mapping[e['key']]for e in events if e.get('key')in mapping}

@@ -298,8 +298,17 @@ def oa_stream(tasks,deep,position,first='oa'):
             return order[(i+1)%len(order)]
     return 'oa'
 
+DC_BASE=('earthquake','earthquakes','tsunami','tsunamis','coseismic','postseismic','aftershock',
+         'aftershocks','foreshock','foreshocks','rupture','megathrust','tsunamigenic','backprojection',
+         'InSAR','NISAR','DInSAR','"finite fault"','"fault slip"','"co seismic"','"seismic waveforms"',
+         '"seismic source"','"geodetic inversion"','"地震"','"海啸"','"海嘯"','"余震"','"震源"','"同震"','"反投影"','"津波"')
+def dc_expression():
+    # DataCite tokenises unquoted CJK terms; require adjacent characters.
+    return '('+' OR '.join('titles.title:'+t for t in DC_BASE)+')'
 def dc_stream(p):
-    expression='(titles.title:earthquake OR titles.title:earthquakes OR titles.title:tsunami OR titles.title:coseismic OR titles.title:aftershock OR titles.title:rupture)'
+    # Limit the transfer to the four types supported by metadata.datacite.
+    # Software, registrations and peer reviews cannot crowd out new preprints.
+    expression=dc_expression()+' AND types.resourceTypeGeneral:(Dataset OR Preprint OR ConferencePaper OR Report)'
     fields='doi,titles,creators,publisher,publicationYear,types,descriptions,dates,relatedIdentifiers,container,created,state'
     params={'query':expression+' AND created:['+p.start()+'T00:00:00Z TO *]','page[size]':50,'sort':'-created','fields[dois]':fields}
     stop=time.monotonic()+180

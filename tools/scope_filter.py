@@ -352,7 +352,7 @@ AMBIGUOUS=re.compile(
     r'epidemiological (?:spatio temporal )?aftershock\w*|epidemic type|(?:geologic|geological) architecture)\b')
 
 MEASURED=pattern(r"""
-correspondence of strong ground motions? and damage|tsunami wave propagation|
+correspondence of strong ground motions? and damage|evaluation of (?:strong )?ground motions? and seismic performance|tsunami wave propagation|
 (?:deformation analysis|land level changes) .{0,96}(?:gps data|leveling gps)|assess ground displacements?|
 rupture characteristics (?:and|of)|
 fault slip|slip distributions?|rupture process\w*|ground motion (?:parameters?|records?|characteristics|simulation\w*)|co ?seismic(?: surface)? (?:deformation|displacements?)|seismic intensity|intensity maps?|seismometer\w*|
@@ -375,6 +375,7 @@ land suitability (?:of|for) agricultur\w*|agricultur\w* land suitability|urban s
 # A hazard used as a load case is not necessarily the measured response.
 # These phrases describe the outcome itself, not a venue or a technique.
 BUILT_TARGET=pattern(r"""
+seismic performance of (?:rc |reinforced concrete )?buildings? .{0,70}subjected to .{0,82}ground motion records?|
 (?:residential |railway |building )fragility (?:curves?|functions?)(?: for (?:the )?structures?)?|
 fragility (?:curves?|functions?) for (?:non residential|residential|masonry|commercial) buildings?|
 characteristics of buildings? damage due to|building seismic design parameters?|
@@ -412,6 +413,8 @@ damage mechanism of (?:water|gas|sewer|oil) (?:buried )?pipes?
 # An instrument is not an outcome. Mapping damaged buildings with a radar
 # image is different from deriving co-seismic displacement from interferograms.
 DAMAGE_PRODUCT=pattern(r"""
+seismic performance (?:assessment |evaluation )?of (?:the |an? )?(?:rc |reinforced concrete |steel |unreinforced |masonry |existing )*(?:buildings?|structures?)(?! affected by (?:moderate |severe )?liquefaction)|
+(?:damage (?:to|of) (?:[a-z]+ )?water pipe bridges?|damage to road bridges induced by ground motion)|
 (?:post earthquake |earthquake )?(?:building|housing stock|structural|infrastructure) (?:damage )?(?:assessment|classification|detection|mapping)|
 (?:damaged|collapsed) buildings? (?:detection|assessment|mapping|classification)|
 (?:block based |building level |parcel based |post earthquake |seismic )damage (?:assessment|mapping|classification)|
@@ -424,7 +427,7 @@ pra regarding seismic and tsunami events|protection from structural damage|earth
 (?:numerical )?back analysis of structures damaged|
 (?:tsunami )?damage to (?:the )?(?:tide walls?|coastal dikes?)|(?:mechanisms? of )?coastal dike failure|
 effects of irrigation and drainage|contaminated sludge|remediation project of .{0,80}landslide dammed lake
-""",r'海啸风险与脆弱性(?:评估|制图)|建筑(?:物)?(?:震害|破坏|损伤)(?:分类|提取|识别|评估)|无人机影像的震害识别|建筑物倒塌识别')
+""",r'海啸风险与脆弱性(?:评估|制图)|建筑(?:物)?(?:震害|破坏|损伤)(?:分类|提取|识别|评估)|(?:钢筋混凝土|砌体|框架)结构抗震性能评估|无人机影像的震害识别|建筑物倒塌识别')
 ENDPOINT=pattern(r"""
 communication and use of (?:aftershock|earthquake) forecasts?|sismos a l ecole|
 ranking (?:the )?seismic risk of (?:earthquake prone )?(?:communit\w*|settlements?|municipalities)|

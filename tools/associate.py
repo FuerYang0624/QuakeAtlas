@@ -293,6 +293,32 @@ class Index:
         for j,w in self.trie.iter(s):
             if w[0].isascii() and (j-len(w)>=0 and s[j-len(w)].isalpha() and s[j-len(w)].isascii() or j+1<len(s) and s[j+1].isalpha()and s[j+1].isascii()):continue
             yield w
+    def product_match(self,p):
+        """Handle sparse titles like '2026 Baqing InSAR and Offset data'.
+
+        Dates in radar metadata often describe acquisitions rather than
+        origin times. A place and year alone only qualify for rechecking.
+        """
+        if not leads.instrument_data(p):return {}
+        title=p['title']; years=set(YEAR.findall(title)); mm=mags(title)
+        if len(years)!=1 or len(mm)>1:return {}
+        candidates=set();specific=set()
+        for name in self.candidates(fold(title)):
+            for n,level in self.byname[name].items():
+                if level!='specific' and not (level=='auto' and n in self.local[name]):continue
+                if self.e[n]['t'][:4] not in years or p['date']<self.days[n][0][:len(p['date'])]:continue
+                if mm and not matchesmag(self.e[n],mm):continue
+                candidates.add(n)
+                if level=='specific':specific.add(n)
+        if len(candidates)==1 and mm and re.search(r'\bM(?:w|s|b)?\s*[:=]?\s*[4-9]|[4-9][.．]\d级',title,re.I):
+            return {next(iter(candidates)):'标题地名 · 年份 · 震级'}
+        # When a local name also matches multiple smaller shocks, keep
+        # only curated place aliases as pointers. No event is assigned.
+        if specific:candidates=specific
+        if len(candidates)<=2:
+            for n in sorted(candidates):leads.consider(self.leads,p,self.e[n])
+        return {}
+
     def assign(self,p):
         verified=self.associations.get(p.get('id'))
         if verified and all(k in self.bykey for k in verified):
@@ -303,7 +329,7 @@ class Index:
         if not (FOCUS.search(title+' '+ab[:850]) and (FOCUS.search(title)or IMPACT.search(title)or FOCUS.search(ab[:320]))):
             # Some papers use only a geographic name and “doublet”. Accept this
             # shorthand only for aliases in an already curated earthquake pair.
-            if not re.search(r'\bdoublets?\b',title,re.I):return {}
+            if not re.search(r'\bdoublets?\b',title,re.I):return self.product_match(p)
             if not any(self.special.get(n,{}).get('series') in DOUBLETS and (kind=='specific' or key=='kermadec')
                        for key in self.candidates(fold(title)) for n,kind in self.byname[key].items()):return {}
             known_doublet=True
@@ -365,6 +391,14 @@ class Index:
                 title_day=fixed or bool(exact.intersection(days)) or dayMatch(title,days)
                 day=title_day or dayMatch(ab[:340],days)
                 mag=parent or matchesmag(event,tm)
+                # "Baqing Aftershock and Focal Mechanism Catalog" denotes
+                # a sequence, not independent evidence about one large aftershock.
+                if (p.get('kind')=='data' and not mag and not day and
+                        re.search(r'\baftershocks?\b|余震',key) and
+                        re.search(r'catalog(?:ue)?\b|目录|目錄',ts) and
+                        any(self.e[n]['m']>event['m'] and self.e[n]['t'][:4]==str(y)
+                            for n in self.series.get(self.special.get(i,{}).get('series'),()))):
+                    continue
                 # Never transfer undated Aceh reconstruction literature (often the
                 # 2004 tsunami) to the 2012 strike-slip doublet. A small shock
                 # discovered through a paper also needs independent evidence for
