@@ -1,0 +1,59 @@
+"""Decide whether a scheduled pass needs fresh data or just a Pages retry.
+
+No dependencies, API credentials or stored state outside this repository.
+"""
+from __future__ import annotations
+import json
+import os
+from datetime import datetime, timezone, timedelta
+from pathlib import Path
+from urllib.request import Request, urlopen
+
+def parse(stamp):
+    return datetime.fromisoformat(stamp.replace('Z','+00:00'))
+
+def choose(event,refresh,tracked,state,at,live):
+    if event=='push':return 'publish'
+    if event=='workflow_dispatch':return 'refresh' if refresh or tracked else 'publish'
+    if event!='schedule':return 'skip'
+    # Deduplicate late jobs using the last real ingestion, not commit time or
+    # runner start. A manual refresh does not displace the next scheduled pass.
+    if not state.get('at'):return 'refresh'
+    age=at-parse(state['at'])
+    previous=next(iter(state.get('runs',[])),{})
+    auto=previous.get('event')=='schedule' and previous.get('at')==state['at']
+    if age<timedelta() or age>=timedelta(minutes=75 if auto else 25):return 'refresh'
+    try:visible=live()
+    except (OSError,ValueError,TimeoutError):visible=None
+    return 'skip' if visible==state['at'] else 'publish'
+
+def record(state,old,env):
+    runs=old.get('runs',[])
+    event=env.get('GITHUB_EVENT_NAME')
+    job=env.get('GITHUB_RUN_ID','')
+    if env.get('GITHUB_ACTIONS')=='true' and job.isdecimal() and event in ('schedule','workflow_dispatch'):
+        row={'event':event,'run':job,'at':state['at'],'entries':state['added'],'events':state['addedEvents']}
+        runs=[row]+[r for r in runs if r.get('run')!=job]
+    if runs:state['runs']=runs[:32]
+
+def site_time():
+    base=os.getenv('SITE_URL','https://fueryang0624.github.io/QuakeAtlas/').rstrip('/')
+    if not base.startswith('https://'):return None
+    req=Request(base+'/meta.json',headers={'Cache-Control':'no-cache','User-Agent':'QuakeAtlas-PagesCheck'})
+    with urlopen(req,timeout=12)as res:
+        obj=json.loads(res.read(300000))
+    return obj.get('at') if isinstance(obj,dict) else None
+
+if __name__=='__main__':
+    event=os.environ['GITHUB_EVENT_NAME']
+    manual=os.getenv('DO_REFRESH')=='true'
+    target=bool(os.getenv('TRACK_EVENT') or os.getenv('TRACK_PLACE'))
+    state=json.loads(Path('data/status.json').read_text())
+    action=choose(event,manual,target,state,datetime.now(timezone.utc),site_time)
+    print('Trigger',event,'Last data check',state.get('at'),'Plan',action,flush=True)
+    if 'GITHUB_OUTPUT'in os.environ:
+        with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('action='+action,file=f)
+        with open(os.environ['GITHUB_STEP_SUMMARY'],'a')as f:
+            print({'skip':'The current refresh is already live. No repeat requests.',
+                   'publish':'Publish the current checked snapshot without polling upstream.',
+                   'refresh':'Check event and publication sources, validate and publish.'}[action],file=f)

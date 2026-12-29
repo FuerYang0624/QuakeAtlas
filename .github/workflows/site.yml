@@ -3,7 +3,8 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '17 */2 * * *'
+    # Second check catches a dropped trigger or a failed deployment.
+    - cron: '17,47 */2 * * *'
   workflow_dispatch:
     inputs:
       refresh:
@@ -28,14 +29,37 @@ concurrency:
   group: quakeatlas-pages
   cancel-in-progress: false
 jobs:
-  build:
+  plan:
     if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    outputs:
+      action: ${{ steps.plan.outputs.action }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /tools/cloud_plan.py
+            /data/status.json
+      - id: plan
+        name: Check freshness and published snapshot
+        env:
+          DO_REFRESH: ${{ inputs.refresh }}
+          TRACK_EVENT: ${{ inputs.track }}
+          TRACK_PLACE: ${{ inputs.place }}
+        run: python3 tools/cloud_plan.py
+  build:
+    needs: plan
+    if: needs.plan.outputs.action != 'skip' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     permissions:
       contents: write
     env:
-      UPDATE: ${{ github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && (inputs.refresh || inputs.track != '' || inputs.place != '')) }}
+      UPDATE: ${{ needs.plan.outputs.action == 'refresh' }}
       DEEP: ${{ inputs.deep }}
     steps:
       - uses: actions/checkout@v7

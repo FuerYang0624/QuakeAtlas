@@ -137,6 +137,7 @@ def build():
         wave=sum(1 for e in events if e.get('wave')),covered=len(by.keys()&{i for i in by if len(by[i])}),
         topics=[x[:3]for x in TOPICS],at=state.get('at'),added=state.get('added'),addedEvents=state.get('addedEvents'),sources=source_info)
     meta['lastDeep']=state.get('deep')
+    meta['runs']=state.get('runs',[])[:14]
     meta['byPaper']=sum(1 for e in events if e.get('discovered'))
     meta['terms']=list(TERMS)
     meta['ai']=state.get('ai',{})

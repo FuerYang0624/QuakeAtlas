@@ -7,7 +7,7 @@ from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,
 import concurrent.futures as cf
 from dataclasses import dataclass,field
 import argparse
-import supplement,bulletin,discover,sweeps,focus
+import supplement,bulletin,discover,sweeps,focus,cloud_plan,topics as topic_feed
 
 FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
 OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
@@ -23,6 +23,7 @@ SOURCES={
     'earth':('EarthArXiv · Crossref','https://eartharxiv.org/'),
     'oa':('OpenAlex','https://openalex.org/'),
     'domestic':('国内期刊目录 · OpenAlex','https://openalex.org/sources'),
+    'thematic':('地震与海啸主题 · OpenAlex','https://openalex.org/topics/T10110'),
     'core':('地球物理期刊 · OpenAlex','https://openalex.org/sources'),
     'arxiv':('arXiv · API','https://arxiv.org/'),
     'geoatom':('arXiv · physics.geo-ph','https://rss.arxiv.org/atom/physics.geo-ph'),
@@ -181,10 +182,12 @@ def open_stream(p):
             time.sleep(2)
         else:p.issue('page limit')
         time.sleep(1)
+def thematic_issues(p):
+    for rows in topic_feed.incremental(p):accept_oa(p,rows)
 def oa_stream(tasks,deep,position):
-    # Keep the three OpenAlex requests sequential. A 429 pauses this provider for the run.
+    # Keep OpenAlex requests sequential. A 429 pauses this provider for the run.
     limited=False
-    for k,reader,args in [('oa',open_stream,()),('core',core_issues,()),('domestic',domestic_issues,(deep,position))]:
+    for k,reader,args in [('oa',open_stream,()),('core',core_issues,()),('domestic',domestic_issues,(deep,position)),('thematic',thematic_issues,())]:
         p=tasks[k]
         if limited:
             p.issue('HTTP 429');continue
@@ -375,7 +378,7 @@ def run_jobs(events,known,old,deep,track='',place=''):
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
         futures=[executor.submit(cross_stream,tasks,retros,deep),executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)))]
         for k,p in tasks.items():
-            if k in ('cr','rotate','earth','oa','core','domestic'):continue
+            if k in ('cr','rotate','earth','oa','core','domestic','thematic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   {'nedc':bulletin_cn,'arxiv':arxiv_stream,'geoatom':geoatom_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
             params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch) else []
@@ -384,7 +387,7 @@ def run_jobs(events,known,old,deep,track='',place=''):
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','geoatom','whu','dd','dz','zg','ief','iem','pku','core','domestic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','geoatom','whu','dd','dz','zg','ief','iem','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     for key in ('usgs','emsc','cenc'):
         pool.add(key,tasks[key].rows)
@@ -406,7 +409,7 @@ def run_jobs(events,known,old,deep,track='',place=''):
         checks['cr']=tasks['cr'].status()
     # Fill missing abstracts by exact DOI. Keep the time and number of lookups bounded.
     queue=old.get('pending',{})
-    if tasks['oa'].calls and not tasks['oa'].problems and not any('HTTP 429'in tasks[k].problems for k in ('oa','core','domestic')):
+    if tasks['oa'].calls and not tasks['oa'].problems and not any('HTTP 429'in tasks[k].problems for k in ('oa','core','domestic','thematic')):
         needed=[k for k in queue if k in works and doi(k) and not works[k].get('_abstract') and not works[k].get('zh')
                 and not any(c in k for c in '|:,')]
         latest=list(supplement.candidates(p for k,p in works.items() if k not in known))
@@ -456,6 +459,7 @@ def run_jobs(events,known,old,deep,track='',place=''):
     if watch is not None:state['_watch']=watch
     state['candidateEvents']=len(reserve)
     state['lookups']=lookups
+    cloud_plan.record(state,old,os.environ)
     return updated,works,added,state,reserve
 
 def update(args):

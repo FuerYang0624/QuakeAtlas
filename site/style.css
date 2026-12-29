@@ -318,6 +318,12 @@ p{color:var(--body);text-wrap:pretty}
 .check-log summary{cursor:pointer;color:var(--teal);font-weight:590;list-style:none;display:flex;align-items:center;gap:7px;padding:13px 14px}
 .check-log summary::-webkit-details-marker{display:none}
 .check-log[open] summary svg:last-child{transform:rotate(180deg)}
+.recent-runs{margin-bottom:9px}
+.history-line{display:grid;grid-template-columns:1.15fr 1fr .68fr .68fr;gap:5px;padding:6px 0;border-bottom:1px solid var(--thin);line-height:1.5;font-size:13px;font-variant-numeric:tabular-nums}
+.history-line a{font-weight:590;color:var(--teal);white-space:nowrap}
+.history-line a svg{vertical-align:middle;margin-left:3px}
+.history-line :nth-child(n+3){text-align:right}
+@media(max-width:480px){.history-line{font-size:11px;grid-template-columns:1.34fr 1fr .72fr .72fr;gap:3px}.history-line a svg{display:none}}
 .check-log summary span{margin-left:auto;white-space:nowrap;color:var(--muted);font-weight:450;font-size:12px}
 .check-detail{padding:0 14px 15px;color:var(--muted)}
 .check-detail p:not(:first-child){margin-top:12px}

@@ -178,9 +178,20 @@ class Recovery(unittest.TestCase):
         with patch('update.get',side_effect=[pages[0],pages[0]]),patch('time.sleep'):
             cross(fail,'earthquake',rows=5)
         self.assertEqual(fail.status()['status'],'partial')
+    def test_topic_window_and_notice_propagation(self):
+        import update
+        probe=update.Probe('thematic')
+        record={'doi':'10.1234/xyz','is_retracted':True}
+        with patch('topics.fetch_page',return_value={'results':[record],'meta':{'count':1}})as request,patch('time.sleep'):
+            update.thematic_issues(probe)
+        self.assertEqual(probe.notices,{'10.1234/xyz':{'source':'OpenAlex'}})
+        self.assertEqual(probe.rows,[])
+        self.assertIn('primary_topic.id:T10110|T14146',request.call_args.args[0])
+        self.assertIn('type:article|preprint',request.call_args.args[0])
+        self.assertNotIn('primary_location.source',request.call_args.args[0])
     def test_rate_limit_does_not_repeat(self):
         import update
-        tasks={k:update.Probe(k)for k in ('oa','core','domestic')}
+        tasks={k:update.Probe(k)for k in ('oa','core','domestic','thematic')}
         with patch('update.get',side_effect=RateLimited('slow down'))as request:
             update.oa_stream(tasks,True,0)
         self.assertEqual(request.call_count,1)

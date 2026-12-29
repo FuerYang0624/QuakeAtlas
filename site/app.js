@@ -931,6 +931,19 @@ function issueText(code){
   'HTTP 403':t('上游未开放访问','Access restricted'),URLError:t('连接失败','Connection error'),'dense day':t('单日数据过密','Dense daily bulletin')};
  return reason[code]||t('查询未完成','Retrieval incomplete')
 }
+function runHistory(){
+ const rows=(meta.runs||[]).filter(r=>['schedule','workflow_dispatch'].includes(r.event)&&/^\d+$/.test(r.run));
+ if(!rows.length)return '';
+ const last=rows[0],autoRun=rows.find(r=>r.event==='schedule');
+ const tag=r=>r.event==='schedule'?t('自动检索','Scheduled'):t('手动检索','Manual');
+ return `<details class="check-log recent-runs"><summary>${ic('calendar',16)}${t('云端检索记录','Cloud refreshes')}<span>${tag(last)} · ${beijing(last.at).slice(5)}</span>${ic('chevron',12)}</summary>
+ <div class="check-detail">
+ <p>${autoRun?t('上次自动检索','Last scheduled refresh')+' · '+beijing(autoRun.at):t('近期记录里暂无定时入库。','No scheduled ingestion in the recent log.')} · UTC+8</p>
+ <div class="history-line"><b>${t('入库时间','Ingested')}</b><b>${t('触发方式','Trigger')}</b><b>${t('新增震例','Events')}</b><b>${t('新增题录','Records')}</b></div>
+ ${rows.map(r=>`<div class="history-line"><time>${beijing(r.at).slice(5)}</time>${linkOut(repo+'/actions/runs/'+r.run,tag(r)+ic('upRight',12))}<span>${fmt(r.events)}</span><span>${fmt(r.entries)}</span></div>`).join('')}
+ <p>${t('新增题录按标识计，可含历史补录和同一论文的新版本。跳过或未完成的任务请看右上方的运行记录。','New identifiers include historical additions and linked versions. See Runs for skipped or incomplete checks.')}</p>
+ </div></details>`
+}
 function checkSummary(sourceNames){
  const sources=Object.entries(meta.sources);
  const warnings=sources.filter(([,s])=>s.status&&s.status!=='ok');
@@ -970,11 +983,11 @@ function about(){
  t('先切换到「全部」再用日期或不同地名检索。仍然找不到时，可从上方的「补充文献与纠错」提交机构震例页和地名，或附一篇相关论文的 DOI。','Search All events by date and local names. Use Suggest a correction to send a catalogue link, location or related DOI if a case is missing.'),
  t('维护者可在 GitHub 的运行记录中选择 Run workflow，填写震例编号或 USGS 事件页。核实后会加入重点回查，和浏览器里的个人关注分开。','Maintainers can enter a catalogue ID or USGS event link in Run workflow. Verified requests join priority searches. Browser bookmarks stay on your device.')],
  [t('怎样持续追踪？','Keeping up with new work'),
- t('GitHub Actions 计划每 2 小时检查震例、论文和预印本，每天另查 NOAA 目录，并轮换回查历史震例。调度和上游入库都可能延迟。单个来源异常时保留上次已收录数据。','GitHub Actions is scheduled to check events, papers and preprints every two hours, with daily NOAA checks and rotating historical searches. Schedules and indexing can be delayed. Existing records are retained if a source fails.'),
+ t('GitHub Actions 计划每 2 小时检查震例、论文和预印本，半小时后再核对是否已上线。每天另查 NOAA 目录，并轮换回查历史震例。调度和上游入库都可能延迟。单个来源异常时保留上次已收录数据。','GitHub Actions is scheduled to check events, papers and preprints every two hours, with a follow-up check 30 minutes later, daily NOAA checks and rotating historical searches. Schedules and indexing can be delayed. Existing records are retained if a source fails.'),
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
- const names={geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
+ const names={thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
  $('#main').innerHTML=`<section class="sublead"><div class="wrap"><div class="eyebrow">QUAKEATLAS · METHODS</div><h1>${t('收录说明','Sources & methods')}</h1>
  <p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p></div></section>
  <div class="wrap methods"><div class="facts">${[[meta.events,t('震例','Events')],[meta.covered,t('已关联研究的震例','With records')],[meta.records,t('合并后条目','Unique records')],[meta.notes,t('双语导读','Bilingual notes')]].map(([n,s])=>`<div><strong>${fmt(n)}</strong><span>${s}</span></div>`).join('')}</div>
@@ -982,7 +995,7 @@ function about(){
  <div class="actions"><button class="primary-button" data-act="rss">${ic('rss')} RSS</button> ${linkOut(repo+'/issues/new/choose',t('补充文献与纠错','Suggest a correction')+ic('upRight'),'line')}</div></div>
  <section class="checks" id="checks"><div class="ttl"><h2>${t('数据源状态','Source status')}</h2>${linkOut(repo+'/actions/workflows/site.yml',t('运行记录','Runs')+ic('upRight',14),'more')}</div>
  <div class="caption">${t('时间为北京时间。检查成功仅表示本轮接口可用。','All times UTC+8. Success describes this retrieval only.')} ${lastSync()}</div>
- ${checkSummary(names)}
+ ${runHistory()}${checkSummary(names)}
  <div class="check-row check-label"><span>${t('来源','Source')}</span><span>${t('状态','Status')}</span><span>${t('最近尝试','Attempted')}</span><span>${t('最近成功','Successful')}</span></div>
  ${Object.entries(meta.sources).map(([k,a])=>`<div class="check-row">${linkOut(a.url,esc(english&&names[k]||a.name)+ic('upRight',12))}<span class="s-${a.status==='ok'?'ok':'warn'}">${statuses[a.status]||t('待检查','Pending')}</span><time>${beijing(a.checked).slice(5)||'—'}</time><time>${beijing(a.success).slice(5)||'—'}</time></div>`).join('')}
  <p class="hint">${t('地形数据','Topography')} · ${linkOut('https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html','GMT Earth Relief / SRTM15+ 10′')} · ${t('圆点仅表示目录震中位置。本站用于文献研究，不提供地震预警。','Symbols show catalogue epicentres only. For research use. No early warning service.')}</p></section></div>`
@@ -1205,7 +1218,7 @@ async function checkRelease(){
        if(panel){const open=panel.open;panel.outerHTML=lookupInfo(info.lookup);if(open)$('.lookup-info').open=true}
      }catch{/* Keep the last confirmed event-specific time on a transient error. */}
    }
-   if(tab==='about'){const open=$('.check-log')?.open;about();if(open)$('.check-log').open=true}
+   if(tab==='about'){const open=$$('.check-log').map(d=>d.open);about();$$('.check-log').forEach((d,i)=>d.open=!!open[i])}
    else document.querySelectorAll('.sync').forEach(node=>{node.outerHTML=lastSync()});
    return
   }
