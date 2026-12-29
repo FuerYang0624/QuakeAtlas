@@ -786,6 +786,17 @@ dialog::backdrop{background:#071e31a6;backdrop-filter:blur(3px)}
 .bar-track i{display:block;background:#08787b}
 .bar-track i:not([style*="width:0.00%"]){min-width:2px}
 .analysis-block{margin-top:20px}
+.together span{max-width:calc(100% - 68px);text-align:left;overflow-wrap:anywhere}
+.together small{display:block;color:var(--muted);font-size:12px;font-weight:430}
+.common-papers{display:inline-flex;align-items:center;gap:4px;margin:3px 0 6px;font-size:13px;font-weight:550;color:var(--teal)}
+.shared-info{padding:10px 13px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;border-left:3px solid var(--teal);background:var(--soft);line-height:1.5}
+.shared-info a{color:var(--teal);font-weight:570;overflow-wrap:anywhere}
+.shared-info p{color:var(--muted);margin:3px 0}
+.shared-info button{padding:8px;margin-right:-5px}
+.filtered-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:0 20px;font-size:13px;color:var(--teal);margin:5px 0}
+.filtered-actions button{min-height:36px;display:inline-flex;align-items:center;gap:5px}
+.filtered-actions button:hover,.common-papers:hover{text-decoration:underline}
+.paper-tools .filter-choices .select span{max-width:260px;overflow:hidden;text-overflow:ellipsis}
 .intersections{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px;margin-top:6px}
 .intersections button{min-width:0;display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid var(--thin);padding:10px 0;font-size:14px;color:var(--body);text-align:left}
 .intersections b{margin-left:auto;color:var(--teal)}

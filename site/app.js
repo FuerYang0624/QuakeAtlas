@@ -88,7 +88,8 @@ let scope=query.get('scope')||(query.get('q')?'all':'focus'),pageNo=Math.max(1,+
  category=query.get('kind')||'',term=query.get('term')||'',mode=query.get('mode')||'list';
 if(['7','30'].includes(query.get('days'))&&tab!=='home')year='last'+query.get('days');
 let linkType=active&&['title','named','abstract','sequence','versions','verified'].includes(query.get('evidence'))?query.get('evidence'):'';
-let filtersOpen=!!(term||year||method||linkType),hiddenTopics=false,toastTimeout,activePaper=null,focusBefore=null,smallMapObserver=null;
+let shared=active&&/^(?:only|any|[1-9]\d{0,8})$/.test(query.get('shared'))?query.get('shared'):'';
+let filtersOpen=!!(term||year||method||linkType||shared),hiddenTopics=false,toastTimeout,activePaper=null,focusBefore=null,smallMapObserver=null;
 const star=(id,paper=false)=>{
  const yes=(paper?savedPapers:saves).has(id)||(paper&&familyIds(paperMap.get(id)).some(k=>savedPapers.has(k)));
  const verb=paper?(yes?t('取消收藏','Remove saved paper'):t('收藏文献','Save paper')):(yes?t('取消关注','Unfollow'):t('关注震例','Follow'));
@@ -101,7 +102,7 @@ const pageKey=()=>tab==='event'?current?.i||0:0;
 function notify(s){const node=$('#toast');const host=$('#modal').open?$('#modal'):document.body;if(node.parentNode!==host)host.append(node);clearTimeout(toastTimeout);node.textContent=s;node.classList.add('on');toastTimeout=setTimeout(()=>node.classList.remove('on'),3000)}
 function setQuery(){
  const u=new URL(location.href);
- for(const [key,v]of Object.entries({q:search,scope:tab==='home'&&scope!=='focus'?scope:'',region,year:year.startsWith('last')?'':year,days:year.startsWith('last')?year.slice(4):'',method,min:mag,kind:category,term,sort,evidence:linkType,mode:mode==='list'?'':mode,page:pageNo>1?pageNo:''})){
+ for(const [key,v]of Object.entries({q:search,scope:tab==='home'&&scope!=='focus'?scope:'',region,year:year.startsWith('last')?'':year,days:year.startsWith('last')?year.slice(4):'',method,min:mag,kind:category,term,sort,evidence:linkType,shared,mode:mode==='list'?'':mode,page:pageNo>1?pageNo:''})){
     if(v)u.searchParams.set(key,v);else u.searchParams.delete(key);
  }
  history.replaceState(null,'',u);
@@ -440,7 +441,7 @@ function libHeader(shelf){
 const allKinds=['article','preprint','conference','data','report'];
 function sideFilters(rows){
  const bounds=allKinds.map(k=>[k,kind(k),rows.filter(p=>p.kind===k).length]).filter(a=>a[2]);
- if(category==='research')bounds.unshift(['research',t('论文与预印本','Papers & preprints'),rows.filter(scholarship).length]);
+ if(category==='research')bounds.unshift(['research',t('论文与预印本','Papers & preprints'),covered.filter(scholarship).length]);
  const sub=tab==='shelf';
  $('#side').innerHTML=(sub?`<h3>${t('我的书架','My library')}</h3>${tabstrip([['list',t('关注震例','Events'),saves.size],['updates',t('震例动态','Updates')],['saved',t('收藏文献','Saved works'),savedPapers.size]],'mode',mode,'sidebuttons')}`:'')
  +(!sub||mode!=='list'?`<h3>${t('文献类型','Record type')}</h3>${tabstrip([['',t('全部类型','All records'),rows.length],...bounds],'kind',category,'sidebuttons')}`:'')
@@ -510,6 +511,27 @@ function iSafe(e){return Number.isInteger(e.i)}
 const primaryTopics=new Set(['source','tsunami','geodesy','bp','multi','swot','waveform','rupture','aftershock']);
 const scholarship=p=>p.kind==='article'||p.kind==='preprint';
 const paperDated=p=>!['registered','seen'].includes(p.basis);
+function relatedCounts(items){
+ const count=new Map();
+ for(const p of items)for(const n of new Set(p.events))if(n!==active&&byId.has(n))count.set(n,(count.get(n)||0)+1);
+ return [...count.entries()].sort(([a,x],[b,y])=>y-x||b-a)
+}
+function commonChoice(p){
+ if(!shared)return true;
+ const others=p.events.filter(n=>n!==active);
+ return shared==='only'?!others.length:shared==='any'?!!others.length:others.includes(+shared)
+}
+function commonLabel(i){
+ const e=byId.get(Number(i));
+ return e?e.d+' · '+label(e):abbr(i)
+}
+function commonBlock(items){
+ const common=relatedCounts(items).slice(0,6);
+ if(!common.length)return '';
+ return `<section class="analysis-block"><h3>${t('与其他震例共同收录','Papers also indexed under')}</h3>
+ <p class="caption">${t('含双震序列和用作对照的震例。同一篇可列在多场地震下，全站只计一次。','Includes earthquake sequences and comparisons. Each work is counted once across the library.')}</p>
+ <div class="intersections together">${common.map(([i,n])=>`<button data-act="breakout" data-shared="${i}"><span>${esc(label(byId.get(i)))}<small>${byId.get(i).d} · ${abbr(i)}</small></span><b>${fmt(n)}</b>${ic('next',13)}</button>`).join('')}</div></section>`
+}
 function overview(){
  const items=evPapers.filter(scholarship),dated=items.filter(paperDated);
  const years=new Map(),stats=new Map();
@@ -537,13 +559,14 @@ function overview(){
  <div class="year-bars">${bars}</div></section>`:''}
  ${rest?`<p class="caption">${rest} ${t('篇仅有登记或发现日期，未计入年度分布。','records without a publication date are omitted from the year chart.')}</p>`:''}
  ${cross.length?`<section class="analysis-block"><h3>${t('交叉检索','Combined searches')}</h3><div class="intersections">${cross.map(([topic,name,n])=>`<button data-act="breakout" data-topic="${topic}" data-term="${esc(name)}"><span>${esc(topics[topic])} <em>+</em> ${esc(name)}</span><b>${n}</b>${ic('next',13)}</button>`).join('')}</div></section>`:''}
+ ${commonBlock(items)}
  ${frequent.length?`<section class="analysis-block"><h3>${t('观测与方法','Data and techniques')}</h3><div class="method-counts">${frequent.map(([name,n])=>`<button data-act="breakout" data-term="${esc(name)}">${esc(name)}<b>${fmt(n)}</b></button>`).join('')}</div></section>`:''}
  <p class="caption study-hint">${t('点击年份或方法可查看对应论文。方法来自题名或摘要，同一篇可命中多项。具体采用了哪些数据，请查原文。','Select a year or a technique to see the papers. A paper may appear under multiple terms. Check the original methods for actual use.')}</p>
  <div class="analysis-bottom"><button class="line" data-act="studyLink">${ic('copy',15)} ${t('复制概览链接','Copy overview link')}</button><button class="primary-button" data-act="breakout">${t('查看论文与预印本','Browse papers')} ${ic('arrow',15)}</button></div>`,'study-modal')
 }
 function breakout(node){
  reset();category='research';year=node.dataset.year||'';
- term=node.dataset.term||'';method=node.dataset.topic||'';filtersOpen=!!(year||term||method);
+ term=node.dataset.term||'';method=node.dataset.topic||'';shared=node.dataset.shared||'';filtersOpen=!!(year||term||method||shared);
  $('#modal').close();
  refresh();scrollToList();
 }
@@ -576,7 +599,7 @@ ${outlines.join('\n')}
 }
 function paperRows(baseList){
  const period=publicationWindow();
- let l=baseList.filter(p=>(!linkType||evidenceType(p)===linkType)&&(!term||p.terms?.includes(term))&&(!category||(category==='research'?scholarship(p)&&(!year||paperDated(p)):p.kind===category))&&(!method||(method==='core'?p.tags.slice(0,2).some(v=>primaryTopics.has(v)):p.tags.includes(method)))&&withinPeriod(p,period)&&pubMatch(p,search));
+ let l=baseList.filter(p=>commonChoice(p)&&(!linkType||evidenceType(p)===linkType)&&(!term||p.terms?.includes(term))&&(!category||(category==='research'?scholarship(p)&&(!year||paperDated(p)):p.kind===category))&&(!method||(method==='core'?p.tags.slice(0,2).some(v=>primaryTopics.has(v)):p.tags.includes(method)))&&withinPeriod(p,period)&&pubMatch(p,search));
  if(sort==='old')l.sort((a,b)=>a.date.localeCompare(b.date));
  else if(sort==='added')l.sort((a,b)=>b.changed.localeCompare(a.changed)||(b.changedAt||'').localeCompare(a.changedAt||'')||b.date.localeCompare(a.date));
  else if(sort==='notes')l.sort((a,b)=>Number(!!b.zh)-Number(!!a.zh)||b.date.localeCompare(a.date));
@@ -592,28 +615,46 @@ function filterPanel(rows){
  pageNo=Math.min(pageNo,Math.max(1,Math.ceil(n/size)));
  const isEv=tab==='event';
  if(!isEv)sideFilters(rows);
- const typeTabs=allKinds.map(k=>[k,kind(k),rows.filter(p=>p.kind===k).length]).filter(a=>a[2]);
- if(category==='research')typeTabs.unshift(['research',t('论文与预印本','Papers & preprints'),rows.filter(scholarship).length]);
+ const covered=isEv&&shared?rows.filter(commonChoice):rows;
+ const typeTabs=allKinds.map(k=>[k,kind(k),covered.filter(p=>p.kind===k).length]).filter(a=>a[2]||a[0]===category);
+ if(category==='research')typeTabs.unshift(['research',t('论文与预印本','Papers & preprints'),covered.filter(scholarship).length]);
  const options=[['core',t('震源与观测专题','Source studies')],...methods().filter(([k])=>!isEv||current.g[k])];
  const present=new Set(rows.flatMap(p=>p.terms||[]));
  const words=(meta.terms||[]).filter(k=>present.has(k)).map(k=>[k,k]);
  const linkOptions=isEv?Object.entries(linkLabels).filter(([k])=>rows.some(p=>evidenceType(p)===k)):[];
- const howMany=[term,method,year,linkType].filter(Boolean).length,primary=isEv&&!category;
+ const sharedCounts=isEv?relatedCounts(rows):[];
+ const companions=[['only',t('只收于本震例','Only this event')],['any',t('与其他震例共同收录','Multiple events')],...sharedCounts.map(([i])=>[String(i),commonLabel(i)])];
+ if(shared&&!companions.some(([k])=>k===shared))companions.push([shared,commonLabel(shared)]);
+ const howMany=[term,method,year,linkType,shared].filter(Boolean).length,primary=isEv&&!category;
  const orderLabel=primary?t('论文优先','Papers first'):t('发表时间','Publication ↓');
  const byDate=primary?[['latest',t('按发表时间','Publication ↓')]]:[];
  const period=publicationWindow();
  const previous=$('.types')?.scrollLeft||0;
- $('#edits').innerHTML=`${isEv?tabstrip([['',t('全部','All'),rows.length],...typeTabs],'kind',category,'tabs types'):''}
+ $('#edits').innerHTML=`${isEv?tabstrip([['',t('全部','All'),covered.length],...typeTabs],'kind',category,'tabs types'):''}
  <div class="toolbar paper-tools"><strong>${fmt(n)} ${t('条结果','results')}</strong>
  <button class="fold-filters" type="button" data-act="filters" aria-expanded="${filtersOpen}" aria-controls="techniques">${ic('filter',15)}${t('筛选','Filter')}${howMany?' · '+howMany:''}</button>
  <div id="techniques" class="filter-choices ${filtersOpen?'show':''}">
  ${select('method',t('研究方向','Topic'),options,method)}
  ${words.length?select('term',t('观测与方法','Techniques'),words,term):''}
  ${select('year',t('文献日期','Date'),[['last7',t('近 7 天发表','Last 7 days')],['last30',t('近 30 天发表','Last 30 days')],...years()],year)}
- ${(linkOptions.length>1||linkType)?select('evidence',t('关联依据','Matched by'),linkOptions,linkType):''}</div>
- ${category||term||method||year||search||sort||linkType?button('reset','close',t('清空','Clear'),'','','small-clear'):''}
+ ${(linkOptions.length>1||linkType)?select('evidence',t('关联依据','Matched by'),linkOptions,linkType):''}
+ ${(sharedCounts.length||shared)?select('shared',t('共同震例','Also indexed under'),companions,shared):''}</div>
+ ${category||term||method||year||search||sort||linkType||shared?button('reset','close',t('清空','Clear'),'','','small-clear'):''}
  ${select('sort',orderLabel,[...byDate,['old',t('最早发表','Oldest')],['added',t('最近收录','Recently added')],['notes',t('导读优先','Summaries first')]],sort,'sort')}</div>`;
  if(period)$('#edits').insertAdjacentHTML('beforeend',`<p class="period-label">${ic('calendar',14)} ${period.join(' – ')} · ${t('只看有完整发表或公开日期的记录','Only records with a full publication or release date')}</p>`);
+ if(shared){
+    const pair=byId.get(+shared);
+    const caption=shared==='only'?t('只列出目前仅归入这一场的资料。','Currently indexed under this event alone.'):t('包括共同序列和对比案例，具体关系可在文献详情核对。','Includes sequences and comparison cases. See the match evidence for each work.');
+    $('#edits').insertAdjacentHTML('beforeend',`<div class="shared-info"><div>${pair?`<a href="${eventURL(pair.i)}">${t('共同收录于','Also indexed under')} ${esc(commonLabel(pair.i))} ${ic('arrow',13)}</a>`:(!['only','any'].includes(shared)?`<strong>${t('未找到震例','Event unavailable')} ${esc(abbr(shared))}</strong>`:'')}<p>${caption}</p></div><button data-act="clearShared" aria-label="${t('清除共同震例筛选','Clear event filter')}">${ic('close',16)}</button></div>`)
+ }
+ if(isEv&&(shared||category||term||method||year||search||sort||linkType)){
+    $('#edits').insertAdjacentHTML('beforeend',`<div class="filtered-actions"><button data-act="filterLink">${ic('copy',13)}${t('复制筛选链接','Copy filtered link')}</button>${n?`<button data-act="risall">${ic('down',14)}${t('导出','Export')} ${fmt(n)} ${t('条 RIS','as RIS')}</button>`:''}</div>`)
+ }
+ const pairName=$('#shared')?.closest('.select')?.querySelector('span');
+ if(pairName&&byId.has(+shared)){
+   pairName.textContent=abbr(+shared);
+   pairName.title=commonLabel(shared)
+ }
  const strip=$('.types');
  if(strip){
    const fade=()=>strip.classList.toggle('more-right',strip.scrollWidth>strip.scrollLeft+strip.clientWidth+1);
@@ -679,6 +720,7 @@ function eventHead(e,full,comparison,lookup){
  const links=list.map(k=>`<div class="solution"><span>${linkOut(agencyUrl(k,c[k]),agency(k)+ic('upRight',12))}</span>
  <strong>${esc(/^mw/i.test(c[k].type)?'Mw':c[k].type||'M')} ${f1(c[k].m)}</strong><span>${c[k].z!=null?c[k].z+' km':'–'}</span></div>`).join('');
  const sib=e.s?atlas.filter(v=>v.s===e.s&&v.i!==e.i):[];
+ const commonN=new Map(relatedCounts(evPapers.filter(scholarship)));
  const focus=Object.keys(e.g).filter(k=>k!=='other').sort((a,b)=>e.g[b]-e.g[a]);
  return `<div class="wrap detail">
  <div class="crumb"><a href="${base()}">${ic('back',15)} ${t('震例目录','Earthquakes')}</a> / <span>${abbr(e.i)}</span><div class="crumb-sync">${lastSync()}</div></div>
@@ -702,7 +744,7 @@ function eventHead(e,full,comparison,lookup){
  ${full.wave?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/tsunami/event-more-info/'+full.wave.id,ic('tsunami',16)+' NOAA '+(full.wave.valid===4?t('海啸记录','tsunami record'):t('可能海啸记录','probable tsunami'))+' '+ic('upRight',13),'noaa'):''}
  ${full.ncei&&full.src!=='noaa'?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/earthquake/event-more-info/'+full.ncei,'NOAA '+t('显著地震记录','earthquake data')+' '+ic('upRight',13),'noaa'):''}
  </section>
- ${sib.length?`<section class="summary-block"><h2>${t('同一序列','Related events')}</h2>${sib.map(v=>`<a class="sibling" href="${eventURL(v.i)}">${esc(label(v))} ${ic('arrow',13)}<small>${v.d} · ${v.mt} ${f1(v.m)}</small></a>`).join('')}</section>`:''}
+ ${sib.length?`<section class="summary-block"><h2>${t('同一序列','Related events')}</h2>${sib.map(v=>`<a class="sibling" href="${eventURL(v.i)}">${esc(label(v))} ${ic('arrow',13)}<small>${v.d} · ${v.mt} ${f1(v.m)}</small></a>${commonN.has(v.i)?`<a class="common-papers" href="${eventURL(e.i)}?shared=${v.i}&amp;kind=research#catalog">${t('两场共同收录','Papers in both')} · ${fmt(commonN.get(v.i))} ${ic('next',12)}</a>`:''}`).join('')}</section>`:''}
  ${focus.length?`<section class="summary-block breakdown"><h2>${t('研究方向','Topics')}</h2>${focus.slice(0,9).map(k=>`<button data-act="method" data-value="${k}" aria-pressed="${method===k}"><span>${esc(topics[k])}</span><i><b style="width:${Math.max(4,100*e.g[k]/e.g[focus[0]])}%"></b></i>${fmt(e.g[k])}</button>`).join('')}<p class="caption">${t('一篇研究可以有多个方法标签。','Methods may overlap.')}</p></section>`:''}
  <div class="action-group">${e.n?`<button class="line" data-act="risall">${ic('down',14)}${t('导出筛选结果 · RIS','Export filtered RIS')}</button>`:''}
  <button class="line" data-act="shareText">${ic('copy',14)}${t('复制分享文案','Copy digest')}</button></div>
@@ -723,6 +765,7 @@ async function detail(){
  evInfo=data.event;evPapers=rows;extraNames=data.searchNames||[];verificationLeads=data.leads||[];
  $('#main').innerHTML=eventHead(current,evInfo,data.compare,data.lookup);
  if(location.hash==='#overview'&&paperCount(current)&&!query.get('paper'))overview();
+ if(location.hash==='#catalog')requestAnimationFrame(()=>$('#catalog')?.scrollIntoView());
  if(location.hash==='#compare')requestAnimationFrame(()=>$('#compare')?.scrollIntoView());
  observeMap($('#detail-map'),atlas,current,'event');
  if(rows.length)filterPanel(rows);else{
@@ -1028,7 +1071,7 @@ function refresh(){
  setQuery();
 }
 function reset(){
- search=region=method=term=year=mag=sort=category=linkType='';pageNo=1;
+ search=region=method=term=year=mag=sort=category=linkType=shared='';pageNo=1;
  if($('#q'))$('#q').value='';
 }
 function scrollToList(){
@@ -1129,7 +1172,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('change',e=>{
  const el=e.target,k=el.id,s=el.value;
  if(k==='import'&&el.files?.[0]){restore(el.files[0]);return}
- if(k==='evidence')linkType=s;else if(k==='term')term=s;else if(k==='region')region=s;else if(k==='mag')mag=s;else if(k==='year')year=s;
+ if(k==='shared')shared=s;else if(k==='evidence')linkType=s;else if(k==='term')term=s;else if(k==='region')region=s;else if(k==='mag')mag=s;else if(k==='year')year=s;
  else if(k==='method')method=s;else if(k==='sort')sort=s;else return;
  pageNo=1;refresh();$('#'+k)?.focus({preventScroll:true});
 });
@@ -1175,6 +1218,13 @@ document.addEventListener('click',async evt=>{
  if(act==='import'){$('#import')?.click();return}
  if(act==='overview'){overview();return}
  if(act==='breakout'){breakout(node);return}
+ if(act==='clearShared'){shared='';pageNo=1;refresh();return}
+ if(act==='filterLink'){
+   setQuery();
+   const u=new URL(location.href);
+   u.searchParams.delete('paper');u.searchParams.delete('page');u.hash='catalog';
+   await copy(u.href);return
+ }
  if(act==='studyLink'){await copy(eventURL(current.i)+'#overview');return}
  if(act==='shareText'){
    const e=current;
@@ -1185,7 +1235,7 @@ document.addEventListener('click',async evt=>{
  }
  if(act==='risall'){
   const list=paperRows(evPapers);if(!list.length){notify(t('无可导出条目','Nothing to export'));return}
-  download(abbr(current.i)+'.ris',list.map(ris).join('\r\n'),'application/x-research-info-systems');return
+  download([abbr(current.i),shared?(+shared?abbr(shared):shared):'',method,term].filter(Boolean).join('_').replace(/[^a-zA-Z0-9_-]+/g,'-').slice(0,102)+'.ris',list.map(ris).join('\r\n'),'application/x-research-info-systems');return
  }
  if(p){
   if(act==='doi')await copy(p.id);
