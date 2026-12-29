@@ -367,11 +367,31 @@ population displacement|mental health|politic\w*|econom\w*|insurance|markets?|de
 
 # Methods can overlap with Earth science (GPS phone traces and liquefaction
 # maps, for example). A named non-physical outcome wins over the instrument.
-EXPOSURE=pattern(r'indoor radon|(?:human |public )?health risks?|risks? to humans?|health effects?',r'室内氡|健康风险')
+EXPOSURE=pattern(r'lethality levels?|(?:drifting|floating) castaways?|impact (?:to|on) the human body|indoor radon|(?:human |public )?health risks?|risks? to humans?|health effects?',r'室内氡|健康风险|致死率|死亡人数')
 LAND_USE=pattern(r"""
 land suitability (?:of|for) agricultur\w*|agricultur\w* land suitability|urban stream communit\w*|
 (?:aquatic|microb\w*|freshwater) communit\w*|microbiomes?
 """,r'农用地适宜性|农业用地适宜性|种植适宜性|微生物群落')
+# A hazard used as a load case is not necessarily the measured response.
+# These phrases describe the outcome itself, not a venue or a technique.
+BUILT_TARGET=pattern(r"""
+(?:post earthquake |construction and demolition )?(?:cdw|demolition waste) into .{0,48}(?:roads?|concrete)|
+(?:tsunami )?vulnerability models? for (?:roads?|buildings?|infrastructure)|
+vulnerability (?:assessment |analysis )?of (?:physical infrastructure|urban pipeline|(?:regional |rectorate )?buildings?)|
+(?:network |pipeline |reservoir )vulnerability (?:assessment|based on)|
+(?:macroseismic )?vulnerability classes for (?:retrofitted |strengthened )?(?:masonry )?buildings?|
+vulnerability classes to (?:strengthened |ordinary |retrofitted |unreinforced )*masonry buildings?|
+damage mechanism of (?:the )?(?:[a-z]+ ){0,2}bridge|bridge girder action force|
+(?:breakwater protection against|recycling of building debris|treatment and effective utilization of debris)|
+(?:piso blando|soft stor(?:e)?y failure|empirical vulnerability function development based on (?:the )?damage)|
+hydropower infrastructure performance|urban damage level mapping|castle behavior under|
+failover infrastructure control
+""",r'建筑垃圾再生|供水管道脆弱性|桥梁加固方案|建筑物易损性曲线|道路震损分级')
+DIRECT_SIGNAL=pattern(r"""
+source inversion|(?:tsunami|earthquake) (?:source|waveforms?|inversion|propagation)|fault slip|rupture process|
+(?:recorded|measured|inverted) (?:ground motion|ground deformation|run up|inundation depth|landslide volume)|
+co ?seismic (?:surface )?(?:displacement|deformation)|site response measurements
+""",r'震源反演|海啸反演|实测海啸波形|同震形变|场地反应实测')
 STRUCTURE_ONLY=pattern(r"""
 inelastic responses? of buildings?|water supply pipeline damage|loss analys(?:es|is) associated with the secondary effect|
 urban surface disturbance|seismic design regulation and technical transfer|
@@ -386,6 +406,7 @@ damages? (?:to|of) houses and buildings|regional building damage assessment|
 damage mechanism of (?:water|gas|sewer|oil) (?:buried )?pipes?
 """,r'震后建筑垃圾|建筑废弃物堆放|受损房屋加固|住宅加固|桥梁加固|建筑加固|房屋修复|供水管网震害|砌体建筑性能')
 ENDPOINT=pattern(r"""
+communication and use of (?:aftershock|earthquake) forecasts?|sismos a l ecole|
 ranking (?:the )?seismic risk of (?:earthquake prone )?(?:communit\w*|settlements?|municipalities)|
 vulnerability of (?:local )?(?:communities|residents|households)|settlement vulnerability|
 (?:analysis of |earthquake )?daily staying patterns?|law enforcement|ethical challenges?|
@@ -428,6 +449,7 @@ def discipline(text,venue,kind,terms,sources):
     if CLINICAL.search(tested) or EXPOSURE.search(tested):return 'health'
     if LAND_USE.search(tested):return 'application'
     if ENDPOINT.search(tested):return 'social'
+    if BUILT_TARGET.search(tested) and not DIRECT_SIGNAL.search(text):return 'application'
     if STRUCTURE_ONLY.search(tested) and not MEASURED.search(text):return 'application'
     if MIXED.search(tested) and not (MEASURED.search(text) or CORE.search(text)):return 'unconfirmed'
     if journal=='health' and not (MEASURED.search(text) and re.search(r'\b(?:d?insar|gnss|gps|nisar|mai)\b',text)):return 'health'
@@ -494,7 +516,7 @@ def assess_abstract(p):
         if not re.search(r'evacuation (?:behavio\w*|choice\w*|decision\w*|planning|route\w*)',text):
             text=re.sub(r'\bevacuation\b',' ',text)
     if len(text)<50 or any(rule.search(text) for rule in
-           (NON_PHYSICAL,ENDPOINT,LAND_USE,EXPOSURE,STRUCTURE_ONLY)):return
+           (NON_PHYSICAL,ENDPOINT,LAND_USE,EXPOSURE,STRUCTURE_ONLY,BUILT_TARGET)):return
     keys=[k for k,matcher in ABSTRACT_SIGNALS.items() if matcher.search(text)]
     if len(keys)<2:return
     p['scopeSignals']=keys

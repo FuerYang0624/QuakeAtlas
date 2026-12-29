@@ -6,6 +6,11 @@ on:
     # Avoid the start of the hour. Late jobs are coalesced by cloud_plan.py.
     - cron: '11 * * * *'
   workflow_call:
+    inputs:
+      refresh:
+        description: Check upstream sources on a manual recheck
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       refresh:

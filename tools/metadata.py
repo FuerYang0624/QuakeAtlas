@@ -229,8 +229,16 @@ def merge(a,b):
         # Never carry over a superseded abstract or machine interpretation.
         for k in ('_abstract','translation','zh','en','model','abstractAvailable','textKey','terms','scopeSignals'):
             if k not in a:r.pop(k,None)
-    if a['title']!=b['title'] and 'scopeSignals' not in a:r.pop('scopeSignals',None)
+    # A changed title may describe a different earthquake or research outcome.
+    # Do not lend it the older title's abstract, instrument tags or geolocation.
+    changed=fold(a['title'])!=fold(b['title'])
+    if changed:
+        for k in ('_abstract','scopeSignals','abstractAvailable','textKey','terms','translation',
+                  'zh','en','model','publisherTitle','tags','events','proof','inferred'):
+            if k not in a:r.pop(k,None)
+    elif a['title']!=b['title'] and 'scopeSignals' not in a:r.pop('scopeSignals',None)
     for key in ['_abstract','authors']:
+        if changed and key=='_abstract':continue
         if revision and ((key=='_abstract' and a.get('revision',0)>1)or a.get(key)):continue
         if len(b.get(key)or'')>len(a.get(key)or''):r[key]=b[key]
     for key in ('sources','related'):

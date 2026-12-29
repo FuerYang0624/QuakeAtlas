@@ -41,6 +41,24 @@ NAMED_HAZARD=r'(?:earth ?quakes?|quakes?|aftershocks?|foreshocks?|main ?shocks?|
 REGIONAL_ONLY=re.compile(r'\b(?:earthquake affected [a-z ]{2,50} (?:area|region|basin|province)|'
                          r'(?:small (?:magnitude )?|intermediate depth )earthquakes in (?:the )?[a-z ]{2,50} (?:area|region|basin))\b')
 
+# A regional or historical topic needs positive evidence for a modern
+# earthquake. Never use a coincident journal date or an unrelated landmark.
+NON_EVENT_NAME=re.compile(r'\b(?:natural mineral earthquakes?|mineral earthquakes? and blasts?)\b')
+AREA_STUDY=re.compile(
+    r'\b(?:pala?eo ?(?:earthquakes?|tsunamis?)|late holocene|prehistoric|'
+    r'historical earthquake damage|[a-z0-9]+ century (?:ce|ad|bce|bc)|'
+    r'light to moderate earthquakes|earthquakes in the [a-z ]{2,45} fault zone|'
+    r'(?:study|pattern) before major earthquakes in|outer rise normal earthquakes in|'
+    r'earthquake and tsunami potential levels?|(?:[1-9][0-9]{2}|1[0-8][0-9]{2}) [a-z]{3,12} [a-z]{3,12} earthquake)\b')
+# Some cities in the catalog share names with an entire fault, a country
+# subdivision or a long stretch of coast. A regional alias needs corroboration.
+REGIONAL_ALIASES={'central chile','kuril trench','sulawesi','western nepal','sea of okhotsk','mexico city'}
+HISTORICAL_NAME=re.compile(
+    r'\b(?:1[0-8]\d\d) (?:[a-z]{2,20} ){0,4}(?:earthquakes?|tsunamis?|quake|earthquake sequence)\b|'
+    r'\b(?:earthquakes?|tsunamis?|quake) (?:of |in )?(?:1[0-8]\d\d)\b|'
+    r'(?:公元)?1[0-8]\d\d年.{0,14}(?:地震|海啸)')
+
+
 def volcano_only(event,p):
     """The May 4 south-flank quake and later summit collapses share a name/year.
     Require affirmative evidence of the flank earthquake at this one location."""
@@ -297,6 +315,10 @@ class Index:
                 # each subsequent work, even if a local alias is now curated.
                 if not yr and not mag and not day:
                     if self.special.get(i,{}).get('series')=='wharton':continue
+                    if key in ('mineral','mineral earthquake') and NON_EVENT_NAME.search(ts):continue
+                    if key in REGIONAL_ALIASES or AREA_STUDY.search(ts) or HISTORICAL_NAME.search(ts):
+                        if in_t and not tm and not exact:leads.consider(self.leads,p,event)
+                        continue
                     if REGIONAL_ONLY.search(ts):
                         if not (re.search(r'aftershocks?|foreshocks?|main ?shock|余震|前震|主震',body)
                                 and str(y) in body and matchesmag(event,mags(ab[:1100]))):

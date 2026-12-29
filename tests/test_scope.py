@@ -60,6 +60,53 @@ class EarthScope(unittest.TestCase):
         a['_abstract']='Using a dense array, we measured the aftershocks following the 2019 Ms 6.0 mainshock.'
         self.assertIn(ix.bykey['us600041ry'],ix.assign(a))
 
+    def test_title_does_not_move_old_measurements_to_a_different_earthquake(self):
+        old=dict(work('GNSS observations of the Norcia earthquake'),events=[9],tags=['geodesy'],
+                 proof=['title match'],terms=['GNSS'],abstractAvailable=True,model='Qwen3-4B',
+                 _abstract='The 2016 Norcia earthquake was measured with GNSS.',
+                 zh='旧版导读',en='Old guide',translation='旧版题名')
+        new=work('Waveforms of earthquakes at an unnamed study site')
+        changed=merge(new,old)
+        for field in ('events','_abstract','terms','proof','tags','zh','en','translation','abstractAvailable'):
+            self.assertNotIn(field,changed)
+        ix=Mock()
+        ix.assign.return_value={}
+        held={}
+        self.assertFalse(intake.collect([new],ix,{old['id']:old},held))
+        self.assertEqual(held,{new['id']:'association'})
+        ix.assign.return_value={12:'updated link'}
+        revised=intake.collect([new],ix,{old['id']:old},held)
+        self.assertEqual(revised[new['id']]['events'],[12])
+        self.assertNotIn('GNSS',revised[new['id']]['terms'])
+        self.assertFalse(held)
+
+    def test_historic_region_and_mining_earthquake_are_not_modern_event_names(self):
+        from associate import Index
+        from catalogue import DATA,jsonlines
+        ix=Index(list(jsonlines(DATA/'events.jsonl')))
+        for title in ('Analysis of natural mineral earthquake and blast based on HHT',
+                      'Reconstruction of the 1820 Flores Sea earthquake',
+                      'Analysis of the 1693 Noto earthquake in Italy',
+                      'Paleotsunami data in South-Central Chile',
+                      'Seismic clusters and repeating earthquakes in Central Chile',
+                      'Paleo-earthquakes in the Kuril Trench based on Late-Holocene tsunami deposits'):
+            self.assertFalse(ix.assign(dict(work(title),date='2026-10-15')),title)
+        self.assertIn(ix.bykey['official20110311054624120_30'],
+                      ix.assign(work('The 2011 Tohoku earthquake and tsunami deposits in Japan')))
+
+    def test_human_impact_and_infrastructure_outcomes_are_not_physical_observations(self):
+        for title in ('Collision impact force from a tsunami wave on a drifting castaway',
+                      'Vulnerability assessment of urban pipeline networks under soil liquefaction',
+                      'Communication and use of aftershock forecasts from the Kaikoura earthquake',
+                      'Lethality level analysis of secondary landslides after the earthquake',
+                      'Piso blando, una falla común en el terremoto de Pedernales',
+                      'Vulnerability of physical infrastructure network components to tsunami damage'):
+            self.assertTrue(reason(work(title,'Seismological Research Letters')),title)
+        for title in ('Evaluating an operational aftershock forecasting model',
+                      'Omni-directional input energy spectrum of seismic sequence and performance of bridges in Yangbi earthquake',
+                      'Geodetic source inversion and the distribution of fault slip at the bridge site'):
+            self.assertFalse(reason(work(title,'Seismological Research Letters')),title)
+
     def test_background_tsunamigenic_earthquake_is_not_a_tsunami_study(self):
         title='Dike propagation during a volcanic earthquake swarm'
         history='The region experienced large tsunamigenic earthquakes in the past.'

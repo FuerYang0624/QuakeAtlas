@@ -46,14 +46,22 @@ def collect(rows,index:Index,known=None,held=None):
         new.add(key)
     for k in sorted(new):
         p=library[k]
-        if scope_filter.reason(p) in ('health','social','application'):
-            if not p.get('events'):library.pop(k)
+        rejected=scope_filter.reason(p)
+        if rejected in ('health','social','application'):
+            if not p.get('events'):
+                library.pop(k)
+                if held is not None and known and k in known:held[k]=rejected
             continue
         if p.get('_pinned'):continue
         if '_eventDay' in p:match=rapid.origin_match(p,index)
         elif k.startswith('igp-'):match=fieldnotes.match(p,index)
         else:match=index.assign(p)
-        if not match:continue
+        if not match:
+            # A re-titled record cannot silently retain an old event. Keep the
+            # reason separate from withdrawals and allow a future corrected link.
+            if held is not None and known and k in known and not p.get('events'):
+                held[k]='association'
+            continue
         p.update(events=list(match),proof=list(match.values()),tags=topics(p['title'],p.get('_abstract','')))
     # Related DOIs must pass the same check, even when they inherit an event.
     accepted={}

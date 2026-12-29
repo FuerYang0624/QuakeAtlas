@@ -1389,5 +1389,54 @@
     "sourceRevision": 0,
     "zh": "该档案给出 SHZ 四分量钻孔应变仪在震后 88 小时内对应的应力时间序列，采样率为 10 赫兹。产品包含正应力和剪应力等分量，单位为帕。比较其他台站或模型之前，应先核对通道方位、零点时刻、正负号和弹性参数。这里的应力分量由台站数据换算，不能直接当作发震断层上的应力。",
     "en": "The archive provides 10 Hz stress component series associated with the four-component borehole strainmeter at SHZ during the first 88 hours after the earthquake. Normal and shear stresses are reported in pascals. Comparing stations requires consistent channel orientation, reference time, signs and elastic assumptions. These site estimates do not measure stress directly on the ruptured fault."
+  },
+  "10.1680/jgeot.18.p.314": {
+    "translation": "七次地震中墨西哥城地震动的土层、盆地及土–建筑–土相互作用效应",
+    "zh": "作者用墨西哥城湖区四处台站和丘陵区两处参考台站的加速度反应谱比，比较不同厚度软黏土层的放大效应，记录包括 2017 年普埃布拉地震。对两个场地进行的一维波传播计算大致重现了反应谱，却未能解释部分弱震记录中持续的拍振。文中还检验了盆地边缘以及高层建筑振动反馈的影响。这里链接的是原始研究。",
+    "en": "The study compares spectral amplification at four lake-zone sites with two hill-zone reference stations, including records from the 2017 Puebla event. One-dimensional propagation models broadly reproduce response spectra at two sites but miss prolonged beating in weak motions. The authors also examine basin-edge and building feedback effects.",
+    "sourceTitle": "Soil, basin and soil–building–soil interaction effects on motions of Mexico City during seven earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggv352": {
+    "translation": "利用三维方向性效应反演破裂参数及其在鄂霍次克海深震中的应用",
+    "zh": "作者利用体波持续时间随出射角和方位角的变化反演破裂方向、尺度和速度。2012 年 8 月 14 日 Mw 7.7 和 2013 年 5 月 24 日 Mw 8.3 事件的震源持续时间分别为 26 ± 1 秒和 37 ± 1 秒。较大事件的单侧破裂拟合较差，加入向东南扩展的第二阶段后拟合改善，且与反投影结果相容。文中同时指出，只用远震资料会使倾斜破裂的持续时间估计出现偏差。",
+    "en": "Variations of body-wave duration with azimuth and take-off angle constrain rupture geometry and speed. The inferred durations are 26 ± 1 s for the 2012 Mw 7.7 earthquake and 37 ± 1 s for the 2013 Mw 8.3 earthquake. For the larger event, a second episode toward the southeast improves the fit and agrees with back-projection. Limited take-off-angle coverage can bias duration estimates.",
+    "sourceTitle": "Inversion for rupture properties based upon 3-D directivity effect and application to deep earthquakes in the Sea of Okhotsk region",
+    "sourceRevision": 0
+  },
+  "10.5194/egusphere-egu2020-5153": {
+    "translation": "智利中部的地震簇、震群与重复地震",
+    "zh": "作者对比智利中部两个地震簇的震源位置、时间演化和震源机制。近海 Navidad 以间歇性震群为主，Vichuquén 则表现为持续活动。两处在 2010 年马乌莱地震前后都存在，后者在该震之后的地震活动率长期高于背景。时空关联并不意味着震群可以稳定预测主震。",
+    "en": "The authors compare the locations, timing and mechanisms of two seismic clusters in central Chile. Navidad shows recurrent swarms, whereas Vichuquén hosts sustained activity. Both persist across the 2010 Maule earthquake, with elevated seismicity at Vichuquén after the event. The observations do not establish reliable forecasting from swarm occurrence.",
+    "sourceTitle": "On seismic clusters, swarms and repeating earthquakes in Central Chile.",
+    "sourceRevision": 0
+  },
+  "10.1111/sed.12856": {
+    "translation": "什么控制地震动引起的表层沉积物再搬运与变形？智利中南部湖泊斜坡地层与大震的关系",
+    "zh": "研究分析智利两座湖泊的 17 根斜坡沉积岩芯，对比包括 2010 年马乌莱地震在内的六次巨型逆冲地震。作者把斜坡岩芯与湖盆岩芯逐层对比，用地层缺失识别表层沉积物搬运，并辨识软沉积物变形构造。随后将这些记录与地震烈度、峰值加速度、强震持续时间和坡度对照。地层证据反映局地响应，不能直接换算为唯一的断层滑移分布。",
+    "en": "Seventeen slope cores from two Chilean lakes are compared across six large megathrust earthquakes, including the 2010 Maule event. Stratigraphic gaps relative to basin cores track sediment removal. The authors compare these gaps and soft-sediment deformation with shaking intensity, acceleration, duration and slope angle. These are local sedimentary responses rather than direct slip measurements.",
+    "sourceTitle": "What controls the remobilization and deformation of surficial sediment by seismic shaking? Linking lacustrine slope stratigraphy to great earthquakes in South–Central Chile",
+    "sourceRevision": 0
+  },
+  "10.1002/essoar.10504161.1": {
+    "translation": "什么控制地震动引起的表层沉积物再搬运与变形？智利中南部湖泊斜坡地层与大震的关系",
+    "zh": "研究分析智利两座湖泊的 17 根斜坡沉积岩芯，对比包括 2010 年马乌莱地震在内的六次巨型逆冲地震。作者把斜坡岩芯与湖盆岩芯逐层对比，用地层缺失识别表层沉积物搬运，并辨识软沉积物变形构造。随后将这些记录与地震烈度、峰值加速度、强震持续时间和坡度对照。地层证据反映局地响应，不能直接换算为唯一的断层滑移分布。",
+    "en": "Seventeen slope cores from two Chilean lakes are compared across six large megathrust earthquakes, including the 2010 Maule event. Stratigraphic gaps relative to basin cores track sediment removal. The authors compare these gaps and soft-sediment deformation with shaking intensity, acceleration, duration and slope angle. These are local sedimentary responses rather than direct slip measurements.",
+    "sourceTitle": "What Controls the Remobilization and Deformation of Surficial Sediment by Seismic Shaking? Linking Lacustrine Slope Stratigraphy to Great Earthquakes in South-Central Chile",
+    "sourceRevision": 0
+  },
+  "10.1016/j.catena.2021.105345": {
+    "translation": "印度尼西亚帕卢震后液化、海啸与滑坡区的原状土性质和矿物学及其对修复的意义",
+    "zh": "作者比较帕卢震后不同类型受灾区的土壤剖面、粒度和矿物组成。锡吉和佩托博的液化地段可见喷砂形成的微地形，土体松散、稳定性较低。这些现场迹象有助于辨认液化后的地表变化。该文还讨论土地修复，不能把这些土壤观测当作海啸波形或震源滑移资料。",
+    "en": "The authors compare soil profiles, texture and mineralogy across sites affected by liquefaction, tsunami and landsliding in Palu. Sand-boil microrelief and unstable soil are reported at liquefied sites in Sigi and Petobo. The field observations inform rehabilitation and do not measure tsunami waveforms or fault slip.",
+    "sourceTitle": "Pristine soil property and mineralogy as the strategic rehabilitation basis in post-earthquake-induced liquefaction, tsunami and landslide in Palu, Indonesia",
+    "sourceRevision": 0
+  },
+  "10.1007/s10950-020-09969-6": {
+    "translation": "特万特佩克俯冲带大震揭示的板块界面锁固和俯冲板片大尺度变形",
+    "zh": "作者结合历史地震的重新定位和宏观烈度资料，讨论不同震源与板块界面之间的关系。文中将 2017 年 9 月 8 日墨西哥地震与多次历史事件归入俯冲板片内沿倾向受拉的一类，并讨论板块界面的锁固。板片内部的张性破裂与板块界面滑动代表不同的受力和破裂位置。",
+    "en": "Historical relocations and macroseismic evidence are used to distinguish earthquakes within the slab from interplate ruptures. The September 2017 earthquake is interpreted together with older down-dip extensional events in the slab. The inferred stress pattern is discussed in relation to coupling on the plate interface.",
+    "sourceTitle": "Large earthquakes in the Tehuantepec subduction zone: evidence of a locked plate interface and large-scale deformation of the slab",
+    "sourceRevision": 0
   }
 }

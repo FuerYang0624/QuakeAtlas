@@ -14,3 +14,6 @@ jobs:
       pages: write
       id-token: write
     uses: ./.github/workflows/site.yml
+    with:
+      # The called workflow still coalesces recent scheduled runs.
+      refresh: true
