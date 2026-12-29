@@ -5,6 +5,19 @@ const {readFileSync}=require('node:fs');
 const {join}=require('node:path');
 const D=require('../site/discovery.js');
 const M=require('../site/atlas-map.js');
+test('paired topics use each event’s own denominator and one unordered shared count',()=>{
+ const {series}=require('../site/comparison.js');
+ const index={topics:{2:{bp:8,other:10},1:{bp:20,tsunami:34,other:90}},shared:{'1-2':6}};
+ const topics={bp:'BP',tsunami:'Tsunami',other:'Other'};
+ const full=series(index,[{i:2},{i:1}],topics,[10,100]);
+ assert.equal(full.shared,6);
+ assert.deepEqual(full.rows.map(r=>r.key),['bp','tsunami','other']);
+ assert.deepEqual(full.rows[0].shares,[.8,.2]);
+ const empty=series(index,[{i:1},{i:3}],topics,[100,0]);
+ assert.equal(empty.shared,0);
+ assert(empty.rows.every(r=>r.shares[1]===0));
+ assert.equal(series(index,[{i:3},{i:4}],topics,[0,0]).rows.length,0);
+});
 test('research focus uses publication day, not a proxy for public interest',()=>{
  const stamp='2026-05-01T16:04:12Z',today=Date.parse('2026-05-02')/86400000;
  const event=(i,m,days,s,d='2025-06-01')=>({i,m,d,s,pubDays:days.map(n=>today-n)});

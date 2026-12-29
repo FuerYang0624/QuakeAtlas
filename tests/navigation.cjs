@@ -63,6 +63,12 @@ async function verify(){
   await page.keyboard.press('Escape');await page.waitForFunction(()=>!document.querySelector('dialog').open);
   await click(csb+' h3 a');await wait('.paper-dialog');
   assert.match(await get('.paper-dialog .rank-set, .dialog-bar .rank-set'),/1\.2/);
+  await click('.note-switch [data-value="en"]');
+  assert.equal(await page.locator('.note-summary [data-lang="zh"]:visible').count(),0);
+  assert.equal(await page.locator('.note-summary [data-lang="en"]:visible').count(),1);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('qa.noteView'))),'en');
+  await click('.note-switch [data-value="both"]');
+  assert.equal(await page.locator('.note-summary [data-lang]:visible').count(),2);
   await back();await page.waitForFunction(()=>!document.querySelector('dialog').open);
   await back();await same(home);
   assert.equal(page.url(),from);
@@ -79,6 +85,9 @@ async function verify(){
   await page.waitForFunction(()=>location.search.includes('scope=core'));
   await click(nav('shelf'));await same('我的关注');
   await click(nav('about'));await wait('#journal-metrics');
+  if(await page.locator('.reading-check').count()){
+    await click('.reading-check summary');assert.match(await get('.reading-check'),/Qwen3-4B/);
+  }
   await click(nav('home'));await same(home);
   await click('[data-act="lang"]');await same('Earthquake');
   await click('[data-act="lang"]');await same(home);

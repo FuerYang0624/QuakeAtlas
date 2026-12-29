@@ -7,6 +7,7 @@ from update import SOURCES
 from journal_metrics import display_journal
 from sweeps import label_list
 from email.utils import format_datetime
+from itertools import combinations
 from pathlib import Path
 from xml.sax.saxutils import escape as xml_escape
 import html, shutil, unicodedata
@@ -73,6 +74,16 @@ def publication_days(rows):
     epoch=datetime(1970,1,1)
     return sorted((datetime.fromisoformat(pub_day(p))-epoch).days for p in rows
                   if p['kind'] in ('article','preprint') and len(pub_day(p))==10)
+def comparison_index(papers,revision):
+    """Only grouped articles and independent preprints contribute to either axis."""
+    topics=defaultdict(Counter)
+    shared=Counter()
+    for p in papers:
+        if p['kind'] not in ('article','preprint'):continue
+        ids=sorted(set(p['events']))
+        for i in ids:topics[i].update(sorted(set(p['tags'])))
+        for a,b in combinations(ids,2):shared[f'{a}-{b}']+=1
+    return dict(revision=revision,topics=dict(topics),shared=shared)
 def sort_key(p):
     return (pub_day(p),p['added'],p['id'])
 def revision_key(p):
@@ -222,6 +233,7 @@ def build():
     write_site('catalog.json',dict(meta=meta,events=list(atlas.values())))
     write_site('meta.json',meta)
     write_site('release.json',{k:meta[k] for k in ('version','revision','at')})
+    write_site('comparison.json',comparison_index(papers,meta['revision']))
     print('Index',len(atlas),len(papers),totals,'translated',meta['translations'],'bilingual',meta['notes'])
     def preview(title,ps):
         content=''.join('<li><a href="'+safe(href(p))+'">'+safe(p['title'])+'</a> · '+safe(p['journal'])+'</li>' for p in ps[:8])

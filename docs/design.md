@@ -52,9 +52,17 @@ score = [min(2000, S) + min(360, 100 × log₂(1 + R)) + 100 × I(M ≥ 7)] × 2
 
 [USGS 显著性](https://earthquake.usgs.gov/earthquakes/browse/significant.php)综合震级、震感报告和 PAGER 等信息。其余加权、上限和时间衰减是本站为快速访问设置的取舍。计算在 [discovery.js](../site/discovery.js)，目录导出在 [build.py](../tools/build.py)。
 
+## 震例对读
+
+点击目录旁的「震例对读」，或打开[堪察加与委内瑞拉双震Ⅱ](https://fueryang0624.github.io/QuakeAtlas/?pair=3145,3310)。默认优先使用已选震例，其余位置从研究焦点依次补齐。可以按地名、日期或 QA 编号更换任意一侧。更换时优先列出另一侧的同序列震例，便于[对读委内瑞拉双震](https://fueryang0624.github.io/QuakeAtlas/?pair=3309,3310)。复制链接仅包含两个公开的震例编号和界面语言。
+
+统计对象为已归并版本的期刊论文和独立预印本。每个方向显示篇数，条长表示该方向篇数除以本场总篇数，两侧共用 0–100% 刻度。多方向研究可重复列在不同的行。单场无论文时占比留空。首屏按两侧占比之和排列六个方向，其他类排在最后。共同收录指同一个归并条目同时关联两场震例，包含序列研究和对比案例。点条形、总篇数、近 90 天篇数或共同收录篇数可查看原始清单。
+
+[comparison.js](../site/comparison.js) 首次使用时才读取 `comparison.json`，核对目录修订号，后续选取其他震例复用这份统计。构建时 [validate.py](../tools/validate.py) 逐场根据实际清单重算每个方向和所有共同收录篇数。若服务端与当前页面版本不同，保留原有论文入口，待用户载入新版后再显示匹配的图表。
+
 ## 交互地图
 
-[atlas-map.js](../site/atlas-map.js) 使用以太平洋为中心的球面墨卡托投影，经度在日界线连续环绕。比例尺按中心纬度估计，不能跨纬度量算长度。地图、标注与震中共用一个投影。按鼠标落点或两指中心缩放，拖动或按方向键平移，双击放大，Home 复位。点标注阅读文献，侧栏列出当前可见的震例，重叠震中仍可单独选择。地名、时间或 QA 编号在全库查询。
+[atlas-map.js](../site/atlas-map.js) 使用以太平洋为中心的球面墨卡托投影，经度在日界线连续环绕。比例尺按中心纬度估计，不能跨纬度量算长度。地图、标注与震中共用一个投影。按鼠标落点或两指中心缩放，拖动或按方向键平移，双击放大，Home 复位。轻点标注阅读文献，从标注处开始拖动也能平移地图。侧栏列出当前可见的震例，重叠震中仍可单独选择。地名、时间或 QA 编号在全库查询。
 
 [GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html) 的 SRTM15+ v2.7 网格经 [terrain.py](../tools/terrain.py) 渲染。球面预览与世界视图先用 6′ 地形，放大后按需读取 1′ 地形。用 `python tools/terrain.py --tiles <目录>` 可从 [GMT 的 72 个原始 JP2 分块](https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_01m_p/) 重建 288 个本地图块。海陆晕渲只供地形定位。
 
@@ -95,6 +103,10 @@ python tools/validate.py
 
 期刊表有单独的版本号。首页遇到新期刊时会同时更新论文和指标。若分区表尚未完整发布，先隐藏指标，后续检查通过再恢复，避免新论文引用错版分区。
 
+## 阅读与范围
+
+打开带双语导读的文献可选「双语」「中文」或「EN」，偏好保存在当前浏览器，不改变原题、译题、书签或导出引文。收录说明的「译题与导读校验」统计最近一次云端核验的记录数，以及其中有译题或双语导读被采纳的条数。一条记录可能只更新了译题。研究方法、单位、方向和数值仍需核对原始论文。具体见[学科范围](../tools/scope_filter.py)、[导读核验](../tools/notes.py)和[云端生成](../tools/cloud_notes.py)。
+
 ## 检查与刷新
 
 GitHub Actions 负责检索、核验和部署。计划与实际执行可能有时差，可对照[运行日志](https://github.com/FuerYang0624/QuakeAtlas/actions)和[数据源状态](https://fueryang0624.github.io/QuakeAtlas/?tab=about#checks)。最近检查、接口最近成功、论文发布日期和首次收录日期各有含义。检查时间不保证所有来源本轮均有新数据。
@@ -113,5 +125,9 @@ GitHub Actions 负责检索、核验和部署。计划与实际执行可能有�
 QA_URL=http://127.0.0.1:8000/ node tests/browser.cjs
 QA_URL=http://127.0.0.1:8000/ node tests/refresh.cjs
 QA_URL=http://127.0.0.1:8000/ node tests/navigation.cjs
+QA_URL=http://127.0.0.1:8000/ node tests/atlas.cjs
+QA_URL=http://127.0.0.1:8000/ node tests/comparison.cjs
 node tools/share_preview.cjs
 ```
+
+已安装 Playwright WebKit 时，还可运行 `QA_URL=http://127.0.0.1:8000/ node tests/compatibility.cjs` 检查窄屏原生选单、地图、对读和后退。设置 `QA_ENGINE=chrome` 可在 Chrome 中运行同一组检查。

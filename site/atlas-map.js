@@ -342,7 +342,7 @@
        let a=names.querySelector('[data-tag="'+e.i+'"]');
        if(!a){
          a=document.createElement('a');
-         a.className='map-label';a.dataset.tag=e.i;a.href=eventURL(e.i);
+         a.className='map-label';a.dataset.tag=e.i;a.href=eventURL(e.i);a.draggable=false;
          a.title=label(e)+' · '+e.d+' · '+e.mt+' '+e.m.toFixed(1);
          a.setAttribute('aria-label',a.title);
          a.innerHTML=`<span>${esc(label(e))}</span><b>${e.m.toFixed(1)}</b>`;
@@ -446,42 +446,56 @@
      zoom(...point(ev),view.zoom*Math.exp(-factor))
    },{passive:false});
    on(canvas,'dblclick',ev=>{ev.preventDefault();zoom(...point(ev),view.zoom*2)});
-   on(canvas,'pointerdown',ev=>{
-     if(ev.button!==0||moves.size>=2)return;
-     if(!moves.size)dragged=false;else dragged=true;
-     canvas.setPointerCapture(ev.pointerId);hint.hidden=true;
+   // A label remains an ordinary link for a tap, a modified click and a
+   // keyboard activation. A drag or second touch transfers pointer capture
+   // to the canvas before the label can be repositioned or culled.
+   let onLabel=false;
+   function dragging(){
+     dragged=true;
+     for(const id of moves.keys())if(!canvas.hasPointerCapture(id))canvas.setPointerCapture(id);
+   }
+   on(el,'pointerdown',ev=>{
+     if(ev.button!==0||moves.size>=2||!view)return;
+     const target=ev.target.closest('canvas,.map-label');
+     if(!target)return;
+     if(!moves.size){dragged=false;onLabel=target!==canvas}
      moves.set(ev.pointerId,point(ev));
+     if(moves.size===2)dragging();
+     else target.setPointerCapture(ev.pointerId);
+     hint.hidden=true;
      gesture={...grab(),start:view};canvas.style.cursor='grabbing';
    });
-   on(canvas,'pointermove',ev=>{
+   on(el,'pointermove',ev=>{
      const [x,y]=point(ev);
      if(!moves.has(ev.pointerId)){
-       if(ev.pointerType==='mouse'&&!moves.size)hover(x,y);
+       if(ev.target===canvas&&ev.pointerType==='mouse'&&!moves.size)hover(x,y);
        return
      }
      moves.set(ev.pointerId,[x,y]);
      const now=grab(),{start}=gesture;
      const dx=now.x-gesture.x,dy=now.y-gesture.y;
-     if(!dragged&&Math.hypot(dx,dy)<4)return;
-     dragged=true;
+     if(!dragged&&Math.hypot(dx,dy)<(ev.pointerType==='touch'?7:4))return;
+     if(!dragged)dragging();
      const z=scaleTarget(start.zoom*now.distance/gesture.distance);
      const v=zoomAbout(start,w,h,gesture.x,gesture.y,z);
      move(v.lon-dx/v.sx,v.geo(h/2-dy),z)
    });
    function release(ev){
      if(!moves.has(ev.pointerId))return;
+     if(ev.type==='lostpointercapture'&&ev.target!==canvas&&canvas.hasPointerCapture(ev.pointerId))return;
      const [x,y]=point(ev);
      moves.delete(ev.pointerId);
      if(moves.size){gesture={...grab(),start:view};return}
      canvas.style.cursor='grab';
-     if(!dragged&&ev.type==='pointerup'){
+     if(!dragged&&!onLabel&&ev.type==='pointerup'){
        const hit=closest(x,y,ev.pointerType==='touch'?19:12);
        if(hit)centre(hit.e.i,false);
        else {chosen=0;paint()}
      }
      gesture=null;
    }
-   for(const type of ['pointerup','pointercancel','lostpointercapture'])on(canvas,type,release);
+   for(const type of ['pointerup','pointercancel','lostpointercapture'])on(el,type,release);
+   on(names,'click',ev=>{if(dragged&&ev.detail)ev.preventDefault()}, {capture:true});
    on(canvas,'pointerleave',()=>{pointed=null;hint.hidden=true;readout(w/2,h/2)});
    const observer=new ResizeObserver(resize);
    observer.observe(el);

@@ -1,7 +1,7 @@
 /* One query is parsed once per catalogue. Publication and event years stay distinct. */
 (function(scope){
 'use strict';
-const fold=s=>String(s??'').normalize('NFKD').toLowerCase().replace(/ı/g,'i').replace(/[\u0300-\u036f]/g,'').replace(/[\s\-‐‑–—_.，,()（）·:/\\]/g,'').replace(/勘察加/g,'堪察加').replace(/正源反演/g,'震源反演');
+const fold=s=>String(s??'').normalize('NFKD').toLowerCase().replace(/ı/g,'i').replace(/[\u0300-\u036f]/g,'').replace(/[\s\-‐‑–—_.，,()（）·:/\\]/g,'').replace(/勘察加/g,'堪察加').replace(/委瑞内拉/g,'委内瑞拉').replace(/正源反演/g,'震源反演');
 const plain=s=>String(s??'').normalize('NFKC').trim().replace(/[\u200b-\u200d\ufeff]/g,'');
 // Keep bibliographic punctuation and typography out of exact title comparisons.
 // Mirrored in tools/build.py. Always check the complete key after shard lookup.

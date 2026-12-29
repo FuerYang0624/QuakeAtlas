@@ -10,6 +10,17 @@ const baqing={i:3387,z:'西藏巴青',e:'Baqing',d:'2026-01-02',u:'2026-01-01',a
 const all=[main,old,twin,baqing];
 const search=create(all,meta,()=>['GRL','0094-8276']);
 const paper={kind:"article",id:'10.1029/2025gl123456',date:'2026-07-01',title:'Observations of a tsunami',translation:'海啸观测',authors:['N. García','F. Yang'],terms:['SWOT'],tags:['tsunami','swot'],journal:'Geophysical Research Letters',events:[3145],versions:[{id:'10.31223/x1(v2)'},'10.5194/egusphere-2025-1']};
+test('Venezuela aliases resolve to both members of a doublet across views',()=>{
+ const twin1={...twin,i:3309,d:'2026-06-25',u:'2026-06-24',z:'委内瑞拉双震Ⅰ',e:'Yumare, Venezuela',a:['委瑞内拉']};
+ const twin2={...twin1,i:3310,z:'委内瑞拉双震Ⅱ',e:'Catia La Mar, Venezuela',a:[]};
+ const events=[main,twin2,twin1];
+ const names=create(events,meta);
+ for(const query of ['委内瑞拉','委瑞内拉','委瑞内拉双震','2026年委瑞内拉地震','Venezuela']){
+   assert.deepEqual(events.filter(names(query).event).map(e=>e.i),[3310,3309],query);
+   assert.equal(names(query).paper({...paper,events:[3310]}),true,query);
+ }
+ assert(!names('2025年委瑞内拉').event(twin2));
+});
 test('Chinese combinations, full-width delimiters, aliases and explicit techniques',()=>{
  for(const q of ['勘察加海啸SWOT','2025年堪察加地震 海啸ＳＷＯＴ','堪察加、海啸，SWOT','Kamchatka tsunami SWOT','2025 年堪察加海啸/SWOT','2025年7月30日勘察加','2025-07-29 Kamchatka','Mw 8.8 堪察加','堪察加2025海啸']) {
   assert.ok(search(q).paper(paper),q);assert.ok(search(q).event(main),q)

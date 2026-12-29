@@ -129,6 +129,13 @@ async function tests(){
  assert(Math.abs(eve.lon-await last('lon'))<.002);
  assert(Math.abs(eve.lat-await last('lat'))<.002);
  const restored=await last('zoom');
+ await time(180);
+ const textBox=await page.locator('.map-label.picked').boundingBox();
+ const startX=textBox.x+textBox.width*.4,startY=textBox.y+textBox.height*.5;
+ await page.mouse.move(startX,startY);await page.mouse.down();
+ await page.mouse.move(startX-95,startY+35,{steps:10});await page.mouse.up();await time(190);
+ assert(Math.abs(eve.lon-await last('lon'))>.05,'drag starting on a label should pan');
+ assert(await page.locator('#world-map').isVisible(),'label drag opened a link');
  await click('.map-label.picked');await wait('.ev-lead');
  assert(page.url().includes('/e/3310/'));
  await page.goBack();await wait('.map-label.picked');
@@ -159,6 +166,21 @@ async function tests(){
  await mobile.waitForFunction(()=>+document.querySelector('#world-map canvas').dataset.zoom>2);
  assert(!await mobile.evaluate(()=>visualViewport.scale>1.1));
  await checkLabels(mobile);
+ await mobile.waitForTimeout(180);
+ const tag=mobile.locator('.map-label').first();
+ const tagRect=await tag.boundingBox();
+ const begin=tagRect.x+tagRect.width/2,posY=tagRect.y+12;
+ const longitude=async()=>Number(await mobile.locator('canvas[data-zoom]').getAttribute('data-lon'));
+ const prevLon=await longitude();
+ const end=begin>195?begin-80:begin+80;
+ for(let i=0;i<=6;i++)await cdp.send('Input.dispatchTouchEvent',{type:i?'touchMove':'touchStart',touchPoints:[{x:begin+(end-begin)*i/6,y:posY,id:3}]});
+ await touch('touchEnd',0);
+ await mobile.waitForTimeout(190);
+ assert(Math.abs(prevLon-await longitude())>1,'drag from touch label');
+ const target=await tag.getAttribute('data-tag');
+ await tag.tap();await mobile.locator('.ev-lead').waitFor();
+ assert(mobile.url().includes('/e/'+target+'/'));
+ await mobile.goBack();await checkLabels(mobile);
  for(const [width,height]of [[320,620],[375,812],[430,920],[844,390],[768,1024]]){
    await mobile.setViewportSize({width,height});
    await mobile.waitForTimeout(130);await checkLabels(mobile);

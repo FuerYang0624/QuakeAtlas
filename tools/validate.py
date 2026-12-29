@@ -111,6 +111,9 @@ def check():
     assert identifiers==set(works)
     from build import dated_science,sort_key
     through=read(OUT/'weekly/dates.json')['through']
+    pair=read(OUT/'comparison.json')
+    assert pair['revision']==meta['revision']
+    shared=collections.Counter()
     for x in entries:
         folder=OUT/'e'/str(x['i'])
         assert (folder/'index.html').is_file() and (folder/'feed.xml').is_file() and (folder/'papers.xml').is_file()
@@ -119,6 +122,9 @@ def check():
         assert info.get('leads',[])==unconfirmed.get(x['i'],[])
         rows=read(folder/'papers.json',[])
         assert x.get('pubDays',[])==publication_days(rows),x['i']
+        research=[p for p in rows if p['kind'] in ('article','preprint')]
+        assert pair['topics'].get(str(x['i']),{})==collections.Counter(k for p in research for k in p['tags']),x['i']
+        shared.update(f"{x['i']}-{j}" for p in research for j in p['events'] if x['i']<j)
         xml=xmlparse(folder/'recent.xml')
         ordered=sorted(dated_science(rows,through),key=sort_key,reverse=True)[:50]
         expected_links=['quakeatlas:'+p['id'] for p in ordered]
@@ -126,6 +132,7 @@ def check():
         assert len(rows)==x['n']==sum(x['k'].values()) and by[x['i']]=={p['id']for p in rows}
         for p in rows:
             assert x['i'] in p['events']
+    assert shared==pair['shared']
     for old,target in meta['redirects'].items():
         for name in ('feed.xml','papers.xml','recent.xml'):
             assert (OUT/'e'/old/name).read_bytes()==(OUT/'e'/str(target)/name).read_bytes()
@@ -178,7 +185,7 @@ def check():
     assert not expected_articles, 'journal lookup is incomplete'
     indexed={p['id']:p for p in search}
     assert all(indexed[p['id']]==p for p in preview['rows'])
-    for path in ['weekly/index.html','index.html','style.css','app.js','globe.js','atlas-map.js','terrain/pb2002.gmt','discovery.js','search.js','journals.js',
+    for path in ['weekly/index.html','index.html','style.css','app.js','globe.js','atlas-map.js','comparison.js','terrain/pb2002.gmt','discovery.js','search.js','journals.js',
                  'metrics/journals.json','metrics/LICENSE.txt','manrope-latin.woff2','manrope-OFL.txt','imaging.js','mark.svg','relief.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
