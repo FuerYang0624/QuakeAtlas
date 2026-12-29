@@ -79,6 +79,11 @@ def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**
     if not key or not kind or not date or int(date[:4])<2010 or len(title)<9 or title.endswith('...'):return
     if BAD.search(title) or re.search(r'(?:-(?:rc|ac|cc|ec|ar|ce)\d+|\.s\d+|\.supp\.\d+|/supp(?:lementary)?\w*|\.(?:s|suppl)\.\d+)$',key,re.I):return
     if any(k in key for k in ['10.64628/','10.62481/','.figshare.','/geol.s.','/gsa.s.','/peerj-presso','10.13140/rg.','/data.s.','/peer-review.']):return
+    # Crossref and OpenAlex both carry U+FFFD in this Eos news title.
+    # https://eos.org/research-spotlights/turkiye-syria-temblors-reveal-missing-piece-in-earthquake-physics
+    if key=='10.1029/2025eo250144':
+        title=title.replace('T\ufffdrkiye-Syria','Türkiye-Syria')
+        kind='report'
     # Copernicus assigns DOIs to both EGU meeting contributions and
     # discussion papers. A DOI by itself does not establish peer review.
     meeting=re.fullmatch(r'10\.5194/egusphere-egu((?:20)?[1-3]\d)-[0-9]+',key)

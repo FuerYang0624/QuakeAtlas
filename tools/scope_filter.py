@@ -344,6 +344,7 @@ land suitability (?:of|for) agricultur\w*|agricultur\w* land suitability|urban s
 (?:aquatic|microb\w*|freshwater) communit\w*|microbiomes?
 """,r'农用地适宜性|农业用地适宜性|种植适宜性|微生物群落')
 STRUCTURE_ONLY=pattern(r"""
+inelastic responses? of buildings?|water supply pipeline damage|loss analys(?:es|is) associated with the secondary effect|
 urban surface disturbance|seismic design regulation and technical transfer|
 (?:suitable )?storage areas? for .{0,30}(?:demolished|demolition|earthquake) wastes?|demolition waste management|
 (?:levees?|embankments?) reinforced with steel sheet piles?|embankment reinforcement by steel sheet piles?|

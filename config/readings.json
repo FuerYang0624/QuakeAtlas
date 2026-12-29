@@ -1102,5 +1102,159 @@
     "translation": "2025 年缅甸地震后的地磁变化",
     "zh": "作者分析低纬度地面磁力仪记录，研究地震后增强的地磁扰动。文中提出三种可能的波动过程，分别是瑞利波激发的声波、震中附近激发的大气内波，以及声重力波在低电离层耗散后产生的慢磁流体动力学波。磁力仪记录的是磁场变化，三种传播机制及其各自贡献仍需其他观测检验。",
     "en": "Low-latitude ground magnetometers recorded stronger magnetic variations after the earthquake. The authors discuss Rayleigh-wave excitation of acoustic waves, atmospheric internal waves from the epicentral region, and slow magnetohydrodynamic waves associated with dissipation in the lower ionosphere. The observations alone do not separate their contributions."
+  },
+  "10.1038/s44304-026-00304-6": {
+    "sourceTitle": "Video-based macroseismic intensity estimation: the 2026 Venezuela earthquake doublet",
+    "sourceRevision": 0,
+    "translation": "利用视频估计宏观地震烈度——以 2026 年委内瑞拉双震为例",
+    "zh": "研究者从社交平台收集了 44 段高质量同震视频，逐处检查画面中的震动及其影响，按修订麦加利烈度表（MMI）评定各点烈度，再绘制圣塞瓦斯蒂安断层沿线的烈度分布。视频可反复核查，在高烈度区尤其有用。这里评定的是宏观烈度，不能直接换算为台站峰值加速度。",
+    "en": "Researchers assigned Modified Mercalli intensities at individual sites using 44 videos, then mapped shaking along the San Sebastián Fault. The footage provides reviewable evidence of local effects, particularly at high intensities. It does not directly measure acceleration."
+  },
+  "10.1109/tgrs.2024.3361875": {
+    "sourceTitle": "Exploration of the 2021 Mw 7.3 Maduo Earthquake by Fusing the Electron Density and Magnetic Field Data of Swarm Satellites",
+    "sourceRevision": 0,
+    "translation": "融合 Swarm 卫星电子密度与磁场数据研究 2021 年玛多 Mw 7.3 地震",
+    "zh": "作者分析 Swarm 卫星电子密度和磁场资料，比较玛多地震前异常信号的时空变化。提取的异常在临近主震时向震中附近集中。作者结合岩石圈活动和大气热辐射讨论多圈层耦合。这项研究回顾了一个震例，不能据此判断对未来地震的预测能力。",
+    "en": "The study compares satellite electron-density and magnetic variations before the Maduo earthquake. Anomalies cluster nearer the epicenter toward the mainshock. A coupling interpretation is discussed, but a retrospective case study cannot establish predictive skill."
+  },
+  "10.5281/zenodo.23228878": {
+    "sourceTitle": "2026 Venezuela earthquake sequence",
+    "sourceRevision": 0,
+    "translation": "2026 年委内瑞拉地震序列",
+    "zh": "这份数据集提供处理后的 InSAR 观测、有限断层模型、反投影结果和作者首选动力学模型的主要输出。阅读时可先区分地表形变观测、不同方法得到的震源成像结果和动力学模拟输出。题录未说明哪一种破裂解释具有唯一性。",
+    "en": "The deposit contains processed InSAR observations, finite-fault models, back-projection results and outputs from the preferred dynamic model. These products represent different stages of analysis and should be distinguished from one another when comparing rupture interpretations."
+  },
+  "10.1126/science.adj3770": {
+    "sourceTitle": "Surface deformations of the 6 February 2023 earthquake sequence, eastern Türkiye",
+    "sourceRevision": 0,
+    "translation": "2023 年 2 月 6 日土耳其东部地震序列的地表形变",
+    "zh": "研究通过地面调查与空中观测记录地表错距和断层运动。首震破裂始于死海断裂带，约 24 秒后转移到东安纳托利亚断裂带时出现最大位移和能量释放。断层交会处的余震与第二次大震相隔约 86 分钟，作者据此讨论了破裂在断层间转移的可能性。",
+    "en": "Ground and aerial observations document offsets and kinematics. The first rupture transferred to the East Anatolian Fault after about 24 seconds. An aftershock near a fault junction preceded the second large earthquake by 86 minutes, suggesting possible interaction."
+  },
+  "10.1016/j.epsl.2026.120181": {
+    "sourceTitle": "Contrasting lithospheric structure beneath the 2023 earthquake doublet in southeastern Türkiye",
+    "sourceRevision": 0,
+    "translation": "2023 年土耳其东南部双震震源区下方的岩石圈结构差异",
+    "zh": "研究把测震资料与大地电磁测深结合，沿两次破裂带对比地壳界面与电阻率。首震位于高阻区，莫霍面较浅且界面清晰。第二次地震靠近电阻率分界，莫霍过渡带更宽、更深。作者据此讨论岩石圈结构差异对局部应力积累与流体分布的影响。",
+    "en": "Seismic and magnetotelluric data indicate a shallow, sharp Moho below the first event and a broader, deeper transition near a resistivity boundary below the second. The authors relate this contrast to stress accumulation and fluid distribution."
+  },
+  "10.1016/j.nhres.2023.04.010": {
+    "sourceTitle": "Geological evidence of predecessor of the 2018 Tsunami in Palu, Sulawesi, Indonesia",
+    "sourceRevision": 0,
+    "translation": "印度尼西亚苏拉威西帕卢在 2018 年海啸之前发生过海啸的地质证据",
+    "zh": "研究在沿海沉积剖面中辨识出三层疑似海啸砂层。砂层与下伏古土壤之间有明显侵蚀界面，沉积特征和有孔虫组合支持海啸成因。根据放射性碳测年，作者将这些事件分别归入 17、18 和 19 世纪，延长了帕卢的历史海啸记录。",
+    "en": "Sand layers with erosional contacts and foraminiferal evidence indicate three earlier tsunamis. Radiocarbon dating places the inferred events in the 17th, 18th and 19th centuries, extending the tsunami record at Palu."
+  },
+  "10.1029/2023gl107472": {
+    "sourceTitle": "Structural Controls on Fault Slip Models of the 6 February 2023 Kahramanmaraş, Türkiye Earthquake Doublet With Finite Element Analyses",
+    "sourceRevision": 0,
+    "translation": "2023 年 2 月 6 日土耳其卡赫拉曼马拉什双震断层滑动模型的结构控制——有限元分析",
+    "zh": "研究用有限元模型表达两条断层的几何和浅部地壳物性差异，以同震地表位移为约束反演断层滑动。两条断层的模型最大滑动量均超过 10 米。作者将滑动分布和邻近余震与局地 P、S 波速度异常对照，讨论两段破裂受结构控制的差异。",
+    "en": "Finite-element inversions of coseismic displacements resolve more than 10 m of slip on each fault. The slip and aftershock distributions correlate with local velocity anomalies, suggesting different structural controls on the two ruptures."
+  },
+  "10.1134/s1069351317060052": {
+    "sourceTitle": "On the subsoil radon and neutron flux variations in the conditions of the Moscow syneclise on the eve of the earthquake in the Sea of Okhotsk on May 24, 2013",
+    "sourceRevision": 0,
+    "translation": "2013 年 5 月 24 日鄂霍次克海地震前莫斯科向斜区的土壤氡与中子通量变化",
+    "zh": "研究回顾莫斯科向斜区土壤氡浓度的变化，并讨论这些变化与鄂霍次克海深震孕育过程的可能联系。英文标题写的是中子通量，摘要后段却使用了中微子通量一词，具体观测量需要核对全文。单个远距离震例的时间对应关系不足以确立因果联系。",
+    "en": "The authors examine soil radon variations before the deep Okhotsk earthquake. The title refers to neutron flux, but the abstract also uses the term neutrino flow. The measurement needs checking in the full text. Temporal association alone cannot establish causation."
+  },
+  "10.31857/s0002333723060170": {
+    "sourceTitle": "Tectonophysical Zoning of Seismogenic Faults in Eastern Anatolia and February 6, 2023 Kahramanmaraş Earthquakes",
+    "sourceRevision": 0,
+    "translation": "东安纳托利亚发震断层的构造物理分区与 2023 年 2 月 6 日卡赫拉曼马拉什地震",
+    "zh": "作者用震源机制重建地壳应力场，并计算不同断层上的库仑应力。重建结果显示，两次大震在震前处于不同的应力环境。作者提出，首震改变了相邻断层的应力状态，可能影响第二次地震的发生。结果依赖所采用的应力场和断层几何。",
+    "en": "Focal mechanisms constrain regional stress reconstructions and Coulomb stresses on individual faults. The two events originated in different stress settings. The authors suggest that stress changes following the first rupture may have promoted the second."
+  },
+  "10.1038/s41598-024-61326-6": {
+    "sourceTitle": "Immature characteristics of the East Anatolian Fault Zone from SAR, GNSS and strong motion data of the 2023 Türkiye–Syria earthquake doublet",
+    "sourceRevision": 0,
+    "translation": "2023 年土耳其—叙利亚双震的 SAR、GNSS 与强震动资料揭示东安纳托利亚断裂带的低成熟度特征",
+    "zh": "研究联合近场强震动、GNSS 和合成孔径雷达（SAR）资料反演有限断层运动学模型。作者据此分析弯折较多的断层几何如何影响滑动分布，提出相邻几何障碍体附近的应力积累可能促成级联破裂。",
+    "en": "Near-field strong motion, GNSS and SAR data constrain a kinematic finite-fault inversion. The authors suggest that stress concentration near adjacent bends on a structurally immature fault can promote cascading rupture."
+  },
+  "10.1126/science.aef2089": {
+    "sourceTitle": "Rough fracture zone as a gateway to the 2025 M w 8.8 Kamchatka earthquake",
+    "sourceRevision": 0,
+    "translation": "粗糙断裂带在 2025 年堪察加 Mw 8.8 地震起裂与扩展中的作用",
+    "zh": "主震开始约 50 秒内破裂扩展缓慢、滑动有限，高频辐射却强且分散。破裂随后向南进入较平滑的断层段，滑动量超过 20 米，高频辐射减弱。结合四次强前震与余震的破裂特征，作者提出，粗糙段内应力或摩擦性质不均一，有利于局部失稳，与邻近的平滑闭锁段相连时也可能促成巨震。",
+    "en": "The first roughly 50 seconds involved limited slip but strong, scattered high-frequency radiation. Southward rupture into a smoother segment produced more than 20 m of slip. Foreshocks and aftershocks suggest that heterogeneity in the rough zone helped initiate rupture."
+  },
+  "10.1177/87552930241305012": {
+    "sourceTitle": "An analysis of directivity pulses using empirical data and dynamic rupture simulations of the 2023 Kahramanmaras earthquake doublet",
+    "sourceRevision": 0,
+    "translation": "结合实测数据与动态破裂模拟分析 2023 年卡赫拉曼马拉什双震的方向性脉冲",
+    "zh": "研究对比近断层实测速度脉冲和首震三维动态破裂模拟产生的合成波形。不同台站的脉冲方向差别很大，模拟未能完全重现这种差异。作者认为，除破裂方向性外，局部滑动量、滑动方向、断层几何和场地条件也可能影响脉冲。",
+    "en": "Observed near-fault velocity pulses vary in orientation more than a three-dimensional rupture simulation reproduces. Slip heterogeneity, fault geometry and site conditions may contribute alongside rupture directivity."
+  },
+  "10.1785/0120210173": {
+    "sourceTitle": "Bayesian Inference of Seismogenic Stress for the 2016 Mw 7.8 Kaikōura, New Zealand, Earthquake",
+    "sourceRevision": 0,
+    "translation": "2016 年新西兰凯库拉 Mw 7.8 地震发震应力的贝叶斯推断",
+    "zh": "研究以八套已发表的同震滑动模型为输入，假定滑动方向与断层面上的最大剪应力方向一致，利用贝叶斯马尔可夫链蒙特卡洛方法反演震前应力。主应力方向约束较好，相对大小则很难分辨。作者用这些后验分布检验不同滑动模型的力学一致性。",
+    "en": "Bayesian sampling of eight coseismic slip models constrains principal stress orientations more tightly than relative magnitudes. The posterior distributions allow tests of mechanical consistency among alternative slip models."
+  },
+  "10.1029/2024ja033267": {
+    "sourceTitle": "Relationship Between TEC Perturbations and Rayleigh Waves Associated With 2023 Turkey Earthquake Doublet",
+    "sourceRevision": 0,
+    "translation": "2023 年土耳其双震引起的总电子含量（TEC）扰动与瑞利波的关系",
+    "zh": "研究将电离层 TEC 扰动的传播速度与不同周期的瑞利波速度对比。两者在全频带内并不一致，但在 10 至 30 秒周期范围内接近，且瑞利波在该范围显著增强。作者据此将强同震 TEC 扰动主要归因于频散瑞利波。",
+    "en": "The propagation speeds of ionospheric TEC disturbances agree with Rayleigh-wave speeds primarily at periods of 10–30 seconds. Strong amplification in this band supports a role for dispersive Rayleigh waves in generating the disturbances."
+  },
+  "10.1051/swsc/2021042": {
+    "sourceTitle": "Combining Swarm Langmuir probe observations, LEO-POD-based and ground-based GNSS receivers and ionosondes for prompt detection of ionospheric earthquake and tsunami signatures: case study of 2015 Chile-Illapel event",
+    "sourceRevision": 0,
+    "translation": "结合 Swarm 朗缪尔探针、低轨卫星精密定轨 GNSS 数据、地面 GNSS 接收机与电离层测高仪快速探测地震和海啸的电离层信号——以 2015 年智利伊亚佩尔地震为例",
+    "zh": "作者比较地面与卫星观测对地震和海啸激发的电离层扰动的探测能力。单颗低轨卫星的沿轨测量受轨迹和观测方向限制，需要与其他卫星或地面资料交叉核对。不同观测手段能互补，用于追踪事件发生后的扰动。",
+    "en": "The study compares ground and satellite observations of ionospheric responses to the Illapel earthquake and tsunami. Sampling geometry limits individual low-orbit tracks. Independent satellite and ground measurements help verify detected disturbances."
+  },
+  "10.1130/g36446.1": {
+    "sourceTitle": "Pervasive deformation of an oceanic plate and relationship to large >Mw 8 intraplate earthquakes: The northern Wharton Basin, Indian Ocean",
+    "sourceRevision": 0,
+    "translation": "大洋板块广泛形变及其与 Mw 大于 8 的板内地震的关系——以印度洋沃顿海盆北部为例",
+    "zh": "作者结合海底地形和地震反射剖面，识别出近南北向古断裂带的走滑再活动，以及沉积层内的共轭里德尔剪切构造。2012 年 4 月 11 日地震的部分模拟破裂位置与两条再活动断裂带相符。浅地壳中未找到西北西向断层的证据，这与许多震源模型存在差异。",
+    "en": "Bathymetry and seismic reflection profiles reveal reactivated fracture zones and conjugate Riedel shears in the northern Wharton Basin. Two near-north–south zones fit modeled rupture locations. Shallow evidence for the west-northwest trend in many source models is lacking."
+  },
+  "10.46572/naturengs.1821725": {
+    "sourceTitle": "Relationship between Earthquake Damage Patterns Observed in Doğanşehir (Malatya) and Local Fault Geometry and Soil Conditions",
+    "sourceRevision": 0,
+    "translation": "马拉蒂亚省多安谢希尔震害分布与局部断层几何、土层条件的关系",
+    "zh": "作者综合现场调查、震害资料、地质图和余震分布，比较重灾街区与局部断层及其交会位置的空间关系。结果提示，距断层远近、局部破裂和断层交会效应可能共同影响震害分布，同时还需考虑建筑物自身的易损性。",
+    "en": "Field observations, damage records, geological maps and aftershock distributions link localized damage to fault proximity, rupture and fault intersections. Structural vulnerability also affects the pattern, limiting explanations based on soil or fault geometry alone."
+  },
+  "10.1029/2022gl101838": {
+    "sourceTitle": "The Unlocking Process Leading to the 2016 Central Italy Seismic Sequence",
+    "sourceRevision": 0,
+    "translation": "引发 2016 年意大利中部地震序列的断层解锁过程",
+    "zh": "作者用约 2.3 万个精定位地震作模板，在连续记录中额外识别约 9.1 万个事件。震群活动逐渐向首次主震的起裂区迁移。结合重复地震的时空分布，作者推断不同断层段耦合程度不一，边缘局部活动可能逐步削弱闭锁斑块。",
+    "en": "Template matching recovered about 91,000 additional earthquakes. Clustering and repeating events migrated toward the nucleation area, suggesting progressive weakening around the edges of a locked fault patch."
+  },
+  "10.21203/rs.3.rs-2917453/v1": {
+    "sourceTitle": "Analysis of the focal characteristics of two strong earthquakes in Turkey: differences in earthquake characteristics rupture process and spatiotemporal evolution of the rupture",
+    "sourceRevision": 0,
+    "translation": "土耳其两次强震的震源特征比较——破裂过程及其时空演化差异",
+    "zh": "这篇预印本利用远震资料比较两次强震的震源与破裂过程。作者将首震定位在东安纳托利亚断裂带东侧，第二次地震定位在恰尔达克断层，并讨论两次地震震级相近但破坏分布不同的原因。摘要未给出两次地震滑动量的定量对比。",
+    "en": "The preprint compares the two ruptures using teleseismic data. The authors place the first event east of the East Anatolian Fault Zone and the second on the Çardak Fault. Their damage patterns differ despite similar magnitudes."
+  },
+  "10.1029/2024gl114033": {
+    "sourceTitle": "Shear Strain Evolution Spanning the 2020 Mw6.8 Elazığ and 2023 Mw7.8/Mw7.6 Kahramanmaraş Earthquake Sequence Along the East Anatolian Fault Zone",
+    "sourceRevision": 0,
+    "translation": "东安纳托利亚断裂带跨越 2020 年埃拉泽 Mw 6.8 与 2023 年卡赫拉曼马拉什 Mw 7.8、Mw 7.6 地震序列的剪应变演化",
+    "zh": "作者用 InSAR 相位梯度时间序列分析走滑断裂的浅部蠕滑，比较大震前后不同段落剪应变的变化。新激活的蠕滑段衰减速率各不相同。模型提示，部分早期快速余滑可缓慢衰减并延续数十年。这一持续时间是外推结果。",
+    "en": "InSAR phase gradients reveal different decay histories along newly activated creeping segments. The inferred decay laws allow rapid early afterslip to persist for decades, beyond the period of direct observation."
+  },
+  "10.1093/gji/ggae066": {
+    "sourceTitle": "Coseismic slip distribution of the 2023 earthquake doublet in Turkey and Syria from joint inversion of Sentinel-1 and Sentinel-2 data: an iterative modelling method for mapping large earthquake deformation",
+    "sourceRevision": 0,
+    "translation": "联合反演 Sentinel-1 和 Sentinel-2 数据获取 2023 年土耳其—叙利亚双震同震滑动分布——大震形变制图的迭代建模方法",
+    "zh": "研究先用雷达偏移追踪和光学影像相关建立初始滑动模型，再从干涉相位中减去模型预测值，解缠残差后加回预测相位。联合反演显示，恰尔达克断层的滑动集中在长约 100 千米的区段，两端迅速减小。东安纳托利亚断裂带的破裂传播距离更长。",
+    "en": "The authors subtract modeled phase before unwrapping and restore it afterward. Joint inversion with radar offsets and optical correlations suggests slip concentrated along about 100 km of the Çardak Fault, with longer propagation on the East Anatolian Fault."
+  },
+  "10.1029/2025eo250144": {
+    "sourceTitle": "Türkiye-Syria Temblors Reveal Missing Piece in Earthquake Physics",
+    "sourceRevision": 0,
+    "translation": "土耳其—叙利亚地震为地震物理中的未解问题提供线索",
+    "zh": "这篇 Eos 研究报道介绍了对 2023 年双震周边形变的研究。研究团队利用 Sentinel-1 和 ALOS-2 雷达干涉数据辨认出主破裂带之外的八处局地形变，其中两处未发现通常伴随地震的可探测地震波或局地余震。作者讨论了介于常规地震与慢滑动之间的滑动方式，这一解释仍需更多案例检验。",
+    "en": "This Eos research spotlight describes eight localized deformation signals outside the main rupture zone. Two lacked detectable seismic waves or local aftershocks. The proposed mode of slip between ordinary earthquakes and slow slip remains under investigation."
   }
 }

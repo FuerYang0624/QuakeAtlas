@@ -18,6 +18,31 @@ def work(title, journal='Example', key='10.1234/unit'):
                 date='2023-06-03',basis='online',sources=['Crossref'])
 
 class EarthScope(unittest.TestCase):
+    def test_do_not_import_catalogue_ordinals_or_predictive_claims(self):
+        from notes import glossary,consistent_subject,translated_title,typeset
+        src='The 2026 Venezuela earthquake doublet'
+        for suffix in ('和 II 发生后','与Ⅱ的滑动','、II','及 Ⅱ 后',' II 的形变'):
+            line='2026 年委内瑞拉双震'+suffix
+            self.assertFalse(translated_title(line,src))
+            self.assertFalse(consistent_subject(src,line))
+        self.assertEqual(glossary(dict(title=src,events=[1,2]),{1:'Venezuela=委内瑞拉双震Ⅰ',2:'Venezuela=委内瑞拉双震Ⅱ'}),'')
+        self.assertTrue(consistent_subject(src,'双震之后研究 II 型断裂。'))
+        self.assertEqual(typeset('委内瑞拉地震双震'),'委内瑞拉双震')
+        self.assertTrue(translated_title('地震前的剪切应变变化','Shear strain variations before the earthquake'))
+        self.assertFalse(translated_title('地震的前兆','Shear strain variations before the earthquake'))
+        self.assertTrue(translated_title('地震前兆研究','Earthquake precursor studies'))
+        self.assertFalse(translated_title('地震前兆的地质证据','Geological evidence of an earlier earthquake'))
+
+    def test_endpoint_and_publication_type(self):
+        for title in ('Loss analyses associated with the secondary effect in earthquake',
+                      'Inelastic responses of buildings under ground shaking',
+                      'Water supply pipeline damage after the earthquake'):
+            self.assertEqual(reason(work(title,'Earthquake Science')),'application')
+        p=record('Crossref','10.1029/2025eo250144','article',
+                 'T\ufffdrkiye-Syria Temblors Reveal Missing Piece in Earthquake Physics',[], 'Eos','2025','online')
+        self.assertEqual(p['kind'],'report')
+        self.assertTrue(p['title'].startswith('Türkiye-Syria'))
+
     def test_explicitly_unavailable_measurements_are_not_method_evidence(self):
         text='This table lacks event identifiers, timestamps, coordinates, waveforms, and metadata.'
         self.assertNotIn('waveform',topics('Alert classification',text))
