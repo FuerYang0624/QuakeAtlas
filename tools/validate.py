@@ -29,12 +29,15 @@ def check():
     for item in cases():
         assert any(item['id']==k[1]for k in seen),item['id']
     count=0;langs=0
+    import scope_filter
     works=files()
+    scope_filter.verify(works.values())
     assert set(works).isdisjoint(read(DATA/'status.json',{}).get('withdrawn',{}))
     assert set(works).isdisjoint(read(CONFIG/'exclude.json',{}))
     unconfirmed=leads.by_event(works,events,read(DATA/'status.json',{}).get('withdrawn',{}))
     if leads.PATH.is_file():
         for candidate in jsonlines(leads.PATH):
+            assert scope_filter.reason(candidate) in ('','unconfirmed'),candidate['id']
             assert set(candidate)-{'checkedAt'}==set(leads.FIELDS)|{'events'}
             if 'checkedAt'in candidate:assert asdate(candidate['checkedAt'])
             assert candidate['kind']in('article','preprint')and candidate['id']not in works

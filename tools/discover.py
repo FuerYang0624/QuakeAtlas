@@ -23,9 +23,11 @@ def persist(events):
         key=lambda e:min((v['t'],v['id']) for v in e['solutions'].values()))
 
 def prefilter(rows,known):
+    import scope_filter
     excludes=set(read(CONFIG/'exclude.json',{})) | set(read(CONFIG/'mirrors.json',{}))
     for p in rows:
         if not p or p.get('kind')not in ('article','preprint') or p['id'] in known or p['id']in excludes:continue
+        if scope_filter.reason(p) in ('health','social','application'):continue
         article_number=re.fullmatch(r'zgdz-(?:20[1-3]\d\d{4,7}|zgdzzwb-\d{2}-\d-\d{1,4})',p['id'])
         original=article_number and p.get('url')=='https://zgdz.ijournals.cn/zgdz/article/abstract/'+p['id'][5:] and '期刊官网' in p.get('sources',[])
         if not doi(p['id']) and not original:continue

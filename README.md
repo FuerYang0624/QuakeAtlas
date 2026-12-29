@@ -6,6 +6,8 @@
 
 QuakeAtlas is an event-centred research index for earthquakes and tsunamis since 2010. Switch to English with **EN**. Search names, origin dates, methods, authors, journals and DOIs. Subscribe to the global, topical or per-earthquake RSS feeds. A missing match cannot establish the absence of studies.
 
+收录聚焦地球物理、大地测量、地震学、地质和海啸。只把地震当作灾后背景的临床医疗、心理、社会治理和经济研究不进入文库或订阅。跨学科研究按实际观测和研究对象筛选。[查看取舍与纠错方式](docs/methods.md#学科范围)
+
 ## 在文献库组合检索
 
 输入[2025年勘察加海啸SWOT](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=2025年勘察加海啸SWOT)，可以分别移除年份、地名和方法。关键词带震例地点时，年份匹配同一场地震的北京时间或 UTC 日期。单独输入年份则查文献日期。每种资料的计数随检索词更新，期刊、预印本与会议资料分别列出。

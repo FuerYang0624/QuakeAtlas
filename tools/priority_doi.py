@@ -1,5 +1,6 @@
 """A single DOI lookup requested by a maintainer, never a forced association."""
 import os,re
+import scope_filter
 from urllib.parse import quote
 from urllib.error import HTTPError
 from metadata import doi,openalex,oa_alerts,datacite,crossref,crossref_alerts
@@ -58,6 +59,7 @@ def report(k,records,old,works,withdrawn):
     if not k:return
     if k in withdrawn:status='已撤回或撤稿，未展示'
     elif k in works:status='本库已有记录' if k in old else '已收录'
+    elif records and all(scope_filter.reason(p) for p in records):status='已查到题录，尚无足够证据纳入地学研究范围'
     elif records:status='查到题录，尚未确认震例关联或版本已合并'
     else:status='此次未取得可用题录，未强制收录'
     msg=f'**DOI 核查**　`{k}`　{status}'

@@ -1,7 +1,7 @@
 """Local, auditable replay of one harvest. All API bodies remain outside version control."""
 from __future__ import annotations
 from associate import *
-import rapid,fieldnotes
+import rapid,fieldnotes,scope_filter
 from catalogue import save,jsonlines
 from collections import Counter
 from collections.abc import Iterable
@@ -44,13 +44,17 @@ def collect(rows,index:Index,known=None):
         new.add(key)
     for k in sorted(new):
         p=library[k]
+        if scope_filter.reason(p) in ('health','social','application'):
+            if not p.get('events'):library.pop(k)
+            continue
         if p.get('_pinned'):continue
         if '_eventDay' in p:match=rapid.origin_match(p,index)
         elif k.startswith('igp-'):match=fieldnotes.match(p,index)
         else:match=index.assign(p)
         if not match:continue
         p.update(events=list(match),proof=list(match.values()),tags=topics(p['title'],p.get('_abstract','')))
-    return {p['id']:p for p in documents(library)}
+    # Related DOIs must pass the same check, even when they inherit an event.
+    return {p['id']:p for p in documents(library) if not scope_filter.reason(p)}
 def main():
     catalog=list(jsonlines(CACHE/'draft.jsonl'))
     ix=Index(catalog);print('events',len(ix.e),'aliases',len(ix.byname),flush=True)
