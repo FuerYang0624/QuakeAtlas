@@ -482,13 +482,17 @@ async function byIdentifier(keys){
 }
 // A restrictive event query has a complete answer in those event files.
 // Fall back to the full index on a mismatch, incomplete cache or prefix DOI.
-async function journalSubset(plan){
+// A shared, exact title can use the same verified blocks as a typed journal.
+// Other subject/date constraints need the full result context for the picker.
+const exactVenue=()=>tab==='library'&&journal&&!(search||method||year||term||linkType||shared)?D.titleKey(journal):'';
+const subsetKey=()=>JSON.stringify([search,exactVenue()]);
+async function journalSubset(plan,venue=''){
  const directory=await previewRequest;
  if(directory?.revision!==meta.revision||!directory?.bins||!directory?.titles)return null;
  const {paths,slots}=directory.bins;
  if(slots.length!==directory.titles.length)return null;
  compileSearch.addTitles(directory.titles.map(([name])=>name));
- const exact=compileSearch(plan.raw).parts.find(x=>x.journal)?.journal;
+ const exact=venue?{ids:new Set([venue])}:compileSearch(plan.raw).parts.find(x=>x.journal)?.journal;
  if(!exact?.ids.size)return null;
  const chunks=new Set();
  let expected=0;
@@ -501,11 +505,13 @@ async function journalSubset(plan){
  const files=await Promise.all([...chunks].map(path=>read(path)));
  const selected=files.flat().filter(p=>exact.ids.has(D.journalKey(p)));
  if(selected.length!==expected||new Set(selected.map(p=>p.id)).size!==expected)return null;
+ if(venue)previewData=directory;
  return selected
 }
 let limitedTo=null;
 async function querySubset(q){
- if(!q||ready||loading)return null;
+ if(ready||loading)return null;
+ if(!q)return exactVenue()?journalSubset(null,exactVenue()):null;
  const plan=compileSearch(q);
  if(plan.id){
    const rows=await byIdentifier(new Set([plan.id]));
@@ -588,23 +594,30 @@ async function library(shelf){
  if(shelf&&mode==='list'){renderShelf();return}
  if(!shelf){
    showPreview();
-   previewRequest.then(v=>{
+   const preview=previewRequest.then(v=>{
      if(v?.revision!==meta.revision||!Array.isArray(v.rows)||!Array.isArray(v.titles)||ready||generation!==loadSequence||fetchError)return;
      previewData=v;compileSearch.addTitles(v.titles.map(([name])=>name));showPreview();
-     if(location.hash==='#journals'&&canPreviewTitles()&&!query.get('paper')&&!modal.open)openJournals()
+     if(location.hash==='#journals'&&canPreviewTitles()&&!query.get('paper')&&!modal.open){
+       document.title=t('期刊目录','Journal directory')+' · QuakeAtlas';
+       openJournals();
+       if(modal.open)return new Promise(done=>modal.addEventListener('close',done,{once:true}));
+     }
    });
+   // A direct visit to the picker needs only the title counts until a choice
+   // is made. Esc or a broad selection resumes the normal full search.
+   if(location.hash==='#journals'&&!search&&!query.get('paper'))await preview;
  }else $('#results').innerHTML=`<div class="blank"><p>${t('载入文献索引','Loading index')} <strong id="progress">0%</strong></p></div>`;
  return loadView(shelf,generation)
 }
 async function loadView(shelf,generation){
- const key=search;
+ const key=subsetKey();
  try{
-  const rows=await (shelf?shelfSubset(mode):querySubset(key)).catch(()=>null);
+  const rows=await (shelf?shelfSubset(mode):querySubset(search)).catch(()=>null);
   if(generation!==loadSequence)return;
   if(rows&&!ready){
    if(shelf)shelfRows=reconcile(rows);
    else{
-    if(key!==search)return loadView(false,generation);
+    if(key!==subsetKey())return loadView(false,generation);
     limitedTo=key;allRows=reconcile(rows);ready=true
    }
    paperMap=paperLookup(shelf?shelfRows:allRows)
@@ -756,7 +769,7 @@ ${outlines.join('\n')}
  download(recent?'QuakeAtlas-New.opml':papersOnly?'QuakeAtlas-Papers.opml':'QuakeAtlas.opml',xml,'text/x-opml+xml');
 }
 function openJournals(){
- const preview=tab==='library'&&!ready;
+ const preview=tab==='library'&&(!ready||(limitedTo!==null&&!!exactVenue()));
  if(preview&&!canPreviewTitles()){notify(t('正在加载文献索引…','Loading the index…'));return}
  journals.chooser(preview?[]:paperRows(pickerRows,true),{journal,cas,jcr,titles:preview?previewData.titles:null},(name,ca,jc)=>{
    category='article';applyJournal(name,ca,jc)
@@ -1319,7 +1332,7 @@ function refresh(){
  if(tab==='shelf'&&mode==='list')renderShelf();
  else if(tab==='shelf'&&(ready||shelfRows))filterPanel((ready?allRows:shelfRows).filter(inShelf));
  else if(tab==='library'){
-   if(limitedTo!==null&&limitedTo!==search){
+   if(limitedTo!==null&&limitedTo!==subsetKey()){
     limitedTo=null;ready=false;allRows=[];paperMap.clear();
     loadView(false,++loadSequence)
    }

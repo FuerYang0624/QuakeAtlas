@@ -109,6 +109,37 @@ async function run(){
   await page.unroute(revised(fresh.journalKey));
   fresh.journalKey=oldKey;
   console.log('Passed journal-only data changes, mixed-release safeguards and background recovery');
+  // Browsing the journal table must not require a full-library download.
+  const blocks=()=>page.evaluate(()=>performance.getEntriesByType('resource')
+     .map(r=>new URL(r.name).pathname).filter(p=>/\/(?:by-journal|search)\//.test(p)));
+  await goto('?tab=library#journals');
+  assert.deepEqual(await blocks(),[]);
+  await page.fill('#journal-q','GRL');
+  const total=await text('#journal-list td:last-child');
+  await page.keyboard.press('Enter');
+  await page.locator('.paper-tools').waitFor();
+  assert.equal(await text('.paper .venue'),'Geophysical Research Letters');
+  assert((await text('.paper-tools strong')).startsWith(total));
+  const loaded=await blocks();
+  assert(loaded.length>0&&loaded.every(p=>p.includes('/by-journal/')));
+  const sharedTitle=page.url();
+  await page.locator('.pick-journal').click();
+  await page.fill('#journal-q','GJI');
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(()=>document.querySelector('.paper .venue')?.innerText==='Geophysical Journal International');
+  assert((await blocks()).every(p=>p.includes('/by-journal/')));
+  await goto(sharedTitle);
+  assert.equal(await text('.paper .venue'),'Geophysical Research Letters');
+  assert((await blocks()).every(p=>p.includes('/by-journal/')));
+  await page.locator('[data-act=clear-journal]').click();
+  await page.locator('.paper-tools').waitFor();
+  assert((await blocks()).some(p=>p.includes('/search/')));
+  await goto('?tab=library#journals');
+  await page.keyboard.press('Escape');
+  await page.locator('.paper-tools').waitFor();
+  assert.equal(await count('dialog[open]'),0);
+  assert((await blocks()).some(p=>p.includes('/search/')));
+  console.log('Passed light journal browsing, per-title shares, title switching, clearing and Esc');
   // Hold all large blocks until after the user has made a selection.
   let release;
   const gate=new Promise(resolve=>{release=resolve});
