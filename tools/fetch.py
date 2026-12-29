@@ -30,10 +30,24 @@ def write(path,data):
     tmp.replace(path)
 
 class RateLimited(Exception):pass
+def issuer_context():
+    """The IGP server sometimes sends a leaf without its public intermediate.
+    Complete that chain, still requiring a root in the system trust store."""
+    import ssl,hashlib
+    ctx=ssl.create_default_context()
+    ctx.verify_flags &= ~ssl.VERIFY_X509_PARTIAL_CHAIN
+    pem=(ROOT/'tools'/'certs'/'XinNetDVTLSRSACA2025.pem').read_text('ascii')
+    intermediate=ssl.PEM_cert_to_DER_cert(pem)
+    if hashlib.sha256(intermediate).hexdigest()!='6b44bd0934e37e144307d5de3591344c81482dca70d7d8d6ecb4f59802fc0f85':
+        raise ValueError('Unexpected TLS intermediate')
+    ctx.load_verify_locations(cadata=intermediate)
+    return ctx
+
 def _transfer(path,timeout,size,text):
     r=req.Request(path,headers={'User-Agent':UA,'Accept-Encoding':'gzip'})
     deadline=time.monotonic()+timeout
-    with req.urlopen(r,timeout=timeout) as f:
+    extra={'context':issuer_context()}if url.urlsplit(path).netloc=='www.cea-igp.ac.cn' else {}
+    with req.urlopen(r,timeout=timeout,**extra) as f:
         # Socket timeouts are per read. A slow upstream must not hold the whole refresh.
         chunks=[];length=0
         while length<=size:

@@ -782,7 +782,7 @@ function noteBody(p){
  ${button('share','share',t('复制分享链接','Share'),`data-link="${esc(eventURL(active||p.events[0],p.id))}"`)}
  ${star(p.id,true)}</div></div>`;
 }
-function proofEN(z){return String(z||'').replaceAll('灾区关联','Affected area').replaceAll('团队发布页','Research group').replaceAll('时刻核对','Matched origin time').replaceAll('标题地名','Title location').replaceAll('摘要地名','Abstract location').replaceAll('年份','year').replaceAll('震级','magnitude').replaceAll('日期','date').replaceAll('双震序列 · 共同研究','Sequence study').replaceAll('震例核对','Source review').replaceAll('版本关联','Linked version')}
+function proofEN(z){return String(z||'').replaceAll('灾区关联','Affected area').replaceAll('机构简报','Institutional bulletin').replaceAll('震中','Epicentre').replaceAll('团队发布页','Research group').replaceAll('时刻核对','Matched origin time').replaceAll('标题地名','Title location').replaceAll('摘要地名','Abstract location').replaceAll('年份','year').replaceAll('震级','magnitude').replaceAll('日期','date').replaceAll('双震序列 · 共同研究','Sequence study').replaceAll('震例核对','Source review').replaceAll('版本关联','Linked version')}
 function findWork(v,key){return v.find(p=>p.id===key||p.versions?.some(k=>(k.id||k)===key))}
 async function showWork(key,historyUpdate=true){
  let p=findWork(evPapers,key);

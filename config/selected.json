@@ -746,5 +746,151 @@
       "GNSS",
       "GPS"
     ]
+  },
+  {
+    "id": "igp-281889",
+    "kind": "report",
+    "title": "2026年10月22日西藏那曲市巴青县7.0级地震科技支撑简报",
+    "authors": [
+      "中国地震局地球物理研究所"
+    ],
+    "journal": "中国地震局地球物理研究所",
+    "date": "2026-10-23",
+    "basis": "issued",
+    "url": "https://www.cea-igp.ac.cn/kydt/281889.html",
+    "sources": [
+      "机构官网"
+    ],
+    "tags": [
+      "source",
+      "geodesy",
+      "waveform",
+      "rupture",
+      "aftershock",
+      "tectonics"
+    ],
+    "attach": [
+      "us6000u43g"
+    ],
+    "model": "整理",
+    "translation": "Technical bulletin on the M7.0 Baqing earthquake, Tibet, 22 October 2026",
+    "zh": "研究组用远震体波反演破裂过程，初步结果显示正断层运动占主导，主要破裂持续约 20 秒。简报中的升、降轨干涉图是把弹性半空间位错模型的位移投影到 Sentinel-1 观测方向得到的预测。与真实雷达位移比较时，要先统一视线方向、正负号和参考点。",
+    "en": "Teleseismic body waves suggest about 20 seconds of mainly normal slip. The two Sentinel-1 interferograms here are forward predictions. Match viewing geometry, sign and reference point before comparing them with observed offsets."
+  },
+  {
+    "id": "igp-281938",
+    "kind": "report",
+    "title": "2026年12月14日甘肃白银市会宁县5.8级地震科技支撑简报",
+    "authors": [
+      "中国地震局地球物理研究所"
+    ],
+    "journal": "中国地震局地球物理研究所",
+    "date": "2026-12-14",
+    "basis": "issued",
+    "url": "https://www.cea-igp.ac.cn/kydt/281938.html",
+    "sources": [
+      "机构官网"
+    ],
+    "tags": [
+      "source",
+      "geodesy",
+      "waveform",
+      "aftershock",
+      "tectonics",
+      "ground"
+    ],
+    "attach": [
+      "us7000u61t"
+    ],
+    "model": "整理",
+    "translation": "First technical bulletin on the M5.8 Huining earthquake, Gansu, 14 December 2026",
+    "zh": "地震当天，研究组对 36 个余震重新定位。早期序列沿北偏东约 60° 延伸，长度约 5 千米，震源深度集中在约 10 千米。走向可以用来核对候选断层，但仅凭这段早期余震带，难以区分断层向哪一侧倾斜。简报中的地表位移来自模型模拟。",
+    "en": "The first 36 relocated aftershocks outline a roughly 5 km trend toward N60°E at about 10 km depth. This constrains strike more directly than dip direction. The accompanying ground displacements are model predictions."
+  },
+  {
+    "id": "igp-281941",
+    "kind": "report",
+    "title": "2026年12月14日甘肃白银市会宁县5.8级地震科技支撑简报(二)",
+    "authors": [
+      "中国地震局地球物理研究所"
+    ],
+    "journal": "中国地震局地球物理研究所",
+    "date": "2026-12-15",
+    "basis": "issued",
+    "url": "https://www.cea-igp.ac.cn/kydt/281941.html",
+    "sources": [
+      "机构官网"
+    ],
+    "tags": [
+      "source",
+      "geodesy",
+      "waveform",
+      "rupture",
+      "aftershock",
+      "tectonics"
+    ],
+    "attach": [
+      "us7000u61t"
+    ],
+    "model": "整理",
+    "translation": "Second technical bulletin on the M5.8 Huining earthquake, Gansu, 14 December 2026",
+    "zh": "研究组从区域宽频带波形提取视震源时间函数，分别用两个节面做有限断层反演。走向 239°、倾角 46° 的模型指向东北侧深部破裂，峰值滑移约 0.59 米。换成走向 67°、倾角 44° 的节面，破裂转向东北侧浅部，峰值约 0.56 米。两组反演使用的台站数也略有差异，不能仅凭峰值滑移相近选定断层面。",
+    "en": "Finite-fault inversions of apparent source time functions give northeastward rupture in both models. Slip propagates deeper on the 239° plane and shallower on the 67° plane. Similar peak slips do not resolve the fault-plane ambiguity, and the station sets differ slightly."
+  },
+  {
+    "id": "gec-21891",
+    "kind": "report",
+    "title": "四川高县5.5级地震科考成果进展(一)",
+    "authors": [
+      "中国地震局地球物理勘探中心"
+    ],
+    "journal": "中国地震局地球物理勘探中心",
+    "date": "2026-11-18",
+    "basis": "issued",
+    "url": "https://www.gec.ac.cn/index/view-21891.html",
+    "sources": [
+      "机构官网"
+    ],
+    "tags": [
+      "synthesis",
+      "source",
+      "waveform",
+      "rupture",
+      "aftershock",
+      "tectonics"
+    ],
+    "attach": [
+      "us6000t8u3"
+    ],
+    "model": "整理",
+    "translation": "Initial field results from the M5.5 Gaoxian sequence, Sichuan",
+    "zh": "物探中心在高县及邻区布设流动台阵，用加密记录和自动识别重新构建地震目录。33 天内精定位的事件呈倒 V 形展布，密集区分别延向北北东和北北西，震源以 2 至 4 千米深度为主。这里统计的是加密目录，不能将事件总数直接与常规台网通报比较。",
+    "en": "A temporary array and automated detection resolved two branches of shallow seismicity over 33 days. Most events were 2–4 km deep. The dense-array catalogue and the routine network cover different detection ranges."
+  },
+  {
+    "id": "xiz-20261026-baqing",
+    "kind": "report",
+    "title": "巴青7.0丨震防中心追踪调查西藏巴青7.0级地震地表破裂",
+    "authors": [
+      "Hua说震防"
+    ],
+    "journal": "西藏自治区地震局",
+    "date": "2026-10-26",
+    "basis": "issued",
+    "sources": [
+      "机构官网"
+    ],
+    "url": "https://www.xizdzj.gov.cn/a/ba-qing-7-gun-zhen-fang-zhong-xin-zhui-zong-diao-cha-xi-zang-ba-qing-7-ji-di-zhen-di-biao-po-lie1.html",
+    "attach": [
+      "us6000u43g"
+    ],
+    "tags": [
+      "rupture",
+      "tectonics"
+    ],
+    "model": "整理",
+    "translation": "Field observations of surface rupture after the M7.0 Baqing earthquake",
+    "zh": "现场队在玛如乡附近追踪新鲜破裂，报告一处陡倾正断层的垂直位错约 3.5 米，局部可见约 0.9 米左旋位错。这些数值描述具体测点。和卫星反演对照时，应查明测点位置、位移分量及跨断层取样范围，不能将单点垂直落差直接解释为深部最大滑移。",
+    "en": "Field teams recorded a local vertical offset of about 3.5 m and a left-lateral component at some sites. These point measurements should be compared with model predictions at the same locations and in the same components."
   }
 ]

@@ -17,9 +17,9 @@
 
 元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html) 检索与 [physics.geo-ph 逐日公告](https://rss.arxiv.org/atom/physics.geo-ph)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。
 
-中文补充来源包括[中国地震局工程力学研究所](https://www.iem.ac.cn/zxgl/zhxw)、[地震预测研究所](https://www.ief.ac.cn/kydts/index.html)和[地球物理震源学术信息分享](https://pku-geophysics-source.group/)的公开简报。另以 OpenAlex 期刊标识查询地球物理学报、地震学报、地震地质、地震、国际地震动态、大地测量与地球动力学、武汉大学学报（信息科学版）和地球科学的书目。未返回 DOI 的期刊索引记录保留 OpenAlex 标识和索引链接。对[《中国地震》](https://zgdz.ijournals.cn/)校验官网文章编号和题名，保留在线发表日期与期刊提供的英文标题。没有 DOI 时直接链接期刊页面。对《地震》和《地震地质》尝试核对期刊的 DOI、出版日期、中英文题名与公开摘要。在有多个完整日期时取较早的可验证日期，并区分上线与出版。目录覆盖取决于各期刊向数据库提交的记录。少数来源只在页面标出地震发生时间，不能据此判断文章何时发表。
+中文补充来源包括[中国地震局地球物理研究所](https://www.cea-igp.ac.cn/kydt/index.html)、[地球物理勘探中心](https://www.gec.ac.cn/index/list-7.html)、[中国地震局工程力学研究所](https://www.iem.ac.cn/zxgl/zhxw)、[地震预测研究所](https://www.ief.ac.cn/kydts/index.html)和[地球物理震源学术信息分享](https://pku-geophysics-source.group/)的公开简报。另以 OpenAlex 期刊标识查询地球物理学报、地震学报、地震地质、地震、国际地震动态、大地测量与地球动力学、武汉大学学报（信息科学版）和地球科学的书目。未返回 DOI 的期刊索引记录保留 OpenAlex 标识和索引链接。对[《中国地震》](https://zgdz.ijournals.cn/)校验官网文章编号和题名，保留在线发表日期与期刊提供的英文标题。没有 DOI 时直接链接期刊页面。对《地震》和《地震地质》尝试核对期刊的 DOI、出版日期、中英文题名与公开摘要。在有多个完整日期时取较早的可验证日期，并区分上线与出版。目录覆盖取决于各期刊向数据库提交的记录。少数来源只在页面标出地震发生时间，不能据此判断文章何时发表。
 
-工程力学研究所的「综合信息」中，仅纳入有震例依据的强震动记录、震源、波场和模拟等技术材料。它们归为机构简报，保留发布日期和原页链接，和期刊论文、预印本分开统计。
+地球物理研究所和物探中心分别检查科技支撑简报与震后科考成果，排除只有考察行程和会议的消息。同一次地震的连续简报分期列出。地球所简报写明北京时间、经纬度与震级时，用三个条件复核唯一的震例，处理同日同震级和跨时区日期差。工程力学研究所的「综合信息」中，仅纳入有震例依据的强震动记录、震源、波场和模拟等技术材料。它们归为机构简报，保留发布日期和原页链接，和期刊论文、预印本分开统计。
 
 对 [EGU 年会摘要](https://meetingorganizer.copernicus.org/EGU26/)单独识别会议编号。即使由预印本平台登记，也按会议资料统计。Copernicus 历史讨论稿另按预印本收录。会议、观测资料和技术简报不计入周报中的期刊论文与预印本数。
 
@@ -46,6 +46,7 @@
 
 ## 手动补录与质量控制
 
+- 可用 `python tools/extend_reserve.py --first 2010` 预览 USGS ComCat 5.0 至不足 5.5 级的历史候选，核对后加 `--write` 写入候选库。重复执行会排除已有机构编号和相近的目录解。日常更新由云端的滚动查询完成，无需每天重跑历史目录。
 - 按研究主题补查历史元数据可用 `python tools/topics.py --first 2010 --last 2026 --limit 10`，每次从上轮完成的页之后继续，限流即停。历史主题补查限有摘要、DOI、以这两个主题为主要分类且不在上述 14 种期刊中的文章。关键词历史元数据补查可用 `python tools/backfill.py earthquake --start 2020 --end 2020 --step 3`。每个季度核对返回的不同 DOI 数与上游搜索总数。出现短页会继续向后取数。若结果未取完，使用更小的时间窗重试。临时题录只进本地缓存，`python tools/library.py --rebuild` 生成本机缓存范围内的候选清单，发布前需要与在用数据合并并审查差异。
 - 先归并本轮震源目录，随后给近期震例安排额外的题名检索。以发震时刻起算，首轮和满 1、3、7、14、30、60、90 天分别进入补查队列。每轮最多增加 3 个查询，优先处理新震与关注清单，再处理其余到期项。普通轮查已命中相同目标时共享结果。晚到的震例从当前阶段开始，避免重复请求。到第 105 天结束这组加查，此后仍参与全库增量匹配及常规轮查。失败的请求不记成功，不推进该震例阶段。
 - 震例页的「自动检索记录」区分全库最近检查与 Crossref 最近一次定向查询。时间只说明接口成功返回，不能据此断定已搜全。每次定向回查最多读取 120 条候选，中文地名、英文地名及拼音轮换，入库前还要重新核对具体地震。

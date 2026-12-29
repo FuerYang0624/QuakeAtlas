@@ -55,6 +55,17 @@ class Associations(unittest.TestCase):
             ('Landslide-induced tsunami in Alaska on 10 August 2025',[])]:
             with self.subTest(title=title):self.assertEqual(set(self.assign(title)),set(ids))
 
+    def test_doublet_on_two_distinct_days(self):
+        for t,expected in (
+            ('The 2011 Kermadec doublet',{364,421}),
+            ('The 2026 Muradiye earthquake doublet, eastern Türkiye',{3419,3474}),
+            ('2026年土耳其穆拉迪耶双震的破裂特征',{3419,3474}),
+            ('Coseismic slip of the July 6, 2011 Kermadec earthquake',{364}),
+            ('The 21 December 2026 Muradiye earthquake',{3474}),
+            ('The December 19, 2026 Muradiye earthquake',{3419})
+        ):
+            with self.subTest(t=t):self.assertEqual(set(self.assign(t)),expected)
+
     def test_doublets(self):
         self.assertEqual(set(self.assign('Backprojection of the 2023 Kahramanmaras earthquake doublet')),{2609,2612})
         self.assertEqual(set(self.assign('2026 Venezuela earthquakes')),{3309,3310})

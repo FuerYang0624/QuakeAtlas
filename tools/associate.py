@@ -25,7 +25,7 @@ EXCLUDE=re.compile(r'\b(?:earthquake metaphor|political earthquake|electoral ear
 IMPACT=re.compile(r'\b(?:victims?|recovery|impact|response|subsidence|evacuation|disaster|displacement|hazards?|damage|survey|liquefaction|landslides?|deformation|slip|faults?)\b|滑坡|形变|变形|位移|断层|液化',re.I)
 BROAD={fold(i)for i in 'China|Taiwan|Haiti|Russia|Tibet|Turkey|Turkey earthquake|Türkiye|Venezuela|Venezuelan|Iran|Mexico|Cuba|Chile|Sikkim|Nepal|Colombia|Albania|Morocco|Afghanistan|Costa Rica|Croatia|New Zealand|Ecuador|Myanmar|Burma|Tonga|Fiji|Gansu|Tajikistan|Shumagin|Indian Ocean|Guerrero|Alaska|Japan Trench|Kermadec|East Anatolian|central Italy|Luzon|Japan|Panama|Sabah|Hawaii|Mindanao|Hokkaido|Papua New Guinea|Solomon Islands|Tibet earthquake|Tibetan earthquake|Indonesia|Sumatra|Vanuatu|Puerto Rico|Sanriku|Pakistan|Kamchatka|Fukushima|日本|缅甸|尼泊尔|海地|智利|斐济|摩洛哥|新西兰|土耳其|菲律宾|台湾|东印度洋|委内瑞拉|哥伦比亚|爱琴海|阿富汗|印尼|印度|厄瓜多尔|千岛群岛|北海道|马来西亚|福岛|苏门答腊|巴拿马|汤加'.split('|')}
 EXACT_HIST={'tangshan':1976,'唐山':1976,'汶川':2008,'wenchuan':2008,'hualien':2018,'花莲':2018,'fukushima':2011,'福岛':2011}
-DOUBLETS={'wharton','venezuela','turkiye','ahar','liuzhou'}
+DOUBLETS={'wharton','venezuela','turkiye','ahar','liuzhou','kerm2011','muradiye2026'}
 BROAD.update(map(fold,('Papua New Guinea','Marmara Sea','Sea of Marmara','Peru','蒙古国','New Caledonia','Mongolia','East Azerbaijan','Banda Sea','班达海','Aegean Sea','Taiwan','Puerto Rico','Marmara','Turkey-Syria','Çin','India','Taiwan earthquake','墨西哥','France','Croatia','Chile','Greece','Japan','Italy','California','Aegean','Kamchatka','Kuril Islands','Kamchatsky','China','Myanmar','Venezuela','Turkey','Türkiye','Alaska','阿拉斯加','蒙古','福岛','堪察加','勘察加','勘察加半岛','堪察加半岛','南太平洋','Pacific','Bougainville')))
 BROAD.update(map(fold,('Mizoram','米佐拉姆','Eastern Crete','Bay of Bengal','孟加拉湾','Devon Island','Petermann')))
 # Geography alone must not reassign a paper from one large earthquake to a later one.
@@ -186,8 +186,15 @@ class Index:
         if verified and all(k in self.bykey for k in verified):
             return {self.bykey[k]:'震例核对' for k in verified}
         title=p['title'];ab=p.get('_abstract','')[:2500]
-        if EXCLUDE.search(title) or not FOCUS.search(title+' '+ab[:850]):return {}
-        if not (FOCUS.search(title)or IMPACT.search(title)or FOCUS.search(ab[:320])):return {}
+        if EXCLUDE.search(title):return {}
+        known_doublet=False
+        if not (FOCUS.search(title+' '+ab[:850]) and (FOCUS.search(title)or IMPACT.search(title)or FOCUS.search(ab[:320]))):
+            # Some papers use only a geographic name and “doublet”. Accept this
+            # shorthand only for aliases in an already curated earthquake pair.
+            if not re.search(r'\bdoublets?\b',title,re.I):return {}
+            if not any(self.special.get(n,{}).get('series') in DOUBLETS and (kind=='specific' or key=='kermadec')
+                       for key in self.candidates(fold(title)) for n,kind in self.byname[key].items()):return {}
+            known_doublet=True
         ts=fold(title);body=fold(ab[:1100])
         names=set(self.candidates(ts));ba=set(self.candidates(body))
         if not(names or ba):return {}
@@ -249,7 +256,7 @@ class Index:
                     if not tm and (not day or event['m']<5.5):continue
                 if day and not mag and tm and not any(abs(event['m']-m)<.55 for m in tm):continue
                 if level=='specific' and key in STRICT_DATE and not (mag or day):continue
-                if level=='broad' and not (day or mag or (in_t and y in ty and FOCUS.search(title))):continue
+                if level=='broad' and not (day or mag or (in_t and y in ty and (FOCUS.search(title) or (known_doublet and self.special.get(i,{}).get("series") in DOUBLETS)))):continue
                 if level=='specific' and (key in ('fukushima','福岛','japan trench','sanriku','sagaing','east anatolian','石川','bogo','ciudad')) and not yr:continue
                 if not yr and len({self.e[z]['t'][:4]for z in self.byname[key]if z in self.special and self.byname[key][z]=='specific' and int(self.e[z]['t'][:4])<=year})>1 and not (mag or day):continue
                 if not yr and not mag and not day and (len(key)<=2 and not re.search(re.escape(key)+'.{0,14}(?:震|断裂)',title)):continue
@@ -275,7 +282,7 @@ class Index:
                 # Include all identified members only for explicit series studies with a unique sequence name.
                 tied=[(n,w)for val,n,w in matches if val==value]
                 which={self.special.get(n,{}).get('series')for n,_ in tied}
-                if (len(which)==1 and next(iter(which))in ('perudeep','moro','newbritain','drake','makira') and in_t and len(ty)==1
+                if (len(which)==1 and next(iter(which))in ('perudeep','moro','newbritain','drake','makira','kerm2011','muradiye2026') and in_t and len(ty)==1
                     and re.search(r'cluster|doublet|triplet|quadruplet|earthquakes|tsunamis|双震|震群|序列',title,re.I)
                     and (key not in BROAD or re.search('deep|doublet|twin|深源|双震',title,re.I))):
                     for n,w in tied:
@@ -323,6 +330,11 @@ class Index:
                 evs=self.series[series]
                 group=bool(re.search(r'doublet|twin |sequence|earthquakes|双震|地震序列|([两双]次)',title,re.I))
                 broad=evidence[i] in BROAD or evidence[i] in ('kahramanmaras','turkey syria','turkiye syria','土叙','卡赫拉曼马拉什','wharton basin','liuzhou','liunan','柳州','柳南','ahar','varzaghan','ahar varzaghan')
+                # Cross-date pairs need a positive sequence marker. A title on just one
+                # day's shock must remain linked to that solution only.
+                if series in ('kerm2011','muradiye2026'):
+                    broad=bool(re.search(r'doublet|twin earthquakes|双震',title,re.I))
+                    group=broad
                 if series=='turkiye' and evidence[i] in ('hatay','antakya','antioch','哈塔伊') and exact.intersection(self.days[i]):
                     broad=True
                 if (group and (broad or len(tm)>1))or (broad and not tm and i==min(evs)):

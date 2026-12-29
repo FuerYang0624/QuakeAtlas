@@ -9,7 +9,7 @@ from metadata import DATA, CONFIG, doi, fold, read
 
 RESERVE = DATA / 'reserve.jsonl'
 CALENDAR = re.compile(r'\d{1,2}月\s*\d{1,2}日|\d{4}[./-]\d{1,2}[./-]\d{1,2}|\b(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*[., -]+\d{1,2}\b|\b\d{1,2}(?:th|rd|st|nd)?[ -]+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)',re.I)
-SEQUENCE = re.compile(r'earthquakes\b|(?:double|trip)let|sequence of|twin\s+|两次|双震|多次|震群',re.I)
+SEQUENCE = re.compile(r'earthquakes\b|(?:doub|trip)let|sequence of|twin\s+|两次|双震|多次|震群',re.I)
 def eligible(event):
     mag=max(v['m'] for v in event['solutions'].values())
     return mag>=5.0 or (event['cn'] and mag>=4.0)

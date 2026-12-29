@@ -5,6 +5,7 @@ from ocean import hazard
 from fetch import quakes as earthquake_query
 from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
 import concurrent.futures as cf
+import fieldnotes
 from dataclasses import dataclass,field
 import argparse
 import supplement,bulletin,discover,sweeps,focus,cloud_plan,topics as topic_feed
@@ -28,7 +29,7 @@ SOURCES={
     'arxiv':('arXiv · API','https://arxiv.org/'),
     'geoatom':('arXiv · physics.geo-ph','https://rss.arxiv.org/atom/physics.geo-ph'),
     'dc':('DataCite','https://commons.datacite.org/'),
-    'pku':(rapid.NAME,rapid.HOME),'iem':(IEM_NAME,IEM_HOME),**ISSUES,'ief':('中国地震局地震预测研究所',IEF),
+    'pku':(rapid.NAME,rapid.HOME),'iem':(IEM_NAME,IEM_HOME),**ISSUES,**fieldnotes.HOMES,'ief':('中国地震局地震预测研究所',IEF),
     'rotate':('重点震例回查 · Crossref','https://www.crossref.org/')}
 @dataclass
 class Probe:
@@ -380,14 +381,15 @@ def run_jobs(events,known,old,deep,track='',place=''):
         for k,p in tasks.items():
             if k in ('cr','rotate','earth','oa','core','domestic','thematic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
+                  fieldnotes.monitor if k in fieldnotes.HOMES else
                   {'nedc':bulletin_cn,'arxiv':arxiv_stream,'geoatom':geoatom_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
-            params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch) else []
+            params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch,fieldnotes.monitor) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','geoatom','whu','dd','dz','zg','ief','iem','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','geoatom','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     for key in ('usgs','emsc','cenc'):
         pool.add(key,tasks[key].rows)

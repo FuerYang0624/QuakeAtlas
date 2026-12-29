@@ -14,8 +14,10 @@
     "intro": ["先核对地表破裂的位置，再看卫星形变的观测方向，最后才比较两种破裂模型。","Locate surface traces first, check each displacement component, then compare source models."],
     "items": [
       ["10.1016/j.eqrea.2026.100521","野外调查","Field survey","野外和无人机记录约束地表破裂迹线。","Field and drone mapping delineate surface rupture traces."],
+      ["xiz-20261026-baqing","测点位错","Local offsets","断层两侧的落差取决于位置和测量分量。","A field offset belongs to a particular location and component."],
       ["ief-97403","光学位移","Optical offsets","像素追踪给出东西向位移，注意投影方向。","Pixel tracking estimates east–west surface motion."],
       ["10.5281/zenodo.25711167","雷达观测","Radar products","区分视线向位移、相位梯度和沿轨偏移。","Distinguish line-of-sight motion, phase gradient and along-track offsets."],
+      ["igp-281889","模拟干涉图","Predicted interferograms","核对 Sentinel-1 视角下模型预期的正负号与条纹位置。","Check the predicted displacement signs and fringe patterns in Sentinel-1 geometry."],
       ["10.5281/zenodo.25222012","震源模型","Rupture models","对照远震 P 波反演与动力学模拟输出。","Compare teleseismic P-wave inversion with dynamic simulation products."]
     ]
   },
@@ -23,6 +25,8 @@
     "title": ["如何用近场 GNSS 区分两个候选节面？","Can near-field GNSS discriminate the nodal planes?"],
     "intro": ["下列材料都是机构简报。判别的关键是比较地表位移的预测差异与实际测量误差。","These are institutional reports. Compare displacement predictions with the uncertainty of actual measurements."],
     "items": [
+      ["igp-281938","余震约束","Aftershock geometry","早期精定位提供走向和深度线索，倾向仍需核对。","Early relocated events constrain strike and depth better than dip direction."],
+      ["igp-281941","节面对照","Two nodal planes","两个模型都向东北破裂，一个往深处走，一个往浅处走。","Both rupture northeast, one deeper and one shallower."],
       ["ief-97690","波形反演","Waveform inversion","查看两个候选断层面上的主要滑动区。","Compare slip patches on the two candidate planes."],
       ["ief-97708","位移预测","Predictions","G352 站的垂向差异来自模型计算，需用实测序列核对。","The predicted vertical difference at G352 needs a station time series to test it."],
       ["ief-97703","结构影响","Earth structure","浅层速度结构可能改变近场位移大小。","Near-surface structure changes predicted displacement."]

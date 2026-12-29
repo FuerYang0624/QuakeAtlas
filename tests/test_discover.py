@@ -16,6 +16,21 @@ def study(title='The 2021 Mw 5.7 Northville earthquake',**kw):
     return dict(p,**kw)
 
 class Discover(unittest.TestCase):
+    def test_historical_candidates_are_repeatable(self):
+        from extend_reserve import extend
+        def raw(key,epoch,mag=5.2):
+            return dict(id=key,geometry=dict(coordinates=[55.,31.,12.]),
+                        properties=dict(type='earthquake',mag=mag,place='Exampleland',time=epoch))
+        active=[dict(town('in-catalogue',mag=5.2),id=31)]
+        rows=[raw('in-catalogue',1609556400000),raw('same-time',1609556402000),
+              raw('out-of-range',1609596400000,4.9),raw('second',1609696400000)]
+        first=extend(active,[],rows)
+        self.assertEqual(len(first),1)
+        self.assertEqual(first[0]['solutions']['usgs']['id'],'second')
+        self.assertNotIn('id',first[0])
+        previous=discover.persist(first)
+        self.assertEqual(discover.persist(extend(active,previous,rows)),previous)
+
     def test_stable_id_and_replay(self):
         ev=[dict(town('registered','2013-04-01T00:01:00Z',6.9),id=59)]
         waiting=[town('candidate'),town('later','2024-01-02T00:00:00Z')]
@@ -96,7 +111,7 @@ class Discover(unittest.TestCase):
 
     def test_wrong_context(self):
         for p in [study('The 2021 Mw 5.7 Exampleland earthquake'),study('The 2021 M5.7 aftershock near Northville'),
-                  study('The 2021 M5.7 Northville earthquake of January 3'),study('The 2021 Mw 5.7 Northville doublet'),
+                  study('The 2021 M5.7 Northville earthquake of January 3'),study('The 2021 Mw 5.7 Northville doublet'),study('The 2021 Mw 5.7 Northville earthquake doublet'),
                   study(kind='data'),study(kind='conference'),study(date='2020-07'),study(id='bad-id'),
                   study('The 2021 Mw 5.7 and 2020 Mw 6.3 Northville earthquakes'),
                   study('The 2021 Mw 6.0 Northville earthquake')]:

@@ -1,7 +1,7 @@
 """Local, auditable replay of one harvest. All API bodies remain outside version control."""
 from __future__ import annotations
 from associate import *
-import rapid
+import rapid,fieldnotes
 from catalogue import save,jsonlines
 from collections import Counter
 from collections.abc import Iterable
@@ -45,7 +45,9 @@ def collect(rows,index:Index,known=None):
     for k in sorted(new):
         p=library[k]
         if p.get('_pinned'):continue
-        match=rapid.origin_match(p,index) if '_eventDay' in p else index.assign(p)
+        if '_eventDay' in p:match=rapid.origin_match(p,index)
+        elif k.startswith('igp-'):match=fieldnotes.match(p,index)
+        else:match=index.assign(p)
         if not match:continue
         p.update(events=list(match),proof=list(match.values()),tags=topics(p['title'],p.get('_abstract','')))
     return {p['id']:p for p in documents(library)}
