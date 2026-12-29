@@ -1471,6 +1471,12 @@ button.rank-set:hover{box-shadow:0 0 0 4px var(--soft);background:var(--soft)}
 .find-journal input::placeholder{font-size:14px;color:#6e6559}
 .find-journal select{padding-inline:10px;color:var(--body);background:var(--soft);cursor:pointer}
 .journal-head,.journal-apply{justify-content:space-between;font-size:13px;color:var(--muted);font-weight:530}
+.journal-shortcuts{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.journal-shortcuts button{display:inline-flex;align-items:baseline;justify-content:center;gap:7px;font-size:13px;font-weight:670;color:var(--brand);border:1px solid var(--thin);background:var(--soft);border-radius:8px;min-height:34px;padding:7px 12px;line-height:1.25}
+.journal-shortcuts span{font-size:12px;font-weight:530;color:var(--muted);font-variant-numeric:tabular-nums}
+.journal-shortcuts button:is(:hover,:focus-visible){border-color:var(--brand)}
+@media(max-width:420px){.journal-shortcuts button{flex:1;padding-inline:4px;min-height:38px}}
+@media(max-height:600px){.journal-shortcuts{display:none}}
 .journal-head{margin:9px 0 8px}
 .journal-head button{font-size:13px;color:var(--brand);font-weight:610;min-height:29px}
 .journal-head button:hover{text-decoration:underline}

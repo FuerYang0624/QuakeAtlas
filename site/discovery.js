@@ -84,6 +84,8 @@
      .replace(/[\s\u2010-\u2015.,:;/()_\-]+/gu, ' ').trim();
  }
  const acronyms = new Map(Object.entries({
+   'proceedings of the national academy of sciences':'PNAS',
+   'nature communications':'Nat Commun', 'science advances':'Sci Adv',
    'geophysical research letters':'GRL', 'geophysical journal international':'GJI',
    'bulletin of the seismological society of america':'BSSA', 'seismological research letters':'SRL',
    'earth and planetary science letters':'EPSL', 'earth planets and space':'EPS',
@@ -105,6 +107,10 @@
  // Verified variants of the same title. Do not fold the
  // separate translated journals into the original publications.
  const aliases = new Map([
+   ...['pnas','p n a s','proc natl acad sci u s a','proc natl acad sci usa',
+       'proceedings of the national academy of sciences of the united states of america',
+       '美国科学院院刊','美国国家科学院院刊','美国国家科学院学报','美国科学院学报']
+     .map(label=>[label,'proceedings of the national academy of sciences']),
    ['earth science journal of china university of geosciences','地球科学'],
    ['地球科学 · earth science journal of china university of geosciences','地球科学'],
    ['中国科学 地球科学','scientia sinica terrae'],

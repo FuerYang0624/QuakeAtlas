@@ -136,13 +136,15 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
      return searchKeys.get(g.id);
    }
    const current=D.titleKey(state.journal);
+   const favorites=['PNAS','GRL','EPSL'].map(label=>groups.find(g=>D.acronyms.get(g.id)===label)).filter(Boolean);
    let sort='volume',direction=1,limit=36,filtered=[],unique=null;
    const choice=(id,title,v,label)=>`<select id="${id}" name="${id}" aria-label="${title}"><option value="">${title}</option>${[1,2,3,4].map(n=>`<option value="${n}" ${String(n)===v?'selected':''}>${label(n)}</option>`).join('')}</select>`;
    const columns=[['journal',t('期刊名称','Journal')],['cas',t('中科院','CAS')],['jcr','JCR'],['impact','IF'],['volume',t('篇数','Papers')]];
    showDialog(`<div class="eyebrow">${t('文献检索','Research library')}</div><h2 id="dialog-title">${t('按期刊筛选','Filter by journal')}</h2>
-    <div class="find-journal"><label>${ic('search',17)}<input type="search" id="journal-q" name="journal-q" autocomplete="off" spellcheck="false" aria-label="${t('查找刊名、缩写或 ISSN','Find title, abbreviation or ISSN')}" placeholder="${t('刊名、缩写或 ISSN，如 GRL…','Title, abbreviation or ISSN, e.g. GRL…')}"></label>
+    <div class="find-journal"><label>${ic('search',17)}<input type="search" id="journal-q" name="journal-q" autocomplete="off" spellcheck="false" aria-label="${t('查找刊名、缩写或 ISSN','Find title, abbreviation or ISSN')}" placeholder="${t('刊名、缩写或 ISSN，如 PNAS…','Title, abbreviation or ISSN, e.g. PNAS…')}"></label>
      ${loaded?choice('choose-cas',t('中科院分区','CAS tier'),state.cas,casLabel)+choice('choose-jcr',t('JCR 分区','JCR quartile'),state.jcr,n=>'JCR Q'+n):''}
     </div>
+    ${favorites.length?`<nav class="journal-shortcuts" aria-label="${t('重点期刊','Journal shortcuts')}">${favorites.map(g=>`<button type="button" data-shortcut="${esc(D.acronyms.get(g.id))}" title="${esc(g.name)}">${esc(D.acronyms.get(g.id))}<span>${fmt(g.count)}</span></button>`).join('')}</nav>`:''}
     <div class="journal-head"><span id="journal-count" role="status"></span><button id="journal-reset">${t('清除筛选','Clear filters')}</button></div>
     <div class="journal-scroll" tabindex="0" aria-label="${t('期刊列表','Journals')}">
      <table class="journal-table"><thead><tr>${columns.map(([k,label])=>`<th scope="col"><button type="button" data-column="${k}">${label}<span></span></button></th>`).join('')}</tr></thead><tbody id="journal-list"></tbody></table>
@@ -167,7 +169,7 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
          if(!needle)return true;
          if(serial)return (g.metrics?.issn||[]).some(number=>compact(number)===serial);
          if(exactCode)return exactCode.has(g.id);
-         return keywords(g).some(word=>word.includes(needle));
+         return g.id===canonical||keywords(g).some(word=>word.includes(needle));
        }).sort((a,b)=>{
          const missing=g=>sort==='impact'?g.metrics?.if==null:sort==='cas'||sort==='jcr'?!g.metrics?.[sort]:false;
          return Number(b.id===canonical)-Number(a.id===canonical) || Number(missing(a))-Number(missing(b)) || D.compare(a,b,sort)*direction || D.compare(a,b,'volume') || D.compare(a,b,'journal');
@@ -198,6 +200,15 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
      if(extend)list.insertAdjacentHTML('beforeend',body);
      else list.innerHTML=body||`<tr><td colspan="5">${t('没有匹配的期刊，试试全名或减少筛选条件。','No matching titles. Try the full name or remove a filter.')}</td></tr>`;
      more.hidden=limit>=filtered.length;
+   }
+   for(const button of document.querySelectorAll('.journal-shortcuts button')){
+     button.addEventListener('click',()=>{
+       input.value=button.dataset.shortcut;
+       if(cas)cas.value='';
+       if(jcr)jcr.value='';
+       render();
+       if(unique)chosen(unique.name);
+     });
    }
    input.addEventListener('input',()=>render());
    input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.isComposing&&unique){e.preventDefault();chosen(unique.name)}});

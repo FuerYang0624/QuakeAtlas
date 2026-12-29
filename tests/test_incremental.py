@@ -246,19 +246,45 @@ class Recovery(unittest.TestCase):
         self.assertEqual(set(history),{'2609','2612'})
         self.assertEqual(history['2612']['checked'],'2026-12-29T03:11:20Z')
 
+    def test_proceedings_periodicals_do_not_disappear_from_journals(self):
+        from metadata import crossref, openalex, PNAS
+        row={'DOI':'10.1073/pnas.1212790110','title':['Compressive sensing of frequency-dependent seismic radiation from subduction zone megathrust ruptures'],
+             'type':'journal-article','published':{'date-parts':[[2013,3,19]]}}
+        oa={'type':'article','doi':row['DOI'],'title':row['title'][0],'publication_date':'2013-03-19'}
+        def articles(name):
+            cr=crossref(dict(row,**{'container-title':[name]}))
+            source={'display_name':name,'type':'journal'}
+            ax=openalex(dict(oa,primary_location={'source':source}))
+            return cr,ax
+        for name in (PNAS,PNAS+' of the United States of America','Proc. Natl. Acad. Sci. U.S.A.','PNAS'):
+            for p in articles(name):
+                self.assertEqual((p['kind'],p['journal']),('article',PNAS))
+        for name in ('PNAS Nexus','Proceedings of the Japan Academy, Series B',
+                     "Proceedings of the Geologists’ Association",'Proceedings of the IEEE'):
+            self.assertTrue(all(p['kind']=='article' and p['journal']!=PNAS for p in articles(name)))
+        for name in ('Coastal Engineering Proceedings','AIP Conference Proceedings',
+                     'Proceedings of the National Academy of Sciences workshop','Proceedings of ICES'):
+            self.assertTrue(all(p['kind']=='conference' for p in articles(name)))
+        source={'display_name':PNAS,'type':'conference'}
+        self.assertEqual(openalex(dict(oa,primary_location={'source':source}))['kind'],'conference')
+        self.assertEqual(crossref(dict(row,type='proceedings-article',**{'container-title':[PNAS]}))['kind'],'conference')
+
     def test_journal_browse_has_no_title_condition(self):
         import update
         p=update.Probe('venues')
         live=list(update.journal_queries(p))
         queries=list(update.journal_queries(p,True))
-        self.assertEqual((len(live),len(queries)),(4,8))
+        self.assertEqual((len(live),len(queries)),(5,10))
         self.assertTrue(all('type:journal-article' in r['filters'] for r in queries))
-        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),4)
+        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),5)
         self.assertIn('issn:1001-8956',live[2]['filters'])
         self.assertIn('issn:0037-1106',live[0]['filters'])
         self.assertIn('issn:0949-7714',live[2]['filters'])
         for key in ('1793-4311','2169-9011','1558-0644','1873-1201','1616-7341'):
             self.assertIn('issn:'+key,live[3]['filters'])
+        for serial in ('0027-8424','1091-6490','0012-821X','1385-013X','0094-8276','1944-8007'):
+            self.assertEqual(sum('issn:'+serial in step['filters'] for step in live),1)
+            self.assertEqual(sum('issn:'+serial in step['filters'] for step in queries),2)
         with patch.object(update,'JOURNAL_ROWS',update.JOURNAL_ROWS[:1]*2):
             with self.assertRaisesRegex(ValueError,'Duplicate ISSN'):list(update.journal_queries(p))
         result={'message':{'total-results':0,'items':[]}}
@@ -266,7 +292,7 @@ class Recovery(unittest.TestCase):
             for spec in live:update.cross(p,**spec)
             for call in net.call_args_list:
                 self.assertNotIn('query.title',call.args[1])
-        self.assertEqual(p.status()['queries'],['ISSN 1–20','ISSN 21–40','ISSN 41–60','ISSN 61–80'])
+        self.assertEqual(p.status()['queries'],['ISSN 1–20','ISSN 21–40','ISSN 41–60','ISSN 61–80','ISSN 81–86'])
 
     def test_short_crossref_page(self):
         from update import Probe,cross

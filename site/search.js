@@ -83,7 +83,7 @@ function journalIndex(metrics){
  }
  // Common catalogue names also work offline, when optional citation metrics
  // are unavailable or only the first few event records are loaded.
- add([...D.acronyms.keys(),'中国地震','地震','地震地质','地震学报','地球物理学报','Earthquake Science','Science','Nature','Science Advances','Nature Communications']);
+ add([...D.acronyms.keys(),'中国地震','地震','地震地质','地震学报','地球物理学报','Earthquake Science','Science','Nature','Science Advances','Nature Communications','PNAS Nexus','Proceedings of the National Academy of Sciences']);
  function match(word){
    if(count!==metrics.size){
     count=metrics.size;

@@ -80,7 +80,7 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 
 ### 期刊目录补查
 
-[80 种期刊的 ISSN 清单](../config/journals.tsv)包括地震学、震源物理、大地测量、遥感、海洋、海啸及部分中英文区域期刊。每轮向 Crossref 按 ISSN 分组请求最近登记的论文，不要求题名出现地震名称。深度检索也复查最近更新的元数据，补充上线日期、摘要与版本关系。新增专刊覆盖《Journal of Earthquake and Tsunami》、PEPI、JGR Earth Surface、海洋动力学、InSAR 与遥感观测等方向。刊名和印刷、电子 ISSN 按 OpenAlex 期刊记录和 Crossref 公开题录核对，自动检查号码重复和校验位。ISSN 仅用于取得候选，收录仍须满足震例匹配规则。期刊可能没有为个别文章注册 Crossref DOI，或尚未交付完整元数据。
+[逐刊核对的 ISSN 清单](../config/journals.tsv)包括地震学、震源物理、大地测量、遥感、海洋、海啸及部分中英文区域期刊。PNAS、GRL 和 EPSL 分别使用纸本和电子刊号检索。PNAS 全名中的 Proceedings 不表示会议，PNAS Nexus 作为独立期刊。每轮向 Crossref 按 ISSN 分组请求最近登记的论文，不要求题名出现地震名称。深度检索也复查最近更新的元数据，补充上线日期、摘要与版本关系。新增专刊覆盖《Journal of Earthquake and Tsunami》、PEPI、JGR Earth Surface、海洋动力学、InSAR 与遥感观测等方向。刊名和印刷、电子 ISSN 按 OpenAlex 期刊记录和 Crossref 公开题录核对，自动检查号码重复和校验位。ISSN 仅用于取得候选，收录仍须满足震例匹配规则。期刊可能没有为个别文章注册 Crossref DOI，或尚未交付完整元数据。
 
 ### 论文里的震例扮演什么角色
 

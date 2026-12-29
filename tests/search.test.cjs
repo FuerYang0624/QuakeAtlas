@@ -89,6 +89,23 @@ test('catalogue journals, acronyms, ISSNs and everyday words have distinct meani
  q.addTitles(['Geodynamics & Tsunamis']);
  assert.ok(q('Geodynamics and Tsunamis').paper({...gji,journal:'Geodynamics & Tsunamis'}));
 });
+test('PNAS aliases and both serial numbers exclude Nexus and papers that only cite PNAS',()=>{
+ const journal='Proceedings of the National Academy of Sciences';
+ const p={...paper,journal};
+ const metaByJournal=new Map([[journal.toLowerCase(),{issn:['0027-8424','1091-6490']}]]);
+ const find=create(all,meta,()=>[],metaByJournal);
+ for(const key of ['PNAS','P.N.A.S.','美国科学院院刊','美国国家科学院院刊','Proc. Natl. Acad. Sci. U.S.A.',journal,
+     journal+' of the United States of America','ISSN 0027-8424','E-ISSN 1091-6490','PNAS 勘察加']){
+    const m=find(key);
+    assert.ok(m.paper(p),key);
+    assert.ok(!m.paper({...p,kind:'conference'}),key);
+    assert.ok(!m.paper({...p,title:'PNAS',journal:'PNAS Nexus'}),key);
+ }
+ assert.ok(find('PNAS Nexus').paper({...p,journal:'PNAS Nexus'}));
+ assert.ok(!find('PNAS Nexus').paper(p));
+ assert.ok(!find('GRL').paper(p));
+ assert.ok(find('EPSL').paper({...p,journal:'Earth and Planetary Science Letters'}));
+});
 test('selective file loading is restricted to known event predicates',()=>{
  assert.equal(search('GRL').candidates,null);
  assert.equal(search('SWOT').candidates,null);

@@ -125,12 +125,33 @@ def crossref_alerts(record):
             signals[target]={'source':action,'notice':marker}
     return signals
 
+# "Proceedings" can be part of a journal's registered name. Use a finite
+# list of verified periodicals, never a blanket override of conference papers.
+PNAS='Proceedings of the National Academy of Sciences'
+SERIAL_TITLES={
+    re.sub(r'[\W_]+',' ',name.casefold()).strip():target
+    for target,aliases in {
+        PNAS:('PNAS',PNAS+' of the United States of America','Proc Natl Acad Sci U S A','Proc Natl Acad Sci USA'),
+        'Proceedings of the Japan Academy, Series B':('Proceedings of the Japan Academy, Series B, Physical and Biological Sciences',),
+        "Proceedings of the Geologists' Association":(),
+        'Proceedings of the Bulgarian Academy of Sciences':(),
+        'Proceedings of NAS RA. Earth Sciences':(),
+        'Proceedings of the IEEE':(),
+        'Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences':(),
+        'Proceedings of the Royal Society B: Biological Sciences':(),
+    }.items()
+    for name in (target,*aliases)
+}
+def serial_title(name):
+    return SERIAL_TITLES.get(re.sub(r'[\W_]+',' ',text(name).casefold()).strip())
+
 def crossref(a):
     kind={'journal-article':'article','posted-content':'preprint','proceedings-article':'conference','report':'report'}.get(a.get('type'))
     if not kind or a.get('update-to'):return
     key=doi(a.get('DOI'))
     journal=a.get('container-title')or(a.get('publisher') if kind!='article' else '')
-    if kind=='article' and re.search(r'\b(abstracts|conference series|procedia|meeting|proceedings|transactions of the .*conference|web of conferences)\b',text(journal),re.I):kind='conference'
+    if kind=='article' and (periodical:=serial_title(journal)):journal=periodical
+    elif kind=='article' and re.search(r'\b(abstracts|conference series|procedia|meeting|proceedings|transactions of the .*conference|web of conferences)\b',text(journal),re.I):kind='conference'
     if kind=='article' and re.search(r'\b(preprints|discussions|arxiv)\b',text(journal),re.I):kind='preprint'
     links=[]
     for type_,rel in (a.get('relation')or{}).items():
@@ -167,7 +188,9 @@ def openalex(a):
     name=src.get('display_name')
     if source in CN_JOURNALS and (not name or not chinese(name)):name=CN_JOURNALS[source]+(' · '+name if name else '')
     if kind=='article' and src.get('type')in('repository','book series'):return
-    if kind=='article' and (src.get('type')=='conference' or re.search('proceedings|conference series|web of conferences',name or '',re.I)):kind='conference'
+    if kind=='article' and src.get('type')=='conference':kind='conference'
+    elif kind=='article' and (periodical:=serial_title(name)):name=periodical
+    elif kind=='article' and re.search('proceedings|conference series|web of conferences',name or '',re.I):kind='conference'
     ab=a.get('abstract_inverted_index')or{}
     absstr=' '.join(w for _,w in sorted((i,w) for w,idx in ab.items() for i in idx if 0<=i<2000))
     au=[(v.get('author')or{}).get('display_name')or v.get('raw_author_name') for v in a.get('authorships',[])]

@@ -1891,5 +1891,115 @@
     "en": "The authors compare intervals between 47 summit collapses at Kīlauea in 2018. Relative quiescence after a collapse gave way to an active interval averaging about 397 earthquakes per day until the next collapse. By mid-June the quiet intervals shortened and active rates rose.",
     "sourceTitle": "Interevent Seismicity Statistics Associated With the 2018 Quasiperiodic Collapse Events at Kīlauea, HI, USA",
     "sourceRevision": 0
+  },
+  "10.1073/pnas.1113481108": {
+    "translation": "加利福尼亚区域地震发生概率模型（RELM）的预测检验结果",
+    "zh": "研究团队用 2006–2010 年在加州及邻近地区发生的地震检验事先提交的空间概率预测。研究区划分为 0.1° 网格，共有 31 次地震达到 M 4.95 阈值。2010 年墨西哥北部 El Mayor–Cucapah 地震及相关序列占比较高，说明少数强震序列会明显影响模型的区域检验结果。",
+    "en": "The RELM experiment tested previously submitted spatial earthquake forecasts for California and adjacent regions over 2006–2010. The 31 qualifying earthquakes included the 2010 El Mayor–Cucapah event and many associated shocks, highlighting the influence of clustered sequences on regional evaluation.",
+    "sourceTitle": "Results of the Regional Earthquake Likelihood Models (RELM) test of earthquake forecasts in California",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1202709109": {
+    "translation": "2011 年日本东北地震可能令房总半岛反复发生的慢滑事件提前",
+    "zh": "房总半岛的慢滑事件会反复发生，间隔却有明显变化。作者将复发时序与邻近地震产生的应力变化对比，提出 2011 年日本东北地震的应力传递可能使下一次慢滑提前。同一解释也能说明另一次慢滑的推迟。作者认为，慢滑周期内积累和释放的应力较小，因此对外部应力扰动较敏感。",
+    "en": "The authors compare the recurrence intervals of Boso slow slip events with stress perturbations from nearby earthquakes. Stress transfer from the 2011 Tohoku earthquake may have advanced a slow slip event. The small stresses accumulated and released in the slow slip cycle may explain its sensitivity to external loading.",
+    "sourceTitle": "Recurrent slow slip event likely hastened by the 2011 Tohoku earthquake",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1212790110": {
+    "translation": "压缩感知揭示俯冲带巨型逆冲地震辐射的频率依赖性",
+    "zh": "作者用美国密集台阵研究 2011 年日本东北和 2010 年智利 Maule 地震，并用日本 Hi-net 分析两次苏门答腊地震。通过压缩感知定位各频段的辐射源，再与滑移模型和早期余震对比。四个震例总体呈现近海沟浅部偏低频、陆侧深部偏高频的格局。大滑移和强高频辐射可以出现在不同深度，作者将这种差异与板块界面摩擦性质随深度的变化联系起来。",
+    "en": "Array data from the United States and Japan resolve frequency-dependent radiation during four megathrust earthquakes. Sparse source recovery places much of the low-frequency radiation near the trench and high-frequency radiation farther downdip. Comparisons with slip models and early aftershocks suggest a depth dependence of interface friction.",
+    "sourceTitle": "Compressive sensing of frequency-dependent seismic radiation from subduction zone megathrust ruptures",
+    "sourceRevision": 0,
+    "roles": {
+      "official20100227063411530_30": "正文分析 · 智利 Maule 地震辐射成像",
+      "official20110311054624120_30": "正文图 2、4 · 日本东北地震辐射成像"
+    }
+  },
+  "10.1073/pnas.1312740110": {
+    "translation": "日本大震前地震活动序参量波动的极小值",
+    "zh": "作者沿地震发生次序而非日历时间分析日本约 27 年的地震目录，用滑动窗口追踪序参量的波动。2011 年日本东北地震前的极小值在样本中最深。研究中也出现了没有后续大震的极小值，因此这项结果适合用于复核统计方法及其误报风险。",
+    "en": "A moving-window analysis of the Japanese earthquake catalog in natural time found a pronounced minimum in order-parameter fluctuations before the 2011 Tohoku earthquake. Other minima were not followed by large events, which limits direct forecasting interpretations.",
+    "sourceTitle": "Minimum of the order parameter fluctuations of seismicity before major earthquakes in Japan",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1412299111": {
+    "translation": "地震与海啸预测中慢滑事件和后续地震破裂的关系",
+    "zh": "针对哥斯达黎加 2012 年尼科亚 Mw 7.6 地震，作者分析了震前约十年的高精度 GPS 记录。破裂区深侧和浅侧都存在慢滑，深侧事件的滑动较大，累计释放的应变可能限制了主震向深部扩展。许多慢滑之后没有发生大震，单次慢滑的预测价值有限。",
+    "en": "A decade of GPS data preceding the 2012 Nicoya earthquake reveals slow slip updip and downdip of the rupture. The larger deep events may have released enough strain to limit downdip rupture. Many individual slow slip events were not followed by large earthquakes.",
+    "sourceTitle": "Earthquake and tsunami forecasts: Relation of slow slip events to subsequent earthquake rupture",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1422893112": {
+    "translation": "日本大震前地震活动的时空变化及其与震中位置的关系",
+    "zh": "研究者把日本气象厅地震目录划分为空间小区，沿地震发生次序计算地震活动序参量的波动。图 3A 展示 2011 年日本东北地震的回溯结果。一些小区与整个研究区几乎同时出现波动极小值，集中在实际震中周围数百公里内。该尺度仍然很大，事后统计不能直接给出下一次大震的震中。",
+    "en": "Natural-time analysis of the Japan Meteorological Agency catalog compares fluctuations in small regions with a Japan-wide series. Figure 3A examines the 2011 Tohoku earthquake. Some coincident minima cluster within several hundred kilometers of the epicenter. A retrospective pattern does not establish prospective location accuracy.",
+    "sourceTitle": "Spatiotemporal variations of seismicity before major earthquakes in the Japanese area and their relation with the epicentral locations",
+    "sourceRevision": 0,
+    "roles": {
+      "official20110311054624120_30": "正文图 3A · 日本东北地震"
+    }
+  },
+  "10.1073/pnas.1916770116": {
+    "translation": "三联点运动学解释 2016 年凯库拉 Mw 7.8 地震的复杂破裂",
+    "zh": "作者将凯库拉地震的同震滑移分配与区域断层运动、地震活动、火山活动和俯冲板片几何联系起来，提出多条快速滑动断层在凯库拉附近连接为三联点。三联点的位置与运动可解释一次主震为何跨越多条断层。其长期向西南迁移及剪切带随之转移是进一步的构造解释。",
+    "en": "Coseismic slip partitioning, regional fault motions, seismicity, volcanism and slab geometry suggest a triple junction near Kaikoura. This geometry helps explain the multifault 2016 rupture. Southwestward migration is proposed to account for a longer-term shift in strike-slip deformation.",
+    "sourceTitle": "Triple junction kinematics accounts for the 2016 M w 7.8 Kaikoura earthquake rupture complexity",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2025632118": {
+    "translation": "走滑断层如何激发海啸",
+    "zh": "作者把三维动力破裂模型输出的海床水平和垂直运动作为海啸模型的时变边界，检验走滑破裂自身能产生多大的水面响应。模型显示，断层穿过狭浅海湾且破裂达到超剪切速度时，即使不加入海底滑坡，也可能形成显著波动。文中以帕卢等事件讨论适用条件，结果不能单独确定帕卢海啸的各项源贡献。",
+    "en": "The authors drive a tsunami model with time-varying horizontal and vertical motion from dynamic rupture simulations. Supershear strike-slip rupture across a narrow, shallow bay can generate sizable waves without requiring a landslide. The mechanism is relevant to Palu, but the model does not separately resolve all sources of that tsunami.",
+    "sourceTitle": "Anatomy of strike-slip fault tsunami genesis",
+    "sourceRevision": 0,
+    "roles": {
+      "us1000h3p4": "帕卢事件 · 机制对照与正演"
+    }
+  },
+  "10.1073/pnas.2116445119": {
+    "translation": "2021 年玛多 M 7.4 地震的破裂过程及其对青藏高原松潘—甘孜地体变形方式的启示",
+    "zh": "联合反演显示，玛多地震从起裂区向两侧传播，两侧分别表现出超剪切与亚剪切破裂。作者将这种差异与两段断层上滑移集中的深度联系起来。综合地质构造、地震和大地测量资料，作者提出该地体上地壳存在分布式简单剪切，可在内部产生强震。",
+    "en": "Joint inversion of the 2021 Maduo earthquake indicates bilateral rupture with supershear and subshear propagation on different segments. The authors link this contrast to the depths of concentrated slip and use seismic, geological and geodetic evidence to infer distributed simple shear in the upper crust.",
+    "sourceTitle": "Rupture process of the 2021 M7.4 Maduo earthquake and implication for deformation mode of the Songpan-Ganzi terrane in Tibetan Plateau",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2302275120": {
+    "translation": "基于空间大地测量数据与时空信息转换学习的地震信号识别",
+    "zh": "作者将多站 GNSS 时间序列压缩成一维动态序列，用预测偏差和不稳定性识别状态变化。图 3 用四川九寨沟和长宁地震对比 GNSS 与地震波形结果，图 4 检验美国阿拉斯加两次地震。论文还分析了日本多个地区的资料。这些是对已有记录的回溯测试，信号能否稳定用于未来地震仍需前瞻检验。",
+    "en": "The authors transform multistation GNSS observations into a one-dimensional time series and examine departures from predictability and stability. Tests include GNSS and waveform records from Jiuzhaigou and Changning and GNSS data from two Alaskan earthquakes. Retrospective performance still needs prospective validation.",
+    "sourceTitle": "Earthquake alerting based on spatial geodetic data by spatiotemporal information transformation learning",
+    "sourceRevision": 0,
+    "roles": {
+      "us2000a5x1": "正文图 3C、3E · 九寨沟 GNSS 与波形",
+      "ak018exsi6u4": "正文图 4A、4B · 佩德罗湾 GNSS",
+      "ak018fcnsk91": "正文图 4C、4D · 安克雷奇 GNSS",
+      "us600041ry": "正文图 3D、3F · 长宁 GNSS 与波形"
+    }
+  },
+  "10.1073/pnas.2514378122": {
+    "translation": "2025 年缅甸曼德勒 Mw 7.7 地震揭示实皆断层成组发震与分段变化的复杂地震周期",
+    "zh": "作者从遥感形变约束实皆断层的破裂范围和滑移，报告约 510 公里的长破裂，平均滑移约 3.3 米。随后在非平面断层上开展准动力学地震周期模拟，发现大震可能成组发生，破裂分段也会变化。模拟中 Mw 大于 7.5 的事件平均间隔约 141 年，离散程度很大，不宜用这个均值推算下一次发震日期。",
+    "en": "Remote sensing constrains an approximately 510 km rupture and average slip near 3.3 m on the Sagaing Fault. Quasidynamic simulations on a nonplanar fault produce clustering and variable segmentation. The modeled mean interval of roughly 141 years for events above Mw 7.5 has substantial variability.",
+    "sourceTitle": "The 2025 M w 7.7 Mandalay, Myanmar, earthquake reveals a complex earthquake cycle with clustering and variable segmentation on the Sagaing Fault",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2602650123": {
+    "translation": "局部断层复杂性调节 2025 年缅甸 Mw 7.7 地震的不对称与间歇性超剪切破裂",
+    "zh": "作者联合反演近断层强震记录、大地测量位移和远震波形。北向破裂整体低于剪切波速度，延伸约 80 公里后停止。南向延伸约 380 公里，期间多次加减速，至少两次进入超剪切状态。作者用局部断层几何和应力差异解释这种不对称性。这里的方向和长度来自该文破裂模型。",
+    "en": "Joint inversion of near-fault strong motion, geodetic observations and teleseismic waveforms suggests about 80 km of predominantly subshear rupture to the north and about 380 km to the south, with at least two southern supershear episodes. Local geometry and heterogeneous stress may help explain the asymmetry.",
+    "sourceTitle": "Asymmetric and intermittent supershear rupture mediated by local fault complexity during the 2025 M W 7.7 Myanmar earthquake",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2617210123": {
+    "translation": "北极放大效应背景下地震触发的灾害链",
+    "zh": "2025 年 3 月 10 日扬马延岛附近发生 Mw 6.5 地震。作者联合地震波、GNSS、次声、卫星影像和气候记录，重建地震动、岩崩及冰川崩解的先后关系。主震后数分钟内发生大规模岩崩，伴随浅层地震波速短时降低。更早的卫星影像显示斜坡已多次失稳，作者据此讨论长期增暖和冻土退化如何降低坡体稳定性。",
+    "en": "Seismic, GNSS, infrasound, satellite and climate observations reconstruct a cascade following the 10 March 2025 Mw 6.5 Jan Mayen earthquake. A rock avalanche followed within minutes, with a transient near-surface velocity decrease. Earlier slope failures suggest progressive weakening, potentially associated with warming and permafrost degradation.",
+    "sourceTitle": "Earthquake-triggered cascading hazards under Arctic amplification",
+    "sourceRevision": 0,
+    "roles": {
+      "us6000pxvx": "摘要 · 2025 年 3 月 10 日扬马延岛 Mw 6.5"
+    }
   }
 }

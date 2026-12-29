@@ -84,7 +84,10 @@ async function smoke(){
    assert(await one('#journal-apply').isDisabled());
    assert.equal(await page.locator('[data-pick]').count(),0);
    await click('#journal-reset');
-   for(const [code,title] of [['GJI','Geophysical Journal International'],['EPS','Earth, Planets and Space'],
+   assert.equal(await page.locator('.journal-shortcuts button').count(),3);
+   const pnas='Proceedings of the National Academy of Sciences';
+   for(const [code,title] of [['PNAS',pnas],['美国科学院院刊',pnas],['0027-8424',pnas],['1091-6490',pnas],
+     ['EPSL','Earth and Planetary Science Letters'],['GJI','Geophysical Journal International'],['EPS','Earth, Planets and Space'],
      ['ERA','Earthquake Research Advances'],['《中国地震》','中国地震']]){
      await page.fill('#journal-q',code);
      assert.equal(await get('[data-pick="0"]'),title);
