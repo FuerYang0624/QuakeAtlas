@@ -17,6 +17,45 @@ def work(title, journal='Example', key='10.1234/unit'):
                 date='2023-06-03',basis='online',sources=['Crossref'])
 
 class EarthScope(unittest.TestCase):
+    def test_endpoints_and_ambiguous_reviews_take_priority_over_earth_journals(self):
+        # Real false positives include publications in water and geology venues.
+        for title, journal in [
+            ('Indoor radon concentrations following an earthquake sequence', 'Environmental Geochemistry and Health'),
+            ('Groundwater microbial communities in response to a crustal earthquake','Journal of Hydrology'),
+            ('Earthquakes, sediment additions and the response of urban stream communities','Marine and Freshwater Research'),
+            ('Land suitability of agriculture due to flow liquefaction after the earthquake','E3S Web of Conferences'),
+            ('Ranking the seismic risk of earthquake-prone communities of the Apennines','INGV'),
+            ('On the causes and consequences of two devastating earthquakes in Türkiye','Geology and Environment'),
+            ('Law enforcement and land problems after tsunami and liquefaction', 'Geology'),
+            ('Daily staying patterns after the 2016 earthquake from mobile phone GPS data','Earthquake Science'),
+            ('日本大地震后居民出行研究','地球物理学报'),
+            ('震后社区脆弱性调查及重建政策分析','地震地质'),
+            ('Regional building damage assessment based on strong-motion records','Earthquake Science'),
+            ('Damage on water supply systems by liquefaction after earthquakes','Seismology'),
+        ]:
+            with self.subTest(title=title):
+                p=dict(work(title,journal),terms=['GPS'],_abstract='The sources were compared with media reports of infrastructure damage and economic losses.')
+                assess_abstract(p)
+                self.assertTrue(reason(p))
+        p=work('Causes and consequences of two devastating earthquakes','Geology and Environment')
+        p['_abstract']='We use GNSS and coseismic vertical displacement observations to constrain the sequence.'
+        assess_abstract(p)
+        self.assertFalse(reason(p))
+        self.assertEqual(set(p['scopeSignals']),{'motion','geodesy'})
+
+    def test_physical_studies_using_interdisciplinary_sources_survive(self):
+        for title,journal in [
+            ('3D co-seismic surface displacements measured by DInSAR and MAI of the 2017 Sarpol Zahab earthquake','International Journal of Environmental Research and Public Health'),
+            ('Using texts and photos from social networks for developing seismic intensity maps of the Samos earthquake','EGU'),
+            ('Modeling the Sources of the 2018 Palu, Indonesia, Tsunami Using Videos From Social Media','Journal of Geophysical Research: Solid Earth'),
+            ('Fusing damage proxy maps with geospatial models for seismic ground failure estimation','EGU'),
+            ('Coseismic soil radon response to the earthquake and fault slip','Journal of Hydrology'),
+            ('Correspondence of strong ground motions and damage to houses and buildings in the Tohoku earthquake','Engineering'),
+            ('Impact of communal irrigation on the 2018 Palu earthquake-triggered landslides','Nature Geoscience'),
+            ('SWOT observations and tide gauges constrain a tsunami source','Science'),
+        ]:
+            self.assertFalse(reason(work(title,journal)),title)
+
     def test_medical_and_social_studies_stay_out(self):
         for title in (
             'Earthquake exposure and PTSD after the 2023 Türkiye earthquake',

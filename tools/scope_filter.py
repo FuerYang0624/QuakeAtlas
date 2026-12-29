@@ -15,7 +15,10 @@ def norm(value):
 
 def pattern(terms,asia=''):
     # Word boundaries for Latin text. Unsegmented scripts need explicit phrases.
-    return re.compile(r'(?<![a-z])(?:'+'|'.join(t.strip()for t in terms.split('|'))+r')(?![a-z])'+(r'|(?:'+asia+r')' if asia else ''))
+    # Strip indentation, not a literal space in nested alternatives such as
+    # "(?:vertical |surface )?displacement" or "(?:the |two )?earthquakes".
+    words=''.join(line.strip() for line in terms.splitlines())
+    return re.compile(r'(?<![a-z])(?:'+words+r')(?![a-z])'+(r'|(?:'+asia+r')' if asia else ''))
 
 CLINICAL=pattern(r"""
 pneumoni\w*|pulmonary|hypothermi\w*|enterocolitis|inhalation of|ha?emorrhag\w*|ulcers?|gastroenterolog\w*|digestive (?:disease\w*|disorders?)|endoscop\w*|urolog\w*|
@@ -220,6 +223,8 @@ benthic (?:communities|community|fauna|macrofauna|assemblage\w*|organisms?)|biot
 phenotypes?|genotypes?|macaques?|polychaeta|gastropod\w*|caenogastropoda|genetic diversity
 """,r'浮游生物|底栖生物|物种多样性|鱼类群落')
 APPLIED=pattern(r"""
+detection of collapsed buildings?|satellite based damage mapping|column flexur\w*|
+damage (?:assessment|analysis) (?:in|of) (?:the )?[\w ]{1,35} area due to tsunami|
 structures? (?:carried|overturned)|buildings? overturned|fragility assessment of buildings?|building group destruction|
 marine vessels?|ship behavio\w*|ignitions?|tsunami induced fire\w*|coal carrier|industrial parks?|
 seismically isolated building\w*|electric power systems?|vulnerability (?:assessment )?of buildings?|building damage assessment|
@@ -300,6 +305,7 @@ AMBIGUOUS=re.compile(
     r'epidemiological (?:spatio temporal )?aftershock\w*|epidemic type|(?:geologic|geological) architecture)\b')
 
 MEASURED=pattern(r"""
+correspondence of strong ground motions? and damage|
 fault slip|slip distributions?|rupture process\w*|ground motion (?:parameters?|records?|characteristics)|co ?seismic(?: surface)? (?:deformation|displacements?)|seismic intensity|intensity maps?|seismometer\w*|
 macroseismic\w*|landslide (?:detection|hazard|mapping|susceptibility|inventory)|ground deformation|
 seismicity parameters?|soil liquefaction|seismic array\w*|source inversion\w*|tsunami sources?|mems accelerometer\w*
@@ -310,6 +316,41 @@ evacuat\w*|public opinion|risk perception|well being|students?|education\w*|soci
 population displacement|mental health|politic\w*|econom\w*|insurance|markets?|demographic\w*|livelihoods?
 """,r'救灾|伤亡|致死|心理|经济|人群|经济损失|保险')
 
+# Methods can overlap with Earth science (GPS phone traces and liquefaction
+# maps, for example). A named non-physical outcome wins over the instrument.
+EXPOSURE=pattern(r'indoor radon|(?:human |public )?health risks?|risks? to humans?|health effects?',r'室内氡|健康风险')
+LAND_USE=pattern(r"""
+land suitability (?:of|for) agricultur\w*|agricultur\w* land suitability|urban stream communit\w*|
+(?:aquatic|microb\w*|freshwater) communit\w*|microbiomes?
+""",r'农用地适宜性|农业用地适宜性|种植适宜性|微生物群落')
+STRUCTURE_ONLY=pattern(r"""
+building rehabilitation|response of damaged buildings?|assessment of (?:post earthquake )?damaged buildings?|
+(?:restoration|repair) methods? for (?:the )?houses?|sewer (?:system\w*|pipes?|buried pipes?)|
+damage on water supply systems?|strengthening of buildings?|structural resistance of reinforced concrete|
+fragility curves? for (?:tuned mass|bridge|building)\w*|yaw controlled nrel|emergency water supply|
+damage and recovery function of thermal power plants?|backscattering characteristics of sar images in damaged buildings?|
+damages? (?:to|of) houses and buildings|regional building damage assessment|
+damage mechanism of (?:water|gas|sewer|oil) (?:buried )?pipes?
+""",r'受损房屋加固|住宅加固|桥梁加固|建筑加固|房屋修复|供水管网震害|砌体建筑性能')
+ENDPOINT=pattern(r"""
+ranking (?:the )?seismic risk of (?:earthquake prone )?(?:communit\w*|settlements?|municipalities)|
+vulnerability of (?:local )?(?:communities|residents|households)|settlement vulnerability|
+(?:analysis of |earthquake )?daily staying patterns?|law enforcement|ethical challenges?|
+post disaster inspections?|broadcasting tsunami warnings?|disaster subculture|public earthquake information|
+(?:public|risk) judgments? of danger|response to (?:the )?(?:first )?public tsunami alert|
+time series land use data|tata guna lahan|viirs nightlights to estimate (?:the )?impact|
+night time lights and recovery assessment|relocation of (?:urban |rural )?settlements?|
+observations of recovery \d+ months after|haitian literature|earthquake fiction|
+(?:household|disaster|community|economic) recovery|disaster statistics database
+""",r'震后安置|灾后安置|安置居民|社区脆弱性|社区易损性|灾后舆情|居民出行|社会脆弱性|重建政策')
+
+# These are often perspectives on rebuilding, even in a geology journal.
+# Retain them only when the source provides independent physical evidence.
+MIXED=pattern(r"""
+causes? and consequences? of (?:the |two |a |devastating |great |destructive |large |major |strong |[0-9]+ ){0,5}earthquakes?|
+effects? and consequences? of (?:the )?earthquakes?
+""",r'地震成因与社会影响|大地震的起因和后果')
+
 def discipline(text,venue,kind,terms,sources):
     journal=venue_class(venue)
     tested=AMBIGUOUS.sub(' ',text)
@@ -319,7 +360,11 @@ def discipline(text,venue,kind,terms,sources):
     # Qualified research on the rupture can discuss implications for services.
     if re.search(r'\b(?:earthquake rupture process|rupture propagation|source inversion)\b',text):
         tested=re.sub(r'\b(?:implications for public health|exposure of trauma systems)\b',' ',tested)
-    if CLINICAL.search(tested):return 'health'
+    if CLINICAL.search(tested) or EXPOSURE.search(tested):return 'health'
+    if LAND_USE.search(tested):return 'application'
+    if ENDPOINT.search(tested):return 'social'
+    if STRUCTURE_ONLY.search(tested) and not MEASURED.search(text):return 'application'
+    if MIXED.search(tested) and not (MEASURED.search(text) or CORE.search(text)):return 'unconfirmed'
     if journal=='health' and not (MEASURED.search(text) and re.search(r'\b(?:d?insar|gnss|gps|nisar|mai)\b',text)):return 'health'
     if SOCIETY.search(tested) or journal=='social':
         if OUTCOMES.search(tested):return 'social'
@@ -383,7 +428,8 @@ def assess_abstract(p):
     if re.search(r'(?:earthquake|seismic) catalog',text) and 'tsunami simulation' in text:
         if not re.search(r'evacuation (?:behavio\w*|choice\w*|decision\w*|planning|route\w*)',text):
             text=re.sub(r'\bevacuation\b',' ',text)
-    if len(text)<50 or NON_PHYSICAL.search(text):return
+    if len(text)<50 or any(rule.search(text) for rule in
+           (NON_PHYSICAL,ENDPOINT,LAND_USE,EXPOSURE,STRUCTURE_ONLY)):return
     keys=[k for k,matcher in ABSTRACT_SIGNALS.items() if matcher.search(text)]
     if len(keys)<2:return
     p['scopeSignals']=keys

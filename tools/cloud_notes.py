@@ -37,6 +37,16 @@ def validated(p,mode,raw):
         result.pop('en',None)
     return result if ('zh'in result or 'translation'in result)else {}
 
+def close_choice(p,mode,choice):
+    """A token limit may leave a plausible sentence fragment. Never publish that fragment."""
+    raw=choice.get('message',{}).get('content','')
+    if not isinstance(raw,str) or not raw.strip():return {}
+    reason=choice.get('finish_reason')
+    if reason=='stop':return validated(p,mode,raw)
+    if reason=='length' and mode=='new' and '\n' in raw.strip():
+        return validated(p,'title',raw)
+    return {}
+
 @contextmanager
 def server():
     engine=checked(ENGINE,'server.tar.gz')
@@ -66,7 +76,7 @@ def server():
                 call=req.Request(root+'/v1/chat/completions',data=pack(params).encode(),headers={'Content-Type':'application/json'})
                 with client.open(call,timeout=95)as r:response=json.load(r)
                 choice=response['choices'][0]
-                result=validated(p,mode,choice['message'].get('content',''))
+                result=close_choice(p,mode,choice)
                 print('Reader',mode,'finish',choice.get('finish_reason','?'),'validated',
                       '+'.join(k for k in ('translation','zh','en')if k in result)or'none',flush=True)
                 return result
