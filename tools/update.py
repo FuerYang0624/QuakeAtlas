@@ -6,6 +6,7 @@ from fetch import quakes as earthquake_query
 from china import ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
 import concurrent.futures as cf
 import fieldnotes
+import earth_archive
 from dataclasses import dataclass,field
 import argparse
 import supplement,bulletin,discover,sweeps,focus,cloud_plan,topics as topic_feed
@@ -21,6 +22,7 @@ SOURCES={
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
     'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
+    'eadirect':('EarthArXiv · 预印本原站',earth_archive.FEED),
     'earth':('EarthArXiv · Crossref','https://eartharxiv.org/'),
     'oa':('OpenAlex','https://openalex.org/'),
     'domestic':('国内期刊目录 · OpenAlex','https://openalex.org/sources'),
@@ -376,20 +378,23 @@ def run_jobs(events,known,old,deep,track='',place=''):
         retros=list(dict.fromkeys([(query,since),*retros]))
         targets.setdefault(query,set()).add(n)
         print('Requested event QA-%05d'%n,flush=True)
+    direct=old.get('earthDirect',{}).copy()
+    def direct_earth(probe):
+        direct.update(earth_archive.monitor(probe,direct,deep))
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
         futures=[executor.submit(cross_stream,tasks,retros,deep),executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)))]
         for k,p in tasks.items():
             if k in ('cr','rotate','earth','oa','core','domestic','thematic'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
-                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'geoatom':geoatom_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
+                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'eadirect':direct_earth,'geoatom':geoatom_stream,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
             params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch,fieldnotes.monitor) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','geoatom','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','dc','oa','arxiv','eadirect','geoatom','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     for key in ('usgs','emsc','cenc'):
         pool.add(key,tasks[key].rows)
@@ -467,6 +472,7 @@ def run_jobs(events,known,old,deep,track='',place=''):
     if watch is not None:state['_watch']=watch
     state['_leads']=list(leads.available(fresh.leads,works,updated,withdrawn,previous_leads,lead_checks))
     state['leadReview']=dict(pending=len(state['_leads']),queried=len(lead_checks),included=len(lead_ids.intersection(added)))
+    state['earthDirect']=direct
     state['candidateEvents']=len(reserve)
     state['lookups']=lookups
     cloud_plan.record(state,old,os.environ)

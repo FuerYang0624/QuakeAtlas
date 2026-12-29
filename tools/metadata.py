@@ -186,7 +186,7 @@ def merge(a,b):
     if not a:return b
     if not b:return a
     def weight(r):
-        return max([{'编辑核对':10,'期刊官网':9,'arXiv':8,'Crossref':6,'DataCite':5,'OpenAlex':2}.get(k,3)for k in r['sources']])
+        return max([{'编辑核对':10,'期刊官网':9,'arXiv':8,'EarthArXiv':8,'Crossref':6,'DataCite':5,'OpenAlex':2}.get(k,3)for k in r['sources']])
     if (a.get('revision',0),weight(a))<(b.get('revision',0),weight(b)):a,b=b,a
     revision=a.get('revision',0)>b.get('revision',0)
     r={**b,**a}
@@ -205,7 +205,7 @@ def merge(a,b):
         r['added']=min(v for v in (a.get('added'),b.get('added')) if v)
     if a.get('indexedAt') or b.get('indexedAt'):
         r['indexedAt']=min(v for v in (a.get('indexedAt'),b.get('indexedAt')) if v)
-    if a.get('basis')==b.get('basis')=='seen':
+    if a.get('basis')==b.get('basis') and a.get('basis') in ('seen','posted') and a.get('date') and b.get('date') and len(a['date'])==len(b['date']):
         r['date']=min(a['date'],b['date'])
     if b.get('date') and b.get('basis')!='seen' and (a.get('basis')=='seen' or
            (len(b['date'])>len(a.get('date','')) and b['date'].startswith(a.get('date','')))):

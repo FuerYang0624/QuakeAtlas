@@ -892,5 +892,70 @@
     "translation": "Field observations of surface rupture after the M7.0 Baqing earthquake",
     "zh": "现场队在玛如乡附近追踪新鲜破裂，报告一处陡倾正断层的垂直位错约 3.5 米，局部可见约 0.9 米左旋位错。这些数值描述具体测点。和卫星反演对照时，应查明测点位置、位移分量及跨断层取样范围，不能将单点垂直落差直接解释为深部最大滑移。",
     "en": "Field teams recorded a local vertical offset of about 3.5 m and a left-lateral component at some sites. These point measurements should be compared with model predictions at the same locations and in the same components."
+  },
+  {
+    "id": "10.3969/j.issn.1003-3246.2019.02.003",
+    "kind": "article",
+    "title": "2016年河北尚义M 4.0地震震源深度分析",
+    "translation": "Analysis of focal depth of 2016 Shangyi M 4.0 earthquake in Hebei",
+    "publisherTitle": true,
+    "authors": [
+      "赵韬",
+      "王莹",
+      "王平",
+      "狄秀玲"
+    ],
+    "journal": "地震地磁观测与研究",
+    "date": "2019-04-25",
+    "basis": "issued",
+    "sources": [
+      "期刊官网"
+    ],
+    "url": "https://html.rhhz.net/dzdczz/html/59792.htm",
+    "zh": "作者用河北台网宽频带记录做 CAP 波形反演，并用对震源深度敏感的 sPL 震相独立复核。两种方法分别得到约 11 和 13 千米。比较它与早先的 8 千米结果时，应先核对所用台站、速度结构和震相约束。11 至 13 千米是这两项估计的跨度，不能当作统计置信区间。",
+    "en": "CAP waveform fitting and an independent sPL depth-phase analysis give 11 and 13 km, respectively. This spread represents two estimates. Comparing station coverage and velocity models matters when evaluating earlier results.",
+    "model": "整理",
+    "attach": [
+      "NE.20160623083734"
+    ],
+    "tags": [
+      "source",
+      "waveform"
+    ],
+    "terms": [
+      "Waveform inversion"
+    ]
+  },
+  {
+    "id": "10.3969/j.issn.1003-3246.2017.04.005",
+    "kind": "article",
+    "title": "2016年6月23日河北尚义4.0级地震发震背景",
+    "translation": "The seismogenic background of Shangyi M 4.0 earthquake on June 23, 2016",
+    "publisherTitle": true,
+    "authors": [
+      "郭蕾",
+      "宫猛",
+      "王晓山",
+      "王想",
+      "王亚茹"
+    ],
+    "journal": "地震地磁观测与研究",
+    "date": "2017-08-25",
+    "basis": "issued",
+    "sources": [
+      "期刊官网"
+    ],
+    "url": "https://html.rhhz.net/dzdczz/html/54761.htm",
+    "zh": "研究把尚义震序和震源机制放进晋冀蒙交界区的地质与应力背景中分析。震中接近地壳应力张量方差较低、视应力较高的区域，也位于高低速介质的过渡地带。作者据此讨论应变能积累条件。这些空间对应关系属于构造解释，无法直接确定本次地震的震源深度。",
+    "en": "The authors compare the sequence with apparent stress, stress-tensor variability and velocity structure. The epicentre lies near contrasting crustal velocities. These regional constraints inform tectonic interpretation rather than focal-depth estimation.",
+    "model": "整理",
+    "attach": [
+      "NE.20160623083734"
+    ],
+    "tags": [
+      "tectonics",
+      "source"
+    ],
+    "terms": []
   }
 ]

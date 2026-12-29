@@ -378,5 +378,25 @@
     "translation": "利用可解释人工智能识别地震周期内断层带演化的地震学特征",
     "zh": "研究利用意大利中部 2016 年地震序列的四个台站，把三分量波形转换为时频图，训练卷积神经网络区分诺尔恰主震前后的记录。SHAP 归因和空间注意力图均指向约 30 至 40 Hz 的频带。作者讨论了微裂隙与散射变化的可能作用，同时指出传播路径和场地效应的影响。此处分类的是已有记录，不能据此推定未来发震时间。",
     "en": "Classifiers trained on three-component spectrograms distinguish recordings before and after the Norcia mainshock. Two interpretation techniques highlight 30–40 Hz. Station and path effects complicate a direct interpretation in terms of fault properties."
+  },
+  "10.1016/j.eqrea.2026.100501": {
+    "translation": "2026 年中国广西柳州两次极浅源 Mw 5.2 地震的震源破裂特征",
+    "zh": "同一天的两次主震震级接近，地表影响却不同。研究用近场强震动记录分别反演破裂过程，给出的起裂深度均约为 2 千米。第一震主要滑移区位于震中东南侧，破裂向上扩展至地表。第二震的主要破裂区略深，优势传播方向转向东北。对比时应分清起裂点深度和整个滑移区的深度分布。",
+    "en": "Near-field accelerograms place both hypocentres at about 2 km. The first rupture propagated up to the surface southeast of its epicentre. The second extended northeast on a slightly deeper patch."
+  },
+  "10.3390/geohazards7030100": {
+    "translation": "2026 年广西柳州 M5.2 双震后岩溶区地表塌陷的多时相无人机观测",
+    "zh": "研究组在 5 月 20、23 和 24 日进行无人机正射影像测量，以相同的 17 个单元比较塌陷范围。三次测得的总面积约为 75、499 和 554 平方米。扩大既来自原有塌坑扩张，也来自新塌坑形成。同期有降雨和积水，不能将全部面积变化直接用作断层同震错动量。",
+    "en": "Repeated drone surveys mapped a growing collapse footprint. Existing sinkholes widened and new ones appeared in karst terrain during a period of rain. The mapped area measures secondary ground failure."
+  },
+  "10.48550/arxiv.2612.20792": {
+    "translation": "华南地块西南缘中强震的不同发震模式，来自广西三次典型地震的深部电性结构成像证据",
+    "zh": "预印本利用震前 32 个宽频大地电磁测点反演三维电阻率结构，再与重定位震源、震源机制及水文地质资料对照。柳州主震和余震多集中在浅部高、低阻体过渡带。作者将其与灵山和北流地震比较，提出不同的发震构造解释。电性结构约束地下介质，无法直接给出破裂时序。",
+    "en": "A resistivity model from 32 magnetotelluric stations places the Liuzhou sequence near shallow electrical contrasts. The preprint compares Lingshan and Beiliu to assess differences in fault structure."
+  },
+  "10.3969/j.issn.1003-1375.2016.03.009": {
+    "translation": "Focal mechanism of the 23 June 2016 Shangyi, Hebei, Ms 4.0 earthquake from CAP waveform inversion",
+    "zh": "研究利用宽频带波形做 CAP 分段拟合，将不同震源机制与深度的理论波形同观测比较，得到约 8 千米的震源深度和 Mw 3.93。作者结合当地隐伏断层，倾向于带有正断分量的左旋走滑解释。震源机制本身给出两个候选节面，断层归属还依赖地质证据。",
+    "en": "CAP waveform modelling gives a depth near 8 km and Mw 3.93. The proposed left-lateral rupture with normal slip depends in part on mapped subsurface structures."
   }
 }

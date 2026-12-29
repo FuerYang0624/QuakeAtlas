@@ -187,5 +187,32 @@
         "Compare moment tensors, mapped traces and an aftershock section taken along the proposed fault. The section orientation is part of the hypothesis."
       ]
     ]
+  },
+  "3283": {
+    "title": ["两次浅震的破裂，如何同地表塌陷区分？","How does fault rupture differ from subsequent collapse?"],
+    "intro": ["柳南两震发生在同一天，先按时刻分开两次震源过程，再看不同日期的地表变化。","Separate the two same-day source processes, then compare surveys made on later days."],
+    "items": [
+      ["10.1016/j.eqrea.2026.100501","强震动反演","Strong-motion inversion","对照两次破裂的方向和滑移区深度。","Compare the propagation direction and depth of the two slip patches."],
+      ["10.3390/geohazards7030100","无人机测绘","Drone survey","震后多次测量显示岩溶塌陷范围还在扩大。","Repeated mapping captures continued expansion of karst collapse."],
+      ["10.48550/arxiv.2612.20792","电性结构","Electrical structure","预印本将震源精定位结果与三维电阻率放在一起比较。","The preprint compares relocated events with three-dimensional resistivity."]
+    ]
+  },
+  "3478": {
+    "title": ["同一场小震，为什么会有三个深度？","Why does one small earthquake have three depth estimates?"],
+    "intro": ["先分清深度是用什么量确定的。比较波形拟合、深度震相和区域速度结构，各自回答的问题不同。","Read the waveform fits alongside an independent depth phase. A regional velocity study helps interpret the setting."],
+    "items": [
+      ["10.3969/j.issn.1003-1375.2016.03.009","波形拟合","Waveform fitting","早期 CAP 研究给出约 8 千米，注意台站覆盖和速度模型。","The first CAP estimate is about 8 km. Check station coverage and the velocity model."],
+      ["10.3969/j.issn.1003-3246.2019.02.003","深度复核","Depth comparison","另一组 CAP 反演得到 11 千米，sPL 震相给出 13 千米。","A second CAP inversion gives 11 km and an sPL depth phase gives 13 km."],
+      ["10.3969/j.issn.1003-3246.2017.04.005","构造背景","Regional context","高低速过渡带说明介质变化，不能据此直接选定一个深度。","Velocity contrasts inform the tectonic setting without resolving a unique focal depth."]
+    ]
+  },
+  "3285": {
+    "title": ["两次浅震的破裂，如何同地表塌陷区分？","How does fault rupture differ from subsequent collapse?"],
+    "intro": ["柳南两震发生在同一天，先按时刻分开两次震源过程，再看不同日期的地表变化。","Separate the two same-day source processes, then compare surveys made on later days."],
+    "items": [
+      ["10.1016/j.eqrea.2026.100501","强震动反演","Strong-motion inversion","对照两次破裂的方向和滑移区深度。","Compare the propagation direction and depth of the two slip patches."],
+      ["10.3390/geohazards7030100","无人机测绘","Drone survey","震后多次测量显示岩溶塌陷范围还在扩大。","Repeated mapping captures continued expansion of karst collapse."],
+      ["10.48550/arxiv.2612.20792","电性结构","Electrical structure","预印本将震源精定位结果与三维电阻率放在一起比较。","The preprint compares relocated events with three-dimensional resistivity."]
+    ]
   }
 }

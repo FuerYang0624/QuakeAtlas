@@ -83,6 +83,7 @@ def rebuild():
         for f in sorted((CACHE/'harvest'/'journal_details').glob('*.json')):yield read(f)
         yield from rapid.archived(CACHE)
         for f in sorted((CACHE/'harvest'/'fieldnotes').glob('*.json')):yield read(f)
+        for f in sorted((CACHE/'harvest'/'eartharxiv').glob('*.json')):yield read(f)
         for f in sorted((CACHE/'harvest'/'ief').glob('ief-*.json')):yield read(f)
     works=pinned(collect(rows(),index),index)
     counts=Counter()
