@@ -3,7 +3,7 @@ on:
   schedule:
     # Offset from :11. cloud_plan.py checks the last completed ingestion,
     # skips recent successful runs and republishes a missing site snapshot.
-    - cron: '43 * * * *'
+    - cron: '47 * * * *'
   workflow_dispatch:
 permissions: {}
 jobs:

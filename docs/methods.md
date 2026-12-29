@@ -98,7 +98,7 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 
 ## 运行方式
 
-[云端执行判断](../tools/cloud_plan.py)读取最新入库时间和线上版本。北京时间每小时第 11 分钟安排一次检查，第 43 分钟另有[补查](../.github/workflows/recovery.yml)。两个入口共用同一 [Actions 工作流](../.github/workflows/site.yml) 和互斥队列，检查上一次实际入库时间。备用入口手动运行时只做离线校验和重新发布，需要查新时请使用主工作流的 refresh。距上次定时入库不足 45 分钟，或手动入库不足 25 分钟，且网站已反映同一轮数据时跳过。若入库成功但部署缺失，优先重建网站，无须重新请求书目库。首次检查、错过前一轮或没有近期数据时进行完整检索。上游仍可能延迟或错过调度，见 [GitHub 的调度说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。页面的刷新记录只列出已写入数据的检索任务，跳过、失败、重发和单独的代码推送另见 Actions。
+[云端执行判断](../tools/cloud_plan.py)读取最新入库时间和线上版本。每小时第 11 分钟安排一次检查，第 47 分钟另有[补查](../.github/workflows/recovery.yml)。两个入口共用同一 [Actions 工作流](../.github/workflows/site.yml) 和互斥队列，检查上一次实际入库时间。距上次定时入库不足 45 分钟，或手动入库不足 25 分钟，且网站已反映同一轮数据时跳过。若入库成功但部署缺失，优先重建网站，无须重新请求书目库。首次检查、错过前一轮或没有近期数据时进行完整检索。上游仍可能延迟或错过调度，见 [GitHub 的调度说明](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)。页面的刷新记录只列出已写入数据的检索任务，跳过、失败、重发和单独的代码推送另见 Actions。
 
 - 在补查工作流中手动选择 Run workflow 时，会实际查询上游。定时入口仍按数据时间判断，避免连续重复查询。查看来源状态和工作流中的触发类型可区分定时抓取、人工补查和仅发布网站。
 - 定时查询由 GitHub Actions 运行。常规轮次滚动检查地震目录、书目与预印本，并按 DOI 补查缺失元数据。专题轮换包括已整理的重点震例和由新地震地名自动生成的查询。每天另外核查 NOAA、较早的出版记录和部分国内期刊历史分段。
