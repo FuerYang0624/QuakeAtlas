@@ -58,5 +58,50 @@
     "translation": "Ionospheric response to the Baqing earthquake inferred from GNSS",
     "zh": "研究处理震中周围 87 个 GPS 站的电离层总电子含量。震后约 20 分钟出现扰动波列，时距图上的条带斜率对应约每秒 320 米的视水平速度。作者以声重波传播解释这一现象。这里测量的是电离层响应，不能把该速度当成断层破裂速度。",
     "en": "Electron content from 87 GPS sites reveals disturbances roughly 20 minutes after the earthquake. The apparent horizontal speed of about 320 m/s is interpreted as atmospheric wave propagation, distinct from fault rupture speed."
+  },
+  "10.1186/s40623-023-01841-4": {
+    "translation": "2014 年 4 月 12 日和 13 日所罗门群岛双震的震源机制与触发过程",
+    "zh": "两次强震相隔约 16 小时，断层怎样相互作用？作者把两次地震的远震 P 波分别用于有限断层反演，推断第一震以东西向左旋走滑为主，第二震为逆冲。第二震的余震分布不足以确定断层面，作者因北倾模型滑动更简单而偏向它。第一震在第二震震源处造成的库仑破裂应力增量，在北倾与南倾模型中分别约为 49 和 18 kPa。两者都支持静态应力可能促进破裂，数值大小则依赖断层几何。",
+    "en": "Teleseismic P waves favor left-lateral faulting in the first shock and thrust motion in the second. North- and south-dipping receiver planes yield positive Coulomb stress changes of about 49 and 18 kPa at the second hypocentre. The simpler slip pattern favors the northern dip, although aftershocks alone cannot select it."
+  },
+  "10.5047/eps.2013.01.003": {
+    "translation": "利用 MeSO-net 台网数据反投影日本东北大地震最大余震的破裂过程",
+    "zh": "研究对象是主震后约半小时发生的茨城近海强余震。作者将 MeSO-net 的加速度记录积分，并在 0.1–1.0 Hz 滤波。把假定的板块界面分成 112 个子断层，用三维速度模型计算走时，将各站波形按走时对齐，再把叠加波形的功率投回断层面。作者据此认为，向北、向东扩展的破裂受到过去强辐射区限制，向西则止于菲律宾海板块覆盖太平洋板块的区域。图像反映相干波的辐射位置，解读为断层滑动量仍需另行反演。",
+    "en": "For the large Ibaraki aftershock, the authors used an array of accelerometers and 3-D travel times to project coherent 0.1–1.0 Hz energy onto a prescribed interface. Earlier energetic ruptures may have limited propagation northward and eastward. The image tracks radiation and cannot measure slip directly."
+  },
+  "10.1029/2020jb019936": {
+    "translation": "用多周期带震源反演研究 2011 年日本茨城近海 Mw 7.9 地震沿倾向的地震波辐射差异",
+    "zh": "同一次余震，不同周期的波是否主要来自断层的同一区域？作者采用近源强震动记录和三维速度模型计算的格林函数，分别在 5–10、10–25、25–50 秒三个周期带反演。后两个周期带的大滑动区位于震源南侧和东南侧，深度约 23–35 公里。较短周期带对应的区域位于震源以西约 30 公里，深度约 35–45 公里。比较不同周期的模型时，要看每个频带约束了哪一部分辐射，不能把各频带的滑动简单相加。",
+    "en": "Three inversions of near-source strong-motion data using 3-D Green functions separate radiation by period. The bands above 10 s emphasize a shallower area south and southeast of the hypocentre. The 5–10 s band highlights a deeper western area. Each band resolves a different part of the source."
+  },
+  "10.5047/eps.2011.06.025": {
+    "translation": "GEONET 记录的 2011 年日本东北太平洋近海大地震及其余震",
+    "zh": "地震相隔很近时，一段时间内测出的总位移会混合多次破裂。研究者对 GEONET 的 GPS 数据做动态定位，从连续坐标序列中逐次提取主震和两次强余震造成的位移阶跃。基于这些位移建立的断层模型显示，最大余震与第三大余震分别破裂了主震断层向南和向北延伸的部分。比较大地测量和地震波结果时，先核对提取位移所用的时间窗。",
+    "en": "Kinematic GPS separates displacement steps from the mainshock and two large aftershocks. Fault models based on those steps place the largest and third-largest aftershocks on the southern and northern extensions of the main rupture, respectively. The displacement window matters when comparing models."
+  },
+  "10.5047/eps.2011.06.009": {
+    "translation": "2011 年日本东北太平洋近海大地震及主要前余震的矩心矩张量分析",
+    "zh": "作者使用全球地震台网长周期记录计算矩心矩张量。主震约 30 分钟后，最大余震发生在余震区南端附近。约 40 分钟后，第二大余震发生在海沟外隆起带，呈正断层机制。这两场余震相距只有约 10 分钟，直接按日期检索很容易混淆。矩张量可以比较整体破裂机制，不能给出具体的滑动分布。",
+    "en": "Long-period recordings constrain centroid moment tensors throughout the sequence. The largest aftershock was near the southern end of the sequence. About ten minutes later a large normal-fault earthquake occurred on the outer rise. A centroid mechanism alone cannot resolve the slip distribution."
+  },
+  "10.3390/geosciences16080313": {
+    "translation": "在北天山约 6000 公里外观测 2025 年堪察加地震瑞利波引起的同震大地电流响应",
+    "zh": "研究者把北天山的大地电流与瑞利波记录对齐，比较 7 月和 9 月的四次堪察加地震。两次较大事件出现了与瑞利波同步的大地电流变化，另两次 7.4 级事件未检出相应信号。作者据此讨论信号可检测性，并用大地电流响应辅助确定瑞利波到时，估计群速度约 3.08–3.09 公里每秒。这是地震波传播中的响应，不能当作震前预报信号。",
+    "en": "The study compares telluric currents and Rayleigh waves in the northern Tien Shan for four Kamchatka events. A coincident response appears for the two larger events. The authors use it to refine surface-wave timing and estimate group speed. This response accompanies passing waves."
+  },
+  "10.5194/angeo-44-391-2026": {
+    "translation": "基于 CSES-01 卫星观测的震前电场扰动与干扰分析",
+    "zh": "作者回顾 2023 年汤加 7.6 级地震前的电离层电场记录。先用 STL 分解分离具有规律的时空变化，再用功率谱拟合得到的 C 指数刻画残余扰动。文中报告震前 20 天内出现多次异常。单次事件的回顾性筛选无法给出独立样本上的命中率和误报率，因而不能据此判断地震是否可预测。本文按汤加当地日期记为 5 月 11 日，对应 UTC 5 月 10 日。",
+    "en": "The authors decompose electric-field observations from CSES-01 and use a spectral indicator to identify residual anomalies in the 20 days before the Tonga shock. This retrospective case alone does not establish forecasting performance or false-alarm rates. The local date is 11 May, 10 May in UTC."
+  },
+  "10.1002/2017gl072545": {
+    "translation": "根据远震与海啸资料估计 2016 年 4 月 16 日厄瓜多尔 Mw 7.8 地震的断层尺度和破裂深度",
+    "zh": "浅部断层是否发生显著滑动？作者为 2016 年 Mw 7.8 地震设计了包括和不包括浅部滑动的模型，对比远震波形、深海浮标与验潮站记录。远震反演对两类模型的区分能力有限，海啸波形更支持没有显著浅部滑动的方案。最终模型的破裂深度约为 15–44 公里，最大滑动约 2.5 米。文中提到的 Mw 8.2 是 1979 年的另一次地震。",
+    "en": "For the 2016 Mw 7.8 earthquake, teleseismic data alone discriminate poorly between models with and without shallow slip. Offshore and coastal tsunami records favor little shallow slip. The preferred rupture extends from 15 to 44 km depth. The Mw 8.2 event cited for comparison occurred in 1979."
+  },
+  "10.1002/grl.50558": {
+    "translation": "联合反演强震动和 GPS 数据估计 2011 年日本茨城近海 Mw 7.9 地震的震源破裂过程",
+    "zh": "强震动波形提供破裂随时间变化的线索，GPS 位移补充空间约束。作者联合反演这两类数据，估算此次茨城近海余震的破裂持续约 30 秒、最大滑动约 6.3 米。主要滑动区的边界与俯冲海山和菲律宾海板块东北缘的位置相邻。作者由此推测两者阻碍了破裂扩展，并提出 1923 年一次地震的强耦合斑块可能再次破裂。几何上的对应关系仍需与其他资料相互检验。",
+    "en": "Combining strong motion with GPS, the authors infer roughly 30 seconds of rupture and peak slip near 6.3 m. A subducted seamount and the Philippine Sea plate boundary flank the modeled high-slip area. They may have limited rupture growth. Reactivation of an earlier asperity remains a hypothesis."
   }
 }

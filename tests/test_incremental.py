@@ -41,6 +41,10 @@ class Future(unittest.TestCase):
         self.assertFalse(ix.assign(dict(p,title='A tsunami of tweets in Nepal in 2015')))
         self.assertFalse(ix.assign(dict(p,title='Deep-sea measurements of the 2004 Sumatra tsunami in 2011')))
         self.assertEqual(list(ix.assign(dict(p,id='10.1007/s10950-011-9269-0'))),[155,156,157,158])
+    def test_pacific_date_line(self):
+        events={e['id']:e for e in jsonlines(DATA/'events.jsonl')}
+        self.assertEqual(day_variants(events[2663]),['2023-05-10','2023-05-11'])
+        self.assertEqual(day_variants(events[285]),['2011-03-11'])
     def test_method_and_acronyms(self):
         self.assertIn('GNSS',terms('高频GNSS同震观测'))
         self.assertIn('Back-projection',terms('P-wave backprojection'))
@@ -154,9 +158,24 @@ class Recovery(unittest.TestCase):
             self.assertEqual(state['pending'],{p['id']:0})
             self.assertEqual(state['ai']['state'],'skipped')
             apply_notes.integrate(metadata,state,todo,{apply_notes.note_key(p):{'translation':'利用GPS观测地震'}})
-            self.assertEqual(metadata[p['id']]['translation'],'利用GPS观测地震')
+            self.assertEqual(metadata[p['id']]['translation'],'利用 GPS 观测地震')
             self.assertNotIn('_abstract',metadata[p['id']])
             self.assertEqual(state['pending'],{})
+    def test_historical_magnitude_is_not_the_subject(self):
+        from notes import audit_public_note,consistent_subject,translated_title,typeset
+        title='2016 Ecuador earthquake (Mw 7.8) from tsunami data'
+        p={'title':title,'_abstract':'The Mw 7.8 event in 2016 followed an Mw 8.2 event in 1979. '*4}
+        n={'translation':'2016 年厄瓜多尔 Mw 7.8 地震海啸研究','zh':'2016 年发生了 Mw 8.2 地震。','en':'The 2016 event had Mw 8.2.','model':'Qwen3-4B'}
+        self.assertNotIn('zh',reusable(n,p))
+        self.assertIn('translation',reusable(n,p))
+        old=dict(n,title=title)
+        audit_public_note(old)
+        self.assertNotIn('en',old)
+        self.assertFalse(translated_title('2016年厄瓜多尔地震',title))
+        self.assertTrue(consistent_subject(title,'The modeled slip was 8.2 m.'))
+        self.assertFalse(consistent_subject('Ecuador earthquakes','Mw 7.8 event',p['_abstract']))
+        self.assertFalse(consistent_subject(title,'2016 年的 8.2 级地震'))
+        self.assertEqual(typeset('厄瓜多尔16日4月2016年Mw7.8地震'),'厄瓜多尔 2016 年 4 月 16 日 Mw 7.8 地震')
     def test_unfounded(self):
         p={'title':'Slip from ground observations','_abstract':'The geodetic observations favor a shallow slip model. '*3}
         for title in ('利用SWOT的同震位移','首次测量某地震','2026年地面位移'):

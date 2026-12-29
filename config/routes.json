@@ -27,5 +27,15 @@
       ["ief-97708","位移预测","Predictions","G352 站的垂向差异来自模型计算，需用实测序列核对。","The predicted vertical difference at G352 needs a station time series to test it."],
       ["ief-97703","结构影响","Earth structure","浅层速度结构可能改变近场位移大小。","Near-surface structure changes predicted displacement."]
     ]
+  },
+  "285": {
+    "title": ["如何区分余震的地表位移、辐射区和滑动区？","What do offsets, radiation and slip tell us about the aftershock?"],
+    "intro": ["2011 年日本东北主震约半小时后，茨城近海又发生强震。先看 GNSS 怎样分开两次地震，再比较反投影和分周期反演能各自约束什么。","The Ibaraki event followed the Tohoku mainshock by about half an hour. Start by separating the offsets, then compare images obtained from different frequency bands."],
+    "items": [
+      ["10.5047/eps.2011.06.025","大地测量","Geodesy","动态 GPS 序列中可以辨认多次同震位移阶跃。","Kinematic GPS resolves multiple displacement steps."],
+      ["10.1002/grl.50558","联合反演","Joint inversion","将强震动和 GPS 放到同一震源模型中，估计滑动分布。","Fit strong motions and GPS to estimate slip."],
+      ["10.5047/eps.2013.01.003","反投影","Back-projection","对齐台阵记录后，观察相干能量从何处辐射。","Aligned waveforms help locate coherent radiation."],
+      ["10.1029/2020jb019936","分周期反演","Band-specific models","比较 5–10 秒与 10–50 秒记录对深浅部滑动的敏感性。","Compare how shorter and longer periods resolve different depths."]
+    ]
   }
 }

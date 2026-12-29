@@ -73,8 +73,17 @@ def aliases(e):
     if region and ',' in region and len(region.split(',')[0].split())<=2:words.add(region.split(',')[0])
     return {fold(x) for x in words if x and len(x)>1 and x not in IGNORE_LOCATION and fold(x) not in BROAD and fold(x) not in ('north','south','central','northern','western','eastern','southern','taiwan region','east','west','china','india','japan','mexico','honshu','offshore','near east','kyushu','new guinea','tibet','haiti region','hokkaido','gansu','sichuan','yunnan','qinghai','xinjiang','southeast','eastern sichuan','western sichuan','southern xinjiang','northern xinjiang','eastern xizang','western xizang','southern qinghai','northern qinghai','central turkey')}
 def day_variants(e):
+    # Longitude assigns UTC-12 to Tonga, but local publications use UTC+13.
+    # Only apply civil time when the catalogue explicitly names the island group.
     utc=asdate(e['t'])
-    times=[utc,utc.astimezone(BJ)if e['cn']else utc+timedelta(hours=round(e['lon']/15))]
+    local=utc.astimezone(BJ) if e['cn']else utc+timedelta(hours=round(e['lon']/15))
+    if abs(e['lon'])>162 and e['lat']<0:
+        from zoneinfo import ZoneInfo
+        place=' '.join(x.get('place','')for x in e['solutions'].values())
+        for key,zone in (('Tonga|汤加','Pacific/Tongatapu'),('Fiji|斐济','Pacific/Fiji'),('Kermadec|克马德克','Pacific/Auckland')):
+            if re.search(key,place,re.I):
+                local=utc.astimezone(ZoneInfo(zone));break
+    times=[utc,local]
     return sorted(set(t.date().isoformat() for t in times))
 @lru_cache(8000)
 def _calendar_pattern(day):
@@ -198,7 +207,7 @@ class Index:
                 # Include all identified members only for explicit series studies with a unique sequence name.
                 tied=[(n,w)for val,n,w in matches if val==value]
                 which={self.special.get(n,{}).get('series')for n,_ in tied}
-                if (len(which)==1 and next(iter(which))in ('perudeep','moro','newbritain','drake') and in_t and len(ty)==1
+                if (len(which)==1 and next(iter(which))in ('perudeep','moro','newbritain','drake','makira') and in_t and len(ty)==1
                     and re.search(r'cluster|doublet|triplet|quadruplet|earthquakes|tsunamis|双震|震群|序列',title,re.I)
                     and (key not in BROAD or re.search('deep|doublet|twin|深源|双震',title,re.I))):
                     for n,w in tied:

@@ -128,13 +128,13 @@ us7000pwkn	德雷克海峡（5 月）	Drake Passage, May	Drake Passage|德雷克
 us7000qdyl	堪察加近海前震	Kamchatka foreshock	Kamchatka foreshock|堪察加前震	kamchatka
 us6000qw60	俄罗斯堪察加半岛	Kamchatka, Russia	Kamchatka|Kamchatskii|Kamchatsky|Kuril-Kamchatka|堪察加|勘察加|堪察加半岛	kamchatka
 us7000qsvj	阿富汗库纳尔	Kunar, Afghanistan	Kunar|Jalalabad|Eastern Afghanistan|库纳尔
-us7000qx2g	俄罗斯堪察加近海余震	Kamchatka aftershock	Kamchatka aftershock|堪察加余震	kamchatka
+us7000qx2g	俄罗斯堪察加近海余震（9 月 18 日 UTC）	Kamchatka aftershock, 18 September	18 September 2025 Kamchatka|9月18日堪察加|Kamchatka aftershock|堪察加余震	kamchatka
 us6000rdrz	菲律宾宿务	Cebu, Philippines	Cebu|Bogo|宿务
 us6000rfwz	菲律宾达沃	Davao, Philippines	Davao|Manay|达沃
 us6000rtdt	日本青森近海	Aomori, Japan	Aomori|Sanriku|青森
 us7000rs2q	甘肃迭部	Diebu, Gansu	Diebu|迭部
 us6000sasz	马来西亚沙巴	Sabah, Malaysia	Sabah|Kota Belud|沙巴
-us7000s789	汤加群岛	Tonga	Tonga|汤加
+us7000s789	汤加群岛内亚富近海	Near Neiafu, Tonga	Neiafu|Tonga|汤加|内亚富
 us7000s8q0	瓦努阿图卢甘维尔	Luganville, Vanuatu	Luganville|Vanuatu|瓦努阿图
 us6000slss	印尼马鲁古海	Molucca Sea, Indonesia	Molucca Sea|Bitung|马鲁古海
 us6000sri7	日本三陆近海	Sanriku, Japan	Sanriku|Miyako|Iwate|三陆|岩手
@@ -245,3 +245,8 @@ us2000h9e2	斐济深震（9 月）	September Fiji deep earthquake	Fiji deep eart
 us2000jlfv	厄瓜多尔帕洛拉	Palora, Ecuador	Palora|Peru Ecuador border|Ecuador Peru border|帕洛拉
 us6000f4ly	南桑威奇群岛序列首震	South Sandwich sequence, first event	South Sandwich sequence|South Sandwich doublet|南桑威奇序列	sandwich
 us6000kawn	汤加希希福	Hihifo, Tonga	Hihifo|Tonga|汤加
+usp000hvpa	日本茨城近海强余震	Ibaraki-oki aftershock, Japan	Ibaraki-oki|Ibaraki aftershock|茨城近海地震|茨城沖地震|茨城强余震	tohoku
+usp000hvpg	日本东北海沟外隆起带强余震	Outer-rise aftershock, Japan	Tohoku outer-rise aftershock|Sanriku outer-rise aftershock|东北外隆起带余震	tohoku
+usc000phx5	所罗门群岛马基拉双震 Ⅰ	Makira doublet I, Solomon Islands	Makira|Kirakira|Solomon Islands doublet|马基拉|基拉基拉	makira
+usc000piqj	所罗门群岛马基拉双震 Ⅱ	Makira doublet II, Solomon Islands	Makira|Kirakira|Solomon Islands doublet|马基拉|基拉基拉	makira
+us7000qvw5	俄罗斯堪察加近海余震（9 月 13 日 UTC）	Kamchatka aftershock, 13 September	13 September 2025 Kamchatka|9月13日堪察加|Kamchatka aftershock|堪察加余震	kamchatka

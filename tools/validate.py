@@ -28,6 +28,10 @@ def check():
             assert all(i in keys for i in p['events']),p['id']
             assert p['tags'] and set(p['tags'])<=set(RULES.keys())
             assert bool(p.get('en'))==bool(p.get('zh'))
+            if p.get('model','').startswith('Qwen'):
+                from notes import consistent_subject,translated_title
+                assert consistent_subject(p['title'],p.get('zh','')+' '+p.get('en','')),p['id']
+                if p.get('translation')and not p.get('publisherTitle'):assert translated_title(p['translation'],p['title']),p['id']
             assert p['title'] and (p['journal'] or p['kind']!='article') and valid_date(p['date']) and valid_date(p['added']),p['id']
             if p.get('indexedAt'):
                 assert asdate(p['indexedAt']).astimezone(BJ).date().isoformat()==p['added'],p['id']

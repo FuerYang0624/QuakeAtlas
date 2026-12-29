@@ -1,7 +1,7 @@
 """Build an immutable-ID local research library. Network refreshes are additive."""
 from __future__ import annotations
 from intake import *
-from notes import note_path,reusable
+from notes import note_path,reusable,audit_public_note
 from china import ISSUES, toc
 from catalogue import Pool,snapshot
 from collections import defaultdict
@@ -26,6 +26,7 @@ def commit_works(items,day=None,folder=DATA):
                 output=reusable(note['result'],p)
                 if p.get('translation') and (p.get('publisherTitle') or p.get('model')in (None,'题录')):output.pop('translation',None)
                 p.update(output)
+        audit_public_note(p)
         buckets[hashlib.sha256(key.encode()).hexdigest()[:1]].append(public(p))
     for name,rows in buckets.items():save(folder/'works'/(name+'.jsonl'),rows)
 def pinned(items,ix):
