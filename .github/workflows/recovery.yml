@@ -1,0 +1,16 @@
+name: Recheck missed QuakeAtlas updates
+on:
+  schedule:
+    # Offset from :11. cloud_plan.py checks the last completed ingestion,
+    # skips recent successful runs and republishes a missing site snapshot.
+    - cron: '43 * * * *'
+  workflow_dispatch:
+permissions: {}
+jobs:
+  recheck:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/site.yml

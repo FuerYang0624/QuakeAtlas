@@ -5,6 +5,7 @@ on:
   schedule:
     # Avoid the start of the hour. Late jobs are coalesced by cloud_plan.py.
     - cron: '11 * * * *'
+  workflow_call:
   workflow_dispatch:
     inputs:
       refresh:
