@@ -4,6 +4,7 @@ from library import *
 from catalogue import REGIONS,magnitude
 from associate import pinyin
 from update import SOURCES
+from journal_metrics import display_journal
 from sweeps import label_list
 from email.utils import format_datetime
 from pathlib import Path
@@ -161,6 +162,9 @@ def build():
     unconfirmed=leads.by_event(works,events,read(DATA/'status.json',{}).get('withdrawn',{}))
     day=now().astimezone(BJ).date().isoformat()
     for p in papers:
+        # Keep deposited records intact. Resolve same-name editions consistently
+        # in event pages, search, per-journal shards, weekly lists and feeds.
+        p['journal']=display_journal(p)
         if p['date']>day:
             p['date']=p.get('registered')or p['added'];p['basis']='registered'if p.get('registered')else 'seen'
     papers.sort(key=sort_key,reverse=True)

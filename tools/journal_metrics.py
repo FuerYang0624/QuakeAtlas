@@ -31,7 +31,14 @@ SOURCES = {
 # Explicitly distinguish translated editions and similarly named journals.
 # Use ISSNs from the local watchlist where possible. Never inherit a rating by
 # substring, a shared prefix, or an unqualified English translation.
+CSB_ZH = '科学通报 · Chinese Science Bulletin'
+CSB_OLD = 'Chinese Science Bulletin (English edition)'
 IDENTITIES = {
+    CSB_ZH: '0023-074X',
+    # Crossref e.g. 10.1360/sste-2024-0053 and 10.3799/dqkx.2025.074
+    'SCIENTIA SINICA Terrae': '1674-7240',
+    'Earth Science-Journal of China University of Geosciences': '1000-2383',
+    CSB_OLD: '1001-6538',
     # Restrict the Chinese-language editions even if a discovery watchlist
     # also covers translations. The two editions need not share indicators.
     '地球物理学报 · Chinese Journal of Geophysics': '0001-5733',
@@ -41,10 +48,7 @@ IDENTITIES = {
     '地震工程学报': '1000-0844',  # tools/china.py, HEP
     '世界地震工程': '1007-6069',
     'Applied Sciences': '2076-3417',
-    'The Tohoku Journal of Experimental Medicine': '0040-8727',
     'Geofísica Internacional': '0016-7169',
-    # Official publication https://dusunenadamdergisi.org/article/1651
-    'Dusunen Adam Journal of Psychiatry and Neurological Sciences': '1309-5749',
 }
 ISSN = re.compile(r'\b\d{4}-\d{3}[\dX]\b')
 
@@ -52,6 +56,26 @@ ISSN = re.compile(r'\b\d{4}-\d{3}[\dX]\b')
 def key(value):
     name = unicodedata.normalize('NFKC', value).lower().replace('&', ' and ')
     return re.sub(r'[\s\u2010-\u2015.,:;/()_\-]+', ' ', name).strip()
+
+
+def display_journal(work):
+    """Separate the two journals that Crossref calls Chinese Science Bulletin.
+
+    Constrain the rule to verified DOI series *and* printed titles. The bare
+    name alone is ambiguous. Examples of the separate print ISSNs:
+    https://api.crossref.org/works/10.1360/csb-2026-1675  (0023-074X)
+    https://api.crossref.org/works/10.1007/s11434-013-5998-5  (1001-6538)
+    """
+    name = work.get('journal', '')
+    if work['kind'] != 'article' or name not in (
+            'Chinese Science Bulletin', 'Chinese Science Bulletin (Chinese Version)'):
+        return name
+    doi = work.get('id', '').lower()
+    if re.fullmatch(r'10\.1360/(?:csb-?|tb-|n?97)\d{4}(?:-\d+)+', doi):
+        return CSB_ZH
+    if name == 'Chinese Science Bulletin' and re.fullmatch(r'10\.1007/s11434-01[0-4]-\d+-[0-9a-z]', doi):
+        return CSB_OLD
+    return name
 
 
 def files(directory):
@@ -137,7 +161,7 @@ def inventory():
         for line in path.read_text().splitlines():
             work = json.loads(line)
             if work['kind'] == 'article' and work.get('journal'):
-                journals[key(work['journal'])] += 1
+                journals[key(display_journal(work))] += 1
     return known, journals
 
 

@@ -1,4 +1,4 @@
-{"source":"https://github.com/hitfyd/ShowJCR/tree/4687a8f608f20aaf004299992f5d347dba009361","catalogue":"2c64d7a3fd4a380da2e7","license":"GPL-3.0","casYear":2025,"jcrYear":2025,"serials":{"journal of japan association for earthquake engineering":["1884-6246"],"north china earthquake sciences":["1003-1375"],"seismica":["2816-9387"],"世界地震工程":["1007-6069"],"中国地震":["1001-4683"],"内陆地震":["1001-8956"],"国际地震动态":["0253-4975"],"地球科学":["1000-2383"],"地震":["1000-3274"],"地震地质":["0253-4967"],"地震学报":["0253-3782"],"地震工程学报":["1000-0844"],"地震科学进展":["2096-7780"],"大地测量与地球动力学":["1671-5942"],"武汉大学学报 信息科学版":["1671-8860"]},
+{"source":"https://github.com/hitfyd/ShowJCR/tree/4687a8f608f20aaf004299992f5d347dba009361","catalogue":"6803ae76e427b7d693f3","license":"GPL-3.0","casYear":2025,"jcrYear":2025,"serials":{"chinese science bulletin english edition":["1001-6538"],"earth science journal of china university of geosciences":["1000-2383"],"journal of japan association for earthquake engineering":["1884-6246"],"north china earthquake sciences":["1003-1375"],"scientia sinica terrae":["1674-7240"],"seismica":["2816-9387"],"世界地震工程":["1007-6069"],"中国地震":["1001-4683"],"内陆地震":["1001-8956"],"国际地震动态":["0253-4975"],"地球科学":["1000-2383"],"地震":["1000-3274"],"地震地质":["0253-4967"],"地震学报":["0253-3782"],"地震工程学报":["1000-0844"],"地震科学进展":["2096-7780"],"大地测量与地球动力学":["1671-5942"],"武汉大学学报 信息科学版":["1671-8860"]},
 "journals":{"acque sotterranee italian journal of groundwater":{"issn":["1828-454X"],"cas":4,"area":"环境科学与生态学","if":"1.7","jcr":{"WATER RESOURCES":4}},
 "acs earth and space chemistry":{"issn":["2472-3452"],"cas":3,"area":"化学","if":"2.6","jcr":{"GEOCHEMISTRY & GEOPHYSICS":2,"CHEMISTRY, MULTIDISCIPLINARY":3}},
 "acta astronautica":{"issn":["0094-5765","1879-2030"],"cas":2,"area":"物理与天体物理","if":"3.7","jcr":{"ENGINEERING, AEROSPACE":1}},
@@ -67,7 +67,6 @@
 "data in brief":{"issn":["2352-3409"],"cas":4,"area":"综合性期刊","if":"1.9","jcr":{"MULTIDISCIPLINARY SCIENCES":2}},
 "doklady earth sciences":{"issn":["1028-334X","1531-8354"],"cas":4,"area":"地球科学","if":"0.8","jcr":{"GEOSCIENCES, MULTIDISCIPLINARY":4}},
 "drones":{"issn":["2504-446X"],"cas":3,"area":"计算机科学","if":"5.2","jcr":{"REMOTE SENSING":2}},
-"dusunen adam journal of psychiatry and neurological sciences":{"issn":["1018-8681","1309-5749"],"cas":4,"area":"医学","if":"0.5","jcr":{"PSYCHIATRY":4}},
 "earth":{"issn":["2673-4834"],"cas":4,"area":"环境科学与生态学","if":"4","jcr":{"ENVIRONMENTAL SCIENCES":2,"GEOSCIENCES, MULTIDISCIPLINARY":2}},
 "earth and planetary physics":{"issn":["2096-3955","2097-6860"],"cas":3,"area":"地球科学","if":"2.7","jcr":{"GEOCHEMISTRY & GEOPHYSICS":2}},
 "earth and planetary science letters":{"issn":["0012-821X","1385-013X"],"cas":1,"area":"地球科学","if":"4.8","jcr":{"GEOCHEMISTRY & GEOPHYSICS":1}},
@@ -425,7 +424,6 @@
 "terra nova":{"issn":["0954-4879","1365-3121"],"cas":3,"area":"地球科学","if":"1.9","jcr":{"GEOSCIENCES, MULTIDISCIPLINARY":3}},
 "terrestrial atmospheric and oceanic sciences":{"issn":["1017-0839","2311-7680"],"cas":4,"area":"地球科学","if":"1.7","jcr":{"GEOSCIENCES, MULTIDISCIPLINARY":3,"OCEANOGRAPHY":3,"METEOROLOGY & ATMOSPHERIC SCIENCES":4}},
 "the seismic record":{"issn":["2694-4006"],"if":"5.3","jcr":{"GEOCHEMISTRY & GEOPHYSICS":1}},
-"the tohoku journal of experimental medicine":{"issn":["0040-8727","1349-3329"],"cas":4,"area":"医学","if":"1.5","jcr":{"MEDICINE, GENERAL & INTERNAL":2,"MEDICINE, RESEARCH & EXPERIMENTAL":4}},
 "theoretical and applied mechanics letters":{"issn":["2095-0349","2589-0336"],"cas":2,"area":"工程技术","if":"3","jcr":{"MECHANICS":2}},
 "transactions in gis":{"issn":["1361-1682","1467-9671"],"cas":3,"area":"地球科学","if":"2.4","jcr":{"GEOGRAPHY":2}},
 "transportation geotechnics":{"issn":["2214-3912"],"cas":2,"area":"工程技术","if":"6.2","jcr":{"ENGINEERING, CIVIL":1,"ENGINEERING, GEOLOGICAL":1}},
@@ -439,4 +437,5 @@
 "water":{"issn":["2073-4441"],"cas":4,"area":"环境科学与生态学","if":"3.5","jcr":{"WATER RESOURCES":2,"ENVIRONMENTAL SCIENCES":3}},
 "water resources research":{"issn":["0043-1397","1944-7973"],"cas":2,"area":"地球科学","if":"6.3","jcr":{"ENVIRONMENTAL SCIENCES":1,"LIMNOLOGY":1,"WATER RESOURCES":1}},
 "地球物理学报":{"issn":["0001-5733"],"cas":2,"area":"地球科学","if":"1.4","jcr":{"GEOCHEMISTRY & GEOPHYSICS":3}},
-"地球物理学报 · chinese journal of geophysics":{"issn":["0001-5733"],"cas":2,"area":"地球科学","if":"1.4","jcr":{"GEOCHEMISTRY & GEOPHYSICS":3}}}}
+"地球物理学报 · chinese journal of geophysics":{"issn":["0001-5733"],"cas":2,"area":"地球科学","if":"1.4","jcr":{"GEOCHEMISTRY & GEOPHYSICS":3}},
+"科学通报 · chinese science bulletin":{"issn":["0023-074X","2095-9419"],"cas":1,"area":"综合性期刊","if":"1.2","jcr":{"MULTIDISCIPLINARY SCIENCES":3}}}}

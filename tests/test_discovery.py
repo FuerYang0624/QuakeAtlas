@@ -26,6 +26,24 @@ def row(title, code, edition='2025'):
 
 
 class Journals(unittest.TestCase):
+    def test_baqing_uses_chinese_edition_and_does_not_rate_the_old_english_title(self):
+        name = 'Chinese Science Bulletin'
+        def edition(doi, title=name, kind='article'):
+            return metrics_tool.display_journal(dict(id=doi, kind=kind, journal=title))
+
+        self.assertEqual(edition('10.1360/csb-2026-1675'), metrics_tool.CSB_ZH)
+        self.assertEqual(edition('10.1360/tb-2020-0089'), metrics_tool.CSB_ZH)
+        self.assertEqual(edition('10.1007/s11434-013-5998-5'), metrics_tool.CSB_OLD)
+        self.assertEqual(edition('10.1360/unknown'), name)
+        self.assertEqual(edition('10.1360/csb-2026-1675', 'Science Bulletin'), 'Science Bulletin')
+        self.assertEqual(edition('10.1360/csb-2026-1675', kind='report'), name)
+        data = json.loads((ROOT / 'site/metrics/journals.json').read_text())
+        zh = data['journals'][key(metrics_tool.CSB_ZH)]
+        self.assertIn('0023-074X', zh['issn'])
+        self.assertEqual((zh['cas'], zh['jcr']['MULTIDISCIPLINARY SCIENCES'], zh['if']), (1, 3, '1.2'))
+        self.assertNotIn(key(metrics_tool.CSB_OLD), data['journals'])
+        self.assertNotIn(key(name), data['journals'])
+
     def test_match_specific_edition_by_serial_number(self):
         cas = Index([row('Old Name', '1234-5678')], ['ISSN'])
         jcr = Index([row('New Name', '1234-5678')], ['ISSN'])

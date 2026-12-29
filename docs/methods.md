@@ -2,7 +2,9 @@
 
 ## 地震与海啸
 
-资料来自 [USGS ComCat](https://earthquake.usgs.gov/fdsnws/event/1/)、[EMSC Seismic Portal](https://www.seismicportal.eu/fdsnws/event/1/)、[中国地震台网](https://www.ceic.ac.cn/)及[国家地震科学数据中心速报](https://data.earthquake.cn/datashare/report.shtml?PAGEID=earthquake_subao)。补充 [NOAA 显著地震](https://doi.org/10.7289/V5TD9V7K) 与 [NOAA 历史海啸](https://doi.org/10.7289/V5PN93H7) 目录。地图地形由 [GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html) 的 SRTM15+ 10′ 地形网格经 [terrain.py](../tools/terrain.py) 绘制。标记只代表目录震中。
+资料来自 [USGS ComCat](https://earthquake.usgs.gov/fdsnws/event/1/)、[EMSC Seismic Portal](https://www.seismicportal.eu/fdsnws/event/1/)、[中国地震台网](https://www.ceic.ac.cn/)及[国家地震科学数据中心速报](https://data.earthquake.cn/datashare/report.shtml?PAGEID=earthquake_subao)。补充 [NOAA 显著地震](https://doi.org/10.7289/V5TD9V7K) 与 [NOAA 历史海啸](https://doi.org/10.7289/V5PN93H7) 目录。地图地形由 [GMT Earth Relief](https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html) 的 SRTM15+ v2.7 全球 6′ 像元配准网格经 [terrain.py](../tools/terrain.py) 绘制。标记只代表目录震中。
+
+网页底图取自 [earth_relief_06m_p.grd](https://oceania.generic-mapping-tools.org/server/earth/earth_relief/earth_relief_06m_p.grd)，原网格为 3600 × 1800。经度从西向东，纬度翻转为北上，西北向光照，海陆分别设色。制图时将纹理抗锯齿缩放为 2880 × 1440，再由浏览器进行正射或等距圆柱投影。可用 `python tools/terrain.py earth_relief_06m_p.grd` 重绘，2026 年 12 月 29 日所用网格的 SHA-256 为 `b881500f34739b844658ecb00ce86d9352f9a2a45a1e88f26b914d496ea1b38e`。
 
 - 发震时间自 2010 年起。全球任一接入机构震级达到 6.5、中国境内台网速报达到 4.5、国际目录识别为中国境内且达到 5.0 的地震纳入基础集合。另补入 USGS 显著性分值达到 600 且震级达到 5.5 的事件、NOAA 显著地震、已核对的专题震例和具备匹配解的海啸源事件。地域识别依赖原始地名，边界地区可能有偏差。
 - 另保留一份[待匹配的机构目录解](../data/reserve.jsonl)，从所获记录中保留全球任一机构震级达到 5.0、国内达到 4.0 的部分中小震。早期资料覆盖不一，境外 5.5 级以下候选震例自动补录时要求题名有完整日期。没有唯一文献证据时不占用编号，也不计入网站震例数。新论文或预印本需有 DOI（含 arXiv 的 DOI）或可核实的《中国地震》期刊文章编号，题名限定单一年份和单一震级。出现完整日期时要与目录日期吻合，无日期则需具体城镇名、县市名及更接近的震级。排除歧义与缺日期的余震题名，唯一对应后再通过常规归属规则，见 [discover.py](../tools/discover.py)。未通过时保留机构解，等待其他研究或新的目录修订。补录页链接回最先找到的依据文献。

@@ -19,13 +19,19 @@
 
 ## 视觉取舍
 
-采用深蓝地球和白色文库。以 #0C1F4D 表示深海，#142343 排正文，#526380 排说明，#2453CE 标操作与选中状态，#EB523D 标震中，#F4F7FD 辅助定位。英文和数字用本地提供的 Manrope 可变字体，中文优先苹方和系统黑体。字号依次强调题名、刊名、作者与题录细节。数字按等宽表格对齐。
+页面以纸白、炭黑和暖灰为底色，朱橙标出震中和正在使用的操作。首页和震例页标题优先使用宋体，正文采用苹方和系统黑体。英文、时间和震级用本地 Manrope 可变字体，数字按等宽列对齐。期刊指标用细线分隔，保留指标名、数值和多学科标记。相同级别在论文列表和期刊目录中采用同一种文字颜色。研究方法配有不同图形，选中状态也有文字反馈。
 
-首页把快速访问从搜索框下几枚小字移到单独一行，长地名、日期和震级能一起读。保留左侧目录和右侧动态，取消重复的装饰性标题。地图用 GMT SRTM15+ 的 10′ 地形纹理，震中与纹理使用同一投影。震级和震中标记不表示震害范围。
+首页把快速访问从搜索框下几枚小字移到单独一行，长地名、日期和震级能一起读。保留左侧目录和右侧动态，取消重复的装饰性标题。地图用 GMT SRTM15+ 6′ 网格生成的地形纹理，震中与纹理使用同一投影。震级和震中标记不表示震害范围。
 
 期刊与影响因子紧邻，分区颜色与震级色阶区分。主题标签可点，选中和清除有视觉与键盘反馈。期刊列表一次呈现一部分，先查刊名再定位文章。不能确认的指标留空，预印本与期刊论文分开。筛选视图可通过网址分享。
 
 窄屏将两列变成单列，保留地点、震级、日期、编号和计数。用真实的长篇英文标题、多个学科、零命中、无网、键盘操作和减少动效偏好检查页面。
+
+## 页面切换与缓存
+
+站内普通点击使用 History API。先取得目标震例的资料或周报月份数据，再换正文。等待时仍可使用当前页面，150 毫秒后显示顶端细线。后一次操作优先，过期请求不会覆盖当前视图。导航和弹窗有各自的历史记录，返回时恢复文献筛选与阅读位置。首次直达链接保留静态 HTML、分享卡片和独立 RSS 地址。新建标签页、外部链接、文件下载及键盘组合点击仍由浏览器处理。
+
+同一标签页复用已核实的目录、期刊表、全文献索引和近期打开的震例文件。震例缓存上限为 14 份文献列表，其他小文件按访问次序保留 22 份。目录修订号变化且校验通过后清空旧数据。打开期刊表只需预览文件。选定单刊后按其编号读取内容分片，核对数量和唯一性，必要时退回全库检索。
 
 ## 近期大震
 
@@ -58,7 +64,11 @@ score = [min(2000, S) + min(360, 100 × log₂(1 + R)) + 100 × I(M ≥ 7)] × 2
 
 [中国科学院文献情报中心声明](https://las.cas.cn/news/tzgg/202603/t20260327_8178738.html)自 2026 年起不再发布更新。本站保留 2025 年的大类分区。JCR 和 IF 采用 [Clarivate 于 2026 年发布的 2025 指标年](https://ir.clarivate.com/news-events/press-releases/news-details/2026/Clarivate-Releases-Journal-Citation-Reports-2026/default.aspx)，按[分学科 JIF 分区](https://supportcenter.clarivate.com/s/article/Journal-Citation-Reports-Quartile-rankings-and-other-metrics?language=en_US)展示。
 
-本站使用 [ShowJCR 社区存档](https://github.com/hitfyd/ShowJCR/tree/4687a8f608f20aaf004299992f5d347dba009361)整理的独立[指标快照](../site/metrics/README.md)与[附带许可](../site/metrics/LICENSE.txt)。本地名单优先用 ISSN 对照，其他期刊按规范化完整刊名匹配。未指定的缩写、前缀和相似标题不会获得推测分区。中英文不同版本独立核对。未能匹配、ISSN 冲突或数据缺失时留空。补充的题录刊号来自项目监测表、[中文期刊目录脚本](../tools/china.py)与[《中国地震》官网](https://zgdz.ijournals.cn/)。[Dusunen Adam 期刊官网](https://www.dusunenadamdergisi.org/abstracting-and-indexing)和[原论文页](https://dusunenadamdergisi.org/article/1651)确认了同刊的不同英文写法，两个题录名仅在检索和统计时归并，原始记录仍保留。
+本站使用 [ShowJCR 社区存档](https://github.com/hitfyd/ShowJCR/tree/4687a8f608f20aaf004299992f5d347dba009361)整理的独立[指标快照](../site/metrics/README.md)与[附带许可](../site/metrics/LICENSE.txt)。本地名单优先用 ISSN 对照，其他期刊按规范化完整刊名匹配。未指定的缩写、前缀和相似标题不会获得推测分区。中英文不同版本独立核对。未能匹配、ISSN 冲突或数据缺失时留空。补充的题录刊号来自项目监测表、[中文期刊目录脚本](../tools/china.py)与[《中国地震》官网](https://zgdz.ijournals.cn/)。
+
+同名的《科学通报》中文版和历史英文版按刊名与 DOI 系列共同识别。以[巴青地震论文](https://api.crossref.org/works/10.1360/csb-2026-1675)的 0023-074X 和[旧英文版论文](https://api.crossref.org/works/10.1007/s11434-013-5998-5)的 1001-6538 为例，两个版本与现刊 Science Bulletin 各自独立。原始题录保留来源给出的刊名。
+
+部分中文期刊另按印刷 ISSN 核对[中国科学引文数据库 2025–2026 年来源期刊目录](https://keyanchu.yeu.edu.cn/_upload/article/files/82/20/22f6199b494ca98bbb42fc53a098/f3261cf2-1e71-4ed1-a7e6-715e756b4fe2.pdf)及[维普 2026 版影响因子](https://www.cqvip.com/journal/search?code=s_121990%26s_122047)。例如[武汉大学学报（信息科学版）](https://www.cqvip.com/journal/92848A/detail)为 CSCD 核心库来源期刊。仅在没有 CAS、JCR 和 JIF 对应值时显示补充项，且始终与国际指标分开。维普影响因子不会进入 JIF 列及其排序。年度复核时须逐条检查 [journals.js](../site/journals.js) 中的刊号、年份、指标与来源链接。
 
 ```sh
 python tools/journal_metrics.py --if-needed
@@ -88,5 +98,6 @@ GitHub Actions 负责检索、核验和部署。计划与实际执行可能有�
 ```sh
 QA_URL=http://127.0.0.1:8000/ node tests/browser.cjs
 QA_URL=http://127.0.0.1:8000/ node tests/refresh.cjs
+QA_URL=http://127.0.0.1:8000/ node tests/navigation.cjs
 node tools/share_preview.cjs
 ```

@@ -2,12 +2,38 @@
 window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
  const D=window.QuakeDiscovery, data=new Map();
  let years={cas:2025,jcr:2025}, loaded=false, source='https://github.com/hitfyd/ShowJCR';
+ // Domestic indicators are a separate, dated catalogue. Never put them in
+ // m.if or m.jcr. Those fields are reserved for the JCR edition.
+ const cscdList='https://keyanchu.yeu.edu.cn/_upload/article/files/82/20/22f6199b494ca98bbb42fc53a098/f3261cf2-1e71-4ed1-a7e6-715e756b4fe2.pdf';
+ const vipList='https://www.cqvip.com/journal/search?code=s_121990%26s_122047';
+ const domestic=new Map([
+   // Print ISSN → 2026 VIP factor (preserve precision), VIP page ID, 2025–26 CSCD.
+   ['1671-8860',['2.819','92848A','core']],
+   ['0253-4967',['1.051','95728X','core']],
+   ['0253-3782',['1.230','93548X','core']],
+   ['1001-4683',['1.275','95750X']],
+   ['1000-3274',['1.317','92280X','extended']],
+   ['1001-8956',['1.105','97898X']],
+   ['1000-0844',['1.357','92873A','core']],
+   ['1671-5942',['1.233','95685A','core']],
+   ['1007-6069',['0.971','93082X']],
+   ['1000-2383',['3.226','94035A','core']],
+   ['1674-7240',['2.496','98491A','core']],
+   ['1003-1375',['0.512']],
+   ['2096-7780',['1.017']]
+ ]);
+ const cscd=m=>m?.cn?.[2]==='core'?t('核心','Core'):m?.cn?.[2]==='extended'?t('扩展','Extended'):'';
+ const vipName=()=>t('维普影响因子','VIP IF');
  function configure(payload) {
    data.clear();
    loaded=false;
    if (!payload?.journals || !payload.casYear || !payload.jcrYear) return;
    for(const [k,issn] of Object.entries(payload.serials||{}))data.set(D.titleKey(k),{issn});
    for(const [k,v] of Object.entries(payload.journals))data.set(D.titleKey(k),v);
+   for(const [key,m] of data){
+     const match=m.issn?.find(i=>domestic.has(i));
+     if(match&&!m.if&&!m.jcr&&!m.cas)data.set(key,{...m,cn:domestic.get(match)})
+   }
    years={cas:payload.casYear,jcr:payload.jcrYear};
    if(/^https:\/\/github\.com\/hitfyd\/ShowJCR\/tree\/[0-9a-f]{40}$/.test(payload.source))source=payload.source;
    loaded=true;
@@ -18,6 +44,8 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
  const casLabel=n=>t('中科院 '+n+'区','CAS '+n);
  const journalURL=name=>base('?tab=library&kind=article&journal='+enc(name));
  const summary=m=>[
+   cscd(m)?'CSCD '+cscd(m)+' (2025–2026)':'',
+   m.cn?vipName()+' '+m.cn[0]+' (2026)':'',
    m.cas?casLabel(m.cas)+' ('+years.cas+')':'',
    m.jcr?'JCR '+partitions(m).join(' / ')+' ('+years.jcr+')':'',
    m.if?'IF '+(m.if==='<0.1'?m.if:Number(m.if).toFixed(1))+' ('+years.jcr+')':''
@@ -25,9 +53,11 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
  function badges(m) {
    if(!m)return '';
    const qs=partitions(m);
-   return (m.cas?'<span class="rank-cas">'+casLabel(m.cas)+'</span>':'')+
-     (qs.length?'<span class="rank-jcr">JCR '+qs[0]+(qs.length>1?'<sup>+</sup>':'')+'</span>':'')+
-     (m.if?'<span class="rank-if">IF '+impact(m)+'</span>':'');
+   const part=(key,label,text,level='')=>'<span class="rank-'+key+'"'+(level?' data-level="'+level+'"':'')+'>'+label+' <b>'+text+'</b></span>';
+   if(m.cn)return (cscd(m)?part('cscd','CSCD',cscd(m)):'')+part('vip',vipName(),m.cn[0]);
+   return (m.cas?part('cas',t('中科院','CAS'),t(m.cas+'区',m.cas),m.cas):'')+
+     (qs.length?part('jcr','JCR',qs[0]+(qs.length>1?'<sup>+</sup>':''),qs[0].slice(1)):'')+
+     (m.if?part('if','IF',impact(m)):'');
  }
  function inline(p) {
    const m=data.get(D.journalKey(p));
@@ -53,12 +83,15 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
    const m=data.get(D.titleKey(name));
    return `<div class="rank-details">
     ${m?.issn?.length?`<div class="serials">ISSN ${m.issn.map(i=>linkOut('https://portal.issn.org/resource/ISSN/'+enc(i),esc(i)+' '+ic('upRight',11))).join(' / ')}</div>`:''}
+    ${m?.cn?`${cscd(m)?`<div><strong>CSCD 2025–2026</strong><span>${linkOut(cscdList,'CSCD '+cscd(m)+' '+ic('upRight',12))}</span></div>`:''}
+    <div><strong>${vipName()} 2026</strong><span>${linkOut(m.cn[1]?'https://www.cqvip.com/journal/'+m.cn[1]+'/detail':vipList,m.cn[0]+' '+ic('upRight',12))}</span></div>
+    <p>${t('维普按自己的来源期刊和引文库计算影响因子。该数值单独列出，未参与 JCR 影响因子排序。','The VIP figure uses a different citation database. It is excluded from the JCR impact factor order.')}</p>`:''}
     ${m?.cas?`<div><strong>${t('中科院分区','CAS division')} ${years.cas}</strong><span>${esc(t(m.area,areaNames[m.area]||m.area))}　${t(m.cas+' 区','Tier '+m.cas)}</span></div>`:''}
     ${m?.if?`<div><strong>${t('影响因子','Impact factor')} ${years.jcr}</strong><span>${impact(m)}</span></div>`:''}
     ${m?.jcr?`<div><strong>JCR ${years.jcr}</strong><div>${Object.entries(m.jcr).map(([subject,q])=>`<p><b>Q${q}</b> ${esc(subject.slice(0,1)+subject.slice(1).toLowerCase())}</p>`).join('')}</div></div>`:''}
-    ${!m?.cas||!m?.if||!m?.jcr?`<p class="rank-missing">${t('未列出的指标暂无可靠匹配。','Unlisted indicators could not be matched reliably.')}</p>`:''}
+    ${!m?.cn&&(!m?.cas||!m?.if||!m?.jcr)?`<p class="rank-missing">${t('未列出的指标暂无可靠匹配。','Unlisted indicators could not be matched reliably.')}</p>`:''}
     <p>${t('以上为该刊在标注年份的指标，无法据此判断单篇论文质量。','These journal-level indicators refer to the stated editions and do not measure the quality of this paper.')}</p>
-    ${attribution()} <a class="rank-help" href="${base('?tab=about#journal-metrics')}">${t('指标说明','About metrics')}</a>
+    ${m?.cn?linkOut(vipList,t('维普期刊目录','VIP directory')+' '+ic('upRight',12)):attribution()} <a class="rank-help" href="${base('?tab=about#journal-metrics')}">${t('指标说明','About metrics')}</a>
    </div>`;
  }
  function note(p) {
@@ -73,6 +106,7 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
    return `<section id="journal-metrics"><h2>${t('期刊分区和影响因子','Journal metrics')}</h2>
     <p>${t('仅为期刊论文匹配刊名。优先按维护清单中的 ISSN 核对期刊，其他采用规范化全名匹配。刊名有歧义、缺少指标或版本未覆盖时留空。','We match journal articles only, using curated title-to-ISSN mappings or normalized full titles. Ambiguous and missing indicators are left blank.')}</p>
     <p>${t('中科院分区采用 2025 年升级版大类，文献情报中心已于 2026 年起停止更新。JCR 分区和影响因子使用 2025 指标年数据，发布于 2026 年。','CAS tiers use the 2025 major divisions. CAS stopped issuing new tables in 2026. JCR quartiles and impact factors use the 2025 metric year, released in 2026.')} ${policy()} ${t('点刊名筛选同刊论文，点指标查看各学科。指标只描述期刊，不评价论文。','Select the journal to filter papers or a badge for all categories. Indicators describe journals, not individual studies.')}</p>
+    <p>${t('部分中文期刊没有可核实的上述三项指标。我们按 ISSN 单独列出维普 2026 版影响因子和 CSCD 2025–2026 年的收录类别。两者均不用于中科院或 JCR 分区筛选，维普数值也不计入 IF 排序。','Some Chinese titles have separate 2026 VIP impact factors or 2025–2026 CSCD coverage, matched by ISSN. These do not affect CAS or JCR filters or impact factor sorting.')} ${linkOut(vipList,t('维普期刊目录','VIP directory'))}　${linkOut(cscdList,t('CSCD 来源期刊','CSCD source list'))}</p>
     <p>${t('新增期刊随文献入库核对，指标年份单独更新。来源暂时不可用时保留上次核对结果。','New titles are checked during ingestion. Metric editions are updated separately. The last verified snapshot remains available during source outages.')}</p>
     <p>${attribution()}　${linkOut('https://las.cas.cn/news/tzgg/202603/t20260327_8178738.html',t('中科院声明','CAS notice'))}　${linkOut('https://supportcenter.clarivate.com/s/article/Journal-Citation-Reports-Quartile-rankings-and-other-metrics?language=en_US',t('JCR 计算方法','JCR methodology'))}　${linkOut(base('metrics/LICENSE.txt'),'GPL-3.0')}</p></section>`;
  }
@@ -155,9 +189,9 @@ window.QuakeJournals = ({t,ic,esc,fmt,enc,base,linkOut,showDialog,$}) => {
      const body=filtered.slice(start,limit).map((g,i)=>{
        const m=g.metrics, qs=partitions(m);
        return `<tr ${current===g.id?'class="chosen"':''}>
-        <th scope="row"><button type="button" data-pick="${start+i}">${esc(g.name)}${current===g.id?ic('check',15):''}</button></th>
-        <td>${m?.cas?`<span class="rank-cas">${t(m.cas+'区',String(m.cas))}</span>`:'–'}</td>
-        <td>${qs.length?`<span class="rank-jcr" title="${qs.join(' / ')}">${qs[0]}${qs.length>1?'<sup>+</sup>':''}</span>`:'–'}</td>
+        <th scope="row"><button type="button" data-pick="${start+i}">${esc(g.name)}${current===g.id?ic('check',15):''}</button>${m?.cn?`<small class="table-domestic">${cscd(m)?'CSCD '+cscd(m)+' · ':''}${vipName()} ${m.cn[0]}</small>`:''}</th>
+        <td>${m?.cas?`<span class="rank-cas" data-level="${m.cas}">${t(m.cas+'区',String(m.cas))}</span>`:'–'}</td>
+        <td>${qs.length?`<span class="rank-jcr" data-level="${qs[0].slice(1)}" title="${qs.join(' / ')}">${qs[0]}${qs.length>1?'<sup>+</sup>':''}</span>`:'–'}</td>
         <td>${m?.if?`<span class="rank-if">${impact(m)}</span>`:'–'}</td>
         <td>${fmt(g.count)}</td></tr>`;
      }).join('');

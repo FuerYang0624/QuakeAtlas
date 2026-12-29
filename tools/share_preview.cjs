@@ -15,16 +15,16 @@ async function render(){
    <style>
     @font-face{font-family:Manrope;src:url(data:font/woff2;base64,${asset('manrope-latin.woff2').toString('base64')});font-weight:200 800}
     *{box-sizing:border-box}
-    body{height:100vh;margin:0;background:linear-gradient(118deg,#08193f,#153570);color:#fff;font:600 26px/1.4 Manrope,"PingFang SC","Noto Sans CJK SC",sans-serif}
+    body{height:100vh;margin:0;background:#f6f4ee;color:#23211f;font:600 26px/1.4 Manrope,"PingFang SC","Noto Sans CJK SC",sans-serif}
     canvas,section{position:absolute;inset:0}
-    section{padding:68px 74px;background:linear-gradient(90deg,#091941 0%,#0a1b43df 32%,#0b1c4400 57%)}
+    section{padding:68px 74px;background:linear-gradient(90deg,#f6f4ee 0%,#f6f4eef2 36%,#f6f4ee00 62%)}
     header{font:800 39px/1 Manrope;letter-spacing:-.045em;display:flex;gap:15px;align-items:center}
-    header svg{background:white;border-radius:50%;width:59px;height:59px;padding:6px}
-    h1{margin:56px 0 26px;font-size:80px;line-height:1.23;letter-spacing:.02em;font-weight:710}
-    p{margin:0;color:#d8e4ff;font-size:25px;letter-spacing:.03em}
-    i{display:inline-block;background:#5574ae;height:21px;width:2px;vertical-align:-2px;margin:0 18px}
-    footer{display:flex;gap:15px;align-items:center;margin-top:53px;font-size:17px;color:#b5cfff;letter-spacing:.07em}
-    footer svg{color:#ff8b69}
+    header svg{width:59px;height:59px}
+    h1{font-family:"Songti SC","Source Han Serif SC","Noto Serif CJK SC",serif;margin:56px 0 26px;font-size:80px;line-height:1.23;letter-spacing:.02em;font-weight:710}
+    p{margin:0;color:#5b534b;font-size:25px;letter-spacing:.03em}
+    i{display:inline-block;background:#bfa78c;height:21px;width:2px;vertical-align:-2px;margin:0 18px}
+    footer{display:flex;gap:15px;align-items:center;margin-top:53px;font-size:17px;color:#6a6053;letter-spacing:.07em}
+    footer svg{color:#cb401b}
    </style>
    <canvas width="1200" height="630"></canvas>
    <section><header>${asset('mark.svg')}QuakeAtlas</header>
@@ -37,7 +37,7 @@ async function render(){
      await Promise.all([document.fonts.ready,tex.decode()]);
      const ctx=document.querySelector('canvas').getContext('2d');
      const {spot}=window.QuakeGlobe.draw(ctx,1200,630,events,events.find(e=>e.i===277),tex);
-     for(const [r,color] of [[16,'#ff7b4180'],[10,'#fff'],[6,'#ff643d']]){
+     for(const [r,color] of [[16,'#ff7b4180'],[10,'#fff'],[6,'#ea4a1b']]){
        ctx.beginPath();ctx.arc(...spot,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()
      }
    },{events:events.filter(e=>e.m>=6.5),image:'data:image/webp;base64,'+asset('relief.webp').toString('base64')});

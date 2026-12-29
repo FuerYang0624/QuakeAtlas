@@ -37,7 +37,7 @@
    'geochemistry geophysics geosystems':'G3', '地球物理学报 · chinese journal of geophysics':'地球物理学报 CJG'
  }));
  const displayNames = new Map([
-   ['dusunen adam journal of psychiatry and neurological sciences','Dusunen Adam Journal of Psychiatry and Neurological Sciences'],
+   ['地球科学','地球科学 · Earth Science-Journal of China University of Geosciences'],
    ['地球物理学报 · chinese journal of geophysics','地球物理学报 · Chinese Journal of Geophysics'],
    ['地震地质','地震地质 · Seismology and Geology'],
    ['地震','地震 · Earthquake'],
@@ -48,8 +48,13 @@
  // Verified variants of the same title. Do not fold the
  // separate translated journals into the original publications.
  const aliases = new Map([
-   // Both records use the journal's ISSN 1309-5749, e.g. https://dusunenadamdergisi.org/article/1651
-   ['dusunen adam the journal of psychiatry and neurological sciences','dusunen adam journal of psychiatry and neurological sciences'],
+   ['earth science journal of china university of geosciences','地球科学'],
+   ['地球科学 · earth science journal of china university of geosciences','地球科学'],
+   ['中国科学 地球科学','scientia sinica terrae'],
+   ['中国科学 · 地球科学','scientia sinica terrae'],
+   ['科学通报','科学通报 · chinese science bulletin'],
+   ['chinese science bulletin chinese','科学通报 · chinese science bulletin'],
+   ['chinese science bulletin chinese version','科学通报 · chinese science bulletin'],
    ['地球物理学报', '地球物理学报 · chinese journal of geophysics'],
    ['chinese journal of geophysics chinese edition', '地球物理学报 · chinese journal of geophysics'],
    ['地震地质 · seismology and geology','地震地质'],
