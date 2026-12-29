@@ -30,8 +30,9 @@ def documents(library):
             scope_filter.assess_abstract(p)
             counts[p['kind']]+=1
             yield p
-def collect(rows,index:Index,known=None):
-    library=known if known is not None else {}
+def collect(rows,index:Index,known=None,held=None):
+    # Do not mutate the last checked version while testing a changed record.
+    library=known.copy() if known is not None else {}
     new=set()
     for p in rows:
         if not p:continue
@@ -55,7 +56,25 @@ def collect(rows,index:Index,known=None):
         if not match:continue
         p.update(events=list(match),proof=list(match.values()),tags=topics(p['title'],p.get('_abstract','')))
     # Related DOIs must pass the same check, even when they inherit an event.
-    return {p['id']:p for p in documents(library) if not scope_filter.reason(p)}
+    accepted={}
+    for p in documents(library):
+        key=p['id']
+        why=scope_filter.reason(p)
+        if not why:
+            accepted[key]=p
+            if held is not None:held.pop(key,None)
+            continue
+        previous=known.get(key) if known is not None else None
+        if not previous:continue
+        # Partial refreshes of a DOI sometimes lose the abstract. Keep the
+        # previous snapshot only for an identical edition and a neutral result.
+        if (why=='unconfirmed' and p.get('title')==previous.get('title') and
+                p.get('revision',1)==previous.get('revision',1) and
+                not scope_filter.NON_PHYSICAL.search(scope_filter.norm(p.get('_abstract',''))) and
+                not scope_filter.reason(previous)):
+            accepted[key]=previous
+        elif held is not None:held[key]=why
+    return accepted
 def main():
     catalog=list(jsonlines(CACHE/'draft.jsonl'))
     ix=Index(catalog);print('events',len(ix.e),'aliases',len(ix.byname),flush=True)

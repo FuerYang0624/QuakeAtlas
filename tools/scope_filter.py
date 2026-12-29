@@ -18,9 +18,9 @@ def pattern(terms,asia=''):
     return re.compile(r'(?<![a-z])(?:'+'|'.join(t.strip()for t in terms.split('|'))+r')(?![a-z])'+(r'|(?:'+asia+r')' if asia else ''))
 
 CLINICAL=pattern(r"""
-ha?emorrhag\w*|ulcers?|gastroenterolog\w*|digestive (?:disease\w*|disorders?)|endoscop\w*|urolog\w*|
+pneumoni\w*|pulmonary|hypothermi\w*|enterocolitis|inhalation of|ha?emorrhag\w*|ulcers?|gastroenterolog\w*|digestive (?:disease\w*|disorders?)|endoscop\w*|urolog\w*|
 thromb\w*|cerebr\w*|vascular|stroke (?:patients?|incidence)|drowning|forensic (?:protocols?|identification)|
-human remains|hepat\w+|cholester\w*|ophthalm\w*|pregnan\w*|cureus|cardiology|ha?emodialysis|sepsis|
+human remains|asphyxia|asthma|immune response|leukemia|coronary|hepat\w+|cholester\w*|ophthalm\w*|pregnan\w*|cureus|cardiology|ha?emodialysis|sepsis|
 medic(?:ine|al|ines|ina|o|alization)|biomed\w*|medec\w*|sante|saude|salud|saglik\w*|hastane\w*|hemsire\w*|
 saglikci\w*|psik\w*|terapi\w*|sagligi|yaralan\w*|traum\w*|posttraum\w*|health(?:care|y)?|caregiv\w*|health care|
 nurs\w*|midwi\w*|psych\w*|psychiatr\w*|neuro(?! fuzzy)\w*|psychosocial|psikososyal|dental|dentist\w*|therap\w*|
@@ -42,11 +42,15 @@ childbirth|births?|fertility|infants?|perinatal|neonatal|obstetric\w*|breastfeed
 adolescen\w*|youths?|elderly|older adults?|aged people|cogniti\w*|emergency room|treatment of patients|symptoms?|
 diagnos(?:is|es|tic)|psycho\w*|lancet|j ?med|bmj|pediatrics|psychiatry|orthotics|kinesiology|oncolog\w*|
 patholog\w*|hygiene|immunolog\w*|anaesth\w*|anesth\w*|physiotherap\w*|dermatolog\w*|drug\w*|gynecol\w*|gynaecol\w*
-""",r'人死亡|人员死亡|死亡人数|死亡率|致死性|溺亡|疫情防控|死傷者|死者数|医护|医务|临床|心身健康|睡眠质量|心理学|医学|医療|医疗|医药|卫生|衛生|医院|病院|救治|患者|生理健康|心理|疾病|流行病|疫苗|创伤|骨科|护理|伤员|幸存者|看護|精神保健|精神健康|精神障碍|学生|児童|小児|儿童|青少年|患儿|診療|手術|受伤|伤病|妊娠|高齢者|抑郁|焦虑|康复治疗|传染病|慢性病|公共健康')
+""",r'人死亡|人员死亡|震亡|死亡人数|死亡率|致死性|溺亡|疫情防控|死傷者|死者数|医护|医务|临床|心身健康|睡眠质量|心理学|医学|医療|医疗|医药|卫生|衛生|医院|病院|救治|患者|生理健康|心理|疾病|流行病|疫苗|创伤|骨科|护理|伤员|幸存者|看護|精神保健|精神健康|精神障碍|学生|児童|小児|儿童|青少年|患儿|診療|手術|受伤|伤病|妊娠|高齢者|抑郁|焦虑|康复治疗|传染病|慢性病|公共健康')
 SOCIETY=pattern(r"""
 catastrophe bond\w*|bond pricing|fire occurrence|poetic responses?|literary|living among the rubble|
 embass(?:y|ies)|disablement|institutional (?:change|responses?)|post conflict|planificacion territorial|
 centros urbanos|depression symptoms?|natural disasters vulnerability|crisis analysis of an ineffective|
+human risks?|risks? to humans?|fiction|reconstruction of tsunami affected areas|communicating aftershock\w*|
+information needs?|life safety|relief workers?|social assistance|teaching materials?|affected populations?|
+safety planning|self help|mutual assistance|gestion de desastres|perdidas de vidas|cultural heritage|
+mobile signaling|mobile phone locat\w*|participatory planning|post earthquake community|
 casualt\w*|people (?:loss|trapped|living|affected)|older people|human exposure|exposure population|
 population distribution|displaced population\w*|public response|protective action|community response|
 (?:community|public) (?:engagement|development|empowerment)|local community|safety of people|
@@ -157,8 +161,58 @@ geotechn\w*|geohazard\w*|earth surface|seismotectonic\w*|seismic exploration|ear
 sismologia|seismometer|tsunami science|landslides|remote sensing of environment|acta seismologica|
 bulletin of volcanology|geophysical journal|geofizika
 """,r'地震|地球物理|地质|地質|地球科学|测绘|大地测量|水文地质|大地构造|地壳|地球信息|地理空间|地学前缘|測地学')
+OCEAN_WORD=pattern(r'tsunamis?|tsunamigen\w*|meteotsunam\w*',r'海啸|海嘯|津波')
+OCEAN_PHYSICS=pattern(r"""
+oscillations?|time histories|monitoring|moving image analysis|behavior of .{0,52}tsunami|tsunami obserbed|
+tsunami analysis|tsunami disaster survey|coastal survey|gelombang tsunami|flood limit|marine inundation|
+landward extent|tsunami field (?:measurement\w*|assessment|campaign)|research on tsunami hazards|boulders?|sloshing|flooding|overtopping|overflows?|scouring|transported by|turbidity|dissipation|
+tsunami (?:behavio\w*|events?|intensit\w*|characteristics?|signals?|warning systems?|data|estimates?|surveys?)|
+(?:impact|imprints?) (?:of )?.{0,30}(?:tsunami|tsunamis) on coastal (?:geomorphology|morphology)|sedimentary|
+flood depths?|flow directions?|coastal (?:flooding|geomorphology|morphology)|field reconnaissance|
+magnitude|hydrograph\w*|earthquake induced tsunami|far field tsunami|levels? of inundation|
+after the passage|ocean currents?|maremoto|tsunami (?:genesis|magnitudes?)|induced tsunami|
+shoreline\w*|beach (?:morphology|recovery)|coastal recovery|time series|comcot|hydrogeology|tidal\w*|flow\w*|
+hazard maps?|recurrence|uplift\w*|subsiden\w*|coastal behavio\w*|coastal impacts?|coastal land cover|
+retriev\w*|decay|electromagnet\w*|resonance|morfologi|geodinamicas|simulasyon\w*|
+oxygen isotope\w*|debritic|stratigrap\w*|along dip|tsunami evidence|tsunami mechanisms?|tsunami distribution|
+tsunami (?:alert|warning|scenario)\w*|field survey\w*|field tests?|post (?:event|tsunami) survey\w*|
+historical tsunami\w*|numerical calculation|data assimilation|geo environmental|precise computation|
+tsunamis? (?:in|along|on) (?:the )?(?:sea|atlantic|pacific|ocean|drake passage)|time delays?|flooded areas?|
+time history|evolution of .{0,52}tsunami|seabed|river mouths?|river channels?|hydrostatic pressure|
+surges?|source\w*|generation|generated|deposits?|deposit\w*|traces?|sands?|geologic\w*|geochem\w*|
+propagat\w*|excitation|excited|observ\w*|wave\w*|amplitudes?|periods?|signal\w*|arrival\w*|
+inundat\w*|run ?up\w*|run ?down\w*|flow\w*|bore\w*|water (?:depth|height|level|elevation)|stream\w*|
+tidal\w*|tides?|gauge\w*|buoys?|radars?|sensors?|altimet\w*|detection|tide ?gauge\w*|sea levels?|
+drawdown|seism\w*|near field|far field|gravity|directivity|satellit\w*|velocit\w*|heights?|depths?|timing|
+travel times?|ruptur\w*|fault\w*|trench\w*|reconstruction of (?:the )?(?:[0-9]{4} )?(?:tsunami|flow)|
+resonan\w*|current\w*|harmonics?|amplif\w*|hydraulic\w*|hydrodynami\w*|model\w*|simulation\w*|
+simulat\w*|numerical\w*|invers\w*|model\w*|tomograph\w*|dispersion|scour|erosion|eroded|retreat|
+geohazards?|varia\w*|characteri[sz]\w*|forecast\w*|predic\w*|earthquake magnitude|early warning|loading|
+sea ?surface\w*|seabed|underwater|potential\w*|lake\w*|landslide\w*|water pressure|dynamics?|field (?:survey\w*|work|observation\w*|measurement\w*|investigation\w*)|
+measurements?|record\w*|spectr\w*|morpholog\w*|topograph\w*|submarine|mechanism\w*|buoy\w*|bottom pressure|
+ocean bottom|triggered|source time|friction|refraction|refracted|reflection|reflected|scattering|
+bathymetr\w*|palaeo\w*|paleo\w*|probabilistic tsunami hazard|tsunami hazard (?:assessment|mapping|maps?|model\w*|analysis)|
+analisis potensi|pemodelan|simulasi|penjalaran|altura|fuente|inundacion|propagacion|origine
+""",r'海啸源|反演|波形|海啸波|海啸高度|海啸力|海啸场|爬高|海啸规模|海啸成因|模拟|海啸預警|预警|震源|传播|海啸灾害调查|潮位|震央|地形|波高|海底|沉积|堆積|伝播|浸水|浸没|淹没|分布|観測|观测|実測|調査|再現|波源|痕跡|遡上|伝搬|数値計算|シミュレーション|到達|津波高|波動|流速|流況|浸水|発生|津波調査|波形記録')
+BACKGROUND=pattern(r"""
+antakya kent kimligi|teaching through|assessment of disaster loss\w*|disaster losses|impact amongst the poor|
+land use decision making|community participation|assist communities|justification for recovery|anomalous stock|
+campus safety|tarimsal uretim\w*|industrial parks?|industrial losses|recovery of gathering spaces|travel disruptions?|
+residential dislocation|population exposure|post traumatic stress|city identity|tsunami (?:relief|awareness|education)|
+nuclear accidents?|radioactive substances?|manga style|debr\w* removal|tsunami (?:fire|fragility)|
+terremoto y tsunami.{0,55}recuperacion|arts?(?: and culture)? festivals?|poetry|justice in recovery|deit(?:y|ies)|shrines?|human waste|evakuasi|evacuacion|subculture|stock (?:\w+ ){0,3}returns?|bond yields?|perceived restoration|industrial sectors?|creative destruction|
+rebuild\w*|restoration (?:activity|project\w*)|residential buyout|real estate|temporary restoration|reconstruction projects?|
+resilienc\w* (?:des transports|comunitaria)|dinamicas de resiliencia|reconstrucao|adaptive capacity of communit\w*|
+resilient communit\w*|drift of bodies|the dead(?! sea)|mass fatalities|burials?|safety from tsunamis?|economic recovery|
+resident\w* (?:responses?|safety|behavior\w*)|disaster risk management|initial recovery follow\w*|rehabilitation planning|
+reconstruction of communit\w*|post tsunami reconstruction|relocation of residents|oil price\w*|insurance claims?|
+facility (?:placement|allocation)|placement of facilities|institutional capacity|real estate|post crisis|
+land use planning|emergency plans?|local communities|community (?:participation|perception|capacity)|religio\w*|
+counselling|distribution of emergency|evacuat\w*|income distribution|data protection|disaster reconstruction
+""",r'人流分析|手机位置数据|手机信令|人口热力|安居富民|人口.{0,6}房屋数据|动态人口数据|人口密度|灾害损失|灾害经济|网络舆论|受灾人口|伤亡预测|民众疏散|死者|灾区恢复|产业恢复|灾后重建|災害復旧|復旧事業|復興|災害廃棄物|応急対応|地域住民|生活再建|避難者|避難所')
+
 ECOLOGY=pattern(r"""
-algal blooms?|resting cysts?|kelp beds?|zostera|gillnets?|ghost fishing|snow crabs?|reproductive status|
+eelgrass|pine trees?|bacterial communit\w*|sewage|sea urchin\w*|algal blooms?|resting cysts?|kelp beds?|zostera|gillnets?|ghost fishing|snow crabs?|reproductive status|
 avicultur\w*|avifauna|genomic\w*|metagenom\w*|soil bacter\w*|microbiome\w*|plankton|chum salmon|microbes?|
 macroinvertebrate\w*|invertebrat\w*|phytoplankton|zooplankton|copepods?|macrobenth\w*|mollusc\w*|
 seagrass\w*|plant community|fish (?:community|assemblage\w*|abundance|population\w*)|habitat\w*|marine organisms?|
@@ -166,7 +220,11 @@ benthic (?:communities|community|fauna|macrofauna|assemblage\w*|organisms?)|biot
 phenotypes?|genotypes?|macaques?|polychaeta|gastropod\w*|caenogastropoda|genetic diversity
 """,r'浮游生物|底栖生物|物种多样性|鱼类群落')
 APPLIED=pattern(r"""
-seismically isolated building\w*|ship handling|moored (?:vlcc|vessels?|model ship)|earthquake resistant architecture|seismic resilience|debris management|fires following|pipe damage|damage in (?:an |a )?(?:residential|urban)|seismic response of structures|
+structures? (?:carried|overturned)|buildings? overturned|fragility assessment of buildings?|building group destruction|
+marine vessels?|ship behavio\w*|ignitions?|tsunami induced fire\w*|coal carrier|industrial parks?|
+seismically isolated building\w*|electric power systems?|vulnerability (?:assessment )?of buildings?|building damage assessment|
+seismic analysis of damaged buildings?|rapid damage assessment|post earthquake damage assessment|
+seismic response of (?:frame|concrete)|critical infrastructure impacts?|confucian temple|ship handling|moored (?:vlcc|vessels?|model ship)|earthquake resistant architecture|seismic resilience|debris management|fires following|pipe damage|damage in (?:an |a )?(?:residential|urban)|seismic response of structures|
 seismic damage and analysis|various structures|performance of residential|effectiveness of an elevated road|
 structural evaluation|bell towers?|earth dams?|high rise residential|fragility functions?|introduction to the special section|
 reinforced concrete|aquaculture|industrial plants?|community recovery|tsunami recovery|fire following|
@@ -189,7 +247,7 @@ fish assemblage\w*|biodiversity|ecolog\w*|ecosystem\w*|genetic\w*|microbi\w*|veg
 marine debris|agricultur\w*|cultivated|farmland\w*|tsunami (?:loads?|forces?|risk perception|drills?|memorial\w*|
 debris|countermeasures?|preparedness)|(?:tsunami|earthquake) victims?|tourism|reconstruction after|
 recovery and reconstruction|disaster risk reduction|socioeconomic|urban recovery|post disaster recovery
-""",r'钢筋混凝土|框架结构|房屋震害|建筑震害|建筑结构|桥梁抗震|震后重建|抗震设计|生态恢复|森林|农田|农业|放射性|核事故|原子力')
+""",r'钢筋混凝土|框架结构|房屋震害|建筑物表面损毁|建筑损失|房屋损坏|建筑震害|建筑结构|桥梁抗震|震后重建|抗震设计|生态恢复|森林|农田|农业|放射性|核事故|原子力')
 CORE=pattern(r"""
 observed intensity|macroseismic\w*|seismic parameters?|earthquake intensity|intensity data|tomograph\w*|
 seismicity|geological and geotechnical|earthquake source\w*|tsunami sources?|
@@ -245,7 +303,7 @@ MEASURED=pattern(r"""
 fault slip|slip distributions?|rupture process\w*|ground motion (?:parameters?|records?|characteristics)|co ?seismic(?: surface)? (?:deformation|displacements?)|seismic intensity|intensity maps?|seismometer\w*|
 macroseismic\w*|landslide (?:detection|hazard|mapping|susceptibility|inventory)|ground deformation|
 seismicity parameters?|soil liquefaction|seismic array\w*|source inversion\w*|tsunami sources?|mems accelerometer\w*
-""",r'烈度调查|地震观测台站|反演同震形变|震源反演')
+""",r'烈度调查|烈度分布|烈度反演|地震烈度估计|地震观测台站|反演同震形变|震源反演')
 OUTCOMES=pattern(r"""
 casualt\w*|fatalit\w*|deaths?|mortality|injur\w*|victims?|survivors?|social vulnerability|
 evacuat\w*|public opinion|risk perception|well being|students?|education\w*|socioeconomic\w*|economic\w*|
@@ -258,6 +316,9 @@ def discipline(text,venue,kind,terms,sources):
     # A field survey conducted during lockdown can still document a tsunami.
     if 'field survey during covid' in text and journal=='earth':
         tested=re.sub(r'\bcovid\b|\bpandemic\b',' ',tested)
+    # Qualified research on the rupture can discuss implications for services.
+    if re.search(r'\b(?:earthquake rupture process|rupture propagation|source inversion)\b',text):
+        tested=re.sub(r'\b(?:implications for public health|exposure of trauma systems)\b',' ',tested)
     if CLINICAL.search(tested):return 'health'
     if journal=='health' and not (MEASURED.search(text) and re.search(r'\b(?:d?insar|gnss|gps|nisar|mai)\b',text)):return 'health'
     if SOCIETY.search(tested) or journal=='social':
@@ -266,13 +327,20 @@ def discipline(text,venue,kind,terms,sources):
             journal=='social' and not SOCIETY.search(tested) or
             re.search(r'questionnaire|weibo|intensity map|at (?:a |the )?(?:hospital|school)|hospital (?:site|station)|'
                       r'using (?:videos|observations|records) from social media|volunteer hosts|schools?|'
-                      r'fault slip|slip distribution|rupture process|烈度调查|震源反演',text))
+                      r'fault slip|slip distribution|rupture process|烈度调查|烈度分布|烈度反演|地震烈度估计|震源反演',text))
         explicit=CORE.search(text) and re.search(
             r'geological and geotechnical|source\w* of .{0,52}tsunami|at (?:a |the )?(?:hospital|school)|'
             r'hospital (?:site|station)|macroseism|damage statistics to derive|烈度调查',text)
         if not (observed or explicit):return 'social'
     if ECOLOGY.search(tested) and not re.search(r'seafloor sediment|sediment transport|tsunami deposits?',text):return 'application'
-    if APPLIED.search(tested) and not (CORE.search(text) or MEASURED.search(text)):return 'application'
+    if APPLIED.search(tested) and not (CORE.search(text) or MEASURED.search(text) or
+            re.search(r'research on tsunami hazards|aftershock occurrence model',text)):return 'application'
+    if BACKGROUND.search(tested) and not (CORE.search(text) or MEASURED.search(text) or 'aftershock occurrence model' in text):return 'social'
+    # A generic tsunami mention is also common in unrelated disaster literature.
+    # Look for a study of the wave, source, deposits or other Earth processes.
+    if (OCEAN_WORD.search(text) and journal!='earth' and not terms and
+        not (PHYSICS.search(OCEAN_WORD.sub(' ',text)) or OCEAN_PHYSICS.search(text))):
+        return 'unconfirmed'
     if PHYSICS.search(text):return ''
     if journal=='earth' and len(text)>15:return ''
     if BASIC.search(text) and terms:return ''
@@ -289,10 +357,10 @@ ABSTRACT_SIGNALS={
     'motion':pattern(r'ground deformation|co ?seismic (?:horizontal |surface |crustal |vertical )?(?:deformation|uplift|slip|displacement\w*|offset\w*|strain)|surface displacements?|crustal movement|horizontal displacement\w*|vertical displacement\w*|afterslip|post ?seismic deformation',r'地表位移|同震形变|同震位移|震后形变|垂向位移'),
     'wave':pattern(r'teleseismic\w*|waveform\w*|strong motion (?:records?|waveforms?|stations?|network\w*|data)|seismic (?:wave\w*|stations?|arrays?|records?|network\w*)|p waves?|s waves?|seismograms?|accelerograms?|accelerometer\w*',r'地震波|地震记录|强震记录|波形|地震台网'),
     'shaking':pattern(r'site amplification|peak ground (?:velocity|acceleration)|ground motion prediction|ground motion model\w*|macroseismic intensit\w*|basin effects?|spectral ratios?|seismic microzonation|soil liquefaction|microtremor\w*',r'地震动峰值|烈度分布|场地效应|砂土液化'),
-    'tsunami':pattern(r'tsunami (?:source\w*|waveform\w*|inversion|run ?up|propagation|generation|height\w*|inundation|arrival\w*)|tsunamigenic|inundation distances?|measured run ?up',r'海啸源|海啸波|海啸传播|海啸反演|海啸高度'),
-    'ocean':pattern(r'tide gauge\w*|dart (?:buoy\w*|station\w*|data)|ocean bottom pressure|swot (?:satellite|observations)|sea surface height\w*|bathymetr\w*|shallow water equations?|seafloor deformation',r'验潮站|海底压力|浅水方程|海底地形'),
+    'tsunami':pattern(r'tsunami (?:source\w*|waveform\w*|inversion|run ?up|propagation|generation|height\w*|inundation|arrival\w*)|tsunamigenic|inundation distances?|tsunami current\w*|tsunami simulations?|tsunami amplitudes?|tsunami signal\w*|water elevations?|measured run ?up',r'海啸源|海啸波|海啸传播|海啸反演|海啸高度|津波波形|津波浸水|津波高|津波の伝播|波源域|遡上高|最大波高'),
+    'ocean':pattern(r'tide stations?|wave gauge\w*|pressure gauge\w*|tide gauge\w*|dart (?:buoy\w*|station\w*|data)|ocean bottom pressure|swot (?:satellite|observations)|sea surface height\w*|bathymetr\w*|shallow water equations?|seafloor deformation',r'验潮站|潮位計|海面高度|波浪計|検潮所|海底圧力|海底压力|浅水方程|海底地形'),
     'stress':pattern(r'coulomb|stress drop\w*|stress transfer|stress field\w*|shear stress|fault friction|viscoelastic relaxation|effective normal stress|dynamic triggering|pore pressure',r'应力降|静态应力|库仑|应力场|应力传递'),
-    'sequence':pattern(r'etas|gutenberg richter|earthquake clustering|seismicity rate\w*|foreshocks?|aftershock decay|microseismicity|earthquake swarms?|magnitude of completeness|earthquake catalog\w*|omori',r'地震序列|地震目录|余震衰减|震群|震前活动'),
+    'sequence':pattern(r'etas|gutenberg richter|earthquake clustering|seismicity rate\w*|foreshocks?|aftershock decay|microseismicity|earthquake swarms?|magnitude of completeness|(?:earthquake|seismic|seismicity) catalog\w*|omori',r'地震序列|地震目录|余震衰减|震群|震前活动'),
     'geology':pattern(r'crustal structure|crustal thickness|decollement|fault scarp\w*|trenching|late quaternary|slip rates?|bedrock|rock avalanche\w*|landslide inventories|landslide inventory|seismic reflection\w*|active faults?|landslide susceptibility',r'地壳结构|古地震|活动断层|滑坡编录|地质调查')
 }
 NON_PHYSICAL=pattern(r"""
@@ -310,6 +378,11 @@ def assess_abstract(p):
     p.pop('scopeSignals',None)
     if reason(p)!='unconfirmed':return
     text=norm(p['_abstract'][:7500])
+    # A multidisciplinary study can compare real evacuation records with a
+    # seismic catalogue and a wave model. Still require two physical signals.
+    if re.search(r'(?:earthquake|seismic) catalog',text) and 'tsunami simulation' in text:
+        if not re.search(r'evacuation (?:behavio\w*|choice\w*|decision\w*|planning|route\w*)',text):
+            text=re.sub(r'\bevacuation\b',' ',text)
     if len(text)<50 or NON_PHYSICAL.search(text):return
     keys=[k for k,matcher in ABSTRACT_SIGNALS.items() if matcher.search(text)]
     if len(keys)<2:return

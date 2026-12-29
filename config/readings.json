@@ -672,11 +672,6 @@
     "zh": "现场调查沿山区公路逐段记录地震造成的坡体损伤，结合地质条件和高寒环境讨论震后次生灾害。作者将不同失稳类型与原有裂损程度联系起来，并比较刚性、柔性防护的适用条件。",
     "en": "Roadside surveys link different post-earthquake failure modes to initial cracking and local geology. The study discusses combined rigid and flexible slope protection in mountainous terrain."
   },
-  "10.20000/j.1000-0844.20230919002": {
-    "translation": "High-resolution mapping of population dynamics using mobile phone locations during the M 6.8 Luding earthquake, Sichuan",
-    "zh": "地震发生时，实际在场人数可能与常住人口不同。作者将手机位置分布与人口统计相结合，用泸定地震检验动态人口制图方法。通信设施较完善的城镇能获得更精细的在场人口估计，可用于快速估算暴露人数。",
-    "en": "The method redistributes population totals using mobile phone locations. In the Luding application it resolves population exposure most clearly in towns with adequate network coverage."
-  },
   "10.20000/j.1000-0844.20230920001": {
     "translation": "Simulation of strong ground motion from the 8 January 2022 M 6.9 Menyuan earthquake, Qinghai",
     "zh": "作者把三维速度结构和近地表剪切波速纳入随机有限断层计算，模拟包含土层放大的地震动。将峰值加速度图与台站记录、模拟烈度与现场调查分别对照，模拟的烈度区范围与调查结果大体一致。",
@@ -846,11 +841,6 @@
     "translation": "Activity of the Lenglongling fault system and seismotectonics of the 2016 M 6.4 Menyuan earthquake",
     "zh": "研究将地质填图、探槽和碳十四年代资料与震源机制和余震分布对照。冷龙岭主断裂的运动性质与此次逆冲破裂有差别，作者提出其北侧一条伴生逆断裂可能更符合这些约束。",
     "en": "Mapping, trenching and radiocarbon dating constrain fault activity. The focal mechanism and aftershock distribution led the authors to favor a subsidiary thrust north of the Lenglongling fault."
-  },
-  "10.1016/j.ijdrr.2018.12.009": {
-    "translation": "新西兰坎特伯雷震群中，持续震动的经历如何改变余震信息需求与解读",
-    "zh": "达菲尔德地震后，居民多次经历强余震、应急响应和恢复。研究比较机构与公众在不同时段想了解什么，以及怎样理解余震信息。需求从基础知识到技术参数都有，地图、表格和文字各有用途。个人经历、情绪和对发布者的信任都会影响解读。同一份预报在震后不同阶段可能需要不同说明。",
-    "en": "The Canterbury sequence prompted different questions at successive stages of response and recovery. Needs ranged from basic explanations to technical detail. Prior experience, trust and context influenced how agencies and residents read the same information."
   },
   "10.1016/j.tecto.2018.08.007": {
     "translation": "构造环境怎样影响地震的动态触发？综述与阿拉斯加火山案例",

@@ -541,10 +541,11 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     promoted=discover.promote(updated,waiting,rows,known)
     reserve=discover.persist(waiting)
     fresh=Index(updated)
-    works=pinned(collect(rows,fresh,known.copy()),fresh)
+    held={}
+    works=pinned(collect(rows,fresh,known,held),fresh)
     if deep and tasks['cr'].calls and not tasks['cr'].problems and not any('HTTP 429'in tasks[k].problems for k in ('rotate','venues')):
         more=related_records(works,tasks['cr'],int(old.get('offset',0)))
-        if more:works=pinned(collect(more,fresh,works),fresh)
+        if more:works=pinned(collect(more,fresh,works,held),fresh)
         checks['cr']=tasks['cr'].status()
     # Fill missing abstracts by exact DOI. Keep the time and number of lookups bounded.
     queue=old.get('pending',{})
@@ -567,13 +568,26 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
                 print('Unconfirmed DOIs rechecked',len(lead_checks),flush=True)
                 for a in additional:tasks['oa'].notices.update(oa_alerts(a))
                 metadata=[openalex(v)for v in additional]
-                if any(metadata):works=pinned(collect(metadata,fresh,works),fresh)
+                if any(metadata):works=pinned(collect(metadata,fresh,works,held),fresh)
                 old['backfill']=start+len([v for v in sample if v in batch])
             except Exception as exc:tasks['oa'].issue(exc)
             checks['oa']=tasks['oa'].status()
     lead_ids={r['id'] for r in previous_leads}|set(fresh.leads)
     withdrawn=screen_notices(works,tasks.values(),old,now().astimezone(BJ).date().isoformat(),lead_ids)
+    # A revised title can change the subject without any formal withdrawal.
+    # Fail closed on a bulk classification change or missing original evidence.
+    held={k:r for k,r in held.items() if k in known and k not in works and k not in withdrawn}
+    if len(held)>12:raise RuntimeError('Large subject change, review the affected editions')
+    if held:
+        print('Recheck changed subjects',dict(Counter(held.values())),flush=True)
+        for p in works.values():
+            if p.get('inferred') in held:p.pop('inferred',None)
+            if 'related' in p:
+                p['related']=[k for k in p['related'] if k not in held]
+                if not p['related']:p.pop('related')
     for e in updated:
+        if e.get('discovered') in held:
+            e.pop('discovered')
         if e.get('discovered') in withdrawn:
             e['retiredWitness']=e.pop('discovered')
     # Never publish an empty page caused by a rejected publication witness.
@@ -605,6 +619,10 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     state['openNext']=oa_run.result()
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn
+    state['_held']=held
+    if held:state['subjectReview']=dict(Counter(held.values()))
+    for field in ('pending','cooldown'):
+        state[field]={k:v for k,v in state.get(field,{}).items() if k in works}
     if watch is not None:state['_watch']=watch
     state['_leads']=list(leads.available(fresh.leads,works,updated,withdrawn,previous_leads,lead_checks))
     state['leadReview']=dict(pending=len(state['_leads']),queried=len(lead_checks),included=len(lead_ids.intersection(added)))
@@ -624,7 +642,8 @@ def update(args):
     updated,works,added,state,reserve=run_jobs(events,known,old,deep,args.track.strip(),args.place.strip(),args.doi)
     watch=state.pop('_watch',None)
     pointers=state.pop('_leads',[])
-    if len(updated)<len(events) or (set(known)-set(works))-set(state['withdrawn'])-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
+    held=state.pop('_held',{})
+    if len(updated)<len(events) or (set(known)-set(works))-set(held)-set(state['withdrawn'])-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
         raise RuntimeError('Unexpected deletion')
     if len(added)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
     print('New IDs',len(added),'new events',len(updated)-len(events),flush=True)

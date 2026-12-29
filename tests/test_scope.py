@@ -40,6 +40,11 @@ class EarthScope(unittest.TestCase):
             '2023 年土耳其双震后医疗救治及创伤后应激反应',
             '积石山地震后学校灾后重建和应急救援',
             '地震动强度对灾后居民心理健康的影响',
+            '甘肃积石山6.2级地震人口热力分析',
+            '基于手机位置数据的四川九寨沟地震人流分析',
+            'Hypothermia and associated countermeasures in tsunami disasters',
+            'Organizing pneumonia after inhalation of tsunami sludge',
+            'Lombok’s Tsunami and Stock Abnormal Returns',
             '2023 Kahramanmaraş depremleri ve depremzedelerde sağlık sorunları',
             '東日本大震災津波の避難行動に関する調査',
         ):
@@ -63,12 +68,28 @@ class EarthScope(unittest.TestCase):
             'P-wave back-projection, rupture velocity and source mechanism',
             'SWOT and tide gauge observations of tsunami propagation',
             'Geological mapping and liquefaction after an earthquake',
+            'Dynamic triggering along the Dead Sea transform',
+            'Aftershocks following the earthquake near the Dead Sea',
+            'Seismic velocity recovery following the Gorkha earthquake',
+            'Tsunami run-up in the Noto Peninsula',
+            'On tsunami deposit identification and boulder transport',
+            'Remote observation of tsunami inundation using SWOT',
+            '津波波形から見た津波の伝播',
             '双差定位揭示巴青余震分布和断层几何',
             '利用地震波形和大地测量联合反演有限断层滑动分布',
             '2025年勘察加地震海啸源反演',
             '震源区构造演化与活动断层地质调查',
         ):
             self.assertFalse(reason(work(title)),title)
+
+    def test_tsunami_in_the_background_needs_more_evidence(self):
+        p=work('Following the 2011 earthquake and tsunami in Japan')
+        self.assertEqual(reason(p),'unconfirmed')
+        p['_abstract']='潮位計および全国港湾海洋波浪情報網の波浪計で観測された津波波形を解析した。能登半島地震は日本海で発生した。'
+        assess_abstract(p)
+        self.assertFalse(reason(p))
+        self.assertIn('tsunami',p['scopeSignals'])
+        self.assertIn('ocean',p['scopeSignals'])
 
     def test_mapping_survey_is_not_a_medical_journal_article(self):
         p=record('OpenAlex','10.14866/ajg.2012a.0_100018','article','Survey of tsunami inundation',[],
@@ -101,6 +122,33 @@ class EarthScope(unittest.TestCase):
             assess_abstract(subject)
             self.assertNotIn('scopeSignals',subject)
         self.assertTrue(reason(dict(work('A new observation'),abstractAvailable=True,scopeSignals=['motion','guessed'])))
+
+    def test_multidisciplinary_wave_model_and_seismic_catalogue(self):
+        p=dict(work('The 2025 Kamchatka Earthquake and Tsunami'),
+               _abstract='We compared seismic catalog data, tsunami simulation, and evacuation records for the event.')
+        assess_abstract(p)
+        self.assertFalse(reason(p))
+        p['_abstract']+=' The evacuation took place in summer.'
+        assess_abstract(p)
+        self.assertFalse(reason(p))
+        p['_abstract']+=' Main findings on PTSD and mental health of patients.'
+        assess_abstract(p)
+        self.assertTrue(reason(p))
+
+    def test_changed_metadata_never_reuses_an_old_subject_for_a_new_revision(self):
+        ix=Mock()
+        ix.assign.return_value={1:'verified'}
+        p=dict(work('Results for the 2025 Mw 8.8 event'),events=[1],proof=['verified'],tags=['source'],
+               scopeSignals=['rupture','geodesy'],terms=[],abstractAvailable=True,revision=1)
+        known={p['id']:p}
+        held={}
+        partial=dict(work(p['title']),revision=1,_abstract='Metadata truncated here.')
+        self.assertEqual(intake.collect([partial],ix,known,held),known)
+        self.assertEqual(held,{})
+        newer=dict(work('Patient outcomes after the 2025 earthquake'),revision=2)
+        self.assertFalse(intake.collect([newer],ix,known,held))
+        self.assertEqual(held,{p['id']:'health'})
+        self.assertEqual(known[p['id']]['scopeSignals'],['rupture','geodesy'])
 
     def test_cross_source_recheck_versions_and_small_quakes(self):
         excluded=dict(work('Mental health after the 2023 Mw 7.8 Türkiye earthquake'),
