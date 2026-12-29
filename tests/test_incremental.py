@@ -46,6 +46,11 @@ class Future(unittest.TestCase):
         self.assertEqual(p['authors'],['甲名','乙名','丙名'])
         self.assertEqual(p['date'],'2026-06-05')
         with self.assertRaises(ValueError):whu_details(dict(id='10.13203/new'),body)
+    def test_years_and_length_units(self):
+        self.assertEqual(YEAR.findall(fold('2026 M w 7.5 Off-Iwate')),['2026'])
+        self.assertEqual(YEAR.findall('2026 M w 7.0 rupture at 2000 km'),['2026'])
+        self.assertEqual(YEAR.findall('2025 M 8.8 mainshock 2010米'),['2025'])
+        self.assertEqual(YEAR.findall('2024 m 6.8 mainshock 2000 m'),['2024'])
     def test_more_precise(self):
         a=fixture('10.8888/sample','article','Rupture test')
         b=dict(a,date='2026',basis='published')
