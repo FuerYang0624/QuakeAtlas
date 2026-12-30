@@ -2001,5 +2001,72 @@
     "roles": {
       "us6000pxvx": "摘要 · 2025 年 3 月 10 日扬马延岛 Mw 6.5"
     }
+  },
+  "10.1073/pnas.1207728109": {
+    "translation": "美国得克萨斯州巴尼特页岩区地震活动与注入井位置的对比研究（两年观测）",
+    "sourceTitle": "Two-year survey comparing earthquake activity and injection-well locations in the Barnett Shale, Texas",
+    "sourceRevision": 0,
+    "zh": "研究利用美国流动测震台阵重新定位巴尼特页岩区的 67 次地震。定位最可靠的 24 次集中在八个区域，震中都在注入井 3.2 公里以内。研究提出注入可能诱发部分地震，并指出还需比较活跃与平静井区的断层分布，才能解释同类井附近地震活动的差异。",
+    "en": "A regional array detected 67 earthquakes in the Barnett Shale. The 24 best located epicenters fell within 3.2 km of injection wells. The spatial association motivates testing whether the presence of nearby faults distinguishes active wells from quiet ones."
+  },
+  "10.1073/pnas.1617945114": {
+    "translation": "从 40 万年的地质记录推断一条板内断层的地震发生频率",
+    "sourceTitle": "Reading a 400,000-year record of earthquake frequency for an intraplate fault",
+    "sourceRevision": 0,
+    "zh": "研究对美国新墨西哥州洛马布兰卡正断层带的方解石脉进行铀钍测年，利用流体活动留下的矿物记录延长古地震时间序列。作者据此推断，部分时期地震复发间隔缩短，可能与断层封闭、流体增压和破裂泄压的反复循环有关。",
+    "en": "Uranium–thorium ages of calcite veins along the Loma Blanca fault extend the inferred history of intraplate earthquakes. The authors interpret a period of shorter recurrence intervals in terms of repeated fluid overpressure and fault-valve behavior."
+  },
+  "10.1073/pnas.1819225116": {
+    "translation": "孔弹性应力增强的孔隙压力扩散控制俄克拉何马州的诱发地震活动",
+    "sourceTitle": "Pore-pressure diffusion, enhanced by poroelastic stresses, controls induced seismicity in Oklahoma",
+    "sourceRevision": 0,
+    "zh": "研究将注入井记录输入孔弹性模型，再用速率与状态摩擦定律计算地震发生率。模型能够解释俄克拉何马州区域内中等以上地震随时间的变化，主要作用来自孔隙压力扩散，孔弹性应力会增强这一效应。四次地震用于对照断层附近的应力变化，区域拟合不能单独证明每次地震的触发机制。",
+    "en": "The authors combine injection histories with a poroelastic model and rate-and-state seismicity calculations. Pore-pressure diffusion, amplified by poroelastic stresses, explains much of the regional change in earthquake rates. Four events illustrate local stress histories.",
+    "roles": {
+      "us20004zy8": "图 4 · 费尔维尤",
+      "us10006jxs": "图 4 · 波尼",
+      "us100075y8": "图 4 · 库欣",
+      "usp000jadn": "图 4 · 布拉格（俄克拉何马州）"
+    }
+  },
+  "10.1073/pnas.2102338118": {
+    "translation": "美国得克萨斯州特拉华盆地广泛分布的深部地震活动主要由浅层废水注入驱动",
+    "sourceTitle": "Widespread deep seismicity in the Delaware Basin, Texas, is mainly driven by shallow wastewater injection",
+    "sourceRevision": 0,
+    "zh": "研究把特拉华盆地的工业注入记录与地震分布和地层结构对照，用耦合孔弹性模型计算深部应力和孔压变化。在页岩能长期隔水的假设下，浅层注入产生的应力可以传到深部断层。门托内地震是区域对照中的一个震例，模型尚不能单独确定这次地震的成因。",
+    "en": "The authors compare injection, seismicity and geology with coupled poroelastic calculations. If shale units block hydraulic communication, shallow injection can still stress deep faults. The Mentone earthquake is part of the regional evidence.",
+    "roles": {
+      "us70008ggn": "图 1 · 门托内震中位置"
+    }
+  },
+  "10.1073/pnas.2216843119": {
+    "translation": "更新地震空区和强震斑块概念，评估南美洲沿岸的大地震危险性",
+    "sourceTitle": "Updated concepts of seismic gaps and asperities to assess great earthquake hazard along South America",
+    "sourceRevision": 0,
+    "zh": "作者比较南美俯冲带多次大震前的大地测量滑动亏损与震时断层滑动分布。历史地震空区可指示值得关注的断层段，但同一段不同次破裂的高滑动区并不完全重合。判断危险性还要看局部强耦合斑块如何积累应变，以及多个斑块能否在一次破裂中连通。",
+    "en": "The study compares geodetic slip deficit and coseismic slip across South American megathrust gaps. Successive ruptures overlap only partly. The spatial arrangement of asperities helps explain why different ruptures can occupy the same gap.",
+    "roles": {
+      "us20005j32": "南美俯冲带对比 · 厄瓜多尔段",
+      "usc000nzvd": "南美俯冲带对比 · 伊基克段",
+      "us20003k7a": "南美俯冲带对比 · 伊亚佩尔段",
+      "official20100227063411530_30": "南美俯冲带对比 · 马乌莱段"
+    }
+  },
+  "10.1073/pnas.2411959121": {
+    "translation": "滑移脉冲驱动不同材料间的摩擦运动——普适性、动力学与演化",
+    "sourceTitle": "Slip-pulses drive frictional motion of dissimilar materials: Universality, dynamics, and evolution",
+    "sourceRevision": 0,
+    "zh": "作者在七组弹性性质不同的材料界面上进行摩擦滑动实验，追踪局部滑动脉冲的传播速度和振幅。脉冲只在一定的速度区间出现，局部法向应力降低会促进滑动。实验为理解天然断层两侧介质差异如何影响破裂提供了力学依据。",
+    "en": "Experiments on seven dissimilar material pairs track how slip pulses travel and grow. Pulses occupy specific velocity ranges and coincide with local reductions in normal stress. The results help isolate the effect of elastic contrast on rupture."
+  },
+  "10.1073/pnas.2530754123": {
+    "translation": "地震如何重塑应力分布",
+    "sourceTitle": "How earthquakes organize stress",
+    "sourceRevision": 0,
+    "zh": "研究从动态触发、破裂跨越障碍的概率与断层粗糙度等观测，推断地壳中应力和强度的统计分布。作者讨论这些分布在不同观测中为何相似，以及断层网络的几何复杂性如何影响应力释放的同步性。里奇克雷斯特地震是比较样本之一。",
+    "en": "The paper uses dynamic triggering, barrier crossing and fault roughness to infer distributions of stress and strength. It examines how the geometry of fault networks may influence synchronized stress release. Ridgecrest is one example in the comparison.",
+    "roles": {
+      "ci38457511": "图 5 · 里奇克雷斯特主震"
+    }
   }
 }

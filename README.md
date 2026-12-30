@@ -14,6 +14,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 
 输入[2025年勘察加海啸SWOT](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=2025年勘察加海啸SWOT)，可以分别移除年份、地名和方法。关键词带震例地点时，年份匹配同一场地震的北京时间或 UTC 日期。单独输入年份则查文献日期。每种资料的计数随检索词更新，期刊、预印本与会议资料分别列出。
 
+按期刊直达 [PNAS](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=PNAS)、[GRL](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=GRL) 和 [EPSL](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=EPSL)。每个入口都可切换「关联震例」与「专题研究」，也可单独订阅该刊地震与海啸研究的 RSS。[核对记录](https://fueryang0624.github.io/QuakeAtlas/?tab=about#checks)区分历史题录清点、最近检索和筛选后收录数。
+
 可粘贴 DOI 链接、台网编号、USGS 事件链接或文库编号。已合并的版本也能通过原 DOI 找回。支持期刊全名、ISSN 和维护表中的缩写，例如 `GJI` 或 `2025 堪察加 GRL`。输入《Science》限定期刊，直接输入 Science 可按关键词查找。
 
 ## 从公众号跳转

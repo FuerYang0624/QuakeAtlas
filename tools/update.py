@@ -6,6 +6,9 @@ from fetch import quakes as earthquake_query
 from china import HEP,ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
 import concurrent.futures as cf
 import fieldnotes
+import serials
+import openaire
+import scope_filter
 import earth_archive
 import usgs_works
 import copernicus
@@ -32,6 +35,7 @@ SOURCES={
     'eadirect':('EarthArXiv · 预印本原站',earth_archive.FEED),
     'earth':('EarthArXiv · Crossref','https://eartharxiv.org/'),
     'oa':('OpenAlex','https://openalex.org/'),
+    'openaire':('OpenAIRE · 三刊摘要','https://graph.openaire.eu/'),
     'domestic':('国内期刊目录 · OpenAlex','https://openalex.org/sources'),
     'thematic':('地震与海啸主题 · OpenAlex','https://openalex.org/topics/T10110'),
     'core':('地球物理期刊 · OpenAlex','https://openalex.org/sources'),
@@ -53,6 +57,7 @@ class Probe:
     completed:list=field(default_factory=list)
     rotation:list=field(default_factory=list)
     deferred:bool=False
+    priority:dict=field(default_factory=dict)
     def batches(self,rows,limit,identifier,priority=1):
         """Try new entries early and rotate the rest, even on a failed detail request.
 
@@ -104,6 +109,8 @@ class Probe:
         elif self.previous.get('success'):out['success']=self.previous['success']
         if self.problems:out['errors']=sorted(set(self.problems))[:6]
         if self.queries:out['queries']=self.queries
+        if self.priority:out['priority']=self.priority
+        elif self.previous.get('priority'):out['priority']=self.previous['priority']
         return out
 def seismic(probe):
     if probe.key=='cenc':
@@ -150,15 +157,61 @@ def journal_queries(p,deep=False):
                 sum((8-index)*(10 if x=='X'else int(x))for index,x in enumerate(digits))%11):
                 raise ValueError('Invalid ISSN in journals.tsv')
         groups.append(keys.split())
+    # Read the three priority journals first, separately from high-volume
+    # multidisciplinary titles. Check both registered forms of each ISSN.
+    priority={key for _,keys in serials.VENUES.values() for key in keys}
+    if not priority<=seen:raise ValueError('Missing priority ISSN')
+    batches=[('GRL · EPSL · PNAS',sorted(priority))]
     for offset in range(0,len(groups),20):
-        keys=sorted({key for row in groups[offset:offset+20]for key in row})
+        keys=sorted({key for row in groups[offset:offset+20]for key in row}-priority)
+        if keys:batches.append((f'ISSN {offset+1}–{min(len(groups),offset+20)}',keys))
+    for label,keys in batches:
         base=','.join('issn:'+v for v in keys)+',type:journal-article,'
-        label=f'ISSN {offset+1}–{min(len(groups),offset+20)}'
-        yield dict(filters=base+'from-created-date:'+p.start(4),depth=4,rows=250,label=label)
+        primary=keys==sorted(priority)
+        window=priority_window(p) if primary else 'from-created-date:'+p.start(4)
+        yield dict(filters=base+window,depth=8 if primary else 4,rows=250,label=label)
         if deep:
             # Older deposits often first acquire an abstract or an online date later.
             since=(now()-timedelta(days=2)).date().isoformat()
-            yield dict(filters=base+'from-update-date:'+since,depth=4,rows=250,label=label+' Δ')
+            window=priority_window(p,True) if primary else 'from-update-date:'+since
+            yield dict(filters=base+window,depth=8 if primary else 4,rows=250,label=label+' Δ')
+
+def priority_window(p,change=False):
+    """After an outage, scan from the last completed slice, not the last attempt."""
+    recent=now().date()
+    prior=p.previous.get('priority',{})
+    previous=prior.get('changes',{}) if change else prior
+    past=previous.get('through') or (previous.get('checked') or '')[:10]
+    start=recent-timedelta(days=2 if change else 4)
+    if past:
+        start=min(start,datetime.fromisoformat(past).date()-timedelta(days=1))
+    end=min(recent,start+timedelta(days=4 if change else 7))
+    key='update' if change else 'created'
+    return f'from-{key}-date:{start},until-{key}-date:{end}'
+
+def priority_pass(p,params):
+    """Report the current attempt independently of the last complete collection."""
+    status=p.priority or dict(p.previous.get('priority',{}))
+    p.priority=status
+    revision='from-update-date:' in params['filters']
+    if revision:
+        status=dict(status.get('changes',{}))
+        p.priority['changes']=status
+    status.update(attempted=iso(now()),status='failed')
+    before=len(p.rows)
+    issues=len(p.problems)
+    cross(p,**params)
+    if len(p.problems)!=issues:
+        if len(p.rows)>before:status['status']='partial'
+        return
+    days=[s.split(':',1)[1] for s in params['filters'].split(',') if s.startswith(('from-','until-'))]
+    by_venue={key:set() for key in serials.VENUES}
+    for row in p.rows[before:]:
+        if code:=serials.venue(row):by_venue[code].add(row['id'])
+    counts={code:len(ids)for code,ids in by_venue.items()}
+    status.update(checked=iso(now()),status='ok',since=days[0],through=days[1],
+                  received=sum(counts.values()),venues=counts)
+    print('GRL EPSL PNAS ·',params['label'],days,counts,flush=True)
 
 def cross(p,term='',filters='',depth=2,rows=260,cursor=True,label=''):
     params={'rows':rows,'select':FIELDS}
@@ -208,10 +261,10 @@ def sweep_checkpoint(probe,queries):
     received=needed.intersection(set(probe.completed)|set(probe.previous.get('covered',())))
     return sorted(received) if received!=needed else []
 
-def cross_stream(probes,retros,deep,streams=('earth','cr','rotate'),budget=270):
+def cross_stream(probes,retros,deep,streams=('primary','earth','cr','rotate'),budget=270):
     stop=time.monotonic()+budget
     for key in streams:
-        p=probes[key]
+        p=probes['venues' if key=='primary' else key]
         qs=[]
         if key=='cr':
             qs=[dict(term=q,filters='from-created-date:'+p.start(),depth=4)for q in
@@ -220,8 +273,10 @@ def cross_stream(probes,retros,deep,streams=('earth','cr','rotate'),budget=270):
                 qs.extend(dict(term=q,filters='from-update-date:'+p.start(2),depth=4)for q in ('earthquake','tsunami'))
                 begin=(now()-timedelta(days=4)).date().isoformat()
                 qs.append(dict(filters='from-index-date:'+begin+',update-type:retraction',depth=3,rows=300))
-        if key=='venues':
-            qs=list(journal_queries(p,deep))
+        if key in ('primary','venues'):
+            # First fetch the small high-priority feed. Scan the remaining
+            # journals after the urgent event queries with the same API budget.
+            qs=[q for q in journal_queries(p,deep) if q['label'].startswith('GRL ·')==(key=='primary')]
             qs.sort(key=lambda q:'from-update-date:'in q['filters'])
         if key=='earth':qs=[dict(filters='prefix:10.31223,from-created-date:'+p.start(7))]
         if key=='rotate':
@@ -232,7 +287,9 @@ def cross_stream(probes,retros,deep,streams=('earth','cr','rotate'),budget=270):
         for params in qs:
             if time.monotonic()>stop:
                 p.issue('transfer budget');break
-            try:cross(p,**params)
+            try:
+                if key=='primary':priority_pass(p,params)
+                else:cross(p,**params)
             except RateLimited as exc:
                 p.issue(exc);break
             except Exception as exc:
@@ -259,7 +316,7 @@ def domestic_issues(p,deep,offset):
 def core_issues(p):
     # A title can omit both the word earthquake and the event name.
     where='primary_location.source.id:'+'|'.join(supplement.CORE_VENUES)+',type:article,from_publication_date:'+p.start(15)+',to_publication_date:'+now().date().isoformat()
-    for page in range(1,6):
+    for page in range(1,9):
         time.sleep(2)
         r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',per_page=200,page=page),timeout=25,attempts=2)
         accept_oa(p,r['results'])
@@ -488,6 +545,45 @@ def screen_notices(works,probes,old,day,potential=()):
         if p.get('inferred') in notices:p.pop('inferred',None)
     return notices
 
+def open_metadata(p,rows,known,subjects):
+    """One exact-DOI request. Carry neither old event links nor old tags into new evidence."""
+    fresh={}
+    archived={**subjects,**known}
+    for row in rows:
+        if row and serials.venue(row):
+            key=row['id']
+            fresh[key]=merge(row,fresh.get(key))
+    candidates={}
+    for key,item in fresh.items():
+        if item.get('_abstract') or ',' in key:continue
+        previous=archived.get(key,{})
+        if previous.get('zh') and previous.get('title')==item['title']:continue
+        title=scope_filter.norm(item['title'])
+        if not previous and not any(test.search(title) for test in (
+                serials.PHYSICAL,serials.GEODETIC,serials.CONTEXT)):continue
+        if scope_filter.reason(item) in ('health','social','application'):continue
+        candidates[key]=item
+    for key in sorted(archived):
+        item=archived[key]
+        if (not item.get('zh') and key not in fresh and ',' not in key and
+                serials.venue(item) and item.get('model')!='整理'):
+            candidates[key]=item
+    batch={item['id']:item for item in p.batches(list(candidates.values()),openaire.BATCH,
+                                                  lambda item:item['id'],priority=4)}
+    if not batch:
+        p.deferred=True
+        return
+    texts=openaire.lookup(batch)
+    # Same DOI and same normalized original title. Never publish the description.
+    result=[]
+    for k,ab in texts.items():
+        r={name:batch[k][name]for name in ('id','kind','title','authors','authorCount','date','basis',
+            'journal','url','revision','publisherTitle','translation')if name in batch[k]}
+        r.update(sources=sorted(set(batch[k]['sources'])|{'OpenAIRE'}),_abstract=ab)
+        result.append(r)
+    p.accept(result)
+    print('OpenAIRE · abstracts',len(result),'of',len(batch),flush=True)
+
 def run_jobs(events,known,old,deep,track='',place='',citation=''):
     urgent=priority_doi.parse(citation)
     if place and not track:raise ValueError('填写检索地名时请同时指定震例编号。')
@@ -519,7 +615,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         futures.append(executor.submit(hep_stream,tasks,known,ix))
         for k,p in tasks.items():
             if k in HEP:continue
-            if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic'):continue
+            if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic','openaire'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
                   {'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'warehouse':usgs_works.monitor,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
@@ -534,12 +630,15 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     updated=pool.finish(cases())
     lookups=catch_up_events(updated,tasks,old,targets,now())
     priority_records=priority_doi.request(urgent,tasks)
-    # Use the provider's available requests on urgent event-specific searches
-    # before scanning full journals. Never retry a limited service within the run.
-    if any('HTTP 429' in tasks[k].problems for k in ('cr','earth','rotate')):
+    # The three priority titles have already run. Never retry a limited
+    # service in this run, even when earlier pages were successful.
+    if any('HTTP 429' in tasks[k].problems for k in ('cr','earth','rotate','venues')):
         if not tasks['venues'].problems:tasks['venues'].issue('HTTP 429')
     else:
         cross_stream(tasks,[],deep,streams=('venues',),budget=115)
+    previous_subjects=serials.load()
+    abstracts=[*priority_records,*(r for key in ('venues','cr','oa','rotate','core','thematic') for r in tasks[key].rows)]
+    safely(open_metadata,tasks['openaire'],abstracts,known,previous_subjects)
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     covered=sweep_checkpoint(tasks['rotate'],planned)
     if covered:checks['rotate']['covered']=covered
@@ -556,14 +655,19 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     works=pinned(collect(rows,fresh,known,held),fresh)
     if deep and tasks['cr'].calls and not tasks['cr'].problems and not any('HTTP 429'in tasks[k].problems for k in ('rotate','venues')):
         more=related_records(works,tasks['cr'],int(old.get('offset',0)))
-        if more:works=pinned(collect(more,fresh,works,held),fresh)
+        if more:
+            works=pinned(collect(more,fresh,works,held),fresh)
+            rows.extend(p for p in more if p)
         checks['cr']=tasks['cr'].status()
     # Fill missing abstracts by exact DOI. Keep the time and number of lookups bounded.
     previous_leads=list(jsonlines(leads.PATH)) if leads.PATH.is_file()else []
     lead_checks={}
     if tasks['oa'].calls and not tasks['oa'].problems and not any('HTTP 429'in tasks[k].problems for k in ('oa','core','domestic','thematic')):
         revisits=leads.due(previous_leads,works)
-        batch,checkpoint=supplement.plan(works,known,old,revisits)
+        # EPSL often registers only a title. Revisit it independently by DOI
+        # along with new cases. Later abstracts can supply a specific event.
+        preview=serials.refresh(previous_subjects,rows,works,old.get('withdrawn',{}),iso(now()))
+        batch,checkpoint=supplement.plan({**preview,**works},{**previous_subjects,**known},old,revisits)
         if batch:
             try:
                 additional=supplement.lookup(batch)
@@ -572,12 +676,15 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
                 print('Unconfirmed DOIs rechecked',len(lead_checks),flush=True)
                 for a in additional:tasks['oa'].notices.update(oa_alerts(a))
                 metadata=[openalex(v)for v in additional]
-                if any(metadata):works=pinned(collect(metadata,fresh,works,held),fresh)
+                if any(metadata):
+                    works=pinned(collect(metadata,fresh,works,held),fresh)
+                    rows.extend(p for p in metadata if p)
                 old.update(checkpoint)
             except Exception as exc:tasks['oa'].issue(exc)
             checks['oa']=tasks['oa'].status()
     lead_ids={r['id'] for r in previous_leads}|set(fresh.leads)
-    withdrawn=screen_notices(works,tasks.values(),old,now().astimezone(BJ).date().isoformat(),lead_ids)
+    potential=lead_ids|set(previous_subjects)|{p['id'] for p in rows if p and serials.venue(p)}
+    withdrawn=screen_notices(works,tasks.values(),old,now().astimezone(BJ).date().isoformat(),potential)
     from intake import reconcile_versions
     reconcile_versions(works,held)
     # A revised title can change the subject without any formal withdrawal.
@@ -606,9 +713,13 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
             event=fresh.e[i]
             updated.remove(event)
             reserve.append({'solutions':event['solutions']})
-    priority_doi.report(urgent,priority_records,known,works,withdrawn)
-    added=sorted(set(works)-set(known))
     stamp=iso(now())
+    serials.transfer(previous_subjects,works)
+    subjects=serials.refresh(previous_subjects,rows,works,withdrawn,stamp)
+    if len(set(previous_subjects)-set(subjects)-set(works)-set(withdrawn))>12:
+        raise RuntimeError('Large journal subject change, check titles first')
+    priority_doi.report(urgent,priority_records,{**previous_subjects,**known},{**subjects,**works},withdrawn)
+    added=sorted(set(works)-set(known))
     day=asdate(stamp).astimezone(BJ).date().isoformat()
     for k in added:works[k].update(added=day,indexedAt=stamp)
     for k in known.keys() & works.keys():
@@ -627,9 +738,14 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn
     state['_held']=held
+    state['_subjects']=subjects
+    state['_newSubjects']=sorted(set(subjects)-set(previous_subjects))
+    state['addedSubjects']=len(state['_newSubjects'])
+    state['added']+=state['addedSubjects']
+    print('Journal subjects',len(subjects),'new',state['addedSubjects'],flush=True)
     if held:state['subjectReview']=dict(Counter(held.values()))
     for field in ('pending','cooldown'):
-        state[field]={k:v for k,v in state.get(field,{}).items() if k in works}
+        state[field]={k:v for k,v in state.get(field,{}).items() if k in works or k in subjects}
     if watch is not None:state['_watch']=watch
     state['_leads']=list(leads.available(fresh.leads,works,updated,withdrawn,previous_leads,lead_checks))
     state['leadReview']=dict(pending=len(state['_leads']),queried=len(lead_checks),included=len(lead_ids.intersection(added)))
@@ -650,16 +766,18 @@ def update(args):
     watch=state.pop('_watch',None)
     pointers=state.pop('_leads',[])
     held=state.pop('_held',{})
+    subjects=state.pop('_subjects')
+    extra=state.pop('_newSubjects')
     if len(updated)<len(events) or (set(known)-set(works))-set(held)-set(state['withdrawn'])-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
         raise RuntimeError('Unexpected deletion')
-    if len(added)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
+    if len(added)+len(extra)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
     print('New IDs',len(added),'new events',len(updated)-len(events),flush=True)
     if args.stage_notes and not args.dry:
         from apply_notes import stage
-        stage(works,added,state,args.stage_notes)
+        stage({**subjects,**works},added+extra,state,args.stage_notes)
     elif args.ai:
         from cloud_notes import enrich
-        try:state['ai']=enrich(works,added,updated,args.ai)
+        try:state['ai']=enrich({**subjects,**works},added+extra,updated,args.ai)
         except Exception as e:
             print('Summary step skipped:',type(e).__name__)
             state['ai']=dict(at=iso(now()),state='skipped',completed=0)
@@ -669,10 +787,11 @@ def update(args):
         save(discover.RESERVE,reserve)
         save(leads.PATH,pointers)
         commit_works(works)
+        serials.commit(subjects)
         write(DATA/'status.json',json.dumps(state,ensure_ascii=False,indent=2))
     else:
         write(CACHE/'preview.json',state)
-        save(CACHE/'preview-additions.jsonl',[public(works[k])for k in added])
+        save(CACHE/'preview-additions.jsonl',[public(works[k])for k in added]+[public(subjects[k])for k in extra])
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--track',default='',help='QA number, catalogue ID or USGS event URL')

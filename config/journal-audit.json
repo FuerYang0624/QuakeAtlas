@@ -1,0 +1,430 @@
+{
+  "from": 2010,
+  "through": 2026,
+  "at": "2026-12-30T02:10:46Z",
+  "journals": {
+    "grl": {
+      "unique": 25901,
+      "years": [
+        {
+          "year": 2010,
+          "total": 1016,
+          "unique": 1016,
+          "noTitle": 0,
+          "at": "2026-12-30T02:09:37Z",
+          "digest": "e8c56767c39e1b38606f2371891cdd3f139b176b886fb661b8826553ed4d68fe"
+        },
+        {
+          "year": 2011,
+          "total": 1144,
+          "unique": 1144,
+          "noTitle": 0,
+          "at": "2026-12-29T15:16:41Z",
+          "digest": "544b72c3a173fc4e54b300d9b56b412149ddc14348209c0dd777ea00b3651ac2"
+        },
+        {
+          "year": 2012,
+          "total": 1083,
+          "unique": 1083,
+          "noTitle": 0,
+          "at": "2026-12-29T15:14:33Z",
+          "digest": "7ad0b2f537aff3ab3c4772640cb09b59f574e987c799a32d3ee7e006afe2b81a"
+        },
+        {
+          "year": 2013,
+          "total": 1161,
+          "unique": 1161,
+          "noTitle": 0,
+          "at": "2026-12-29T15:12:22Z",
+          "digest": "2393658a8df00c406c80634b10770257223cf10b59f1a4c4ca6a2b17cbe6f77f"
+        },
+        {
+          "year": 2014,
+          "total": 1235,
+          "unique": 1235,
+          "noTitle": 0,
+          "at": "2026-12-29T15:09:59Z",
+          "digest": "c74f706a5ff3e17054ea12c77e49aede15ee8beb943eb9174e4018a097c6a1cf"
+        },
+        {
+          "year": 2015,
+          "total": 1372,
+          "unique": 1372,
+          "noTitle": 0,
+          "at": "2026-12-29T15:08:06Z",
+          "digest": "ec4a0902a40e9d3f41ada730d0cc178b4bb0f517457105c341a3216bf4794e4f"
+        },
+        {
+          "year": 2016,
+          "total": 1504,
+          "unique": 1504,
+          "noTitle": 0,
+          "at": "2026-12-29T15:06:12Z",
+          "digest": "36314a49e0dd927eca2b06b22321786514eca56f23f00b4c709ae46570e38c5a"
+        },
+        {
+          "year": 2017,
+          "total": 1437,
+          "unique": 1437,
+          "noTitle": 0,
+          "at": "2026-12-29T15:04:32Z",
+          "digest": "66047c2f79df10ccc631a8c3f42f08a7487b30c66662f024ae7ac60ca13819e0"
+        },
+        {
+          "year": 2018,
+          "total": 1510,
+          "unique": 1510,
+          "noTitle": 0,
+          "at": "2026-12-29T15:02:06Z",
+          "digest": "60c97960d5c725d714713c699ba93db8e82dc3267752049607272d38c28894fa"
+        },
+        {
+          "year": 2019,
+          "total": 1609,
+          "unique": 1609,
+          "noTitle": 0,
+          "at": "2026-12-29T15:00:08Z",
+          "digest": "bec679a38a316d5eb7e921628c2ba4bf5a1adb3db5d0dea0c283ad224ff4fa23"
+        },
+        {
+          "year": 2020,
+          "total": 1638,
+          "unique": 1638,
+          "noTitle": 0,
+          "at": "2026-12-29T14:58:01Z",
+          "digest": "99811daf696514487a3cf3b6de74af0cb0322e02841ea95aecdb77c4f2731ba0"
+        },
+        {
+          "year": 2021,
+          "total": 1889,
+          "unique": 1889,
+          "noTitle": 0,
+          "at": "2026-12-29T14:56:01Z",
+          "digest": "3fbe182626bf93bcf33b1bf5f271c4f627ef1292f987019f20f0f3affe3e831f"
+        },
+        {
+          "year": 2022,
+          "total": 1786,
+          "unique": 1786,
+          "noTitle": 0,
+          "at": "2026-12-29T14:54:01Z",
+          "digest": "1990715fcd5b40f4a816578f7e98a3705e52b6f9cbbdf497ee5c72d874b0a3bf"
+        },
+        {
+          "year": 2023,
+          "total": 1585,
+          "unique": 1585,
+          "noTitle": 0,
+          "at": "2026-12-29T14:52:09Z",
+          "digest": "51ff81bc3fa88992093897ab96360f4567e1ef10da9aafd2e607d37135e6bf7b"
+        },
+        {
+          "year": 2024,
+          "total": 1778,
+          "unique": 1778,
+          "noTitle": 0,
+          "at": "2026-12-29T14:50:32Z",
+          "digest": "8fb87d170b2b8184d584d3de0e101b6d63580d061df799e10338651053745e88"
+        },
+        {
+          "year": 2025,
+          "total": 2045,
+          "unique": 2045,
+          "noTitle": 0,
+          "at": "2026-12-29T14:48:43Z",
+          "digest": "1b1542edbe40b8bc93624a322fc54562e74fc35c3f4287dc6cdc089ca50a576b"
+        },
+        {
+          "year": 2026,
+          "total": 2109,
+          "unique": 2109,
+          "noTitle": 0,
+          "at": "2026-12-29T14:46:48Z",
+          "digest": "ca96cfe3024702968193e5ad18666176efff9ad91f494dac276eb8a9b250641e"
+        }
+      ]
+    },
+    "epsl": {
+      "unique": 9258,
+      "years": [
+        {
+          "year": 2010,
+          "total": 603,
+          "unique": 603,
+          "noTitle": 0,
+          "at": "2026-12-29T15:18:45Z",
+          "digest": "967b6f083e22c295965b31f7f8df90783cbfe8b002666bd48be59fabb7441888"
+        },
+        {
+          "year": 2011,
+          "total": 575,
+          "unique": 575,
+          "noTitle": 0,
+          "at": "2026-12-29T15:16:21Z",
+          "digest": "dfa7f71db41f568eeead80511d686594ef735741b2fd8521dd399fe4989f5056"
+        },
+        {
+          "year": 2012,
+          "total": 548,
+          "unique": 548,
+          "noTitle": 0,
+          "at": "2026-12-29T15:14:02Z",
+          "digest": "abbee43ce21d5984e908647c1cfb70a1d730428a745a6aa6882df6641bd2f088"
+        },
+        {
+          "year": 2013,
+          "total": 544,
+          "unique": 544,
+          "noTitle": 0,
+          "at": "2026-12-29T15:11:53Z",
+          "digest": "f102934ff09da9740ba017942ea2664738ffb5b2284b9b4a13b37fbed79f88a7"
+        },
+        {
+          "year": 2014,
+          "total": 664,
+          "unique": 664,
+          "noTitle": 0,
+          "at": "2026-12-29T15:09:33Z",
+          "digest": "a93b12ae1efe50a075379f533d8a1ac2eb53f5e4b33efbca80de4ad077056e61"
+        },
+        {
+          "year": 2015,
+          "total": 626,
+          "unique": 626,
+          "noTitle": 0,
+          "at": "2026-12-29T15:07:37Z",
+          "digest": "2fe22c60195e1116c1e72e088e7ec4d5aebc40b1abe4d2c608402b8a94ac5b6b"
+        },
+        {
+          "year": 2016,
+          "total": 557,
+          "unique": 557,
+          "noTitle": 0,
+          "at": "2026-12-29T15:05:49Z",
+          "digest": "d7bba002a230a327515d52b0390b7de87b1512f34a967bfc5c1255d90e2c4c92"
+        },
+        {
+          "year": 2017,
+          "total": 603,
+          "unique": 603,
+          "noTitle": 0,
+          "at": "2026-12-29T15:04:05Z",
+          "digest": "44e39923be1f9e0318b810a9e4bd58d251a3ddd0d66f7af0feffe9b1a5918ae4"
+        },
+        {
+          "year": 2018,
+          "total": 633,
+          "unique": 633,
+          "noTitle": 0,
+          "at": "2026-12-29T15:01:35Z",
+          "digest": "43d5751fce9e9094df0a75923f138c945d917f5f6b277a2e1ed3b23d88bb365c"
+        },
+        {
+          "year": 2019,
+          "total": 536,
+          "unique": 536,
+          "noTitle": 0,
+          "at": "2026-12-29T14:59:19Z",
+          "digest": "003a12a4a23eabe7c7b49d811b2005ae6fcfbcb5cc0b34e0353caa9ab8fdc9cc"
+        },
+        {
+          "year": 2020,
+          "total": 577,
+          "unique": 577,
+          "noTitle": 0,
+          "at": "2026-12-29T14:57:29Z",
+          "digest": "13fcdaa5419e0473f9b44ce76e34616bd91bd19a04d762781821e38d034de774"
+        },
+        {
+          "year": 2021,
+          "total": 458,
+          "unique": 458,
+          "noTitle": 0,
+          "at": "2026-12-29T14:55:21Z",
+          "digest": "7485b25ba65eaed8edaad0d3e89f8a2c8a8238358bf8d17329cb2ca67d7239a2"
+        },
+        {
+          "year": 2022,
+          "total": 484,
+          "unique": 484,
+          "noTitle": 0,
+          "at": "2026-12-29T14:53:19Z",
+          "digest": "12182603e8d0f9a60f586faf3ca889b6bc194289962ca9a4c647183b58462595"
+        },
+        {
+          "year": 2023,
+          "total": 417,
+          "unique": 417,
+          "noTitle": 0,
+          "at": "2026-12-29T14:51:39Z",
+          "digest": "f6c4af40c1766564b386bac7a5692a0ba618579d2ef853bba70b68d3705f5e83"
+        },
+        {
+          "year": 2024,
+          "total": 460,
+          "unique": 460,
+          "noTitle": 0,
+          "at": "2026-12-29T14:49:55Z",
+          "digest": "8409a87abe07005e602f364b74d3b9decbb82e49b07377f403c9cf5a25b8e977"
+        },
+        {
+          "year": 2025,
+          "total": 437,
+          "unique": 437,
+          "noTitle": 0,
+          "at": "2026-12-29T14:48:09Z",
+          "digest": "16ed5590deaaf197c88dbef00d943e0608a3cf5ea0bdfd201877cb2cbb46a96a"
+        },
+        {
+          "year": 2026,
+          "total": 536,
+          "unique": 536,
+          "noTitle": 0,
+          "at": "2026-12-29T14:46:17Z",
+          "digest": "4817ed7735a3b084f0b2088ba832f63025fd3b2ce27388d620532aae8f44a691"
+        }
+      ]
+    },
+    "pnas": {
+      "unique": 71157,
+      "years": [
+        {
+          "year": 2010,
+          "total": 4259,
+          "unique": 4259,
+          "noTitle": 0,
+          "at": "2026-12-29T15:18:35Z",
+          "digest": "b068307125a520286d97508dd660b9780c93f81537e8aacdaea52916e6e8d0b7"
+        },
+        {
+          "year": 2011,
+          "total": 4163,
+          "unique": 4163,
+          "noTitle": 0,
+          "at": "2026-12-30T02:10:46Z",
+          "digest": "8d39ba68e61a8bb555e6ee7ea98c7e73b2b95538dc6bd028ecbb18eea912c611"
+        },
+        {
+          "year": 2012,
+          "total": 4464,
+          "unique": 4464,
+          "noTitle": 0,
+          "at": "2026-12-29T15:13:50Z",
+          "digest": "d577292832178bcf78f0c7da982c27d98970b546c92018aef578b81e1ebca432"
+        },
+        {
+          "year": 2013,
+          "total": 4636,
+          "unique": 4636,
+          "noTitle": 0,
+          "at": "2026-12-29T15:11:39Z",
+          "digest": "bf992f33c2ec1a2782d66b68c8168908d8feebb2d8a629529dd209893c56f36e"
+        },
+        {
+          "year": 2014,
+          "total": 4254,
+          "unique": 4254,
+          "noTitle": 0,
+          "at": "2026-12-29T15:09:22Z",
+          "digest": "d3e8fd23bcc893c77415dd73ddbdcc83c29d2b223a86645551b04fa03b1aae6e"
+        },
+        {
+          "year": 2015,
+          "total": 4075,
+          "unique": 4075,
+          "noTitle": 0,
+          "at": "2026-12-29T15:07:27Z",
+          "digest": "33f36a60041ad867f0bdd00241e9f9cf6c62c6ddc1347358b543ed3060a83836"
+        },
+        {
+          "year": 2016,
+          "total": 3865,
+          "unique": 3865,
+          "noTitle": 0,
+          "at": "2026-12-29T15:05:41Z",
+          "digest": "c4cd4d1f6154672eafd7ab51a5b3b5ebed2920f92d3a218c15b8f579114a83f1"
+        },
+        {
+          "year": 2017,
+          "total": 4018,
+          "unique": 4018,
+          "noTitle": 0,
+          "at": "2026-12-29T15:03:45Z",
+          "digest": "9c2a008f3655ebce34c46a7a596f292898e510f2188e8ae856974e8b3b287d94"
+        },
+        {
+          "year": 2018,
+          "total": 4014,
+          "unique": 4014,
+          "noTitle": 0,
+          "at": "2026-12-29T15:01:26Z",
+          "digest": "d8b9759f5fa74f93c9d3d7ab2e13120245ff0b8183087d4e9ceb4f7b44843cca"
+        },
+        {
+          "year": 2019,
+          "total": 4034,
+          "unique": 4034,
+          "noTitle": 0,
+          "at": "2026-12-29T14:59:03Z",
+          "digest": "db35359b61db929d373429f710e5ebebb6eb64a179bbf8229824da084795f4de"
+        },
+        {
+          "year": 2020,
+          "total": 4349,
+          "unique": 4349,
+          "noTitle": 0,
+          "at": "2026-12-29T14:57:19Z",
+          "digest": "8ab7e723e863b387dc5a810c5ac168a4a25b09393310f2c7987aaed35c47758a"
+        },
+        {
+          "year": 2021,
+          "total": 4188,
+          "unique": 4188,
+          "noTitle": 0,
+          "at": "2026-12-29T14:55:12Z",
+          "digest": "4aca91473c4a62daa03d610a5a7213690eacd990a3c7e842537cf47f9caaf50e"
+        },
+        {
+          "year": 2022,
+          "total": 3941,
+          "unique": 3941,
+          "noTitle": 0,
+          "at": "2026-12-29T14:53:06Z",
+          "digest": "72c7b6918a4505a25b7316b6cf7ea3d6c2a48579fcf6b8a56fb9b9b6ba661dea"
+        },
+        {
+          "year": 2023,
+          "total": 3629,
+          "unique": 3629,
+          "noTitle": 0,
+          "at": "2026-12-29T14:51:28Z",
+          "digest": "8963b35d459664ebbef9fe92a1ddf2f930f7f5436f04b56417fd6180b56d47ae"
+        },
+        {
+          "year": 2024,
+          "total": 3955,
+          "unique": 3955,
+          "noTitle": 0,
+          "at": "2026-12-29T14:49:41Z",
+          "digest": "1d5af222efcaca406b445c1bd75d1d7d5a45ec8421d212f6747898d37b8efb21"
+        },
+        {
+          "year": 2025,
+          "total": 4359,
+          "unique": 4359,
+          "noTitle": 0,
+          "at": "2026-12-29T14:47:57Z",
+          "digest": "9b8f0a0676f7c5f95f3cab96c24eeda22cc774e9f7ffccc5a35cab49af29ba77"
+        },
+        {
+          "year": 2026,
+          "total": 4954,
+          "unique": 4954,
+          "noTitle": 0,
+          "at": "2026-12-29T14:46:05Z",
+          "digest": "45bef866f1a3c8ed72b0552ea23a459037c3655f59685295bcd9fb6241d65121"
+        }
+      ]
+    }
+  }
+}

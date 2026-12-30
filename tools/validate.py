@@ -4,6 +4,8 @@ from library import *
 from xml.etree.ElementTree import parse as xmlparse
 from urllib.parse import urlsplit,parse_qs
 import collections
+import serials
+import audit_serials
 
 def check():
     events=list(jsonlines(DATA/'events.jsonl'))
@@ -32,6 +34,24 @@ def check():
     import scope_filter
     works=files()
     reviewed=read(CONFIG/'titles.json',{})
+    subjects=serials.load()
+    assert set(subjects).isdisjoint(works)
+    assert set(read(CONFIG/'subject-only.json',{})).isdisjoint(works)
+    assert set(subjects).isdisjoint(read(DATA/'status.json',{}).get('withdrawn',{}))
+    assert set(subjects).isdisjoint(read(CONFIG/'exclude.json',{}))
+    if subjects:
+        assert len(subjects)==sum(1 for _ in jsonlines(serials.FILE))
+        assert all(len(g)==1 or not any(v['id']in subjects for v in g) for g in Families({**works,**subjects}).groups())
+    for k,p in subjects.items():
+        assert p==public(p) and p['events']==[] and p['proof']==[],k
+        assert serials.qualifies(p) and p['kind']=='article' and legal_url(href(p)),k
+        assert valid_date(p['added']) and valid_date(p['date']) and p['tags'] and set(p['tags'])<=set(RULES),k
+        if p.get('indexedAt'):assert asdate(p['indexedAt']).astimezone(BJ).date().isoformat()==p['added'],k
+        assert bool(p.get('en'))==bool(p.get('zh')),k
+        if p.get('model','').startswith('Qwen'):
+            from notes import consistent_subject,translated_title
+            assert consistent_subject(p['title'],p.get('zh','')+' '+p.get('en','')),k
+            if p.get('translation') and k not in reviewed:assert translated_title(p['translation'],p['title']),k
     scope_filter.verify(works.values())
     for family in Families(works).groups():
         actual=set(direct_events(family))
@@ -91,7 +111,9 @@ def check():
         ruptures.validate(curves)
         assert sum(len(x['points'])for x in curves)==3190
     assert {e['i']for e in entries}==set(keys)
-    assert meta['events']==len(keys) and meta['identifiers']==len(works)
+    assert meta['journalAudit']==audit_serials.summary(read(audit_serials.REPORT))
+    assert meta['events']==len(keys) and meta['identifiers']==len(works)+len(subjects)
+    assert meta['subjects']==len(subjects) and meta['linked']+meta['subjects']==meta['records']
     manifest=read(OUT/'manifest.json')
     lookup=read(OUT/'bookmarks.json')
     assert len(manifest)==32 and lookup['parts']==manifest
@@ -117,7 +139,12 @@ def check():
         for ident in [p['id']]+p.get('versions',[]):
             assert ident not in identifiers
             identifiers.add(ident)
-    assert identifiers==set(works)
+    assert identifiers==(set(works)|set(subjects))
+    assert {p['id'] for p in search if not p['events']}==set(subjects)
+    for code,(journal,_) in serials.VENUES.items():
+        items=[p for p in search if serials.venue(p)==code]
+        assert meta['priority'][code]==dict(papers=len(items),linked=sum(bool(p['events']) for p in items),journal=journal)
+        assert (OUT/'journals'/(code+'.xml')).is_file()
     from build import dated_science,sort_key
     through=read(OUT/'weekly/dates.json')['through']
     pair=read(OUT/'comparison.json')
@@ -159,6 +186,12 @@ def check():
             assert gu and gu not in ids
             ids.add(gu)
             link=item.findtext('link')
+            if f.parent==OUT/'journals':
+                key=parse_qs(urlsplit(link).query)['paper'][0]
+                assert gu=='quakeatlas:'+key and serials.venue(subjects.get(key) or works[key])==f.stem
+                if key in subjects:
+                    assert link.startswith(SITE+'?tab=library&q='+f.stem.upper()+'&paper=')
+                    continue
             assert link.startswith(SITE+'e/'),link
             path=urlsplit(link[len(SITE):]);i=int(path.path.split('/')[1])
             assert i in keys
@@ -166,7 +199,7 @@ def check():
                 assert i==int(meta['redirects'].get(f.parent.name,f.parent.name)),f
             if 'paper='in path.query:assert parse_qs(path.query)['paper'][0] in by[i]
     dates=read(OUT/'weekly/dates.json')
-    expected={p['id'] for p in search if p['kind'] in ('article','preprint') and p['basis'] not in ('seen','registered')
+    expected={p['id'] for p in search if p['events'] and p['kind'] in ('article','preprint') and p['basis'] not in ('seen','registered')
               and len(p['date'])==10 and p['date']<=dates['through']}
     found=set()
     for month in dates['months']:

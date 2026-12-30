@@ -253,6 +253,9 @@ class Index:
         self.c={c['id']:c for c in cases()}
         self.leads={}
         self.associations=read(CONFIG/'associations.json',{})
+        self.context_only=read(CONFIG/'subject-only.json',{})
+        if self.context_only.keys() & self.associations.keys():
+            raise ValueError('Conflicting manual earthquake attribution')
         self.byname=defaultdict(dict);self.series=defaultdict(list)
         self.days={};self.local=defaultdict(set);self.special={}
         self.bykey={}
@@ -320,6 +323,8 @@ class Index:
         return {}
 
     def assign(self,p):
+        # A benchmark mentioned to give scale need not be an analysed event.
+        if p.get('id') in self.context_only:return {}
         verified=self.associations.get(p.get('id'))
         if verified and all(k in self.bykey for k in verified):
             return {self.bykey[k]:'震例核对' for k in verified}

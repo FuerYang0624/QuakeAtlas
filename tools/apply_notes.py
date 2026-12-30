@@ -6,6 +6,7 @@ from library import files,commit_works,read,write,DATA,CACHE,iso,now,Families,js
 from notes import guide,glossary,reusable,note_key
 from cloud_notes import server
 import sys,time,json
+import serials
 from datetime import timedelta
 TODO=CACHE/'queue.json'
 DONE=CACHE/'validated-notes.json'
@@ -28,7 +29,7 @@ def stage(works,added,state,limit):
         # Keep a fresh or freshly recovered abstract in this job: we never
         # persist its raw text in the public repository.
         k=p['id']
-        return (k not in fresh,p['kind']not in ('article','preprint'),
+        return (k not in fresh,not bool(p.get('events')),p['kind']not in ('article','preprint'),
                 not bool(set(p['tags'][:3])&CORE),backlog.get(k,0),
                 not (p.get('_abstract')and not p.get('zh')),k not in backlog,
                 -int(p['date'].replace('-','').ljust(8,'0')),k)
@@ -106,8 +107,10 @@ def apply():
     todo=read(TODO,[])
     if not todo:return
     state=read(DATA/'status.json');works=files()
-    integrate(works,state,todo,read(DONE,{}))
+    subjects=serials.load()
+    integrate({**subjects,**works},state,todo,read(DONE,{}))
     commit_works(works)
+    serials.commit(subjects)
     write(DATA/'status.json',json.dumps(state,ensure_ascii=False,indent=2))
 if __name__=='__main__':
     if '--apply'in sys.argv:apply()

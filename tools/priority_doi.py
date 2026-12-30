@@ -64,7 +64,7 @@ def report(k,records,old,works,withdrawn):
     else:status='此次未取得可用题录，未强制收录'
     msg=f'**DOI 核查**　`{k}`　{status}'
     if k in works:
-        msg+='　'+' · '.join('QA-%05d'%i for i in works[k]['events'][:10])
+        msg+='　'+(' · '.join('QA-%05d'%i for i in works[k]['events'][:10]) or '专题研究 · 未指定震例')
     msg+=f'　有效来源记录 {len(records)} 条'
     print(msg,flush=True)
     if os.environ.get('GITHUB_STEP_SUMMARY'):

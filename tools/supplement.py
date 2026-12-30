@@ -19,7 +19,8 @@ CORE_VENUES={
  'S2736757063':'Geoscience Letters',
  'S78180602':'Pure and Applied Geophysics',
  'S36624081':'Geophysical Research Letters',
- 'S119230507':'Earth and Planetary Science Letters'}
+ 'S119230507':'Earth and Planetary Science Letters',
+ 'S125754415':'Proceedings of the National Academy of Sciences'}
 
 def lookup(keys,timeout=27):
     if not keys:return []

@@ -4,6 +4,8 @@ from library import *
 from catalogue import REGIONS,magnitude
 from associate import pinyin
 from update import SOURCES
+import serials
+import audit_serials
 from journal_metrics import display_journal
 from sweeps import label_list
 from email.utils import format_datetime
@@ -107,22 +109,29 @@ def change_order(p):
 def dated_science(rows,through,days=30):
     first=(datetime.fromisoformat(through)-timedelta(days=days-1)).date().isoformat()
     return [p for p in rows if p['kind']in ('article','preprint') and len(pub_day(p))==10 and first<=p['date']<=through]
-def feed(path,rows,name,events,pathMore='',published=False):
+def feed(path,rows,name,events,pathMore='',published=False,journal=''):
     r=sorted(rows,key=sort_key if published else change_order,reverse=True)
     items=[]
     for p in r[:50]:
-        e=events[p['events'][0]]
+        e=events[p['events'][0]] if p['events'] else {'z':'专题研究'}
         cn=p['title']if chinese(p['title'])else p.get('translation')or p['title']
-        link=SITE+(pathMore or 'e/'+str(e['i'])+'/')+'?paper='+url.quote(p['id'],safe='')
+        target=(pathMore or 'e/'+str(e['i'])+'/')+'?paper=' if p['events'] else '?tab=library&q='+journal+'&paper='
+        link=SITE+target+url.quote(p['id'],safe='')
         info=[p['title'],p.get('translation'),', '.join(p.get('authors',[])),p['journal']+' · '+p['date'],p.get('zh'),p.get('en')]
         text=''.join('<p>'+safe(z)+'</p>'for z in info if z)+'<p><a href="'+safe(href(p))+'">访问原文</a></p>'
         items.append(('【'+NAMES[p['kind']]+'】'+(('多震例 · ' if len(p['events'])>10 else e['z']+' · ') if not pathMore else '')+cn,link,'quakeatlas:'+(p['id'] if published else revision_key(p)),p['date'] if published else p.get('changedAt',p['changed']),text))
-    rss(name+' · QuakeAtlas','近 30 天公开的期刊论文与独立预印本，按发表日期排序。' if published else '按入库与版本更新排序，发表日期见条目正文。',pathMore,path,items)
+    if journal:
+        rss(name+' · QuakeAtlas','地震与海啸研究，按发表日期列出最近 50 篇，含未关联震例的专题研究。','?tab=library&q='+journal,path,items)
+    else:
+        rss(name+' · QuakeAtlas','近 30 天公开的期刊论文与独立预印本，按发表日期排序。' if published else '按入库与版本更新排序，发表日期见条目正文。',pathMore,path,items)
 def page(frame,title,desc,path,version,preview=''):
     root='../'*path.count('/') if path else ''
     vals=dict(ROOT=root,TITLE=safe(title),DESC=safe(desc),CANON=safe(SITE+path),VERSION=version,PREVIEW=preview,BASE=safe(SITE))
     return re.sub(r'@@([A-Z]+)@@',lambda m:vals[m[1]],frame)
 def slim(p):
+    # There is no event file to open for unlinked research. Keep its full
+    # public note in the same journal/search shard for stable DOI links.
+    if not p['events']:return {**p,'versions':[]}
     q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','terms','events','date','added','basis','url','model','changed','changedAt','revision','zh')}
     q['versions']=[v['id']for v in p.get('versions',[])]
     if 'zh'in q:q['zh']=q['zh'][:132]
@@ -179,15 +188,19 @@ def build():
     ix=Index(events)
     works=files()
     papers=grouped(works)
+    subjects=serials.load()
+    if set(subjects)&set(works):raise ValueError('A linked study remains in the subject index')
+    library=papers+grouped(subjects)
     unconfirmed=leads.by_event(works,events,read(DATA/'status.json',{}).get('withdrawn',{}))
     day=now().astimezone(BJ).date().isoformat()
-    for p in papers:
+    for p in library:
         # Keep deposited records intact. Resolve same-name editions consistently
         # in event pages, search, per-journal shards, weekly lists and feeds.
         p['journal']=display_journal(p)
         if p['date']>day:
             p['date']=p.get('registered')or p['added'];p['basis']='registered'if p.get('registered')else 'seen'
     papers.sort(key=sort_key,reverse=True)
+    library.sort(key=sort_key,reverse=True)
     by=defaultdict(list)
     for p in papers:
         for i in p['events']:by[i].append(p)
@@ -202,7 +215,7 @@ def build():
             e['f']=1
             e.setdefault('tracked',[]).append(clue)
     state=read(DATA/'status.json',{})
-    totals=Counter(p['kind']for p in papers)
+    totals=Counter(p['kind']for p in library)
     frame=(ROOT/'site'/'index.html').read_text()
     # Journal metadata can change during ingestion without a code release.
     indicators=ROOT/'site'/'metrics'/'journals.json'
@@ -213,10 +226,15 @@ def build():
             assets.update(asset.read_bytes())
     version=assets.hexdigest()[:10]
     source_info={k:dict(name=v[0],url=v[1],**state.get('checks',{}).get(k,{}))for k,v in SOURCES.items()}
-    meta=dict(version=version,events=len(events),counts=dict(totals),records=len(papers),identifiers=len(works),
-        translations=sum(bool(p.get('translation'))for p in papers),notes=sum(bool(p.get('zh'))for p in papers),
+    meta=dict(version=version,events=len(events),counts=dict(totals),records=len(library),identifiers=len(works)+len(subjects),
+        subjects=len(subjects),linked=len(papers),addedSubjects=state.get('addedSubjects',0),
+        translations=sum(bool(p.get('translation'))for p in library),notes=sum(bool(p.get('zh'))for p in library),
         wave=sum(1 for e in events if e.get('wave')),covered=len(by.keys()&{i for i in by if len(by[i])}),
         topics=[x[:3]for x in TOPICS],at=state.get('at'),added=state.get('added'),addedEvents=state.get('addedEvents'),sources=source_info)
+    priority={code:[p for p in library if serials.venue(p)==code] for code in serials.VENUES}
+    meta['priority']={code:{'papers':len(rows),'linked':sum(bool(p['events']) for p in rows),
+                  'journal':serials.VENUES[code][0]} for code,rows in priority.items()}
+    meta['journalAudit']=audit_serials.summary(read(audit_serials.REPORT))
     meta['lastDeep']=state.get('deep')
     meta['runs']=state.get('runs',[])[:14]
     meta['byPaper']=sum(1 for e in events if e.get('discovered'))
@@ -225,6 +243,7 @@ def build():
     meta['journalKey']=read(indicators)['catalogue']
     stamp=hashlib.sha256()
     stamp.update(indicators.read_bytes())
+    if serials.FILE.is_file():stamp.update(serials.FILE.read_bytes())
     for f in [DATA/'events.jsonl',*([leads.PATH] if leads.PATH.is_file() else []),*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())
     meta['revision']=stamp.hexdigest()[:14]
     meta['redirects']=read(CONFIG/'redirects.json',{})
@@ -234,7 +253,7 @@ def build():
     write_site('meta.json',meta)
     write_site('release.json',{k:meta[k] for k in ('version','revision','at')})
     write_site('comparison.json',comparison_index(papers,meta['revision']))
-    print('Index',len(atlas),len(papers),totals,'translated',meta['translations'],'bilingual',meta['notes'])
+    print('Index',len(atlas),len(library),totals,'translated',meta['translations'],'bilingual',meta['notes'])
     def preview(title,ps):
         content=''.join('<li><a href="'+safe(href(p))+'">'+safe(p['title'])+'</a> · '+safe(p['journal'])+'</li>' for p in ps[:8])
         return '<h1>'+safe(title)+'</h1><ul>'+content+'</ul>'
@@ -245,15 +264,15 @@ def build():
     write_site('additions.json',[slim(p)for p in changes[:30]])
     # Serve the title picker and first page before downloading every search shard.
     # Include ties on the boundary day so the client's identifier ordering wins.
-    journal_counts=Counter(p['journal']for p in papers if p['kind']=='article')
-    opening=sorted((p for p in papers if p['basis'] not in ('seen','registered')),key=lambda p:p['date'],reverse=True)
+    journal_counts=Counter(p['journal']for p in library if p['kind']=='article')
+    opening=sorted((p for p in library if p['basis'] not in ('seen','registered')),key=lambda p:p['date'],reverse=True)
     dated_articles=[p for p in opening if p['kind']=='article']
     cutoff=dated_articles[min(11,len(dated_articles)-1)]['date'] if dated_articles else '9999'
-    write_site('library-preview.json',dict(revision=meta['revision'],titles=sorted(journal_counts.items()),bins=journal_bins(papers,journal_counts),
+    write_site('library-preview.json',dict(revision=meta['revision'],titles=sorted(journal_counts.items()),bins=journal_bins(library,journal_counts),
         rows=[slim(p) for p in opening if p['date']>=cutoff]))
     # A newly inserted work changes only its own content-addressed shard.
     blocks=defaultdict(list)
-    for item in papers:blocks[int(hashlib.sha256(item['id'].encode()).hexdigest()[:6],16)%32].append(item)
+    for item in library:blocks[int(hashlib.sha256(item['id'].encode()).hexdigest()[:6],16)%32].append(item)
     shards=[]
     for i in sorted(blocks):
         part=blocks[i]
@@ -309,6 +328,9 @@ def build():
     feed('sources.xml',dated_science(recent,through),'震源与观测专题 · 最近 30 天',atlas,published=True)
     feed('conferences.xml',[p for p in papers if p['kind']=='conference'],'会议摘要与会议论文',atlas)
     feed('preprints.xml',[p for p in papers if p['kind']=='preprint'],'独立预印本',atlas)
+    for code,rows in priority.items():
+        dated=[p for p in rows if len(pub_day(p))==10 and p['date']<=through]
+        feed('journals/'+code+'.xml',dated,code.upper()+' · 地震与海啸',atlas,published=True,journal=code.upper())
     feed('journals.xml',[p for p in papers if p['kind']=='article'],'期刊论文',atlas)
     feed('feed.xml',[p for p in papers if p['kind']in ('article','preprint')],'震例文库 · 论文与预印本',atlas)
     for k,n,_ in meta['topics']:

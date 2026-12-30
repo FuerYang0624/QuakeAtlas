@@ -369,12 +369,18 @@ population displacement|mental health|politic\w*|econom\w*|insurance|markets?|de
 # maps, for example). A named non-physical outcome wins over the instrument.
 EXPOSURE=pattern(r'lethality levels?|(?:drifting|floating) castaways?|impact (?:to|on) the human body|indoor radon|(?:human |public )?health risks?|risks? to humans?|health effects?',r'室内氡|健康风险|致死率|死亡人数')
 LAND_USE=pattern(r"""
+sewer tracer|anomalous fish catch|evolution of stickleback|demersal fish\w*|
 land suitability (?:of|for) agricultur\w*|agricultur\w* land suitability|urban stream communit\w*|
 (?:aquatic|microb\w*|freshwater) communit\w*|microbiomes?
 """,r'农用地适宜性|农业用地适宜性|种植适宜性|微生物群落')
 # A hazard used as a load case is not necessarily the measured response.
 # These phrases describe the outcome itself, not a venue or a technique.
 BUILT_TARGET=pattern(r"""
+resilience assessment of .{0,86}\b(?:tunnels?|bridges?)|
+(?:damage|failure) mechanisms? (?:of|on) (?:the )?seawalls?|
+loading experiments? on .{0,50}\bbreakwaters?|performance of hydraulic structures|
+calcite precipitation for liquefaction mitigation|risk assessment for facilities|
+archaeological evidence .{0,128}resilience and risk reduction|
 seismic performance of (?:rc |reinforced concrete )?buildings? .{0,70}subjected to .{0,82}ground motion records?|
 (?:residential |railway |building )fragility (?:curves?|functions?)(?: for (?:the )?structures?)?|
 fragility (?:curves?|functions?) for (?:non residential|residential|masonry|commercial) buildings?|
@@ -469,6 +475,11 @@ def discipline(text,venue,kind,terms,sources):
     # Qualified research on the rupture can discuss implications for services.
     if re.search(r'\b(?:earthquake rupture process|rupture propagation|source inversion)\b',text):
         tested=re.sub(r'\b(?:implications for public health|exposure of trauma systems)\b',' ',tested)
+    # A survivor video may be the instrument for a flow measurement.
+    if re.search(r'\btsunami (?:current |flow )?(?:velocity|speed|height|depth) measurements?\b',tested):
+        tested=re.sub(r'\bsurvivor videos?\b','recordings',tested)
+    # Evacuation of sediment describes a flux, unlike evacuation of people.
+    tested=re.sub(r'\b(?:fluvial )?sediment evacuation\b','sediment transport',tested)
     if CLINICAL.search(tested) or EXPOSURE.search(tested):return 'health'
     if LAND_USE.search(tested):return 'application'
     if ENDPOINT.search(tested):return 'social'
@@ -500,6 +511,19 @@ def discipline(text,venue,kind,terms,sources):
         not (PHYSICS.search(OCEAN_WORD.sub(' ',text)) or OCEAN_PHYSICS.search(text))):
         return 'unconfirmed'
     if PHYSICS.search(text) or MEASURED.search(text):return ''
+    # Observable earthquake responses in multidisciplinary journals.
+    if re.search(r'\b(?:earthquakes?|tohoku oki)\b',text) and re.search(
+            r'\b(?:near surface softening|seismic velocity recovery|(?:new )?streams and springs|'
+            r'magnitude and nucleation time|seismic nucleation|enhance permeability|'
+            r'fluvial sediment (?:transport|evacuation)|hillslope memory|silent (?:and \w+ )?earthquakes?)\b',text):
+        return ''
+    if re.search(r'\b(?:velocity weakening and strengthening friction|slip pulses? drive frictional motion|'
+                 r'frictional motion of dissimilar materials|frictional rupture fronts?)\b',text):return ''
+    if re.search(r'\b(?:laboratory earthquakes?|earthquake (?:frequency|activity and injection|recurrence|statistics)|'
+                 r'(?:big|great) earthquakes?|earthquakes? organiz\w* stress|rupture of frictional interfaces?|'
+                 r'rock friction|(?:frictional slip|slip at frictional interfaces?)|seismic sliding|fault rheology|rock rupture|'
+                 r'runaway ruptures? during reservoir operations?|forecasting the epicent\w*|earthquake (?:waveforms?|scaling)|(?:slow|aseismic) slip|'
+                 r'seismically induced onshore surge deposit)\b',text):return ''
     if journal=='earth' and len(text)>15:return ''
     if BASIC.search(text) and terms:return ''
     if kind=='report' and set(sources)&{'USGS Publications Warehouse','中国地震局地球物理研究所'}:return ''
@@ -508,6 +532,7 @@ def discipline(text,venue,kind,terms,sources):
 # Only required for vague titles. Keep short labels, never a source abstract.
 # Two distinct signals are needed. "Earthquake" and a location do not count.
 ABSTRACT_SIGNALS={
+    'friction':pattern(r'(?:rate and state|fault|rock|velocity weakening|rate strengthening|earthquake) friction|friction (?:law\w*|models?)|frictional sliding|stick slip|slip pulses?'),
     'rupture':pattern(r'finite fault|slip distribution\w*|slip deficit|fault slip|rupture (?:propagation|duration|directivity|velocity|speed|process|history|model\w*)|rupture length|surface ruptures?|back ?projection|seismic moment|source time function\w*',r'破裂过程|同震滑动|滑动分布|有限断层|地表破裂|反投影'),
     'fault':pattern(r'seismogenic (?:fault|structure)|fault (?:segments?|planes?|traces?|geometry|zone|system\w*|dips?)|subduction (?:interface|zone)|thrust fault\w*|strike slip faults?|splay fault\w*|megathrust|normal fault\w*',r'发震断层|断层几何|断裂带|断层面|俯冲带'),
     'mechanism':pattern(r'focal mechanism\w*|centroid depth|hypocent\w*|seismic source\w*|source parameter\w*|moment tensors?|aftershock (?:distribut\w*|location\w*|sequence\w*|zone)|earthquake relocation|hypodd|source inversion',r'震源机制|震源参数|余震分布|精定位|震源深度|震源反演'),
