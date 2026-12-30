@@ -81,11 +81,14 @@ function create({t,ic,esc,linkOut}){
  const arrow=()=>ic('upRight',13);
  const jump=(url,label,desc='')=>linkOut(url,`<span>${esc(label)}${desc?'<small>'+esc(desc)+'</small>':''}</span>${arrow()}`,'archive-row');
  function markup(e,local=''){
-  const g=e.gfz,c=e.gcmt,i=e.isc;
+  const g=e.gfz,c=e.gcmt,i=e.isc,h=e.geoscope;
+  const legacy=h&&h.t.slice(0,4)<'2014';
+  const geo=h&&'https://geoscope.ipgp.fr/'+(legacy?'seismes/events/'+h.t.slice(0,4)+'/'+enc(h.id)+'/event.html':'index.php/en/catalog/earthquake-description?seis='+enc(h.id));
   const ref=g?'https://geofon.gfz.de/eqinfo/event.php?id='+enc(g.id):'';
   return `<section class="summary-block resources" id="observations"><h2>${t('观测与震源资料','Observations & sources')}</h2>
   ${g?jump(ref+(g.mt?'#mt':''),'GFZ · '+(g.mt?t('震源机制','Focal mechanism'):t('目录解','Bulletin')),g.id+' · '+g.type+' '+g.m+' · '+g.z+' km'):''}
   ${c?jump(tensor(c),'Global CMT · '+t('查看当日解','Daily solutions'),c.id+' · '+t('矩心深度 ','Centroid depth ')+c.center[2]+' km'):''}
+  ${h?jump(geo,'IPGP · GEOSCOPE',legacy?t('历史观测档案','Historical observations'):t('波形与震源资料 · 部分含 SCARDEC 解','Waveforms · SCARDEC where available')):''}
   ${i?jump(bibliography(i),'ISC · '+t('原始震例书目','Event bibliography'),t('按发震分钟查询 · 事件 ','Search by minute · ID ')+i.id):''}
   <div class="obs-action">${local}
    <button data-act="archive" aria-expanded="false" data-value="station">${ic('waves',16)}${t('查台站与波形','Seismic stations')}${ic('next',14)}</button>

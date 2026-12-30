@@ -6,9 +6,9 @@ from xml.etree import ElementTree as xml
 
 BAD=re.compile(r'^(?:erratum|addendum|retraction|correction (to|for)|author correction|publisher correction|retracted[ :]|interactive comment|review of |supplementary (?:material|information|figure)|supporting (?:information|material)|additional file|editorial(?:$|[\s.:：—-])|foreword\b|withdrawn\b|withdrawal\s*[:：–—-]|notice of retraction|retraction notice|correction notice|\[corrected\s*[-–—]\s*claims withdrawn|correction[:：]|preface[ :]|reviewer|referee|response to review|reply to|勘误|更正|撤稿)|\b(?:peer review|supplementary material|corrigendum|erratum|retracted|withdrawn manuscript|interactive comment)\b',re.I)
 PREPRINTS={'10.36227/techrxiv.':'TechRxiv','10.33774/coe-':'Cambridge Open Engage','10.31223/':'EarthArXiv','10.22541/essoar.':'ESS Open Archive','10.1002/essoar.':'ESS Open Archive','10.22541/':'Authorea','10.5194/egusphere-':'EGUsphere','10.5194/':'Copernicus Discussions','10.21203/':'Research Square','10.2139/':'SSRN','10.20944/':'Preprints.org','10.31219/':'OSF Preprints','10.31224/':'engrXiv','10.48550/arxiv.':'arXiv','10.26434/':'ChemRxiv','10.1101/':'bioRxiv / medRxiv','10.35542/':'EdArXiv','10.5281/zenodo.':'Zenodo','10.22541/au.':'Authorea'}
-def text(s,limit=16000):
+def text(s,limit=16000,*,title=False):
     if not s:return ''
-    if isinstance(s,list):return text(s[0],limit)
+    if isinstance(s,list):return text(s[0],limit,title=title)
     x=re.sub(r'<\?Pub\s+_newline\s*\?>','',str(s)[:limit*3],flags=re.I)
     for _ in range(3):
         if '&' not in x:break
@@ -17,6 +17,7 @@ def text(s,limit=16000):
     x=re.sub(r'</?[a-zA-Z][a-zA-Z0-9:.-]{0,25}\b[^>]{0,1100}>','',x)
     x=unicodedata.normalize('NFKC',re.sub(r'[\x00-\x08\x0b-\x1f\x7f\u200b-\u200f\ufeff]','',x))
     x=' '.join(x.split())
+    if title:return x[:limit].strip()
     x=re.sub(r'^(?:abstract|摘要|summary)(?:[.：: ]+|\b)','',x,flags=re.I)
     return x[:limit].strip()
 def fold(s):
@@ -75,7 +76,7 @@ def byline(p):
     return out
 
 def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**more):
-    title=text(title,850);date=valid_date(date);abstract=text(abstract,10500)
+    title=text(title,850,title=True);date=valid_date(date);abstract=text(abstract,10500)
     if not key or not kind or not date or int(date[:4])<2010 or len(title)<9 or title.endswith('...'):return
     if BAD.search(title) or re.search(r'(?:-(?:rc|ac|cc|ec|ar|ce)\d+|\.s\d+|\.supp\.\d+|/supp(?:lementary)?\w*|\.(?:s|suppl)\.\d+)$',key,re.I):return
     if any(k in key for k in ['10.64628/','10.62481/','.figshare.','/geol.s.','/gsa.s.','/peerj-presso','10.13140/rg.','/data.s.','/peer-review.']):return
@@ -167,7 +168,11 @@ def crossref(a):
 CN_JOURNALS={
     'S2764368349':'地球物理学报', 'S135168741':'地震学报', 'S2764844618':'地震地质',
     'S4306508524':'地震', 'S4306546019':'国际地震动态', 'S4306546646':'大地测量与地球动力学',
-    'S2764725926':'武汉大学学报（信息科学版）', 'S4210233099':'地球科学'}
+    'S2764725926':'武汉大学学报（信息科学版）', 'S4210233099':'地球科学',
+    'S2764997981':'华北地震科学','S4306544030':'内陆地震','S7407061556':'地震科学进展',
+    'S7407151850':'中国地震','S2764975289':'地质力学学报','S4210174951':'中国科学：地球科学',
+    'S4210173430':'科学通报','S7407061810':'地球与行星物理论评'}
+OA_REGIONAL={**CN_JOURNALS,'S7407062039':'Science of Tsunami Hazards'}
 def oa_alerts(r):
     """Only a valid DOI and an explicit Boolean flag are actionable."""
     key=doi(r.get('doi'))
@@ -182,11 +187,14 @@ def openalex(a):
     link={}
     if not key:
         oa=a.get('id') or ''
-        if kind!='article' or source not in CN_JOURNALS or not re.fullmatch(r'https://openalex\.org/W[0-9]{5,14}',oa):return
+        if kind!='article' or source not in OA_REGIONAL or not re.fullmatch(r'https://openalex\.org/W[0-9]{5,14}',oa):return
         key='oa-'+oa.split('/')[-1].lower()
         link={'url':oa}
     name=src.get('display_name')
-    if source in CN_JOURNALS and (not name or not chinese(name)):name=CN_JOURNALS[source]+(' · '+name if name else '')
+    if source in OA_REGIONAL and source not in CN_JOURNALS:name=OA_REGIONAL[source]
+    if source in CN_JOURNALS:
+        local=CN_JOURNALS[source]
+        name=local+(' · '+name if name and not re.search('[\u3400-\u9fff]',name) else '')
     if kind=='article' and src.get('type')in('repository','book series'):return
     if kind=='article' and src.get('type')=='conference':kind='conference'
     elif kind=='article' and (periodical:=serial_title(name)):name=periodical
@@ -194,6 +202,9 @@ def openalex(a):
     ab=a.get('abstract_inverted_index')or{}
     absstr=' '.join(w for _,w in sorted((i,w) for w,idx in ab.items() for i in idx if 0<=i<2000))
     au=[(v.get('author')or{}).get('display_name')or v.get('raw_author_name') for v in a.get('authorships',[])]
+    # A few publisher affiliations leak into the name, even for a solo author.
+    au=[re.sub(r'\s*(?:\*?correspondence\s*:|email correspondence\b|e-?mail\s*:).*$', '',s or '',flags=re.I).strip() for s in au]
+    au=[s.partition(' ')[0] if re.fullmatch(r'([\u3400-\u9fff]{2,5}) \1',s) else s for s in au]
     dt=a.get('publication_date') or ''
     if dt.endswith('-01-01'):dt=dt[:4]
     return record('OpenAlex',key,kind,a.get('title'),au,name or ('Repository' if kind=='data' else ''),dt,'indexed',absstr,**link)
@@ -291,6 +302,7 @@ class Families:
     """Union only identified versions or unambiguous identical title / author."""
     def __init__(self,works):
         self.parents={};self.works=works;self.titles={};self.keys={}
+        editions={}
         for k,p in works.items():
             self.union(k,family(k))
             inferred=p.get('inferred')
@@ -299,13 +311,24 @@ class Families:
             for d in p.get('related',[]):
                 if d in works and (works[d]['kind']=='data')!=(p['kind']=='data'):continue
                 self.union(k,d)
-            if p['kind'] not in ('article','preprint','data') or not p['authors']:continue
+            if p['kind'] not in ('article','preprint','data'):continue
             title=''.join(fold(p['title']).split())
-            if len(title)<26:continue
+            # For a long literal title, title + journal + year identify
+            # OpenAlex duplicates even when it romanizes Chinese bylines.
+            # Never merge two different publisher IDs on that rule.
+            if p['kind']=='article' and (len(title)>=48 or len(re.findall('[\u3400-\u9fff]',title))>=18):
+                venue=fold((p.get('journal') or '').partition(' · ')[0])
+                if venue and p.get('date'):
+                    editions.setdefault((title,venue,p['date'][:4]),[]).append(k)
+            if not p['authors']:continue
+            # Chinese titles are often short. Only fold an OA-only copy into
+            # its DOI edition if the authors, year, journal and title all agree.
+            short=len(title)<26
+            if short and (p['kind']!='article' or len(re.findall('[\u3400-\u9fff]',title))<12):continue
             auth=fold(p['authors'][0]).split()
             if not auth:continue
             group='data' if p['kind']=='data'else'paper'
-            sign=(title,group)
+            sign=(title,group,(p.get('journal') or '').partition(' · ')[0] if short else '')
             for prior,other in self.titles.get(sign,[]):
                 same=sorted(auth)==sorted(other) or (len(title)>52 and
                     any(len(t)>2 for t in set(auth)&set(other)) and
@@ -313,6 +336,11 @@ class Families:
                 if same and (p['kind']!=works[prior]['kind'] or p['kind']!='article' or
                              (k.startswith('oa-')!=prior.startswith('oa-') and p['date'][:4]==works[prior]['date'][:4])):self.union(prior,k)
             self.titles.setdefault(sign,[]).append((k,auth))
+        for matches in editions.values():
+            if len(matches)<2:continue
+            primary=[key for key in matches if not key.startswith('oa-')]
+            if len(primary)==1:
+                for alias in matches:self.union(primary[0],alias)
     def find(self,k):
         p=self.parents.setdefault(k,k)
         if p!=k:self.parents[k]=self.find(p)

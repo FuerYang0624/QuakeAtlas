@@ -463,6 +463,53 @@ causes? and consequences? of (?:the |two |a |devastating |great |destructive |la
 effects? and consequences? of (?:the )?earthquakes?
 """,r'地震成因与社会影响|大地震的起因和后果')
 
+# The presence of words like "aftershock", "near fault", "earthquake"
+# or "tsunami" alone does not turn a structural or social outcome into a
+# geophysical observation. Keep papers that measure the driving process.
+ENGINEERING_OBJECT=pattern(r"""
+damage prediction|(?:code based |3d )structural analysis|structural (?:response|damage|demand\w*|performanc\w*|dynamic\w*|vulnerabilit\w*|capacity|reliability|fragilit\w*)|
+functional recovery|seismic (?:isolation|force resisting|control and|performance of|fragility|resistance of)|
+fragility (?:curves?|analys\w*|assess\w*|estimat\w*|model\w*|functions?)|soil structure interaction|
+(?:bridges?|tunnels?|buildings?|steel|railway|residential|structural|piping|seismic|masonry|concrete|infrastructure) (?:damage\w*|isolation|retrofit\w*|lifespan\w*|fragilit\w*|resilien\w*|demands?|loss(?:es)?|protection|safety|vulnerabilit\w*)|
+(?:reinforced|precast|prestressed|steel|rc|isolated|multistory|braced|high rise|tall|wooden|masonry|concrete) (?:frame\w*|buildings?|structur\w*|bridges?|piers?|walls?|beams?|slabs?|concrete|connections?|moment resisting)|
+(?:pile supported |pile |floating |container )?(?:wharves|wharf)|seismic isolat\w* (?:design|structure\w*)|
+(?:story|storey) (?:steel|braced|rc|reinforced|building|timber)|(?:levees?|embankments?|pile foundations?) (?:body|reinforcement|failure|safety)|
+drainage layers?|(?:mitigation|reduction) of liquefaction of|liquefaction in a river levee|
+(?:bore|tsunami|tsunamis|wave|current) (?:loads?|loading|forces?|impact) (?:on|against) (?:the |an? )?(?:elastic |vertical |coastal |shoreline |elevated |slender |emerged |submerged )*(?:plates?|structures?|buildings?|tanks?|bridges?|walls?|cylinders?|girders?)
+""",r'抗震设计|结构易损性|结构抗震|桥梁抗震|建筑物及诱因|房屋建筑和震害|生命线及重大工程震害|植被覆盖度动态变化|地震灾害快速评估与信息服务系统|震害应急专题图|防波堤の設計|建物の応答|構造物の耐震')
+EARTH_OBSERVATION=pattern(r"""
+(?:earthquake|seismic|tsunami) (?:source\w*|moment tensors?|ruptures?|waveforms?|propagation|directivity|origin\w*)|
+(?:rupture|fault slip|slip rate) (?:velocity|model\w*|dynamics|distribut\w*|inversion|history|imaging)|
+rupture directivity|seismic interferometry|teleseismic|site amplification|source parameters?|
+ground motion (?:prediction (?:equation\w*|model\w*)|inversion)|dynamic rupture|fault geometr\w*|coseismic (?:displacement\w*|deformation)|
+(?:seismic|tsunami|waveform|source|finite fault|geodetic) inversion|tsunami (?:velocities|travel times?|run ?up measurements?)|
+(?:surface|coseismic|co seismic) ruptures?|(?:characterized|kinematic|finite|inverted|dynamic) fault models?|
+(?:vertical|horizontal|broadband|strong|near fault|recorded|observed|far field) (?:ground|strong) motions?(?: and (?:buildings?|structural|geotechnical)| characteristics| recorded)|
+(?:analys\w*|evaluation|characteristics|inversion|interpretation\w*|modelling|modeling|estimation|observations?) of (?:the )?(?:strong |recorded |observed |simulated |vertical )*ground motions?|
+ground motions? (?:characteristics|records?|analysis|simulation|versus|measurements?|model\w*|directivity|parameters?|amplitude\w*|and structural response characteristics)|
+ground (?:deformation|displacement)|subsurface displacement|site effects? (?:in|from|during|based)|sediment amplification|
+evaluation of response spectra|source properties|strong motion amplitudes?|
+tectonic blocks?|seismological factors? to earthquake induced tsunami|tsunami inundation (?:and|based|due|measurement\w*)|post event tsunami inundation|
+surface fault ruptures?|site effects?|topographic amplification|geological bedrock variations?|soil behavior on|geological and geomorphological factors|
+ground motions? (?:on|and vulnerability|rotations?|duration)|pulse like ground motions?|impulsive signals? produced by earthquakes?|
+observations? on ground motions?|observed intensity|intensity assessment|seismic parameters and|strong motion records?|strong motion earthquake observations?|
+extreme ground accelerations?|amplified ground motions?|ground failure and|liquefaction (?:and|during|induced (?:ground|building))|
+(?:building|buildings|structure) affected by (?:moderate |severe )?liquefaction|finite fault simulation\w*|psinsar|tsunami inundation due
+""",r'震源反演|破裂速度|同震位移|地震波形|海啸源|反投影|断层滑动分布')
+HUMAN_ENDPOINT=pattern(r"""
+population (?:heat map|exposure|and gdp)|exposure of (?:the )?(?:people|population)|(?:loss|losses|disaster risks?) of cities|
+(?:people s|public) (?:consciousness|reaction\w*|views?|expectations?)|lethal levels?|disaster (?:literacy|storytelling|education)|
+human (?:flow|walking|crowds?|behaviou?r) (?:in|during|states?)|emergency managers?|resilience concentration|
+(?:socio technical|social technical) systems?|(?:community centered|community based) earthquake (?:science|preparedness)|
+(?:urban|community|earthquake|society s) resilience|resilient societies|bringing science to citizens|
+resilience loss|resilience improvement|exposure resilience and capacity|earthquake risk communication|
+disaster risk of cities|schoolchildren|(?:tsunami|earthquake) disaster narratives?|humanitarian response
+""",r'人口热力图|居民健康|灾民安置|应急救援物资|学生心理|防灾教育')
+INTRODUCTION=pattern(r"""
+guest editorials?|responses? to (?:the )?(?:discussion|comments?) of|reply of authors|introduction to (?:the )?(?:recently published|thematic collection|(?:\w+ )?special (?:issue|section))|
+(?:mini |a )?special issue on|introduction to (?:historical and recent catastrophic tsunamis|global tsunami science|tsunami science|tsunamis in the (?:world|pacific)|(?:sixty|twenty five) years of modern tsunami science)
+""",r'发刊词|発刊にあたって|刊行にあたって|号を記念して|特集号.{0,42}発刊')
+
 def discipline(text,venue,kind,terms,sources):
     journal=venue_class(venue)
     tested=AMBIGUOUS.sub(' ',text)
@@ -490,6 +537,11 @@ def discipline(text,venue,kind,terms,sources):
     tested=re.sub(r'\b(?:fluvial )?sediment evacuation\b','sediment transport',tested)
     if CLINICAL.search(tested) or EXPOSURE.search(tested):return 'health'
     if LAND_USE.search(tested):return 'application'
+    if INTRODUCTION.search(tested) or re.search(
+            r'\b(?:fragility curves of (?:masonry|concrete|rc|reinforced)|summary of the discussions during|earthquake emergency thematic map)\b',tested):
+        return 'application'
+    if HUMAN_ENDPOINT.search(tested) and not EARTH_OBSERVATION.search(tested):return 'social'
+    if ENGINEERING_OBJECT.search(tested) and not (EARTH_OBSERVATION.search(tested) or MEASURED.search(tested)):return 'application'
     if ENDPOINT.search(tested):return 'social'
     if DAMAGE_PRODUCT.search(tested) and not (DIRECT_SIGNAL.search(text) or MEASURED.search(text)):
         # Revisit a mixed study if its abstract supplies independent evidence.

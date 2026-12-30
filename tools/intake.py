@@ -78,7 +78,7 @@ def collect(rows,index:Index,known=None,held=None,*,references=None):
         if '_eventDay' in p:match=rapid.origin_match(p,index)
         elif k.startswith('igp-'):match=fieldnotes.match(p,index)
         else:match=index.assign(p)
-        if not match and not p.get('events') and references and k in references:
+        if not match and not p.get('events') and references and k in references and k not in getattr(index,'context_only',{}):
             match=isc_links.corroborate(p,index,references[k])
             if match:p['sources']=sorted(set(p['sources'])|{'ISC'})
         if not match:

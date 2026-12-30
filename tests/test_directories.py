@@ -31,6 +31,23 @@ def fixture():
     return dict(v,id=2609,solutions={'usgs':v})
 
 class Origins(unittest.TestCase):
+    def test_geoscope_old_and_new_origins(self):
+        template='<table id="earthquake-catalog"><tbody><tr><td><a href="{}" target="_blank">{}</a></td><td>7.7</td><td>37.2</td><td>37.0</td><td>10.1</td><td>Türkiye</td></tr></tbody></table>'
+        page=template.format('/scripts/seismes/fiche.php?seis=us6000jllz','2023/02/06 01:17:35')
+        v,=d.geoscope(page,2023)
+        self.assertEqual(v['id'],'us6000jllz')
+        self.assertEqual(v['t'],'2023-02-06T01:17:35Z')
+        other=Pool([{'id':17,'solutions':{'usgs':dict(v,id='usother')}}])
+        self.assertFalse(d.attach(other,'geoscope',[v]))
+        pool=Pool([{'id':17,'solutions':{'usgs':v.copy()}}])
+        self.assertEqual(d.attach(pool,'geoscope',[v]),1)
+        self.assertEqual(d.attach(pool,'geoscope',[v]),0)
+        legacy=template.format('/seismes/events/2011/japa11070/event.html','2011/03/11 05:46:23')
+        self.assertEqual(d.geoscope(legacy,2011)[0]['id'],'japa11070')
+        for bad in (page.replace('2023/','2022/'),page.replace('us6000jllz','../bogus'),
+                    page.replace('</tbody>','<tr></tr></tbody>'),legacy,''):
+            with self.assertRaises(ValueError):d.geoscope(bad,2023)
+
     def test_unique_correspondence_does_not_change_event(self):
         e=fixture()
         v=d.geofon(ROW)[0]

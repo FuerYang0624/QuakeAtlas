@@ -11,13 +11,14 @@ from isc_cn import citation
 
 ISC='https://www.isc.ac.uk/cgi-bin/bibsearch.pl'
 GFZ='https://geofon.gfz.de/fdsnws/event/1/query'
-ID={'gfz':r'gfz[0-9]{4}[a-z]{4,7}','isc':r'[0-9]{5,12}','gcmt':r'20[0-9]{10}[A-Z]'}
+ID={'geoscope':r'[a-z0-9][a-z0-9_-]{3,27}','gfz':r'gfz[0-9]{4}[a-z]{4,7}','isc':r'[0-9]{5,12}','gcmt':r'20[0-9]{10}[A-Z]'}
 
 def valid(agency,v):
     try:
         return (re.fullmatch(ID[agency],v['id']) and v['t'].endswith('Z') and
                 asdate(v['t']).year>=2009 and -90<=v['lat']<=90 and -180<=v['lon']<=180 and
                 (v.get('m') is None and agency=='isc' or -3<=v['m']<=10.5) and
+                (agency!='geoscope' or -15<=v['z']<=900) and
                 (agency!='gcmt' or (len(v['center'])==3 and -90<=v['center'][0]<=90 and
                  -180<=v['center'][1]<=180 and 0<=v['center'][2]<=900 and abs(v['shift'])<=500)) and
                 (agency!='gfz' or (-15<=v['z']<=900 and re.fullmatch(r'[a-zA-Z()0-9]{1,12}',v['type']))))
@@ -64,6 +65,9 @@ def attach(pool,name,records):
     taken={ev[name]['id']:ev for ev in pool.events if name in ev}
     for ev,v in pairs(pool,records):
         if not ev.get('id'):continue
+        if name=='geoscope' and v['t']>='2014' and ev['solutions'].get('usgs',{}).get('id') not in (None,v['id']):
+            # An exact agency code available from both catalogues beats proximity.
+            continue
         old=ev.get(name,{})
         if (v['id'] in taken and taken[v['id']] is not ev) or (old and old['id']!=v['id']):continue
         if not valid(name,v):continue
@@ -71,6 +75,41 @@ def attach(pool,name,records):
         if old.get('mt') and 'mt' not in data:data['mt']=True
         if old!=data:ev[name]=data;added+=1
     return added
+
+# GEOSCOPE changed from local archive names to network event codes in 2014.
+# Its table gives the agency origin. Presence here does not guarantee an STF.
+GEOSCOPE='https://geoscope.ipgp.fr/index.php/en/earthquake-data/catalogs-of-earthquakes'
+GEO_ROW=re.compile(
+    r"""<tr>\s*<td>\s*<a href=['"]([^'"]+)['"][^>]*>(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2})</a>\s*</td>"""
+    +r'\s*<td>([+.\d-]+)</td>'*4+r'\s*<td>.*?</td>\s*</tr>',re.S)
+
+def geoscope(text,year):
+    body=text.partition('id="earthquake-catalog"')[2].partition('<tbody>')[2]
+    table,end,_=body.partition('</tbody>')
+    if not end:raise ValueError('Missing GEOSCOPE catalogue')
+    items={}
+    for link,origin,m,lat,lon,depth in GEO_ROW.findall(table):
+        expected=(rf'/seismes/events/{year}/([a-z0-9_-]+)/event\.html' if year<2014
+                  else r'/scripts/seismes/fiche\.php\?seis=([a-z0-9_-]+)')
+        code=re.fullmatch(expected,link)
+        if not code or not origin.startswith(str(year)+'/'):raise ValueError('Wrong GEOSCOPE year or link')
+        k=code[1]
+        v=dict(id=k,t=origin.replace('/','-').replace(' ','T')+'Z',m=float(m),lat=float(lat),lon=float(lon),z=float(depth))
+        if not valid('geoscope',v) or k in items:raise ValueError('Invalid GEOSCOPE identifier or origin')
+        items[k]=v
+    if len(items)!=table.count('<tr') or (not items and year!=now().year):
+        raise ValueError('Incomplete GEOSCOPE catalogue')
+    return list(items.values())
+
+def fetch_geoscope(probe,deep=False):
+    today=now().date()
+    years=[today.year]
+    if deep or today.month==1:years.append(today.year-1)
+    if deep:years.append(2010+today.toordinal()%(today.year-2011))
+    for year in years:
+        records=geoscope(get(GEOSCOPE,{'year':year},text=True,timeout=24,attempts=2,size=1500000),year)
+        probe.accept(records)
+        probe.queries.append(str(year))
 
 def geofon(text):
     if text is None:return []

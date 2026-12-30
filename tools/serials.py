@@ -36,6 +36,15 @@ def _serials():
         title,issns=row.split('\t')
         index[norm_title(title)]=issns.split()[0]
     for name,extra in {
+        'Geological Society of America Bulletin':['GSA Bulletin'],
+        'North China Earthquake Sciences':['华北地震科学'],
+        '地球科学':['Earth Science-Journal of China University of Geosciences'],
+        '科学通报':['Chinese Science Bulletin','Chinese Science Bulletin (Chinese Version)'],
+        'Science China Earth Sciences':['Science in China Series D: Earth Sciences'],
+        'Journal of Japan Association for Earthquake Engineering':['Journal of JAEE'],
+        'Earthquakes in Northern Eurasia':['Zemletriaseniia Severnoi Evrazii [Earthquakes in Northern Eurasia]'],
+        'Russian Journal of Seismology':['Российский сейсмологический журнал [Russian Journal of Seismology]'],
+        'Marine Geophysical Research':['Marine Geophysical Researches'],
         '地球物理学报':['Chinese Journal of Geophysics','地球物理学报 · Chinese Journal of Geophysics','Chinese Journal of Geophysics Chinese Edition'],
         '中国科学：地球科学':['SCIENTIA SINICA Terrae'],
         '地震学报':['Acta Seismologica Sinica','地震学报 · Acta Seismologica Sinica'],
@@ -52,8 +61,19 @@ def _serials():
 
 TRACKED,serial_key=_serials()
 def tracked(p):
-    if p.get('kind')!='article' or not doi(p.get('id','')):return ''
-    return venue(p) or TRACKED.get(serial_key(p.get('journal') or ''),'')
+    if p.get('kind')!='article':return ''
+    key=p.get('id','')
+    name=p.get('journal') or ''
+    label=name.partition(' · ')[0]
+    if not doi(key):
+        # An OpenAlex-only regional article must have an exact stable public ID
+        # and the source selected in metadata.openalex. Prefer a DOI on dedup.
+        from metadata import OA_REGIONAL
+        if not (serial_key(label) in {serial_key(v) for v in OA_REGIONAL.values()} and 'OpenAlex' in p.get('sources',())
+                and re.fullmatch('oa-w[0-9]{5,14}',key)
+                and p.get('url')=='https://openalex.org/'+key[3:].upper()):return ''
+    if ' · ' in name and re.search('[\u3400-\u9fff]',label):name=label
+    return venue(p) or TRACKED.get(serial_key(name),'')
 
 # Broader source families include news, engineering and lab biology. Require
 # geophysical evidence and never assume "rupture" means a tectonic fault.
@@ -68,7 +88,7 @@ public perception|psycho\w*|perceived|death toll|anthropolog\w*|medical|epidemio
 inorganic carbon|magnetic reconnection|bow shock|solar corona|seismology of (?:the )?sun|foreshock cavity|suprathermal|lunar seismic|
 slope stability of (?:a |the )?(?:designed |reinforced )?(?:embankments?|earth dams?)|soil structure interaction|reinforced concrete|masonry|reinforced buildings?
 """,r'专辑序言|编者按|编后记|征稿|会议纪要|纪念专辑|楼房震害|伤亡|伤员|医疗|灾后重建|灾后恢复|舆情')
-CHINESE_TOPIC=re.compile(r'地震波|发震构造|地震破裂|震源|余震|主震|前震|强震动|地震动|海啸|慢滑|反投影|同震|震后形变|地震序列|地震定位|地震活动|地震震级|震级测定|矩张量|地震目录|断层滑动|断层闭锁|地震预警|破裂过程|震间形变|地震矩|地震断层|震源机制|地震应力|地震形变|古地震|诱发地震|地壳形变|地震成核|断层蠕滑')
+CHINESE_TOPIC=re.compile(r'地震波|发震构造|地震破裂|震源|余震|主震|前震|强震动|地震动|海啸|慢滑|反投影|同震|震后形变|地震序列|地震定位|地震活动|地震震级|震级测定|矩张量|地震目录|断层滑动|断层闭锁|地震预警|破裂过程|震间形变|地震矩|地震断层|震源机制|地震应力|地震形变|古地震|诱发地震|地壳形变|地震成核|断层蠕滑|スロースリップ|すべり分布|地震動|津波伝播|地震発生前')
 
 # Article titles, not free-floating words in the references. In particular,
 # “seismic” alone is common in mantle tomography and resource exploration.

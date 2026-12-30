@@ -19,7 +19,7 @@ def check():
     seen=set()
     for e in events:
         assert 0<e['id'] and e['src'] in e['solutions'] and -90<=e['lat']<=90 and -180<=e['lon']<=180
-        for agency in ('gfz','gcmt','isc'):
+        for agency in ('gfz','gcmt','isc','geoscope'):
             if agency not in e:continue
             v=e[agency]
             assert set(v)<=set('id t lat lon m z type mt center shift'.split()) and directories.valid(agency,v),(e['id'],agency)

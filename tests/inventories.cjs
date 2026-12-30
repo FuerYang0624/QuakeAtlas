@@ -16,6 +16,11 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
     await p.goto(base+'e/'+id+'/#observations');
     const b=p.locator('[data-act=inventory][data-value='+kind+']');
     await b.waitFor();
+    const geoscope=p.locator('#observations a[href*="geoscope.ipgp.fr"]');
+    if(id===3145||id===2609){
+     const key=id===3145?'us6000qw60':'us6000jllz';
+     assert.equal(await geoscope.getAttribute('href'),'https://geoscope.ipgp.fr/index.php/en/catalog/earthquake-description?seis='+key)
+    }
     assert.equal(fetched.length,n);
     await b.click();
     await p.locator('dialog .inv-entry').first().waitFor();

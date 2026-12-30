@@ -25,6 +25,7 @@ OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstr
 CR='https://api.crossref.org/works'
 JOURNAL_ROWS=tuple(row for row in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines() if row and not row.startswith('#'))
 SOURCES={
+    'geoscope':('IPGP · GEOSCOPE',directories.GEOSCOPE),
     'gfz':('GFZ · GEOFON','https://geofon.gfz.de/eqinfo/'),
     'gcmt':('Global CMT · CMTSOLUTION','https://www.globalcmt.org/CMTsearch.html'),
     'isc':('ISC · 震例书目','https://www.isc.ac.uk/event_bibliography/bibsearch.php'),
@@ -47,7 +48,7 @@ SOURCES={
     'oa':('OpenAlex','https://openalex.org/'),
     'europe':('Europe PMC · 综合刊与数据论文','https://europepmc.org/RestfulWebService'),
     'openaire':('OpenAIRE · 三刊摘要','https://graph.openaire.eu/'),
-    'domestic':('国内期刊目录 · OpenAlex','https://openalex.org/sources'),
+    'domestic':('国内期刊及海啸专刊 · OpenAlex','https://openalex.org/sources'),
     'thematic':('地震与海啸主题 · OpenAlex','https://openalex.org/topics/T10110'),
     'core':('地球物理期刊 · OpenAlex','https://openalex.org/sources'),
     'arxiv':('arXiv · API','https://arxiv.org/'),
@@ -378,25 +379,55 @@ def accept_oa(p,rows):
     for a in rows:p.notices.update(oa_alerts(a))
     p.accept([openalex(v)for v in rows],len(rows))
 
-def domestic_issues(p,deep,offset):
-    sources='primary_location.source.id:'+'|'.join(CN_JOURNALS)
-    tasks=[(sources+',from_publication_date:'+p.start(85),1)]
-    if deep:tasks.append((sources+',from_publication_date:2010-01-01',1+offset%48))
-    for where,page in tasks:
-        time.sleep(1.8)
-        r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',per_page=200,page=page),timeout=24,attempts=2)
-        if not r.get('meta',{}).get('count') and page>1:continue
+def issue_window(p,serials,start,end,*,types='',pages=10):
+    """Read a bounded range completely. Never advance on holes or source drift."""
+    where=('primary_location.source.id:'+'|'.join(serials)+types+
+           ',from_publication_date:'+start+',to_publication_date:'+end)
+    seen=set()
+    target=None
+    for page in range(1,pages+1):
+        time.sleep(2)
+        r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',
+              per_page=200,page=page),timeout=25,attempts=2)
+        n=r['meta']['count']
+        if type(n)!=int or n<0 or n!=target and target is not None:
+            p.issue('changed page count');return
+        target=n
+        for a in r['results']:
+            src=((a.get('primary_location') or {}).get('source') or {}).get('id','')
+            if (src.split('/')[-1] not in serials or not start<=a.get('publication_date','')<=end
+                or not a.get('id') or a['id'] in seen or (types and a.get('type')!='article')):
+                p.issue('inconsistent issue page');return
+            seen.add(a['id'])
+        if len(seen)>n:
+            p.issue('excess issue rows');return
         accept_oa(p,r['results'])
+        if len(seen)==target:return
+        if len(r['results'])!=200:
+            p.issue('incomplete issue page');return
+    p.issue('page limit')
+
+def archive_window(offset,today):
+    # Use fixed quarters instead of indexing a moving list that stops at row 9600.
+    # Walk oldest first. Late registrations are also seen by current feed readers.
+    quarters=(today.year-2010)*4+(today.month-1)//3+1
+    year,q=divmod(offset%quarters,4)
+    start=today.replace(year=2010+year,month=1+q*3,day=1)
+    end=start.replace(year=start.year+int(q==3),month=1+(q+1)%4*3)-timedelta(days=1)
+    return start.isoformat(),min(end,today).isoformat()
+
+def domestic_issues(p,deep,offset):
+    today=now().date()
+    # Preserve the full look-back even when a last-success checkpoint is present.
+    issue_window(p,OA_REGIONAL,(today-timedelta(days=85)).isoformat(),today.isoformat())
+    if deep and not p.problems:
+        lo,hi=archive_window(offset,today)
+        p.queries.append(lo+' – '+hi)
+        issue_window(p,OA_REGIONAL,lo,hi)
 
 def core_issues(p):
     # A title can omit both the word earthquake and the event name.
-    where='primary_location.source.id:'+'|'.join(supplement.CORE_VENUES)+',type:article,from_publication_date:'+p.start(15)+',to_publication_date:'+now().date().isoformat()
-    for page in range(1,9):
-        time.sleep(2)
-        r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',per_page=200,page=page),timeout=25,attempts=2)
-        accept_oa(p,r['results'])
-        if page*200>=r['meta']['count']or len(r['results'])<200:break
-    else:p.issue('page limit')
+    issue_window(p,supplement.CORE_VENUES,p.start(15),now().date().isoformat(),types=',type:article')
 
 def open_stream(p):
     # A compact, keyless fall-back search across titles and abstracts.
@@ -709,6 +740,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
                 fn=observatories.update_stations if k=='ngl' else observatories.update_water
                 futures.append(executor.submit(safely,fn,p,observations))
                 continue
+            if k=='geoscope':
+                futures.append(executor.submit(safely,directories.fetch_geoscope,p,deep))
+                continue
             if k=='europe':
                 futures.append(executor.submit(safely,europe_pmc.monitor,p,deep))
                 continue
@@ -735,7 +769,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     else:
         cross_stream(tasks,[],deep,streams=('venues',),budget=195 if deep else 155)
     previous_subjects=serials.load()
-    for src in ('gfz','gcmt','isc'):
+    for src in ('gfz','gcmt','isc','geoscope'):
         if src in tasks:
             print('Matched',src,directories.attach(pool,src,tasks[src].rows),flush=True)
     refs=isc_links.references(updated,tasks['isc'].rows)
@@ -755,7 +789,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         print('Check',k,checks[k]['status'],p.total,flush=True)
     if not any(tasks[k].calls for k in ('cr','venues','dc','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
-    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','ngl','runups') for p in t.rows]
+    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl','runups') for p in t.rows]
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)
     waiting=discover.candidates(pool)
     promoted=discover.promote(updated,waiting,rows,known)
