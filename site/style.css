@@ -2007,3 +2007,28 @@ a.bar-cell:hover b{text-decoration:underline;text-underline-offset:3px}
  .serial-jump b{font-size:11px}
  .serial-audit-head{font-size:11px}
 }
+.resources{border-top:1px solid var(--line);padding-top:18px;min-width:0}
+.resources h2{margin:0 0 9px}
+.resources .archive-row{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:9px 0;border-bottom:1px solid var(--thin);font-size:14px;line-height:1.5;font-weight:590;color:var(--brand)}
+.resources .archive-row:hover{color:var(--hover)}
+.archive-row>span{min-width:0;overflow-wrap:anywhere}
+.resources small,.obs-output>span{display:block;color:var(--muted);font-size:12px;line-height:1.62;font-weight:420;font-variant-numeric:tabular-nums}
+.obs-credit{margin-top:10px}
+.obs-action{display:flex;gap:6px;flex-direction:column;padding-top:12px}
+.obs-action button{display:flex;align-items:center;gap:9px;border-radius:7px;background:var(--cloud);color:var(--body);padding:11px 12px;font-weight:530;font-size:14px;text-align:left}
+.obs-action button .icon:last-child{margin-left:auto}
+.obs-action button:hover,.obs-action [aria-expanded=true]{background:var(--wash);color:var(--brand)}
+.obs-action [aria-expanded=true] .icon:last-child{transform:rotate(90deg)}
+.obs-output:not(:empty){padding:12px;margin-top:9px;border-radius:8px;border:1px solid var(--line);background:var(--soft);font-size:13px;line-height:1.6;overflow-wrap:anywhere;max-height:min(60vh,510px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.obs-output p,.obs-output footer{margin:5px 0 8px;padding:0;border:0;color:var(--body);font-size:13px}
+.obs-output .archive-row{font-variant-numeric:tabular-nums}
+.obs-track{border-top:1px solid var(--line);margin-top:9px;padding-top:9px}
+.obs-track>div{display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-variant-numeric:tabular-nums;font-size:12px;color:var(--muted)}
+.obs-output a{color:var(--brand);display:inline-flex;align-items:center;gap:2px}
+.obs-output summary{cursor:pointer;padding:7px 0;color:var(--muted);font-size:12px}
+.obs-track button{display:block;padding:7px 4px;text-align:left;width:100%;font:11px/1.6 ui-monospace,monospace;color:var(--brand);overflow-wrap:anywhere}
+.obs-track button:hover{background:var(--wash)}
+.obs-output .raw{margin-top:6px;font-size:13px}
+.archive-note{font-size:14px;line-height:1.8;color:var(--muted);margin:18px 0}
+.archive-note a{color:var(--brand)}
+.archive-note p{margin:5px 0}

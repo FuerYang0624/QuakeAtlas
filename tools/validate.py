@@ -6,6 +6,7 @@ from urllib.parse import urlsplit,parse_qs
 import collections
 import serials
 import audit_serials
+import directories
 
 def check():
     events=list(jsonlines(DATA/'events.jsonl'))
@@ -17,6 +18,13 @@ def check():
     seen=set()
     for e in events:
         assert 0<e['id'] and e['src'] in e['solutions'] and -90<=e['lat']<=90 and -180<=e['lon']<=180
+        for agency in ('gfz','gcmt','isc'):
+            if agency not in e:continue
+            v=e[agency]
+            assert set(v)<=set('id t lat lon m z type mt center shift'.split()) and directories.valid(agency,v),(e['id'],agency)
+            assert any(directories.same(old,v) for old in e['solutions'].values()),(e['id'],agency)
+            assert (agency,v['id']) not in seen
+            seen.add((agency,v['id']))
         for k,s in e['solutions'].items():
             marker=(k,s['id'])
             assert marker not in seen,marker
@@ -228,7 +236,7 @@ def check():
     indexed={p['id']:p for p in search}
     assert all(indexed[p['id']]==p for p in preview['rows'])
     for path in ['weekly/index.html','index.html','style.css','app.js','globe.js','atlas-map.js','comparison.js','terrain/pb2002.gmt','discovery.js','search.js','journals.js',
-                 'metrics/journals.json','metrics/LICENSE.txt','manrope-latin.woff2','manrope-OFL.txt','imaging.js','mark.svg','relief.webp','relief-preview.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
+                 'metrics/journals.json','metrics/LICENSE.txt','manrope-latin.woff2','manrope-OFL.txt','observations.js','imaging.js','mark.svg','relief.webp','relief-preview.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
     assert totalsize<900_000_000

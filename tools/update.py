@@ -8,6 +8,7 @@ import concurrent.futures as cf
 import fieldnotes
 import serials
 import openaire
+import directories,isc_links
 import scope_filter
 import earth_archive
 import usgs_works
@@ -22,6 +23,10 @@ OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstr
 CR='https://api.crossref.org/works'
 JOURNAL_ROWS=tuple(row for row in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines() if row and not row.startswith('#'))
 SOURCES={
+    'gfz':('GFZ · GEOFON','https://geofon.gfz.de/eqinfo/'),
+    'gcmt':('Global CMT · CMTSOLUTION','https://www.globalcmt.org/CMTsearch.html'),
+    'isc':('ISC · 震例书目','https://www.isc.ac.uk/event_bibliography/bibsearch.php'),
+    'iscdoi':('ISC × Crossref · DOI','https://doi.org/10.31905/EJ3B5LV6'),
     'usgs':('USGS · ComCat','https://earthquake.usgs.gov/earthquakes/search/'),
     'emsc':('EMSC · Seismic Portal','https://www.seismicportal.eu/'),
     'cenc':('中国地震台网','https://www.ceic.ac.cn/'),
@@ -58,6 +63,7 @@ class Probe:
     rotation:list=field(default_factory=list)
     deferred:bool=False
     priority:dict=field(default_factory=dict)
+    next_quarter:int|None=None
     def batches(self,rows,limit,identifier,priority=1):
         """Try new entries early and rotate the rest, even on a failed detail request.
 
@@ -109,6 +115,8 @@ class Probe:
         elif self.previous.get('success'):out['success']=self.previous['success']
         if self.problems:out['errors']=sorted(set(self.problems))[:6]
         if self.queries:out['queries']=self.queries
+        if self.key=='isc':
+            out['nextQuarter']=self.next_quarter if self.next_quarter is not None else self.previous.get('nextQuarter',0)
         if self.priority:out['priority']=self.priority
         elif self.previous.get('priority'):out['priority']=self.previous['priority']
         return out
@@ -358,7 +366,11 @@ def oa_stream(tasks,deep,position,first='oa'):
 DC_BASE=('earthquake','earthquakes','tsunami','tsunamis','coseismic','postseismic','aftershock',
          'aftershocks','foreshock','foreshocks','rupture','megathrust','tsunamigenic','backprojection',
          'InSAR','NISAR','DInSAR','"finite fault"','"fault slip"','"co seismic"','"seismic waveforms"',
-         '"seismic source"','"geodetic inversion"','"地震"','"海啸"','"海嘯"','"余震"','"震源"','"同震"','"反投影"','"津波"')
+         '"seismic source"','"geodetic inversion"','"moment tensor"','"focal mechanism"','"kinematic slip"',
+         '"source time function"','"finite fault inversion"','"strong motion"','"ground motion"','"source inversion"',
+         '"surface rupture"','"fault displacement"','"rupture model"','"fault geometry"','"seismic waveform"',
+         '"seismic sequence"','"geodetic displacement"','"seismogeodetic"','"slow slip"','"afterslip"','"afterslip model"',
+         '"海底压力"','"海底压强"','"震后形变"','"地表破裂"','"断层滑动"','"矩张量"','"地震波形"','"地震"','"海啸"','"海嘯"','"余震"','"震源"','"同震"','"反投影"','"津波"')
 def dc_expression():
     # DataCite tokenises unquoted CJK terms; require adjacent characters.
     return '('+' OR '.join('titles.title:'+t for t in DC_BASE)+')'
@@ -369,12 +381,22 @@ def dc_stream(p):
     fields='doi,titles,creators,publisher,publicationYear,types,descriptions,dates,relatedIdentifiers,container,created,state'
     params={'query':expression+' AND created:['+p.start()+'T00:00:00Z TO *]','page[size]':50,'sort':'-created','fields[dois]':fields}
     stop=time.monotonic()+180
+    seen=set()
+    expected=0
     for page in range(1,13):
         if time.monotonic()>stop:
             p.issue('transfer budget');break
         a=get('https://api.datacite.org/dois',{**params,'page[number]':page},timeout=48,attempts=2)
-        p.accept([datacite(v)for v in a['data']],len(a['data']))
-        if page*50>=a['meta']['total'] or len(a['data'])<50:break
+        items=a['data']
+        expected=max(expected,int(a['meta']['total']))
+        before=len(seen)
+        for row in items:
+            ident=doi((row.get('attributes') or row).get('doi') or row.get('id'))
+            if ident:seen.add(ident)
+        p.accept([datacite(v) for v in items],len(items))
+        if len(seen)>=expected:break
+        if len(seen)==before or len(items)<50:
+            p.issue('incomplete page');break
         time.sleep(2)
     else:p.issue('page limit')
 def geoatom_stream(p):
@@ -591,7 +613,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     ix=Index(events)
     tasks={k:Probe(k,old.get('checks',{}).get(k,{}),rotation=old.get('rotations',{}).get(k,[])) for k in SOURCES}
     if not deep:
-        for k in ['waves','significant']:tasks.pop(k)
+        for k in ['waves','significant','gcmt']:tasks.pop(k)
     targets={}
     retros=retrospective(events,ix,int(old.get('offset',0)),targets)
     watch=None
@@ -615,10 +637,11 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         futures.append(executor.submit(hep_stream,tasks,known,ix))
         for k,p in tasks.items():
             if k in HEP:continue
-            if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic','openaire'):continue
+            if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic','openaire','iscdoi'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
-                  {'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'warehouse':usgs_works.monitor,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
+                  {'gfz':directories.fetch_gfz,'gcmt':directories.fetch_gcmt,'isc':directories.fetch_isc,
+                   'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'warehouse':usgs_works.monitor,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
             params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch,fieldnotes.monitor) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
@@ -637,7 +660,17 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     else:
         cross_stream(tasks,[],deep,streams=('venues',),budget=115)
     previous_subjects=serials.load()
-    abstracts=[*priority_records,*(r for key in ('venues','cr','oa','rotate','core','thematic') for r in tasks[key].rows)]
+    for src in ('gfz','gcmt','isc'):
+        if src in tasks:
+            print('Matched',src,directories.attach(pool,src,tasks[src].rows),flush=True)
+    refs=isc_links.references(updated,tasks['isc'].rows)
+    pending=isc_links.queue(refs,old.get('iscQueue',{}),updated,{**known,**previous_subjects},old.get('withdrawn',{}))
+    blocked=any('HTTP 429' in tasks[k].problems for k in ('cr','earth','rotate','venues'))
+    try:
+        _,extra_refs=isc_links.request(tasks['iscdoi'],pending,updated,CR,FIELDS,blocked)
+        refs.update(extra_refs)
+    except Exception as exc:tasks['iscdoi'].issue(exc)
+    abstracts=[*priority_records,*(r for key in ('venues','cr','oa','rotate','core','thematic','iscdoi') for r in tasks[key].rows)]
     safely(open_metadata,tasks['openaire'],abstracts,known,previous_subjects)
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     covered=sweep_checkpoint(tasks['rotate'],planned)
@@ -646,17 +679,18 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         print('Check',k,checks[k]['status'],p.total,flush=True)
     if not any(tasks[k].calls for k in ('cr','venues','dc','oa','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
-    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant') for p in t.rows]
+    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc') for p in t.rows]
+    rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)
     waiting=discover.candidates(pool)
     promoted=discover.promote(updated,waiting,rows,known)
     reserve=discover.persist(waiting)
     fresh=Index(updated)
     held={}
-    works=pinned(collect(rows,fresh,known,held),fresh)
+    works=pinned(collect(rows,fresh,known,held,references=refs),fresh)
     if deep and tasks['cr'].calls and not tasks['cr'].problems and not any('HTTP 429'in tasks[k].problems for k in ('rotate','venues')):
         more=related_records(works,tasks['cr'],int(old.get('offset',0)))
         if more:
-            works=pinned(collect(more,fresh,works,held),fresh)
+            works=pinned(collect(more,fresh,works,held,references=refs),fresh)
             rows.extend(p for p in more if p)
         checks['cr']=tasks['cr'].status()
     # Fill missing abstracts by exact DOI. Keep the time and number of lookups bounded.
@@ -677,7 +711,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
                 for a in additional:tasks['oa'].notices.update(oa_alerts(a))
                 metadata=[openalex(v)for v in additional]
                 if any(metadata):
-                    works=pinned(collect(metadata,fresh,works,held),fresh)
+                    works=pinned(collect(metadata,fresh,works,held,references=refs),fresh)
                     rows.extend(p for p in metadata if p)
                 old.update(checkpoint)
             except Exception as exc:tasks['oa'].issue(exc)
@@ -751,6 +785,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     state['leadReview']=dict(pending=len(state['_leads']),queried=len(lead_checks),included=len(lead_ids.intersection(added)))
     state['earthDirect']=direct
     state['copernicus']=publisher
+    state['iscQueue']={k:v for k,v in pending.items() if k not in works and k not in subjects and k not in withdrawn}
     state['candidateEvents']=len(reserve)
     state['lookups']=lookups
     state['rotations']={k:p.rotation for k,p in tasks.items() if p.rotation}

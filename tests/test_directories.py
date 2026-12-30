@@ -1,0 +1,116 @@
+"""Regression cases for independent origins and source-specific pagination."""
+import sys,unittest,datetime
+from pathlib import Path
+from unittest.mock import patch
+from types import SimpleNamespace
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+from catalogue import Pool
+from update import Probe,dc_stream
+from fetch import RateLimited
+import directories as d,isc_links
+
+ROW='#EventID|Time|Latitude|Longitude|Depth/km|Author|Catalog|Contributor|ContributorID|MagType|Magnitude|MagAuthor|EventLocationName|EventType\ngfz2023cnwr|2023-02-06T01:17:35.35|37.206|37.028|15.0|||GFZ|gfz2023cnwr|Mw|7.69||Turkey|'
+BIB='<html>Search summary:<hr><pre> ISC Event Agency\n<a href=/cgi-bin/web-db-v4?event_id=625613033&out_format=IMS1.0>625613033</a> ISC 2023-02-06 01:17:35 37.22 37.07 9.0 Mw(GCMT) = 7.8    1 TURKIYE</pre><br>DOI: <a href="http://dx.doi.org/10.1029/check">10.1029/check</a> <br></br>\n</html>'
+CMT="""<html>Output in CMTSOLUTION format<br><pre>
+ PDEW2023  2  6  1 17 34.30  37.2300   37.0200  10.0 0.0 7.8 TURKEY
+event name:     202302060117A
+time shift:     36.4900
+half duration:  18.6000
+latitude:       37.5500
+longitude:      37.4500
+depth:          15.0500
+Mrr:      -3.710000e+26
+Mtt:      -5.110000e+27
+Mpp:       5.480000e+27
+Mrt:      -1.410000e+27
+Mrp:       1.350000e+27
+Mtp:       1.300000e+27
+</pre>End of events found with given criteria.</html>"""
+def fixture():
+    v=dict(id='us0000',t='2023-02-06T01:17:34Z',lat=37.2,lon=37.1,m=7.8)
+    return dict(v,id=2609,solutions={'usgs':v})
+
+class Origins(unittest.TestCase):
+    def test_unique_correspondence_does_not_change_event(self):
+        e=fixture()
+        v=d.geofon(ROW)[0]
+        self.assertEqual(d.attach(Pool([e]),'gfz',[v]),1)
+        self.assertEqual(d.attach(Pool([e]),'gfz',[v]),0)
+        self.assertEqual({k:x for k,x in e.items()if k!='gfz'},fixture())
+        self.assertEqual(d.attach(Pool([fixture(),{'solutions':e['solutions']}]),'gfz',[v]),0)
+        self.assertEqual(d.attach(Pool([fixture()]),'gfz',[v,dict(v,id='gfz2023cnxa')]),0)
+        for k,x in [('t','2023-02-06T01:18:34Z'),('lat',40),('m',5.1)]:
+            self.assertIsNone(d.match(Pool([e]),dict(v,**{k:x})))
+        self.assertEqual(d.geofon(ROW+'landslide'),[])
+        self.assertEqual(d.geofon(None),[])
+        with self.assertRaises(ValueError):d.geofon(ROW.replace('gfz2023cnwr','bad'))
+    def test_xml_mechanism_evidence(self):
+        tag='<quakeml><event publicID="smi:org/gfz2023cnwr"><preferredFocalMechanismID>smi:org/FocalMechanism/ABC</preferredFocalMechanismID></event></quakeml>'
+        self.assertEqual(d.mechanisms(tag),{'gfz2023cnwr'})
+        self.assertFalse(d.mechanisms(tag.replace('FocalMechanismID','OriginID')))
+        with self.assertRaises(ValueError):d.mechanisms('<!DOCTYPE root>'+tag)
+    def test_chronology_and_centroid_are_different(self):
+        rows,next_page=d.cmt_page(CMT)
+        self.assertEqual(rows[0]['center'],[37.55,37.45,15.05])
+        self.assertEqual(rows[0]['lat'],37.23)
+        self.assertEqual(rows[0]['t'],'2023-02-06T01:17:34Z')
+        self.assertIsNone(next_page)
+        more=CMT.replace('End of events found with given criteria.','&start=-4160">More solutions')
+        self.assertEqual(d.cmt_page(more)[1],'-4160')
+        with patch.object(d,'get',side_effect=[more,more]):
+            with self.assertRaises(ValueError):d.fetch_gcmt(Probe('gcmt'))
+        with self.assertRaises(ValueError):d.cmt_page(CMT.replace('Mpp:', 'Unknown:'))
+    def test_bibliography_and_split(self):
+        self.assertEqual(d.bibliography(BIB)[0]['dois'],['10.1029/check'])
+        double=BIB[:-7]+BIB[BIB.index('<hr>'):]
+        self.assertEqual(len(d.bibliography(double)),1)
+        self.assertEqual(d.bibliography(BIB.replace('check</a>','wrong</a>'))[0]['dois'],[])
+        with self.assertRaises(ValueError):d.bibliography(BIB.replace('1 TURKIYE','2 TURKIYE'))
+        with self.assertRaises(d.SplitRequired):d.bibliography('limited to 500 seismic events')
+        start=datetime.date(2023,2,6)
+        self.assertIn('00%3A00%3A00',d.bib_url(start,start))
+        empty='<html>Search summary: No events with references were found</html>'
+        p=Probe('isc')
+        with patch.object(d,'get',side_effect=['limited to 500 seismic events',BIB,empty]):
+            d.isc_period(p,start,start+datetime.timedelta(days=1))
+        self.assertEqual((p.calls,p.total),(2,1))
+        with patch.object(d,'get',return_value='incomplete'):
+            p=Probe('isc',{'nextQuarter':13})
+            with self.assertRaises(ValueError):d.fetch_isc(p)
+            self.assertEqual(p.status()['nextQuarter'],13)
+
+class Metadata(unittest.TestCase):
+    def test_topic_and_time_checks(self):
+        e=fixture()
+        e['isc']=d.bibliography(BIB)[0]
+        p=dict(id='10.1029/check',kind='article',title='Coseismic slip during the 2023 Mw 7.8 earthquake',date='2024',journal='Geophysical Research Letters')
+        ix=SimpleNamespace(context_only={},associations={},candidates=lambda _:[],days={2609:['2023-02-06']},e={2609:e})
+        self.assertIn(2609,isc_links.corroborate(p,ix,[2609]))
+        for title in ['Mental health after the 2023 Mw 7.8 earthquake','Slip after the 2021 Mw 7.8 earthquake',
+                      'Deformation after the 2023 Mw 6.4 earthquake','Earthquake rupture in a subduction zone']:
+            self.assertEqual(isc_links.corroborate(dict(p,title=title),ix,[2609]),{})
+        ix.context_only={p['id']:'other event'}
+        self.assertEqual(isc_links.corroborate(p,ix,[2609]),{})
+
+    def test_doi_timeout_and_queue(self):
+        e=fixture()
+        e['isc']=d.bibliography(BIB)[0]
+        qs=isc_links.queue(isc_links.references([e],[e['isc']]),{},[e],{},[])
+        self.assertEqual(qs,{'10.1029/check':['625613033']})
+        with patch('isc_links.time.sleep'),patch('isc_links.get',side_effect=RateLimited()):
+            with self.assertRaises(RateLimited):isc_links.request(Probe('iscdoi'),qs,[e],'https://example.org','DOI',False)
+        self.assertEqual(len(qs),1)
+        with patch('isc_links.time.sleep'),patch('isc_links.get',return_value={'message':{'total-results':1,'items':[{'DOI':'10.1029/wrong'}]}}):
+            with self.assertRaises(ValueError):isc_links.request(Probe('iscdoi'),qs,[e],'https://example.org','DOI',False)
+        self.assertEqual(len(qs),1)
+        with patch('isc_links.time.sleep'),patch('isc_links.get',return_value={'message':{'total-results':0,'items':[]}}):
+            self.assertEqual(isc_links.request(Probe('iscdoi'),qs,[e],'https://example.org','DOI',False)[1],{'10.1029/check':[2609]})
+        self.assertFalse(qs)
+
+    def test_datacite_incomplete_page(self):
+        with patch('update.get',return_value={'data':[],'meta':{'total':2}}) as fetch:
+            p=Probe('dc')
+            dc_stream(p)
+        self.assertEqual(p.status()['status'],'partial')
+        self.assertIn('incomplete page',p.problems)
+        self.assertIn('titles.title:"moment tensor"',fetch.call_args.args[1]['query'])

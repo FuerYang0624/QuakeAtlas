@@ -283,6 +283,31 @@
       "received": 4,
       "calls": 1,
       "success": "2026-12-30T02:56:50Z"
+    },
+    "gfz": {
+      "checked": "2026-12-30T03:01:28Z",
+      "status": "ok",
+      "received": 111,
+      "calls": 1,
+      "success": "2026-12-30T03:01:28Z"
+    },
+    "gcmt": {
+      "checked": "2026-12-30T03:01:13Z",
+      "status": "ok",
+      "received": 44,
+      "calls": 1,
+      "success": "2026-12-30T03:01:13Z"
+    },
+    "isc": {
+      "checked": "2026-12-30T03:01:16Z",
+      "status": "ok",
+      "received": 155,
+      "calls": 2,
+      "success": "2026-12-30T03:01:16Z",
+      "queries": [
+        "2010-01-01 – 2010-03-31"
+      ],
+      "nextQuarter": 0
     }
   },
   "offset": 57,

@@ -1,7 +1,7 @@
 """Local, auditable replay of one harvest. All API bodies remain outside version control."""
 from __future__ import annotations
 from associate import *
-import rapid,fieldnotes,scope_filter
+import rapid,fieldnotes,scope_filter,isc_links
 from catalogue import save,jsonlines
 from collections import Counter
 from collections.abc import Iterable
@@ -52,7 +52,7 @@ def documents(library):
             scope_filter.assess_abstract(p)
             counts[p['kind']]+=1
             yield p
-def collect(rows,index:Index,known=None,held=None):
+def collect(rows,index:Index,known=None,held=None,*,references=None):
     # Do not mutate the last checked version while testing a changed record.
     library=known.copy() if known is not None else {}
     new=set()
@@ -78,6 +78,9 @@ def collect(rows,index:Index,known=None,held=None):
         if '_eventDay' in p:match=rapid.origin_match(p,index)
         elif k.startswith('igp-'):match=fieldnotes.match(p,index)
         else:match=index.assign(p)
+        if not match and not p.get('events') and references and k in references:
+            match=isc_links.corroborate(p,index,references[k])
+            if match:p['sources']=sorted(set(p['sources'])|{'ISC'})
         if not match:
             # A later abstract may identify a different earthquake even if
             # the DOI and title did not change. Do not let a duplicate inherit it.

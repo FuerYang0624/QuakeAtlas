@@ -50,7 +50,8 @@ def summary_event(e,ix,papers):
           alt=sorted(set(v['m']for v in e['solutions'].values())),new=max((pub_day(p) for p in papers if p['kind'] in ('article','preprint')),default=''))
     techniques=sorted({name for p in papers for name in p.get('terms',[])})
     if techniques:d['tech']=techniques
-    d['ids']=sorted({str(v['id']) for v in e['solutions'].values() if v.get('id')})
+    d['ids']=sorted({str(v['id']) for v in e['solutions'].values() if v.get('id')} |
+                    {e[src]['id'] for src in ('gfz','gcmt','isc') if e.get(src)})
     # Stable across display order, translation edits, and new supporting files.
     research=sorted((p['kind'],revision_key(p),sorted(revision_key(v)for v in p.get('versions',[]) if v['kind']in ('article','preprint')))for p in papers if p['kind'] in ('article','preprint'))
     if research:d['researchKey']=hashlib.sha256(pack(research).encode()).hexdigest()[:16]
@@ -235,6 +236,9 @@ def build():
     meta['priority']={code:{'papers':len(rows),'linked':sum(bool(p['events']) for p in rows),
                   'journal':serials.VENUES[code][0]} for code,rows in priority.items()}
     meta['journalAudit']=audit_serials.summary(read(audit_serials.REPORT))
+    meta['catalogues']={name:sum(name in e for e in events)for name in ('gfz','gcmt','isc')}
+    meta['catalogues']['gfzMT']=sum(bool(e.get('gfz',{}).get('mt'))for e in events)
+    meta['catalogues']['iscQueue']=len(state.get('iscQueue',{}))
     meta['lastDeep']=state.get('deep')
     meta['runs']=state.get('runs',[])[:14]
     meta['byPaper']=sum(1 for e in events if e.get('discovered'))

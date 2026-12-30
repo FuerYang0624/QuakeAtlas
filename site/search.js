@@ -128,7 +128,10 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
    }
  }
  function tokenize(raw){
-  let s=plain(raw).replace(usgs,'$1').replace(/^(?:usgs|cenc|emsc)(?:\s*:\s*|\s+(?=(?:[a-z]{2}\w{6,}|[A-Z]{2}\.|\d{8}_\d+)))/i,'')
+  let s=plain(raw).replace(usgs,'$1')
+    .replace(/^(?:https?:\/\/)?geofon\.gfz\.de\/eqinfo\/event\.php\?id=(gfz\d{4}[a-z]{4,7})(?:#\S+)?$/i,'$1')
+    .replace(/^(?:isc|gcmt|global\s*cmt|gfz|geofon)\s*[:#]?\s*((?:gfz\d{4}[a-z]{4,7}|20\d{10}[a-z]|\d{6,12}))$/i,'$1')
+    .replace(/^(?:usgs|cenc|emsc)(?:\s*:\s*|\s+(?=(?:[a-z]{2}\w{6,}|[A-Z]{2}\.|\d{8}_\d+)))/i,'')
     .replace(/\b(qa)[ -]+(?=\d)/ig,'$1-').replace(/\b(m[wbs]?)\s+(?=[4-9]\.\d)/ig,'$1')
     .replace(/(20\d{2})\s+年/g,'$1年')
     .replace(/(20\d{2})年(\d{1,2})月(\d{1,2})日?/g,(_,y,m,d)=>[y,m.padStart(2,'0'),d.padStart(2,'0')].join('-'))
