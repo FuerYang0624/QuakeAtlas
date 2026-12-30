@@ -57,6 +57,7 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 - [新增震例](https://fueryang0624.github.io/QuakeAtlas/events.xml) 和 [论文与预印本](https://fueryang0624.github.io/QuakeAtlas/feed.xml) 分开订阅。也可在站内复制某次地震或某个研究方向的 RSS，粘贴到 NetNewsWire 等阅读器。
 - 每个震例有三种订阅，可以选[巴青最近 30 天发表的论文和预印本](https://fueryang0624.github.io/QuakeAtlas/e/3387/recent.xml)、[巴青的论文与预印本，含补录和版本更新](https://fueryang0624.github.io/QuakeAtlas/e/3387/papers.xml)或[巴青的全部资料](https://fueryang0624.github.io/QuakeAtlas/e/3387/feed.xml)。在「我的关注」中可分别导出三种范围的 OPML。「近 30 天」排除日期不完整及只有登记或发现日期的条目。没有新文献时订阅源会留空。全站另有[会议资料](https://fueryang0624.github.io/QuakeAtlas/conferences.xml)，包括 EGU 会议摘要。
 - 按文献类型分别订阅[期刊论文](https://fueryang0624.github.io/QuakeAtlas/journals.xml)或[独立预印本](https://fueryang0624.github.io/QuakeAtlas/preprints.xml)。入库日期与出版日期分开，RSS 中会出现补录和版本更新。
+- 查找[GEOSCOPE 波形包](https://fueryang0624.github.io/QuakeAtlas/?method=geoscope)，从震例下载 IPGP 台网波形、查看记录时段和分量图。理论到时与 SCARDEC 合成波形分别列出，详情见[勘察加示例](https://fueryang0624.github.io/QuakeAtlas/e/3145/#observations)。
 - 查看[USGS 有限断层模型](https://fueryang0624.github.io/QuakeAtlas/?method=usgs-model)和 [COMET 雷达响应](https://fueryang0624.github.io/QuakeAtlas/?method=comet)可直接筛选。在「观测与震源资料」里展开模型，查看矩率曲线、5%–95% 累计矩时段，下载原始滑移模型、预测形变和可用的降采样干涉图。资料来源与核对方法见[说明](docs/methods.md)。
 
 [堪察加海啸观测](https://fueryang0624.github.io/QuakeAtlas/e/3145/#compare)、[巴青地表破裂](https://fueryang0624.github.io/QuakeAtlas/e/3387/#compare)和[会宁候选断层面](https://fueryang0624.github.io/QuakeAtlas/e/3417/#compare)的对照阅读，点击任一条进入该研究的双语说明。

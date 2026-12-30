@@ -24,7 +24,9 @@ def check():
         for agency in ('gfz','gcmt','isc','geoscope'):
             if agency not in e:continue
             v=e[agency]
-            assert set(v)<=set('id t lat lon m z type mt center shift'.split()) and directories.valid(agency,v),(e['id'],agency)
+            if 'files' in v:
+                assert agency=='geoscope' and directories.geoscope_files.valid(v,v['files']),(e['id'],agency)
+            assert set(v)<=set('id t lat lon m z type mt center shift files'.split()) and directories.valid(agency,v),(e['id'],agency)
             assert any(directories.same(old,v) for old in e['solutions'].values()),(e['id'],agency)
             assert (agency,v['id']) not in seen
             seen.add((agency,v['id']))
@@ -47,6 +49,8 @@ def check():
     reviewed=read(CONFIG/'titles.json',{})
     subjects=serials.load()
     assert set(subjects).isdisjoint(works)
+    from metadata import RETIRED_OPENALEX
+    assert RETIRED_OPENALEX.isdisjoint(works) and RETIRED_OPENALEX.isdisjoint(subjects)
     assert set(read(CONFIG/'subject-only.json',{})).isdisjoint(works)
     assert set(subjects).isdisjoint(read(DATA/'status.json',{}).get('withdrawn',{}))
     assert set(subjects).isdisjoint(read(CONFIG/'exclude.json',{}))
@@ -111,6 +115,7 @@ def check():
     assert count==len(works)
     index=read(OUT/'catalog.json')
     meta=index['meta']; entries=index['events']
+    assert meta['catalogues']['samples']==sum('samples' in e.get('geoscope',{}).get('files',{}) for e in events)
     assert read(OUT/'release.json')=={k:meta[k] for k in ('version','revision','at')}
     for x in range(24):
         for y in range(12):

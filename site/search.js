@@ -131,6 +131,7 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
   let s=plain(raw).replace(usgs,'$1')
     .replace(/^(?:https?:\/\/)?geofon\.gfz\.de\/eqinfo\/event\.php\?id=(gfz\d{4}[a-z]{4,7})(?:#\S+)?$/i,'$1')
     .replace(/^(?:https?:\/\/)?geoscope\.ipgp\.fr\/(?:(?:index\.php\/en\/catalog\/earthquake-description|scripts\/seismes\/fiche\.php)\?seis=([a-z0-9_-]{4,28})|seismes\/events\/\d{4}\/([a-z0-9_-]{4,28})\/event\.html)(?:#\S+)?$/i,(_,a,b)=>a||b)
+    .replace(/^(?:https?:\/\/)?geoscope\.ipgp\.fr\/seismes\/(?:SEED\/G\/\d{4}\/([a-z0-9_-]{4,28})\.(?:seed\.gz|data\.zip)|events\/\d{4}\/([a-z0-9_-]{4,28})\/[a-z0-9_-][a-z0-9_.-]{0,172}\.(?:html|txt|pdf|jpg))(?:#\S+)?$/i,(_,a,b)=>a||b)
     .replace(/^(?:isc|gcmt|global\s*cmt|gfz|geofon)\s*[:#]?\s*((?:gfz\d{4}[a-z]{4,7}|20\d{10}[a-z]|\d{6,12}))$/i,'$1')
     .replace(/^(?:usgs|cenc|emsc)(?:\s*:\s*|\s+(?=(?:[a-z]{2}\w{6,}|[A-Z]{2}\.|\d{8}_\d+)))/i,'')
     .replace(/\b(qa)[ -]+(?=\d)/ig,'$1-').replace(/\b(m[wbs]?)\s+(?=[4-9]\.\d)/ig,'$1')

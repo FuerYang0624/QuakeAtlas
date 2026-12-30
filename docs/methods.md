@@ -92,7 +92,7 @@ python tools/catalogue_audit.py --through 2026 --secondary .cache/oa-core --pnas
 
 元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的[原站新稿](https://eartharxiv.org/rss/preprints/)与 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html) 检索与 [physics.geo-ph 逐日公告](https://rss.arxiv.org/atom/physics.geo-ph)、[内陆地震](https://nldz.magtechjournal.com/CN/current)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。部分 Crossref 条目将机构地址写在作者列表中。存在个人署名且机构地址特征明确时，单独展示疑似机构行，作者检索和引文导出使用其余署名。集体作者和单独机构署名按原表保留。
 
-[DataCite](https://support.datacite.org/docs/queries) 分两轮核对。先按登记日期查数据集、预印本、会议论文和报告，随后按题名、主题词和说明补查观测、模型、代码与工作流。后者每轮复查最近三天的登记，深查另核对修订。按 DOI 去重，单独检查返回总数、时间边界与页面完整性。一轮失败时保留其他来源已经核实的结果，缺页不计为成功。
+[DataCite](https://support.datacite.org/docs/queries) 分两轮核对。每轮固定时间上界，记录数和去重后的 DOI 数不符时复查缺页，仍不一致则保留上次成功时间，下一轮回查。收到限流信号时停止该通道。先按登记日期查数据集、预印本、会议论文和报告，随后按题名、主题词和说明补查观测、模型、代码与工作流。后者每轮复查最近三天的登记，深查另核对修订。按 DOI 去重，单独检查返回总数、时间边界与页面完整性。一轮失败时保留其他来源已经核实的结果，缺页不计为成功。
 
 专题资料先核对 DOI 前缀与资料库署名，再检查研究对象、资料类型与作者。对普通文本、代码和工作流还要从源说明确认存在可复用的文件或输入输出。例如[缅甸地震的动力破裂模型](https://doi.org/10.5281/zenodo.17443089)登记为 Text，但同时提供模型配置、初始应力和计算结果。详情保留原始登记类型。资料入口覆盖 Zenodo、PANGAEA、GFZ Data Services、USGS、EarthScope、OpenTopography、NOAA、figshare 等。开放存档不代表经过同行评议，代码、反演结果和观测资料均不计入期刊论文。单台站、系列总集和独立模型可以各有 DOI，同一份资料的不同版本合并展示。暂时不能核到具体震例的资料保留为专题。REGNOM 坐标时间序列提及 2010 年地震是为了说明建站背景，不以此确认单震归属。
 
@@ -143,6 +143,12 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 ### 机构震源档案
 
 [法国 IPGP 的 GEOSCOPE 地震目录](https://geoscope.ipgp.fr/index.php/en/earthquake-data/catalogs-of-earthquakes)按年列出地震。2010–2013 年保留机构档案地址，2014 年起链接到事件页。按时间、位置和震级双向核对，遇到两条候选放弃自动匹配。2014 年起如果两边都有台网事件标识，还要求编号相同。机构页面可能含宽频带波形、震相到时及 SCARDEC 反演结果。目录入选不代表反演成功，也不修改震例主参数。日常更新检查本年，深查再核实上年和一个轮换的历史年份。
+
+台网附件从 GEOSCOPE 的震例页读取。只记录原页实际列出的 IPGP 文件，核对机构发震时刻、年、事件代码及路径。没有通过校验时保留目录入口，不按命名习惯拼接下载地址。常规更新优先检查新震例，同时轮换旧记录，每次至多 2 页，深查至多 6 页。上游连接失败时保留已经核实的清单。
+
+- 旧版 SEED 压缩包和新版 miniSEED ZIP 含台网记录。台站清单可用于检查记录时段。历史 VHZ 与现代 LHZ 图是垂直分量记录图，不能与区域位置图混用。
+- 到时表是理论值。SCARDEC 震源参数来自反演，P / PP 与 S / SS 波形图用于比较观测和模型合成。页面不提供原文件完整性或连续性的保证。
+- 核对多震例数据时按原文的方法与数据表判读。例如[坎特伯雷液化案例](https://par.nsf.gov/servlets/purl/10281037)涉及 2010 年 9 月、2011 年 2 月和 2016 年 2 月三次地震，不能按题名的年段归到 2016 年 11 月。两版 DesignSafe 资料合并显示，仍可逐个 DOI 打开。地震仅用作背景示例时，资料保留在专题研究。
 
 ### 期刊目录补查
 

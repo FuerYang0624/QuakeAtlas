@@ -201,6 +201,9 @@ def ssa_identity(p):
                 re.fullmatch(r'oa-w[0-9]{5,14}',p.get('id','')) and
                 ssa_link(p.get('journal'),p.get('url'),p.get('title')))
 
+# Retired index-only handles point at the checked journal record. A later
+# record with an actual DOI still follows the normal DOI path.
+RETIRED_OPENALEX={k for k in read(CONFIG/'work-redirects.json',{})if k.startswith('oa-w')}
 def openalex(a):
     if a.get('is_retracted'):return
     kind={'article':'article','preprint':'preprint','conference-paper':'conference','report':'report','dataset':'data'}.get(a.get('type'))
@@ -212,6 +215,7 @@ def openalex(a):
         oa=a.get('id') or ''
         if kind!='article' or not re.fullmatch(r'https://openalex\.org/W[0-9]{5,14}',oa):return
         key='oa-'+oa.split('/')[-1].lower()
+        if key in RETIRED_OPENALEX:return
         if source in OA_REGIONAL:link={'url':oa}
         elif source in SSA and SSA[source][1]==src.get('display_name') and a.get('authorships') and ssa_link(
                 src['display_name'],loc.get('landing_page_url'),a.get('title')):
@@ -255,12 +259,17 @@ def datacite(x):
     key=doi(a.get('doi'))
     if not key or a.get('state','findable')!='findable' or x.get('id') and doi(x['id'])!=key:return
     title=(a.get('titles') or [{}])[0].get('title')
-    if unsuitable(key,title):return
+    # A dataset suitability check must not discard a scientific preprint
+    # about prediction performance. Scholarly records still pass scope checks.
+    if kind!='preprint' and unsuitable(key,title):return
     publisher=a.get('publisher') or ''
     if isinstance(publisher,dict):publisher=publisher.get('name','')
     def clean(s):
         return re.sub(r'(?i)\b[\w.+%-]+@[\w.-]+\.[a-z]{2,}\b','',text(s)).strip()
-    au=[n for v in a.get('creators') or [] if (n:=clean(v.get('name')))]
+    def creator(v):
+        # Some DesignSafe deposits carry only structured names.
+        return clean(v.get('name')) or ' '.join(filter(None,(clean(v.get('givenName')),clean(v.get('familyName')))))
+    au=[n for v in a.get('creators') or [] if (n:=creator(v))]
     desc=a.get('descriptions') or []
     ab=next((clean(v.get('description')) for v in desc if v.get('descriptionType')=='Abstract'),'')
     if not kind or '.figshare.' in key:
@@ -269,6 +278,11 @@ def datacite(x):
         if not additional(key,publisher,typ,title,au,manifest):return
         kind='data'
     links=[doi(r.get('relatedIdentifier'))for r in a.get('relatedIdentifiers') or [] if r.get('relationType')in('IsVersionOf','HasVersion','IsIdenticalTo','IsPreprintOf','HasPreprint','IsNewVersionOf','IsPreviousVersionOf') and r.get('relatedIdentifierType')=='DOI']
+    # DesignSafe v2 explicitly supersedes the v1 DOI in its own description.
+    # Ordinary citations or a merely similar title cannot join the two.
+    if kind=='data' and key.startswith('10.17603/ds2-') and re.search(r'\(Version \d+\)$',title or '',re.I):
+        prior=re.search(r'\bsupersedes Version \d+\s*\(doi:\s*(10\.17603/ds2-[a-z0-9]{4}-[a-z0-9]{4})\)',ab,re.I)
+        if prior and doi(prior[1])!=key:links.append(doi(prior[1]))
     dt=next((v['date']for v in a.get('dates') or [] if v.get('dateType')=='Issued' and valid_date(v.get('date'))),None)
     pub=str(a.get('publicationYear',''))
     created=valid_date(a.get('created'))

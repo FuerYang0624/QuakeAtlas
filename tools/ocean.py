@@ -4,8 +4,9 @@ BASE='https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/'
 def hazard(which,start=2010):
     path=BASE+('tsunamis/events' if which=='waves' else 'earthquakes')
     def one(a,b):
-        obj=get(path,{'minYear':a,'maxYear':b,'limit':2000},timeout=25,attempts=2)
-        rows=obj if isinstance(obj,list)else obj.get('items',[])
+        obj=get(path,{'minYear':a,'maxYear':b,'limit':2000},timeout=40,attempts=2)
+        rows=obj if isinstance(obj,list)else obj.get('items')
+        if not isinstance(rows,list):raise ValueError('Missing NOAA records')
         if not all('year'in p and a<=int(p['year'])<=b for p in rows):raise ValueError('unexpected date range')
         if len(rows)>=200 or (isinstance(obj,dict) and obj.get('hasMore')):
             if a==b:raise ValueError('possible page boundary')

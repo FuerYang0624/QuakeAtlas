@@ -34,6 +34,13 @@ REPOS={
  '10.22002/':('CaltechDATA','Caltech'),
  '10.7910/dvn/':('Harvard Dataverse',),
  '10.17632/':('Mendeley Data','Mendeley'),
+ '10.21979/n9/':('DR-NTU (Data)',),
+ '10.57760/':('Science Data Bank','ScienceDB'),
+ '10.57841/':('辽宁省科学数据服务管理中心',),
+ '10.6086/':('Dryad',),
+ '10.7280/':('Dryad',),
+ '10.7291/':('Dryad',),
+ '10.25349/':('Dryad',),
  '10.5061/dryad.':('Dryad','Dryad Digital Repository'),
  '10.4121/':('4TU.ResearchData','4TU.Centre for Research Data'),
  '10.6084/m9.figshare.':('figshare',),
@@ -51,7 +58,7 @@ PHYSICS=re.compile(r"""\b(?:
 (?:earthquake|seismic|seismological|tsunami|teleseismic|seismogeodetic|strong\ motion)\ (?:catalog\w*|sources?|stations?|signals?|waves?|waveforms?|data|recordings?|networks?|arrays?|events?|tomograph\w*|inversions?|velocity|tremor|sequences?|ruptures?)|
 tsunamis?|tsunamigenic|megathrust\w*|(?:co|post|inter|pre)seismic|seismogeod\w*|paleoseism\w*|
 (?:fault|aseismic|seismic|slow|coseismic)\ (?:slip|creep|lock\w*|coupling|rupture\w*|activity)|afterslip|moment\ tensors?|
-fault\ (?:geometry|displacements?|deformation)|focal\ mechanisms?|(?:dynamic|kinematic)\ rupture\w*|finite\ fault\w*|
+fault\ (?:geometry|displacements?|deformation|connectivity)|surface\ slip\ distributions?|focal\ mechanisms?|(?:dynamic|kinematic)\ rupture\w*|finite\ fault\w*|
 seismic\ moment|(?:crustal|geodetic|tectonic)\ (?:deformation|displacements?|velocity|strain)|source\ time\ functions?
 )\b|地震波|同震|震后形变|余震|断层滑动|震源反演|海啸""",re.X)
 MATERIAL=re.compile(r"""\b(?:
@@ -79,7 +86,7 @@ UNSUITABLE=re.compile(r"""\b(?:
 earthquake\ prediction(?:s|\ model|\ ai)?|predicting\ earthquakes|proprietary\ earthquake|earthquake\ precursors?|sr\ geo\ poc|tkqe\w*|
 postdisaster|intrastate\ violence|post\ disaster|economic\w*|social\ media|political\w*|social\ impact|posttraumatic|
 mechanistic\ claims\ in\ post\ earthquake\ papers|runout\ volume\ of\ dam\ break|annualized\ loss\w*|tsunami\ loss\w*|loss\ of\ containment|bridges?\ (?:subjected|design|under)|earthquake\ bridge|
-emergency\ (?:plan\w*|response)|railway\ bridges?|tank\ farm|building\ damage|healthcare|hospitals?|post\ tsunami\ disaster\ land\ use|
+emergency\ (?:plan\w*|response)|railway\ bridges?|tank\ farm|building\ damage|buildings?\ surveyed\ after|healthcare|hospitals?|post\ tsunami\ disaster\ land\ use|
 reinforced\ concrete\ (?:buildings?|beams?)|prophec\w*|therapy|tourism|relief\ distribution|population\ exposure|life\ loss|
 cultural\ heritage|mortality|fatalities|insurance|supply\ chain|damage\ to\ buildings?|empirical\ fragility|ground\ motion\ selection
 )\b|地震预测模型|死亡人数|人员伤亡|医疗卫生|经济损失""",re.X)
@@ -122,6 +129,30 @@ def topic(p):
 RECENT='types.resourceTypeGeneral:(Dataset OR Model OR Collection OR Software OR Other OR Text OR ComputationalNotebook OR Workflow)'
 # Language-specific aliases and common abbreviations are in update.DC_BASE.
 SECONDARY='(titles.title:('+TITLES+') OR subjects.subject:('+DESCRIPTIONS+') OR descriptions.description:('+DESCRIPTIONS+'))'
+def paged_result(fetch_page,before,expected,size,budget,tries=3):
+    """Retry an internally short HTTP 200 using the very same time bounds.
+
+    Totals can also fall mid-request. Do not declare a smaller page complete
+    after the same query advertised more records. HTTP 429 propagates.
+    """
+    best=None;high=expected
+    for attempt in range(tries):
+        if attempt:
+            pause=3*attempt
+            if time.monotonic()+pause>=budget:break
+            time.sleep(pause)
+        response=fetch_page()
+        total=response['meta']['total'];items=response['data']
+        if type(total)!=int or total<0 or not isinstance(items,list):
+            raise ValueError('Malformed DataCite page')
+        if expected is not None and total>expected:
+            return response,'changed deposit count'
+        if high is None or total>high:high=total
+        if total==high and len(items)==min(size,high-before):
+            return response,''
+        if best is None or len(items)>len(best['data']):best=response
+    return best,('changed deposit count' if best['meta']['total']!=high else 'incomplete page')
+
 def window(probe,field,start,end,budget,limit=8):
     from metadata import datacite
     if field not in ('created','updated'):raise ValueError('Invalid field')
@@ -130,13 +161,12 @@ def window(probe,field,start,end,budget,limit=8):
     base={'query':q,'page[size]':100,'sort':'-'+field,'fields[dois]':FIELDS+',updated'}
     for number in range(1,limit+1):
         if time.monotonic()>=budget:probe.issue('transfer budget');return
-        page=get(API,{**base,'page[number]':number},timeout=42,attempts=2,size=15_000_000)
-        expected=page['meta']['total']
-        if type(expected)!=int or expected<0 or target is not None and expected!=target:
-            probe.issue('changed deposit count');return
-        target=expected
+        def request():
+            return get(API,{**base,'page[number]':number},timeout=42,attempts=2,size=15_000_000)
+        page,issue=paged_result(request,len(seen),target,100,budget)
+        if issue:probe.issue(issue);return
+        target=page['meta']['total']
         items=page['data'];converted=[]
-        before=len(seen)
         for row in items:
             k=identity(row)
             a=row['attributes'];stamp=a.get(field)
@@ -150,8 +180,6 @@ def window(probe,field,start,end,budget,limit=8):
         if len(seen)==target:
             probe.queries.append(field+' '+start+' – '+end[:10])
             return
-        if len(seen)==before or len(items)!=100:
-            probe.issue('incomplete deposit page');return
         time.sleep(2)
     probe.issue('deposit page limit')
 
@@ -170,8 +198,8 @@ def identity(row):
         raise ValueError('DataCite identity mismatch')
     return key
 
-def archive(folder,year,until,page_size=500):
-    if not 2010<=year<=now().year or asdate(until)>now() or not 1<=page_size<=1000:
+def archive(folder,year,until,page_size=500,retries=3):
+    if not 2010<=year<=now().year or asdate(until)>now() or not 1<=page_size<=1000 or not 1<=retries<=8:
         raise ValueError('Invalid snapshot window')
     q=QUERY+f' AND publicationYear:{year} AND created:[* TO {until}]'
     base={'query':q,'page[size]':page_size,'sort':'created','fields[dois]':FIELDS}
@@ -192,13 +220,13 @@ def archive(folder,year,until,page_size=500):
             time.sleep(3)
             # A truncated response sometimes has HTTP 200 and no next link.
             # Retry that page without advancing the cursor or saving it.
-            for retry in range(3):
+            for retry in range(retries):
                 page=get(API,args,timeout=80,attempts=2,size=56_000_000)
                 n=page['meta']['total'];items=page['data']
                 if (total is None or total==n) and len(items)==min(page_size,n-len(rows)) and (
                         len(rows)+len(items)==n or page.get('links',{}).get('next')):break
                 print(iso(now()),'inconsistent page',year,pages,len(items),n,flush=True)
-                if retry==2:raise ValueError('Incomplete DataCite response')
+                if retry==retries-1:raise ValueError('Incomplete DataCite response')
                 time.sleep(4+retry*5)
             blob=gzip.compress(pack({'params':args,'page':page}).encode(),3)
         expected=page['meta']['total']
@@ -238,11 +266,13 @@ if __name__=='__main__':
     parser.add_argument('--through',type=int,default=now().year)
     parser.add_argument('--cutoff',required=True,help='fixed ISO UTC cutoff, for example 2026-12-30T06:00:00Z')
     parser.add_argument('--rows',type=int,default=500)
+    parser.add_argument('--attempts',type=int,choices=range(1,9),default=3,
+                        help='maximum attempts per short page, never retry HTTP 429')
     parser.add_argument('--keep-going',action='store_true',help='continue other years after an incomplete window')
     o=parser.parse_args();failed=[]
     for y in range(o.through,o.start-1,-1):
         try:
-            rows=archive(o.cache,y,o.cutoff,o.rows)
+            rows=archive(o.cache,y,o.cutoff,o.rows,o.attempts)
             print(iso(now()),'verified',y,len(rows),flush=True)
         except (ValueError,OSError) as ex:
             if not o.keep_going:raise

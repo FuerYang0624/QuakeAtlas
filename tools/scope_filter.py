@@ -605,6 +605,9 @@ def discipline(text,venue,kind,terms,sources):
                  r'rock friction|(?:frictional slip|slip at frictional interfaces?)|seismic sliding|fault rheology|rock rupture|'
                  r'runaway ruptures? during reservoir operations?|forecasting the epicent\w*|earthquake (?:waveforms?|scaling)|(?:slow|aseismic) slip|'
                  r'seismically induced onshore surge deposit)\b',text):return ''
+    if re.search(r'\bearthquakes?\b',text) and re.search(
+            r'\b(?:strength profile of the crust|frequency (?:size|magnitude) distribution|magnitude frequency distribution)\b',text):
+        return ''
     if journal=='earth' and len(text)>15:return ''
     if BASIC.search(text) and terms:return ''
     if kind=='report' and set(sources)&{'USGS Publications Warehouse','中国地震局地球物理研究所'}:return ''

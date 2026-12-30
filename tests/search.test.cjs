@@ -21,6 +21,13 @@ test('Venezuela aliases resolve to both members of a doublet across views',()=>{
  }
  assert(!names('2025年委瑞内拉').event(twin2));
 });
+test('GEOSCOPE wave packages and station links point back to the event',()=>{
+ const lookup=create([{...main,ids:['us6000qw60']},{...old,ids:['japa11070']}],meta);
+ for(const [url,event] of [['SEED/G/2025/us6000qw60.data.zip',main],['SEED/G/2011/japa11070.seed.gz',old],
+    ['events/2025/us6000qw60/seed-content.txt',main],['events/2011/japa11070/japa11070.pdf',old]]){
+  assert.ok(lookup('https://geoscope.ipgp.fr/seismes/'+url).event(event),url)
+ }
+});
 test('Chinese combinations, full-width delimiters, aliases and explicit techniques',()=>{
  for(const q of ['勘察加海啸SWOT','2025年堪察加地震 海啸ＳＷＯＴ','堪察加、海啸，SWOT','Kamchatka tsunami SWOT','2025 年堪察加海啸/SWOT','2025年7月30日勘察加','2025-07-29 Kamchatka','Mw 8.8 堪察加','堪察加2025海啸']) {
   assert.ok(search(q).paper(paper),q);assert.ok(search(q).event(main),q)

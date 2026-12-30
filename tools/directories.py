@@ -3,7 +3,8 @@ from __future__ import annotations
 from datetime import date
 from xml.etree import ElementTree as ET
 from html import unescape
-import math,re,urllib.parse
+import math,re,urllib.parse,time
+import geoscope_files
 from catalogue import Pool,seconds,distance
 from fetch import asdate,iso,get,now,RateLimited,timedelta
 from metadata import doi
@@ -11,7 +12,7 @@ from isc_cn import citation
 
 ISC='https://www.isc.ac.uk/cgi-bin/bibsearch.pl'
 GFZ='https://geofon.gfz.de/fdsnws/event/1/query'
-ID={'geoscope':r'[a-z0-9][a-z0-9_-]{3,27}','gfz':r'gfz[0-9]{4}[a-z]{4,7}','isc':r'[0-9]{5,12}','gcmt':r'20[0-9]{10}[A-Z]'}
+ID={'geoscope':geoscope_files.ID,'gfz':r'gfz[0-9]{4}[a-z]{4,7}','isc':r'[0-9]{5,12}','gcmt':r'20[0-9]{10}[A-Z]'}
 
 def valid(agency,v):
     try:
@@ -72,6 +73,9 @@ def attach(pool,name,records):
         if (v['id'] in taken and taken[v['id']] is not ev) or (old and old['id']!=v['id']):continue
         if not valid(name,v):continue
         data={k:v[k] for k in ('id','t','lat','lon','m','z','type','mt','center','shift') if k in v and v[k] is not None}
+        if name=='geoscope':
+            files=v.get('files') or (old.get('files') if old.get('t')==v['t'] else None)
+            if geoscope_files.valid(v,files):data['files']=files
         if old.get('mt') and 'mt' not in data:data['mt']=True
         if old!=data:ev[name]=data;added+=1
     return added
@@ -101,7 +105,7 @@ def geoscope(text,year):
         raise ValueError('Incomplete GEOSCOPE catalogue')
     return list(items.values())
 
-def fetch_geoscope(probe,deep=False):
+def fetch_geoscope(probe,deep=False,pool=None):
     today=now().date()
     years=[today.year]
     if deep or today.month==1:years.append(today.year-1)
@@ -110,6 +114,29 @@ def fetch_geoscope(probe,deep=False):
         records=geoscope(get(GEOSCOPE,{'year':year},text=True,timeout=24,attempts=2,size=1500000),year)
         probe.accept(records)
         probe.queries.append(str(year))
+
+    if not pool:return
+    # Rotate old pages even when the corresponding annual directory was not
+    # requested. A failed page, missing title or changed format keeps the last
+    # checked inventory. Only the matched record is allowed to supply files.
+    records={row['id']:row for row in probe.rows}
+    known={e['geoscope']['id']:e['geoscope'] for e in pool.events if e.get('id') and 'geoscope' in e}
+    more={k:v.copy() for k,v in known.items() if k not in records}
+    selected=[]
+    for e,v in pairs(pool,[*records.values(),*more.values()]):
+        if not e.get('id') or e.get('geoscope',v)['id']!=v['id']:continue
+        if v['t']>='2014' and e['solutions'].get('usgs',{}).get('id') not in (None,v['id']):continue
+        selected.append(v)
+    selected.sort(key=lambda v:(v['id'] not in known,'files' not in known.get(v['id'],{}),v['t']),reverse=True)
+    for v in probe.batches(selected,6 if deep else 2,lambda r:(r['id'],r['t'])):
+        try:
+            time.sleep(2)
+            text=get(geoscope_files.page(v),text=True,attempts=1,timeout=16,size=1500000)
+            v['files']=geoscope_files.parse(v,text)
+            probe.queries.append(v['id'])
+            probe.accept([v] if v['id'] in more else [],n=0)
+        except RateLimited:raise
+        except Exception as ex:probe.issue(ex)
 
 def geofon(text):
     if text is None:return []

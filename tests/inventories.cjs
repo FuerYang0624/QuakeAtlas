@@ -19,17 +19,26 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
      console.error('Missing inventory',id,view.width,p.url(),errors,(await p.locator('body').innerText()).slice(0,255));
      throw error
     });
-    const geoscope=p.locator('#observations a[href*="geoscope.ipgp.fr"]');
+    const geoscope=p.locator('#observations a[href*="geoscope.ipgp.fr/index.php/"]');
     if(id===3145||id===2609){
      const key=id===3145?'us6000qw60':'us6000jllz';
      assert.equal(await p.locator('#observations a[href*="comet.nerc.ac.uk/"]').getAttribute('href'),'https://comet.nerc.ac.uk/earthquakes/'+key+'.html');
-     const ff=p.locator('.model-files');
+     const ff=p.locator('.model-files:not(.geoscope-files)');
      await ff.locator('summary').click();
      assert.ok((await ff.locator('.rate-plot').count())>=1);
      assert.match(await ff.locator('a[href$=".fsp"]').first().getAttribute('href'),/^https:\/\/earthquake\.usgs\.gov\/(?:product\/finite-fault|pdl\/products)\//);
      assert.ok(await ff.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
      assert.ok((await ff.locator('a[href$=".disp"]').first().innerText()).includes('预测'));
      await ff.locator('summary').click();
+     const ip=p.locator('.geoscope-files');
+     await ip.locator('summary').click();
+     const wave=ip.locator('a[href*="/seismes/SEED/G/"]');
+     assert.ok((await wave.getAttribute('href')).includes('/'+key+'.'));
+     assert.ok(await wave.isVisible());
+     assert.equal(await ip.locator('a[href$="/graphLHZ.pdf"]').count(),1);
+     assert.equal(await ip.locator('a[href*="fitP_or_PP"]').count(),1);
+     assert.ok(await ip.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+     await ip.locator('summary').click();
      assert.equal(await geoscope.getAttribute('href'),'https://geoscope.ipgp.fr/index.php/en/catalog/earthquake-description?seis='+key)
     }
     assert.equal(fetched.length,n);

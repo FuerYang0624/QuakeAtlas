@@ -168,6 +168,20 @@ def bulletin_cn(p):
 
 def ncei(p):
     p.accept(hazard(p.key,now().year-1))
+def noaa_stream(tasks,observations):
+    """One HTTP stream for the three products on the same NCEI server."""
+    limited=False;first=True
+    for key in ('significant','waves','runups'):
+        if key not in tasks:continue
+        p=tasks[key]
+        if limited:
+            p.deferred=True
+            continue
+        if not first:time.sleep(2)
+        first=False
+        if key=='runups':safely(observatories.update_water,p,observations)
+        else:safely(ncei,p)
+        limited='HTTP 429' in p.problems
 def journal_queries(p,deep=False):
     """Browse journal deposits independently of words in the article title."""
     groups=[]
@@ -504,24 +518,32 @@ def dc_stream(p):
     # Software, registrations and peer reviews cannot crowd out new preprints.
     expression=dc_expression()+' AND types.resourceTypeGeneral:(Dataset OR Preprint OR ConferencePaper OR Report)'
     fields='doi,titles,creators,publisher,publicationYear,types,descriptions,dates,relatedIdentifiers,container,created,state'
-    params={'query':expression+' AND created:['+p.start()+'T00:00:00Z TO *]','page[size]':50,'sort':'-created','fields[dois]':fields}
+    import deposits
+    start=p.start()+'T00:00:00Z';end=iso(now())
+    params={'query':expression+' AND created:['+start+' TO '+end+']','page[size]':50,'sort':'-created','fields[dois]':fields}
     stop=time.monotonic()+180
     seen=set()
-    expected=0
+    expected=None
     for page in range(1,13):
         if time.monotonic()>stop:
             p.issue('transfer budget');break
-        a=get('https://api.datacite.org/dois',{**params,'page[number]':page},timeout=48,attempts=2)
-        items=a['data']
-        expected=max(expected,int(a['meta']['total']))
-        before=len(seen)
-        for row in items:
-            ident=doi((row.get('attributes') or row).get('doi') or row.get('id'))
-            if ident:seen.add(ident)
-        p.accept([datacite(v) for v in items],len(items))
-        if len(seen)>=expected:break
-        if len(seen)==before or len(items)<50:
-            p.issue('incomplete page');break
+        def request():
+            return get(deposits.API,{**params,'page[number]':page},timeout=48,attempts=2)
+        a,issue=deposits.paged_result(request,len(seen),expected,50,stop)
+        if expected is None:expected=a['meta']['total']
+        rows=[]
+        for row in a['data']:
+            ident=deposits.identity(row)
+            created=row['attributes'].get('created')
+            if ident in seen or not created or not start<=iso(asdate(created))<=end:
+                p.issue('inconsistent deposit page');return
+            seen.add(ident)
+            rows.append(datacite(row))
+        p.accept(rows,len(rows))
+        if issue:p.issue(issue);return
+        if len(seen)==expected:
+            p.queries.append('created '+start[:10]+' – '+end[:10])
+            return
         time.sleep(2)
     else:p.issue('page limit')
 def geoatom_stream(p):
@@ -794,26 +816,26 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         futures.append(executor.submit(hep_stream,tasks,known,ix,CAST))
         futures.append(executor.submit(earthquakes_and_products))
         futures.append(executor.submit(datacite_feeds))
+        if 'significant' in tasks:futures.append(executor.submit(noaa_stream,tasks,observations))
         for k,p in tasks.items():
-            if k in HEP or k in CAST or k in ('usgs','finite','dc','repositories'):continue
+            if k in HEP or k in CAST or k in ('usgs','finite','dc','repositories','significant','waves','runups'):continue
             if k=='comet':
                 futures.append(executor.submit(safely,source_products.update_comet,p,observations))
                 continue
             if k=='dzyj':
                 futures.append(executor.submit(safely,dzyj.monitor,p,deep,known))
                 continue
-            if k in ('ngl','runups'):
-                fn=observatories.update_stations if k=='ngl' else observatories.update_water
-                futures.append(executor.submit(safely,fn,p,observations))
+            if k=='ngl':
+                futures.append(executor.submit(safely,observatories.update_stations,p,observations))
                 continue
             if k=='geoscope':
-                futures.append(executor.submit(safely,directories.fetch_geoscope,p,deep))
+                futures.append(executor.submit(safely,directories.fetch_geoscope,p,deep,pool))
                 continue
             if k=='europe':
                 futures.append(executor.submit(safely,europe_pmc.monitor,p,deep))
                 continue
             if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic','openaire','iscdoi','isccn'):continue
-            task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
+            task=(seismic if k in ('usgs','emsc','cenc')else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
                   {'gfz':directories.fetch_gfz,'gcmt':directories.fetch_gcmt,'isc':directories.fetch_isc,
                    'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'warehouse':usgs_works.monitor,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))

@@ -51,6 +51,53 @@ class Objects(unittest.TestCase):
         self.assertFalse(dep.topic(md.datacite(deposit(typ='Dataset',publisher='Not a verified repository'))))
         self.assertFalse(dep.topic(md.datacite(deposit(typ='Dataset',title='1-Hz PPP displacements at GEONET station 0015 during the 2011 Tohoku Mw9.0 earthquake',publisher='PANGAEA',key='10.1594/pangaea.916228'))))
 
+    def test_structured_creator_and_specific_version_assertion(self):
+        title='Satellite deformation data of a recent earthquake (Version 2)'
+        prior='10.17603/ds2-aaaa-aaaa'
+        desc='This release supersedes Version 1 (doi:'+prior+').'
+        obj=deposit('10.17603/ds2-bbbb-bbbb',title,'Dataset',publisher='DesignSafe-CI',
+            creators=[{'givenName':'A.','familyName':'Example'}],
+            descriptions=[{'descriptionType':'Abstract','description':desc}])
+        p=md.datacite(obj)
+        self.assertEqual(p['authors'],['A. Example'])
+        self.assertIn(prior,p['related'])
+        obj['attributes']['descriptions'][0]['description']=desc.replace('supersedes','cites')
+        self.assertNotIn('related',md.datacite(obj))
+
+    def test_late_complete_page_uses_same_cutoff_and_keeps_one_copy(self):
+        current=iso(now());a=deposit(typ='Dataset',created=current)
+        b=deposit('10.5281/zenodo.2211446',typ='Dataset',created=current)
+        with patch.object(dep.time,'sleep'),patch('update.get') as get:
+            get.side_effect=[page(a,total=2),page(a,b)]
+            p=update.Probe('dc')
+            update.dc_stream(p)
+            self.assertEqual(p.status()['status'],'ok')
+            self.assertEqual([r['id']for r in p.rows],[a['id'],b['id']])
+            self.assertEqual(get.call_args_list[0],get.call_args_list[1])
+            get.side_effect=[page(a,total=2),page(a),page(a)]
+            p=update.Probe('dc',{'success':STAMP})
+            update.dc_stream(p)
+            self.assertEqual(p.status()['status'],'partial')
+            self.assertEqual(p.status()['success'],STAMP)
+            self.assertEqual(len(p.rows),1)
+            get.side_effect=[page(a,a)]
+            p=update.Probe('dc')
+            update.dc_stream(p)
+            self.assertEqual(p.status()['status'],'failed')
+            get.side_effect=update.RateLimited('busy')
+            with self.assertRaises(update.RateLimited):
+                update.dc_stream(update.Probe('dc'))
+
+    def test_early_application_data_do_not_mask_method_papers(self):
+        self.assertIsNone(md.datacite(deposit(title='Buildings surveyed after the earthquake',typ='Dataset')))
+        self.assertIsNone(md.datacite(deposit(title='SR-GEO-PoC Earthquake prediction model',typ='Report')))
+        p=md.datacite(deposit(title='Testing earthquake prediction models with catalogs of induced seismicity',typ='Preprint'))
+        self.assertEqual(p['kind'],'preprint')
+        for root,holder in [('10.21979/n9/','DR-NTU (Data)'),('10.57760/','Science Data Bank')]:
+            p=md.datacite(deposit(root+'data4',publisher=holder,typ='Dataset'))
+            self.assertTrue(dep.topic(p))
+            self.assertFalse(dep.repository(p['id'],'Unknown archive'))
+
     def test_figshare_data_not_single_figures(self):
         f=dict(key='10.6084/m9.figshare.12345678.v1',typ='Dataset',publisher='figshare')
         self.assertEqual(md.datacite(deposit(**f))['kind'],'data')
@@ -122,7 +169,7 @@ class Harvest(unittest.TestCase):
         with patch.object(dep.time,'sleep'),patch.object(dep,'get')as get:
             current=iso(now())
             record=deposit(typ='Software',created=current,updated=current)
-            get.side_effect=[page(record),page(record,total=2)]
+            get.side_effect=[page(record)]+[page(record,total=2)]*3
             probe=update.Probe('repositories')
             dep.monitor(probe,True)
             self.assertEqual(probe.status()['status'],'partial')

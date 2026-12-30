@@ -31,6 +31,66 @@ def fixture():
     return dict(v,id=2609,solutions={'usgs':v})
 
 class Origins(unittest.TestCase):
+    def test_station_archives_never_mix_identifiers_models_or_time(self):
+        f=d.geoscope_files
+        e=fixture();v=dict(e['solutions']['usgs'],z=10)
+        prefix='/seismes/events/2023/us0000/'
+        samples='/seismes/SEED/G/2023/us0000.data.zip'
+        fit='fitP_or_PP_G_20230206_011734_TURKIYE.jpg'
+        head='<title>Earthquake description</title><title>Turkey - 2023/02/06 01:17:34&nbsp;UTC | Geoscope</title>'
+        def a(link):return '<a href="'+link+'">source</a>'
+        doc=head+a(f.BASE+samples)+a(prefix+fit)+a(prefix+'arrival.html')
+        valid=f.parse(v,doc)
+        self.assertEqual(valid,dict(samples=samples,P=prefix+fit,arrival=prefix+'arrival.html'))
+        for url in ('https://another.example.org'+samples,samples+'?arg=1',samples.replace('us0000','us7777'),
+                    prefix+'../fit.jpg',prefix+fit.replace('011734','011735'),
+                    prefix+'us0000.pdf','/seismes/SEED/G/2022/us0000.seed.gz'):
+            self.assertEqual(f.parse(v,doc+a(url)),valid)
+            self.assertFalse(f.valid(v,{'samples':url}))
+        for bad in [doc.replace('01:17','01:18'),head+'<!--'+a(samples)+'-->',
+                    head+'<script>const test=\''+a(samples)+'\'</script>',
+                    doc+a(samples.replace('.data.zip','.seed.gz'))]:
+            with self.assertRaises(ValueError):f.parse(v,bad)
+        self.assertFalse(f.valid(v,{'plot':prefix+'fit.jpg'}))
+        self.assertFalse(f.valid(v,{'samples':samples,'fake':prefix+'fit.jpg'}))
+        pool=Pool([e])
+        d.attach(pool,'geoscope',[dict(v,files=valid)])
+        self.assertEqual(e['geoscope']['files'],valid)
+        d.attach(pool,'geoscope',[v])
+        self.assertEqual(e['geoscope']['files'],valid)
+        d.attach(pool,'geoscope',[dict(v,t='2023-02-06T01:17:35Z')])
+        self.assertNotIn('files',e['geoscope'])
+
+    def test_historical_station_waveforms_are_not_the_map(self):
+        f=d.geoscope_files
+        old=dict(id='japa11070',t='2011-03-11T05:46:23Z')
+        u='/seismes/events/2011/japa11070/'
+        doc='<title>2011/03/11 05:46:23 UTC</title>'+''.join(
+            f'<a HREF="{u}{file}">Details</a>' for file in
+            ('gb110700546.pdf','japa11070.pdf','japa11070.html','contenu_du_volume_seed.txt','fit.jpg'))
+        self.assertEqual(f.page(old),f.BASE+u+'event.html')
+        self.assertEqual(f.parse(old,doc),{'plot':u+'japa11070.pdf','segments':u+'contenu_du_volume_seed.txt',
+                                           'arrival':u+'japa11070.html'})
+
+    def test_background_file_discovery_is_bounded_and_conservative(self):
+        v=dict(fixture()['solutions']['usgs'],z=10)
+        pool=Pool([fixture()]);probe=Probe('geoscope')
+        text='<title>2023/02/06 01:17:34 UTC</title><a href="/seismes/SEED/G/2023/us0000.seed.gz">SEED</a>'
+        with patch.object(d,'now',return_value=datetime.datetime(2023,4,2)), \
+             patch.object(d,'geoscope',return_value=[v.copy()]),patch.object(d.time,'sleep'), \
+             patch.object(d,'get',side_effect=['directory',text]):
+            d.fetch_geoscope(probe,False,pool)
+        self.assertEqual(probe.calls,2)
+        self.assertTrue(d.attach(pool,'geoscope',probe.rows))
+        repeat=Probe('geoscope')
+        with patch.object(d,'now',return_value=datetime.datetime(2023,4,2)), \
+             patch.object(d,'geoscope',return_value=[v.copy()]),patch.object(d.time,'sleep'), \
+             patch.object(d,'get',side_effect=['directory',TimeoutError()]):
+            d.fetch_geoscope(repeat,False,pool)
+        self.assertEqual(repeat.status()['status'],'partial')
+        self.assertFalse(d.attach(pool,'geoscope',repeat.rows))
+        self.assertIn('samples',pool.events[0]['geoscope']['files'])
+
     def test_geoscope_old_and_new_origins(self):
         template='<table id="earthquake-catalog"><tbody><tr><td><a href="{}" target="_blank">{}</a></td><td>7.7</td><td>37.2</td><td>37.0</td><td>10.1</td><td>Türkiye</td></tr></tbody></table>'
         page=template.format('/scripts/seismes/fiche.php?seis=us6000jllz','2023/02/06 01:17:35')
@@ -167,8 +227,23 @@ class Metadata(unittest.TestCase):
             self.assertEqual(isc_links.request(Probe('iscdoi'),qs,[e],'https://example.org','DOI',False)[1],{'10.1029/check':[2609]})
         self.assertFalse(qs)
 
+    def test_shared_noaa_host_does_not_overlap_or_continue_after_429(self):
+        import update
+        keys=['significant','waves','runups']
+        previous={'success':'2026-01-01T00:00:00Z'}
+        tasks={k:Probe(k,previous)for k in keys}
+        with patch('update.time.sleep'),patch('update.hazard',side_effect=[[],RateLimited('stop')]) as get, \
+             patch('update.observatories.update_water') as water:
+            update.noaa_stream(tasks,{})
+            self.assertEqual([c.args[0]for c in get.call_args_list],keys[:2])
+            water.assert_not_called()
+            self.assertEqual(tasks['significant'].status()['status'],'ok')
+            self.assertEqual(tasks['waves'].status()['status'],'failed')
+            self.assertEqual(tasks['runups'].status()['status'],'deferred')
+            self.assertEqual(tasks['runups'].status()['success'],previous['success'])
+
     def test_datacite_incomplete_page(self):
-        with patch('update.get',return_value={'data':[],'meta':{'total':2}}) as fetch:
+        with patch('update.get',return_value={'data':[],'meta':{'total':2}}) as fetch,patch('update.time.sleep'):
             p=Probe('dc')
             dc_stream(p)
         self.assertEqual(p.status()['status'],'partial')

@@ -86,7 +86,7 @@ def parse(payload,issue):
     return papers
 
 def monitor(probe,deep,known=None):
-    catalogue=issues(get(LIST+'GetCatalog',timeout=30,attempts=2))
+    catalogue=issues(get(LIST+'GetCatalog',timeout=42,attempts=3))
     def read_issue(issue):
         time.sleep(3.5)
         raw=get(LIST+'LastIssueList',dict(PageSize=100,IssueId=issue[0]),timeout=35,attempts=2)

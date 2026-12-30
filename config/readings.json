@@ -2310,5 +2310,64 @@
     "en": "This review discusses how geodetic measurements complement seismic and geological evidence across spatial and temporal scales. It provides context for interpreting earthquake deformation and linking observations of surface motion to processes at depth.",
     "sourceTitle": "Recent developments in seismological geodesy",
     "sourceRevision": 0
+  },
+  "10.1029/2019gl083624": {
+    "translation": "地震大地测量记录的 P 波振幅未显示强决定性",
+    "zh": "大震刚开始破裂时，最早几秒的振幅能否预示它最终会有多大？作者用日本附近 14 次中到大震的近场地震大地测量记录检验这一问题。这类观测能更好地保留长周期地面运动，可帮助判断传统仪器的长周期响应是否造成振幅饱和。结果显示，初始 P 波振幅仍不能可靠预测最终震级。这限制了单靠该指标预警的能力，结论只针对研究所用资料和破裂初期的振幅。",
+    "en": "Using near-field seismogeodetic observations of 14 earthquakes around Japan, the authors ask whether better recovery of long periods resolves magnitude saturation. Initial P-wave amplitudes remain unreliable estimators of final magnitude. The result concerns this early waveform measure.",
+    "sourceTitle": "Seismogeodetic P‐wave Amplitude: No Evidence for Strong Determinism",
+    "sourceRevision": 0
+  },
+  "10.1016/j.epsl.2026.120303": {
+    "translation": "青藏高原东南缘全波形层析成像揭示地壳双低速带与多种构造过程",
+    "zh": "区域地震记录与环境噪声可以从不同方向照亮地下结构。作者结合两类资料进行全波形层析成像，求取纵波、横波速度及其比值。模型在中下地壳分辨出两条低速带。作者将速度结构和断裂带特征解释为块体挤出、重力扩展和局部流动共同作用。低速带是反演得到的结构特征，流动方式属于构造解释。",
+    "en": "Regional earthquake records and ambient noise constrain P and S velocities and their ratio. Full-waveform tomography resolves two low-velocity zones in the middle to lower crust. The authors interpret the structures in terms of block extrusion, gravitational spreading and localized flow.",
+    "sourceTitle": "Full-waveform tomography of southeastern Tibet: Evidence for dual crustal low-velocity zones and hybrid tectonic processes",
+    "sourceRevision": 0
+  },
+  "10.1029/2012gl054198": {
+    "translation": "地震频度与震级分布随深度的变化及其与地壳强度剖面的关系",
+    "zh": "作者比较全球七个大陆地区的地震目录，用 b 值描述大、小地震的相对比例，并用加州目录检验震源深度误差的影响。在约 5 至 15 千米深度内，b 值随深度减小，到脆韧转换带附近这一趋势停止。作者据此探讨 b 值作为差应力指标的可能性。目录可以约束频度变化，把它换算成应力还取决于两者关系的假设。",
+    "en": "Catalogues from seven continental regions show decreasing b values at roughly 5–15 km depth, leveling near the brittle–ductile transition. California data test sensitivity to hypocentral depth error. Interpreting the gradient as a stress indicator requires a relation between differential stress and b.",
+    "sourceTitle": "Generic dependence of the frequency‐size distribution of earthquakes on depth and its relation to the strength profile of the crust",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2220178120": {
+    "translation": "结合地震层析成像与矿物弹性开展三维联合反演，研究下地幔成分与热状态",
+    "zh": "地震波速度异常可由温度、成分或矿物相态变化引起。作者结合地震层析成像结果与矿物弹性资料，用马尔可夫链蒙特卡洛方法搜索能解释波速的三维模型。结果表明，下地幔上部的速度差异多与温度有关，最底部则更多反映成分或相态差异。对大型低剪切波速省的密度和温度估计依赖矿物模型，应与波速约束分开理解。",
+    "en": "The authors combine seismic tomography with mineral elasticity in a Markov chain Monte Carlo inversion. Models favor a larger thermal contribution to velocity anomalies in the upper part of the lower mantle, and stronger compositional or phase effects near its base. Inferred densities and temperatures depend on the mineral model.",
+    "sourceTitle": "Compositional and thermal state of the lower mantle from joint 3D inversion with seismic tomography and mineral elasticity",
+    "sourceRevision": 0
+  },
+  "10.1177/8755293021996367": {
+    "translation": "新西兰坎特伯雷三次地震的静力触探液化案例汇编",
+    "zh": "研究把约 1.5 万条静力触探液化案例整理为可交叉比较的数据，涉及 2010 年 9 月达菲尔德地震、2011 年 2 月基督城地震和 2016 年 2 月 14 日基督城附近的地震。可在场地剖面、输入地震动和地表液化表现之间建立联系，检验液化判别方法。论文给出案例筛选与数据组织方法，配套数据第二版另列峰值加速度的不确定性。",
+    "en": "The authors organize roughly 15,000 cone penetration test case histories from the September 2010, February 2011 and February 2016 Canterbury earthquakes. The records support comparison of site profiles, shaking and surface liquefaction. The second data release adds uncertainty information for peak acceleration.",
+    "sourceTitle": "CPT‐based liquefaction case histories compiled from three earthquakes in Canterbury, New Zealand",
+    "sourceRevision": 0,
+    "roles": {
+      "usp000hk46": "论文案例表 · 2010 年 9 月达菲尔德",
+      "usp000huvq": "论文案例表 · 2011 年 2 月基督城",
+      "us20005019": "论文案例表 · 2016 年 2 月 14 日基督城附近"
+    }
+  },
+  "10.6086/d1cd5h": {
+    "translation": "用地表滑动分布研究深部断层连通性的三维动力破裂模拟资料",
+    "zh": "研究考察地表看起来中断的断层在深处是否可能相连。作者改变沿走向间断延伸的深度，进行三维动力破裂模拟，比较破裂停止或穿过间断时的地表滑动分布与梯度。文中列举凯库拉和里奇克雷斯特等地震来说明问题，研究对象是不同几何条件下的模型，不能把它当作这些地震的同震位移观测。",
+    "en": "The study varies the depth of gaps along faults in 3D dynamic rupture models and examines surface slip gradients when rupture stops or propagates. Kaikōura and Ridgecrest motivate the problem. The models test fault connectivity, and should be distinguished from event-specific surface measurements.",
+    "sourceTitle": "Data from: What can surface slip distributions tell us about fault connectivity at depth?",
+    "sourceRevision": 0
+  },
+  "10.17603/ds2-tygh-ht91": {
+    "translation": "2010 至 2016 年新西兰坎特伯雷三场地震的静力触探液化案例数据集（第 2 版）",
+    "zh": "这套资料把约 1.5 万个液化案例与三场地震的地震动、场地条件及地表表现配对，可用于检验液化触发模型。作者说明第二版补充了峰值地面加速度的不确定性，增加可供 Python 使用的数据表，并删除少量重复点。使用时应核对案例编号和版本，避免把同一案例重复计入。",
+    "en": "The second release of the Canterbury liquefaction case histories adds peak-acceleration uncertainties and a Python data frame and removes redundant points. Use the event-specific fields and the release identifier to avoid counting the same observation twice.",
+    "sourceTitle": "CPT-Based Liquefaction Case Histories Resulting from the 2010-2016 Canterbury, New Zealand, Earthquakes: A Curated Digital Dataset (Version 2)",
+    "sourceRevision": 0,
+    "roles": {
+      "usp000hk46": "论文案例表 · 2010 年 9 月达菲尔德",
+      "usp000huvq": "论文案例表 · 2011 年 2 月基督城",
+      "us20005019": "论文案例表 · 2016 年 2 月 14 日基督城附近"
+    }
   }
 }

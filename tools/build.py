@@ -53,6 +53,7 @@ def summary_event(e,ix,papers):
           alt=sorted(set(v['m']for v in e['solutions'].values())),new=max((pub_day(p) for p in papers if p['kind'] in ('article','preprint')),default=''))
     techniques=sorted({name for p in papers for name in p.get('terms',[])})
     if techniques:d['tech']=techniques
+    if e.get('geoscope',{}).get('files',{}).get('samples'):d['waveArchive']=1
     d['ids']=sorted({str(v['id']) for v in e['solutions'].values() if v.get('id')} |
                     {e[src]['id'] for src in ('gfz','gcmt','isc','geoscope') if e.get(src)})
     # Stable across display order, translation edits, and new supporting files.
@@ -253,6 +254,7 @@ def build():
     meta['catalogueAudit']=dict(start=coverage['start'],through=coverage['through'],titles=len(coverage['rows']),path=path)
     write_site(path,coverage)
     meta['catalogues']={name:sum(name in e for e in events)for name in ('gfz','gcmt','isc','geoscope')}
+    meta['catalogues']['samples']=sum(bool(x.get('waveArchive')) for x in atlas.values())
     meta['catalogues']['gfzMT']=sum(bool(e.get('gfz',{}).get('mt'))for e in events)
     meta['catalogues']['iscQueue']=len(state.get('iscQueue',{}))
     meta['observations']=observatories.generate(events,write_site)

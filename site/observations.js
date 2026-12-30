@@ -147,6 +147,36 @@ function create({t,ic,esc,linkOut}){
    ${models.length>1?`<small>${t('保留 USGS 发布的不同模型，请分别核对断层面。','Separate USGS solutions. Check the fault plane for each.')}</small>`:''}
    ${models.map(block).join('')}</details>`
  }
+ function geoscope(h,geo,legacy){
+  const host='https://geoscope.ipgp.fr';
+  const original=jump(geo,'IPGP · GEOSCOPE',legacy?t('历史观测档案','Historical observations'):t('波形与震源资料 · 部分含 SCARDEC 解','Waveforms · SCARDEC where available'));
+  const f=h.files;
+  if(!f||!/^[a-z0-9][a-z0-9_-]{3,27}$/.test(h.id))return original;
+  const y=h.t.slice(0,4);
+  const dir='/seismes/events/'+y+'/'+h.id+'/',samples='/seismes/SEED/G/'+y+'/'+h.id;
+  const zip=f.samples===samples+'.data.zip';
+  const row=(key,type,label)=>{
+   const path=f[key];
+   if(!path)return '';
+   if(key==='samples'?!zip&&path!==samples+'.seed.gz':
+    !path.startsWith(dir)||!/^[a-zA-Z0-9_-][a-zA-Z0-9_.-]{0,172}\.(?:pdf|txt|jpg|html)$/.test(path.slice(dir.length)))return '';
+   return linkOut(host+path,`<span><b>${esc(type)}</b>${esc(label)}</span>${arrow()}`,'model-file')
+  };
+  const data=row('samples',zip?'ZIP':'GZ',zip?t('miniSEED 波形与台站元数据','miniSEED & station metadata'):t('SEED 波形包','SEED waveforms'));
+  const plots=row('plot',legacy?'VHZ':'LHZ',t('垂直分量记录图','Vertical traces · PDF'));
+  const segments=row('segments','TXT',t('台站与记录时段','Station and segment list'));
+  const fit=row('records','SCARDEC',t('反演所用记录','Records used for inversion'))+
+   row('P','P / PP',t('观测与合成波形','Observed vs. synthetic'))+
+   row('S','S / SS',t('观测与合成波形','Observed vs. synthetic'));
+  const arrival=row('arrival',t('理论','Predicted'),t('各站震相到时','Phase arrivals'));
+  if(!data&&!plots&&!segments&&!arrival&&!fit)return original;
+  const label=data?t('台网波形','Waveforms'):t('震源资料','Source products');
+  return `<details class="model-files geoscope-files"><summary><span>GEOSCOPE · ${label}
+   <small>${esc(h.id)} · ${[data?(zip?'miniSEED':'SEED'):'',plots?t('记录图','Plots'):'',fit?'SCARDEC':''].filter(Boolean).join(' · ')}</small></span>${ic('next',14)}</summary>
+   <div class="model-downloads">${data}${segments}${plots}${arrival}${fit}</div>
+   <small>${t('文件由 IPGP 托管。使用前请核对实际台站、分量与缺测。理论到时和合成波形来自模型。','IPGP hosts these files. Verify channel coverage and data gaps. Predicted times and synthetics are model outputs.')}</small>
+   ${jump(geo,t('查看 IPGP 原始页面','IPGP event page'),h.t.slice(0,19).replace('T',' ')+' UTC')}</details>`
+ }
  function markup(e,local=''){
   const g=e.gfz,c=e.gcmt,i=e.isc,h=e.geoscope;
   const legacy=h&&h.t.slice(0,4)<'2014';
@@ -157,7 +187,7 @@ function create({t,ic,esc,linkOut}){
   ${e.comet?jump('https://comet.nerc.ac.uk/earthquakes/'+enc(e.comet)+'.html','COMET · LiCSAR',t('雷达响应页面，需核对同震干涉图是否可用','InSAR response page. Verify interferogram dates and availability.')):''}
   ${g?jump(ref+(g.mt?'#mt':''),'GFZ · '+(g.mt?t('震源机制','Focal mechanism'):t('目录解','Bulletin')),g.id+' · '+g.type+' '+g.m+' · '+g.z+' km'):''}
   ${c?jump(tensor(c),'Global CMT · '+t('查看当日解','Daily solutions'),c.id+' · '+t('矩心深度 ','Centroid depth ')+c.center[2]+' km'):''}
-  ${h?jump(geo,'IPGP · GEOSCOPE',legacy?t('历史观测档案','Historical observations'):t('波形与震源资料 · 部分含 SCARDEC 解','Waveforms · SCARDEC where available')):''}
+  ${h?geoscope(h,geo,legacy):''}
   ${i?jump(bibliography(i),'ISC · '+t('原始震例书目','Event bibliography'),t('按发震分钟查询 · 事件 ','Search by minute · ID ')+i.id):''}
   <div class="obs-action">${local}
    <button data-act="archive" aria-expanded="false" data-value="station">${ic('waves',16)}${t('查台站与波形','Seismic stations')}${ic('next',14)}</button>

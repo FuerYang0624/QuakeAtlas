@@ -13,6 +13,16 @@ def entry(title='Geodetic constraints on megathrust earthquake rupture',**fields
          basis='online',date='2024-10-19'),**fields)
 
 class Literature(unittest.TestCase):
+    def test_checked_translation_no_longer_reenters_the_catalogue(self):
+        import metadata
+        p={'id':'https://openalex.org/W2368998191','type':'article',
+           'primary_location':{'source':{'id':'https://openalex.org/S4306508524','display_name':'Earthquake'}},
+           'publication_date':'2012-01-01','title':'An Issue on Coulomb Static Stress Triggering Study:Applied to the 2012 Yushu Earthquake',
+           'authorships':[{'author':{'display_name':'Hui Wang'}}]}
+        self.assertIsNone(metadata.openalex(p))
+        self.assertEqual(metadata.openalex(dict(p,doi='10.1234/example'))['id'],'10.1234/example')
+        self.assertEqual(metadata.openalex(dict(p,id='https://openalex.org/W9876543210'))['id'],'oa-w9876543210')
+
     def test_missing_doi_needs_the_exact_publisher_article(self):
         import metadata as meta
         name='Seismological Research Letters'
@@ -66,6 +76,21 @@ class Literature(unittest.TestCase):
         for key in ['translation','abstractAvailable','scopeSignals']:self.assertNotIn(key,rows[k])
         rows=s.refresh(rows,[entry('Mental health after an earthquake',revision=3)],{},[],STAMP)
         self.assertNotIn(k,rows)
+
+    def test_observed_waveforms_geodetic_profiles_and_deep_structures(self):
+        for title in ['Seismogeodetic P-wave amplitude and strong determinism',
+                      'A generic dependence of earthquakes on the strength profile of the crust',
+                      'Full-waveform tomography of Tibet and low velocity zones in the crust',
+                      'Compositional structure of the lower mantle from joint seismic tomography',
+                      'Inner core rotation captured by earthquake doublets and twin stations',
+                      'A seismic attenuation profile of the upper mantle from body waves']:
+            self.assertTrue(s.candidate(entry(title)),title)
+        for title in ['Profile of Jane Doe','Profile of a seismologist',
+                      'Seismic anisotropy in the inner core calculated from cubic iron',
+                      'Shear wave anisotropy of textured hcp-Fe in the inner core',
+                      'Alloys at the core mantle boundary','Comment on inner core rotation from earthquake doublets',
+                      'Full waveform tomography in a lunar crust','A profile of medical risk among earthquake survivors']:
+            self.assertFalse(s.candidate(entry(title)),title)
 
     def test_no_scope_leaks(self):
         for title in ['Depression and anxiety among earthquake survivors',
