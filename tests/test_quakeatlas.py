@@ -28,6 +28,12 @@ class Associations(unittest.TestCase):
           ('2019 Mw 4.9 Le Teil earthquake',[1966]),
           ('The 2011 Tohoku earthquake and tsunami',[277])]:
             with self.subTest(title=title):self.assertEqual(self.assign(title),want)
+    def test_other_sequence_in_same_country_and_year(self):
+        from associate import sequence_interval,explicit_dates
+        heading='The seismic sequence of 30th May–9th June 2016 in the geothermal site of Torre Alfina (central Italy)'
+        self.assertEqual(sequence_interval(heading,explicit_dates(heading)),('2016-05-30','2016-06-09'))
+        self.assertNotIn(1310,self.assign(heading))
+        self.assertIsNone(sequence_interval('Observations from 30 May–9 June 2016',explicit_dates(heading)))
     def test_date_and_location(self):
         from associate import explicit_dates,day_variants
         self.assertFalse(explicit_dates('The Mw 6.8 March 2011 Tarlay earthquake'))

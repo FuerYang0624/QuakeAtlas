@@ -23,6 +23,14 @@
 - 对《地球物理学报》《地震学报》《地震地质》《地质力学学报》和《武汉大学学报（信息科学版）》，另用 [DOI Handle 服务](https://www.doi.org/the-identifier/resources/factsheets/doi-resolution-documentation) 核对 ISC 英文题录。要求书目链接与所列 DOI 一致，刊名与 DOI 规则匹配，登记指向相符的期刊或登记平台。每轮最多核对 12 个，网络故障不取消其他来源。若只掌握年度，出版日期仅列年份。登记核对不能证明文章结论，也不能保证下载权限。
 - 点击查询才向 [EarthScope](https://service.earthscope.org/fdsnws/) 或 [Copernicus Data Space](https://documentation.dataspace.copernicus.eu/APIs/OData.html) 发送当前震例的公开时间与位置。前者检索震中 5° 内有效的公开 BHZ、HHZ 通道，可按震前 1 分钟至震后 30 分钟请求 miniSEED。只读取台站信息无法保证波形可用，下载时请按台网要求引用。后者查询震前后各 24 天覆盖震中点的 Sentinel-1 SLC 产品，时间为 UTC，最多展示返回的 100 景。按相对轨道、升降轨、模式与极化分组。震中点与有限断层范围并不等同，使用前还需检查子波束、共同突发覆盖、时空基线及相干性。
 
+### 有限断层模型与同震雷达资料
+
+- [USGS 有限断层产品](https://earthquake.usgs.gov/data/finitefault/)单列各模型的编号、更新时间和原始附件。网站从 2010 年起查 ComCat 中带 `finite-fault` 的震例，按地震与产品元数据中的机构标识和别名核对。仅在产品清单明确给出该版本的附件、长度和 USGS 路径时提供链接。有多套断层面时分别展示。历史打包目录单列，已有独立版本时不再把同一事件的旧合订包计为一套新解。
+- FSP、PARAM、GeoJSON 和地震矩率描述反演模型。DISP 是模型预测的地表位移，不能用作实测 GNSS。降采样干涉图属于反演输入资料，不等同于 Sentinel-1 原始雷达影像。比较不同模型时，应核对断层几何、数据带宽和反演约束。
+- 矩率图使用清单内 `moment_rate.mr`。先比对文件长度和校验值，再检查时间间隔、非负性与单位。旧版纯数字序列按秒、dyn·cm/s 检验，转换因子为 10⁻⁷。带表头的序列按 N·m/s 检验。只有矩率乘采样间隔求和与同版标量矩相差不到 5% 时才绘图。阴影区间从累计地震矩达到 5% 的第一个采样点至达到 95% 的第一个采样点。曲线按自身峰值归一化，去除末尾低于峰值十万分之一的近零填充，按时间分箱显示均值。峰值时刻、百分位和时间跨度从原样本计算。5%–95% 跨度不代表完整破裂持续时间。仅凭图的高度不能比较两个地震的能量或地震矩。
+- [COMET 地震响应目录](https://comet.nerc.ac.uk/earthquakes/COMET_EIDP.html)通过 USGS 事件编号对接。列名、链接、日期和编号必须一致。两类产品均要求起震时差不超过 18 秒、震中相距不超过 65 千米、震级差不超过 1。进入 [LiCSAR](https://doi.org/10.3390/rs12152430) 响应页后，还应核对影像日期是否跨越地震、轨道和相干性。使用产品时请按原站要求注明 COMET、Copernicus 和数据年份。
+- [更新程序](../tools/source_products.py)每轮检索 USGS 的变动，优先新事件和修订产品，深查时再轮检旧产品、复查 COMET 目录。单项失败保留可用记录，不合格的曲线不展示。模型、附件与响应网页不计入论文数。
+
 ### 观测点与测站时间序列
 
 - [Nevada Geodetic Laboratory](https://geodesy.unr.edu/) 的[最终日解](https://geodesy.unr.edu/NGLStationPages/DataHoldings.txt)、[快速日解](https://geodesy.unr.edu/NGLStationPages/DataHoldingsRapid24hr.txt)和 [5 分钟快速解](https://geodesy.unr.edu/NGLStationPages/DataHoldingsRapid5min.txt)按站码独立核对日期范围。经度转换为 −180° 至 180°，距离为球面震中距。起止日之间可能缺测。位置序列使用 IGS20，不能直接当同震位移。请同时注明原始网络、NGL 和 [Blewitt 等，2018](https://doi.org/10.1029/2018EO104623)。

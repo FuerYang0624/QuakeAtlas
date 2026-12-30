@@ -196,6 +196,17 @@ def explicit_dates(title):
         except (ValueError,KeyError):continue
     return values
 
+_SPAN=re.compile(
+    rf'\b(?:seismic|earthquake) (?:sequence|swarm)s? (?:of |from |during )?'
+    rf'\d{{1,2}}(?:st|nd|rd|th)?(?:\s+{_MONTH})?(?:\s+20\d\d)?\s*(?:[-‐–—]|to)\s*'
+    rf'\d{{1,2}}(?:st|nd|rd|th)?\s+{_MONTH}[,\s]+20\d\d\b',re.I)
+
+def sequence_interval(title,dates):
+    """Use only an interval explicitly naming a sequence, never an observation window."""
+    if len(dates)!=2 or not (m:=_SPAN.search(title)):return None
+    if explicit_dates(m.group().replace(' to ','–'))!=dates:return None
+    return min(dates),max(dates)
+
 # Use a full origin date with a specific place before resolving an ambiguous
 # same-year name. Images, field visits and comparison studies can describe
 # dates other than the event, so never reject on a bare date alone.
@@ -350,6 +361,7 @@ class Index:
             for x,y in re.findall(r'(?:m(?:w|s|b|agnitude)?\s*[=:]?\s*)([4-9]\.\d)\s*[-‐–—/]\s*([4-9]\.\d)(?!\d)',title,re.I):
                 if float(x)in tm:tm.add(float(y))
         focus=direct_date(title,exact)
+        span=sequence_interval(title,exact)
         year=int(p['date'][:4])
         result={};evidence={};priority={}
         for key in sorted(names|ba,key=lambda a:(-len(a),a)):
@@ -358,6 +370,7 @@ class Index:
             matches=[]
             for i,level in self.byname[key].items():
                 event=self.e[i];days=self.days[i];y=int(days[0][:4])
+                if span and not any(span[0]<=d<=span[1] for d in days):continue
                 if volcano_only(event,p):
                     leads.consider(self.leads,p,event)
                     continue

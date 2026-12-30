@@ -15,10 +15,21 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
     const n=fetched.length;
     await p.goto(base+'e/'+id+'/#observations');
     const b=p.locator('[data-act=inventory][data-value='+kind+']');
-    await b.waitFor();
+    await b.waitFor().catch(async error=>{
+     console.error('Missing inventory',id,view.width,p.url(),errors,(await p.locator('body').innerText()).slice(0,255));
+     throw error
+    });
     const geoscope=p.locator('#observations a[href*="geoscope.ipgp.fr"]');
     if(id===3145||id===2609){
      const key=id===3145?'us6000qw60':'us6000jllz';
+     assert.equal(await p.locator('#observations a[href*="comet.nerc.ac.uk/"]').getAttribute('href'),'https://comet.nerc.ac.uk/earthquakes/'+key+'.html');
+     const ff=p.locator('.model-files');
+     await ff.locator('summary').click();
+     assert.ok((await ff.locator('.rate-plot').count())>=1);
+     assert.match(await ff.locator('a[href$=".fsp"]').first().getAttribute('href'),/^https:\/\/earthquake\.usgs\.gov\/(?:product\/finite-fault|pdl\/products)\//);
+     assert.ok(await ff.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+     assert.ok((await ff.locator('a[href$=".disp"]').first().innerText()).includes('预测'));
+     await ff.locator('summary').click();
      assert.equal(await geoscope.getAttribute('href'),'https://geoscope.ipgp.fr/index.php/en/catalog/earthquake-description?seis='+key)
     }
     assert.equal(fetched.length,n);

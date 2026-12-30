@@ -10,7 +10,7 @@ import dzyj
 import serials
 import openaire
 import europe_pmc
-import observatories
+import observatories,source_products
 import directories,isc_links,isc_cn
 import scope_filter
 import earth_archive
@@ -26,6 +26,8 @@ OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstr
 CR='https://api.crossref.org/works'
 JOURNAL_ROWS=tuple(row for row in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines() if row and not row.startswith('#'))
 SOURCES={
+    'comet':('COMET · LiCSAR 地震响应',source_products.EIDP),
+    'finite':('USGS · 有限断层模型',source_products.DOCS),
     'geoscope':('IPGP · GEOSCOPE',directories.GEOSCOPE),
     'gfz':('GFZ · GEOFON','https://geofon.gfz.de/eqinfo/'),
     'gcmt':('Global CMT · CMTSOLUTION','https://www.globalcmt.org/CMTsearch.html'),
@@ -718,7 +720,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     tasks={k:Probe(k,old.get('checks',{}).get(k,{}),rotation=old.get('rotations',{}).get(k,[])) for k in SOURCES}
     observations={}
     if not deep:
-        for k in ['waves','significant','gcmt','ngl','runups']:tasks.pop(k)
+        for k in ['waves','significant','gcmt','ngl','runups','comet']:tasks.pop(k)
     targets={}
     retros=retrospective(events,ix,int(old.get('offset',0)),targets)
     watch=None
@@ -736,13 +738,25 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     direct=old.get('earthDirect',{}).copy()
     def direct_earth(probe):
         direct.update(earth_archive.monitor(probe,direct,deep))
+    def earthquakes_and_products():
+        # One queue for the two ComCat pulls and matching product details.
+        safely(seismic,tasks['usgs'])
+        if 'HTTP 429'in tasks['usgs'].problems:
+            tasks['finite'].deferred=True
+            return
+        time.sleep(1.8)
+        safely(source_products.update_finite,tasks['finite'],observations,deep)
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
         oa_run=executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
         futures=[executor.submit(cross_stream,tasks,retros,deep),oa_run]
         futures.append(executor.submit(hep_stream,tasks,known,ix))
         futures.append(executor.submit(hep_stream,tasks,known,ix,CAST))
+        futures.append(executor.submit(earthquakes_and_products))
         for k,p in tasks.items():
-            if k in HEP or k in CAST:continue
+            if k in HEP or k in CAST or k in ('usgs','finite'):continue
+            if k=='comet':
+                futures.append(executor.submit(safely,source_products.update_comet,p,observations))
+                continue
             if k=='dzyj':
                 futures.append(executor.submit(safely,dzyj.monitor,p,deep,known))
                 continue
@@ -799,7 +813,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         print('Check',k,checks[k]['status'],p.total,flush=True)
     if not any(tasks[k].calls for k in ('cr','venues','dc','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','castch','castpg','dzyj','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
-    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl','runups') for p in t.rows]
+    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl','runups','comet','finite') for p in t.rows]
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)
     waiting=discover.candidates(pool)
     promoted=discover.promote(updated,waiting,rows,known)
@@ -946,6 +960,7 @@ def update(args):
         commit_works(works)
         serials.commit(subjects)
         observatories.commit(observations)
+        source_products.commit(observations)
         write(DATA/'status.json',json.dumps(state,ensure_ascii=False,indent=2))
     else:
         write(CACHE/'preview.json',state)

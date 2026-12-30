@@ -80,12 +80,81 @@ function tensor(rec){
 function create({t,ic,esc,linkOut}){
  const arrow=()=>ic('upRight',13);
  const jump=(url,label,desc='')=>linkOut(url,`<span>${esc(label)}${desc?'<small>'+esc(desc)+'</small>':''}</span>${arrow()}`,'archive-row');
+ const files={
+  'complete_inversion.fsp':['FSP',t('反演参数与子断层','Inversion & subfaults')],
+  'basic_inversion.param':['PARAM',t('分段滑移参数','Segment parameters')],
+  'FFM.geojson':['GeoJSON',t('子断层位置与滑移','Slip polygons')],
+  'moment_rate.mr':['MR',t('矩率时间序列','Moment rate')],
+  'surface_deformation.disp':['DISP',t('预测地表位移','Predicted displacements')],
+  'CMTSOLUTION':['CMTSOLUTION',t('子源矩张量','Subsource tensors')],
+  'resampled_interferograms.zip':['ZIP',t('降采样干涉图','Resampled interferograms')],
+  'fits.zip':['ZIP',t('拟合结果','Model fits')],
+  'waveplots.zip':['ZIP',t('波形拟合图','Waveform fits')],
+  'coulomb.inp':['INP',t('库仑应力计算输入','Coulomb input')],
+  'slip.png':['PNG',t('滑移分布图','Slip map')],
+  'moment_rate.png':['PNG',t('矩率原图','Original rate plot')]
+ };
+ function rateFigure(r){
+  if(!r?.trace?.length||!r.end)return '';
+  const n=r.trace.length,pos=s=>(260*s/r.end).toFixed(2),points=r.trace.map((v,i)=>((i+.5)*260/n).toFixed(1)+','+(59-v*.055).toFixed(2)).join(' ');
+  const label=t('相对矩率','Relative moment rate');
+  const short=val=>Number(val.toFixed(2))+' s';
+  const description=t('累计地震矩从 5% 到 95%','5% to 95% of cumulative moment')+' · '+short(r.t5)+' – '+short(r.t95);
+  return `<figure class="rate-plot"><figcaption>${label}<b>${t('峰值时刻','Peak at')} ${short(r.at)}</b></figcaption>
+   <svg viewBox="0 0 260 62" role="img" aria-label="${esc(label+' · '+description)}"><rect x="${pos(r.t5)}" y="2" width="${pos(r.duration)}" height="57" fill="currentColor" opacity=".08"/>
+   <polygon points="0,59 ${points} 260,59" fill="currentColor" opacity=".23"/>
+   <polyline points="0,59 ${points} 260,59" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="1.5"/>
+   <line x1="0" x2="260" y1="59" y2="59" stroke="currentColor" opacity=".35"/>
+   <line x1="${pos(r.at)}" x2="${pos(r.at)}" y1="3" y2="59" stroke="currentColor" stroke-dasharray="2 2"/></svg>
+   <div class="rate-times"><span>0 s</span><span>${short(r.end)}</span></div>
+   <small>${description} · <b>${short(r.duration)}</b></small>
+   <small>${t('曲线按时间分箱，峰值时刻和 5%–95% 时段取自原序列。','Time-bin averages. Peak and percentiles from original samples.')}${r.header?'':t(' 旧版文件无表头，按秒和相对振幅绘制。',' Legacy headerless file. Time in seconds, relative amplitude.')}</small></figure>`
+ }
+ function modelFiles(e){
+  const models=e.finiteModels;
+  if(!models?.length)return '';
+  const first=models[0],isOld=models.every(m=>m.archive);
+  const title='USGS · '+(isOld?t('有限断层历史资料','Finite-fault archive'):t('有限断层反演','Finite-fault inversion'));
+  const hint=isOld?t('原文件按目录分组','Original folders'):[
+   models.length+' '+t('套模型','model'+(models.length===1?'':'s')),
+   first.mw?'Mw '+first.mw.toFixed(2):'',
+   first.segments?first.segments+' '+t('段断层','segment'+(first.segments===1?'':'s')):''
+  ].filter(Boolean).join(' · ');
+  const block=m=>{
+   const base='https://earthquake.usgs.gov/'+(m.pdl?'pdl/products/urn:usgs-product:us:finite-fault:'+enc(m.code)+':'+m.version+'/contents/':'product/finite-fault/'+enc(m.code)+'/us/'+m.version+'/');
+   const updated=new Date(m.version).toISOString().slice(0,16).replace('T',' ');
+   const values=[
+    [t('模型震级','Magnitude'),m.mw,'Mw'],[t('断层段','Segments'),m.segments,''],
+    [t('最大滑移','Max. slip'),m.slip,'m'],[t('平均破裂速度','Mean rupture speed'),m.vr,'km/s'],
+    [t('平均上升时间','Mean rise time'),m.rise,'s']
+   ].filter(([,v])=>Number.isFinite(v));
+   const names=m.files.map(name=>{
+    if(!m.archive&&!Object.hasOwn(files,name))return '';
+    if(m.archive&&!/^web[12]?\/[a-zA-Z0-9_-]+(?:\.(?:png|param|fsp|mr|disp|inp))?$/.test(name))return '';
+    const [type,text]=m.archive?name.split('/'):files[name];
+    return linkOut(base+name,`<span><b>${esc(type)}</b>${esc(text)}</span>${arrow()}`,'model-file')
+   });
+   return `<article class="one-model">
+    <b>${esc(m.code)}</b><small>${t('产品更新于','Updated')} ${updated} UTC</small>
+    ${values.length?`<dl>${values.map(([label,value,unit])=>`<div><dt>${label}</dt><dd>${unit==='Mw'?'Mw ':''}${Number(value.toFixed(2))}${unit==='Mw'?'':' '+unit}</dd></div>`).join('')}</dl>`:''}
+    ${rateFigure(m.rate)}
+    ${m.archive?`<small>${t('按原目录列出附件。不同目录可能对应不同断层面，.disp 为预测位移。','Files grouped by original folder. Planes may differ. A .disp file is modeled displacement.')}</small>`:''}
+    <div class="model-downloads">${names.join('')}</div>
+   </article>`
+  };
+  return `<details class="model-files"><summary><span>${title}<small>${hint} · ${t('查看与下载','Files')}</small></span>${ic('next',14)}</summary>
+   <small>${t('滑移和矩率来自反演。地表位移是模型预测值，实测 GNSS 序列请在下方查询。','Inferred slip and moment rate. Displacement is a model prediction. GNSS observations are listed separately below.')}</small>
+   ${models.length>1?`<small>${t('保留 USGS 发布的不同模型，请分别核对断层面。','Separate USGS solutions. Check the fault plane for each.')}</small>`:''}
+   ${models.map(block).join('')}</details>`
+ }
  function markup(e,local=''){
   const g=e.gfz,c=e.gcmt,i=e.isc,h=e.geoscope;
   const legacy=h&&h.t.slice(0,4)<'2014';
   const geo=h&&'https://geoscope.ipgp.fr/'+(legacy?'seismes/events/'+h.t.slice(0,4)+'/'+enc(h.id)+'/event.html':'index.php/en/catalog/earthquake-description?seis='+enc(h.id));
   const ref=g?'https://geofon.gfz.de/eqinfo/event.php?id='+enc(g.id):'';
   return `<section class="summary-block resources" id="observations"><h2>${t('观测与震源资料','Observations & sources')}</h2>
+  ${modelFiles(e)}
+  ${e.comet?jump('https://comet.nerc.ac.uk/earthquakes/'+enc(e.comet)+'.html','COMET · LiCSAR',t('雷达响应页面，需核对同震干涉图是否可用','InSAR response page. Verify interferogram dates and availability.')):''}
   ${g?jump(ref+(g.mt?'#mt':''),'GFZ · '+(g.mt?t('震源机制','Focal mechanism'):t('目录解','Bulletin')),g.id+' · '+g.type+' '+g.m+' · '+g.z+' km'):''}
   ${c?jump(tensor(c),'Global CMT · '+t('查看当日解','Daily solutions'),c.id+' · '+t('矩心深度 ','Centroid depth ')+c.center[2]+' km'):''}
   ${h?jump(geo,'IPGP · GEOSCOPE',legacy?t('历史观测档案','Historical observations'):t('波形与震源资料 · 部分含 SCARDEC 解','Waveforms · SCARDEC where available')):''}

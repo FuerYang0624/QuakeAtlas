@@ -8,7 +8,7 @@ import serials
 import audit_serials
 import catalogue_audit
 import dzyj
-import observatories
+import observatories,source_products
 from journal_metrics import display_journal
 from sweeps import label_list
 from email.utils import format_datetime
@@ -248,6 +248,10 @@ def build():
     meta['catalogues']['gfzMT']=sum(bool(e.get('gfz',{}).get('mt'))for e in events)
     meta['catalogues']['iscQueue']=len(state.get('iscQueue',{}))
     meta['observations']=observatories.generate(events,write_site)
+    meta['products'],sourced=source_products.generate(events)
+    for i,assets in sourced.items():
+        if 'comet' in assets:atlas[i]['comet']=1
+        if 'finiteModels'in assets:atlas[i]['finite']=1
     meta['lastDeep']=state.get('deep')
     meta['runs']=state.get('runs',[])[:14]
     meta['byPaper']=sum(1 for e in events if e.get('discovered'))
@@ -258,6 +262,7 @@ def build():
     stamp.update(indicators.read_bytes())
     stamp.update(pack(meta['catalogueAudit']).encode())
     stamp.update(pack(meta['observations']).encode())
+    stamp.update(pack(meta['products']).encode())
     if serials.FILE.is_file():stamp.update(serials.FILE.read_bytes())
     for f in [DATA/'events.jsonl',*([leads.PATH] if leads.PATH.is_file() else []),*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())
     meta['revision']=stamp.hexdigest()[:14]
@@ -324,7 +329,7 @@ def build():
         title=f"{year} {ev['z']} · {magnitude(e)} · 震例文库"
         summary=f"{ev['d']}（北京时间）{ev['e']} · 已收录期刊论文 {ev['k'].get('article',0)} 篇、预印本 {ev['k'].get('preprint',0)} 篇。查看研究方法、双语导读与原始来源。"
         write_site(path+'index.html',page(detail_template,title,summary,path,version,preview(title,rows)))
-        info=dict(event=e,display=ev,searchNames=label_list(e,ix.special)[:5])
+        info=dict(event={**e,**sourced.get(i,{})},display=ev,searchNames=label_list(e,ix.special)[:5])
         if i in examples:info['imaging']=examples[i]
         if unconfirmed.get(i):info['leads']=unconfirmed[i]
         if lookup:=state.get('lookups',{}).get(str(i)):info['lookup']=lookup

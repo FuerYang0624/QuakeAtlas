@@ -8,7 +8,7 @@ import serials
 import catalogue_audit
 import dzyj
 import audit_serials
-import observatories
+import observatories,source_products
 import directories
 
 def check():
@@ -123,6 +123,7 @@ def check():
         assert sum(len(x['points'])for x in curves)==3190
     assert {e['i']for e in entries}==set(keys)
     observatories.validate(events,meta['observations'],OUT)
+    source_products.validate(events,meta['products'],OUT)
     assert meta['journalAudit']==audit_serials.summary(read(audit_serials.REPORT))
     assert meta['events']==len(keys) and meta['identifiers']==len(works)+len(subjects)
     assert meta['subjects']==len(subjects) and meta['linked']+meta['subjects']==meta['records']

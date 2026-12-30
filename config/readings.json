@@ -2177,5 +2177,61 @@
     "en": "A convolutional model learns patterns in recurrence matrices derived from reconstructed time series. The authors report 7.2 minutes of mean lead time in the tsunami-arrival evaluation. The value is test-specific and is not a guaranteed warning interval for a future coastal event.",
     "sourceTitle": "Extreme event precursor detection in dynamical systems using a recurrence-based deep learning framework",
     "sourceRevision": 0
+  },
+  "10.1073/pnas.1001921107": {
+    "translation": "青藏高原下方印度板块和亚洲板块的边界",
+    "zh": "研究要回答印度岩石圈在高原之下向北延伸多远。作者在西藏中部和西部布设两条剖面，利用 P 波、S 波接收函数追踪深部转换界面，再与已有测线对比。多个剖面显示，从东喜马拉雅构造结向塔里木盆地西缘，印度岩石圈下插角度变缓，向北延伸更远。界面形态来自转换波成像，碰撞方式随经度变化是作者据此作出的解释。",
+    "en": "Two profiles in central and western Tibet use P and S receiver functions to map deep discontinuities. Combined with earlier profiles, they suggest shallower and farther-reaching underthrusting toward the west. The inference concerns the geometry of the collision, not a single rupture.",
+    "sourceTitle": "The boundary between the Indian and Asian tectonic plates below Tibet",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2000015117": {
+    "translation": "印度与西藏碰撞带中印度下地壳的局部沉陷",
+    "zh": "作者把沿碰撞带的接收函数图像与卫星重力、深部地震的位置对照，辨认出雅鲁藏布缝合带下方约 20 千米厚的印度下地壳在两条地堑附近明显变薄，局部几乎缺失。深部地震靠近莫霍面错断和下地壳减薄的位置。作者据此提出，印度下地壳向高原底部增生的同时，局部物质也可能向地幔沉落。",
+    "en": "Along-strike receiver functions show abrupt thinning of the underplated Indian lower crust near two grabens. Satellite gravity provides an independent density constraint. Deep earthquakes cluster near offsets of the Moho, consistent with localized loss of lower crust into the mantle.",
+    "sourceTitle": "Localized foundering of Indian lower crust in the India–Tibet collision zone",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2013806117": {
+    "translation": "双频微震中勒夫波的来源",
+    "zh": "相向传播的海浪使海底压力起伏，能激发瑞利波，但仅靠这一过程很难解释记录中的横向勒夫波。作者模拟地震波在全球三维地球中的传播，区分海底斜坡和地下介质非均匀性的贡献。模拟显示，大部分勒夫波能量源于波场与三维非均匀结构的相互作用。这里的微震是海浪激发的背景噪声。",
+    "en": "Global seismic simulations test how ocean forcing produces transverse motion. Seafloor slopes contribute a small fraction of Love waves in the model. Scattering and conversion in a heterogeneous Earth account for most of the signal, with implications for ambient-noise tomography.",
+    "sourceTitle": "The origin of secondary microseism Love waves",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2203155119": {
+    "translation": "地震波揭示东亚岩石圈与软流圈的差异流动及其动力学意义",
+    "zh": "作者把面波层析成像和剪切波分裂观测结合起来，反演青藏高原东北部及其以东地区随深度变化的方位各向异性。他们据此推断，鄂尔多斯和四川盆地下方厚而坚硬的岩石圈根阻挡并改变了向东的软流圈流动。不同深度的快波方向可以不同，地表形变不能直接代表下方地幔的流向。",
+    "en": "Surface waves and shear-wave splitting constrain a three-dimensional model of azimuthal anisotropy in eastern Asia. The authors interpret the depth-dependent directions as diversion of asthenospheric flow around thick cratonic roots and differences in motion between the layers.",
+    "sourceTitle": "Seismic constraints and geodynamic implications of differential lithosphere-asthenosphere flow revealed in East Asia",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2317809121": {
+    "translation": "加州盖瑟斯地热区与克利尔湖下方的多层岩浆系统",
+    "zh": "作者用覆盖整个地壳厚度的地震层析模型，研究克利尔湖火山区和盖瑟斯地热区之间的地下联系。对波速异常的解释是，地幔熔体在克利尔湖东南部的下地壳聚集，之后部分熔体向西迁移，在较浅处形成富硅岩浆储库。这一模型为相邻火山区和地热区之间的热源联系提供了一种解释。",
+    "en": "Crustal seismic tomography links deep anomalies southeast of Clear Lake with a shallower reservoir beneath The Geysers. The authors interpret this pattern as melt accumulation at depth followed by westward migration and differentiation. The inferred paths are geological interpretations of the velocity model.",
+    "sourceTitle": "Multilevel transcrustal magmatic system beneath the Geysers-Clear Lake area",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2404939121": {
+    "translation": "俯冲开始时剪切带的快速弱化",
+    "zh": "研究聚焦新西兰南岛外海的普伊塞居尔俯冲带。作者改变剪切带随变形累积而减弱的速度，在三维热力耦合模型中模拟俯冲起始过程，再用地形、地层和地震活动检验不同方案。能与这些约束相符的模型要求剪切带在较小的累计位移下快速弱化。这个尺度描述长期的板块边界演化，不能当作一次地震的滑移量。",
+    "en": "Time-dependent thermomechanical models test how quickly a new plate interface weakens at Puysegur. Comparisons with topography, stratigraphy and seismicity favor rapid weakening over a short accumulated displacement. This is a tectonic timescale constraint.",
+    "sourceTitle": "Rapid shear zone weakening during subduction initiation",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2411776122": {
+    "translation": "印度板片大范围平俯冲与向北的地幔对流如何影响高原生长及印亚碰撞",
+    "zh": "作者用全波形层析成像追踪印度板片在高原下方的几何形态。速度模型显示，较平缓的板片向北延伸的距离由西向东增大，高原地壳和板片之间存在一层低速异常。作者把这些异常与高原地形对照，讨论上地幔部分熔融和深部对流对碰撞过程的作用。动力来源属于对速度结构的解释。",
+    "en": "A full-waveform tomographic model images a flat Indian slab whose northern reach increases eastward. A low-velocity layer separates the slab from the Tibetan crust. The paper explores whether partial melt and deep mantle circulation can explain this geometry and the plateau topography.",
+    "sourceTitle": "Wholesale flat subduction of the Indian slab and northward mantle convective flow: Plateau growth and driving force of the India–Asia collision",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2420996122": {
+    "translation": "地震学与岩石物理联合揭示玻利维亚乌图伦库火山下的岩浆与热液系统",
+    "zh": "研究试图解释古老火山为何仍有明显形变和地震活动。作者利用局地台网资料反演上地壳波速及其方向差异，再将异常位置与已有地球物理成像和岩石物理模型比较。结果支持流体沿通道向浅部迁移，并在火山口下方形成浅层气体聚集区。这些证据约束了活动机制，不能据此判定喷发时间。",
+    "en": "Local seismic networks constrain isotropic and anisotropic velocities beneath Uturuncu. Rock physics and earlier imaging help interpret the anomalies as fluid pathways feeding a shallow gas accumulation beneath the crater. The study addresses the cause of present activity.",
+    "sourceTitle": "Anatomy of the magmatic–hydrothermal system beneath Uturuncu volcano, Bolivia, by joint seismological and petrophysical analysis",
+    "sourceRevision": 0
   }
 }

@@ -2037,6 +2037,25 @@ a.bar-cell:hover b{text-decoration:underline;text-underline-offset:3px}
 .resources .archive-row:hover{color:var(--hover)}
 .archive-row>span{min-width:0;overflow-wrap:anywhere}
 .resources small,.obs-output>span{display:block;color:var(--muted);font-size:12px;line-height:1.62;font-weight:420;font-variant-numeric:tabular-nums}
+.model-files{border-bottom:1px solid var(--thin);font-size:13px;line-height:1.5}
+.model-files summary{display:flex;align-items:center;justify-content:space-between;gap:6px;list-style:none;cursor:pointer;font-size:14px;font-weight:590;color:var(--brand);padding:10px 0}
+.model-files summary::-webkit-details-marker{display:none}
+.model-files[open] summary>.icon{transform:rotate(90deg)}
+.one-model{margin:12px 0 14px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.one-model>b{font-family:ui-monospace,monospace;font-size:12px}
+.one-model dl{display:flex;gap:6px 12px;flex-wrap:wrap;margin:8px 0 12px}
+.one-model dl div{display:flex;align-items:baseline;gap:5px}
+.one-model dt{color:var(--muted);font-size:12px}
+.one-model dd{font-weight:590;white-space:nowrap;margin:0}
+.rate-plot{padding:11px;background:var(--cloud);border-radius:8px;margin:10px 0}
+.rate-plot figcaption,.rate-times{display:flex;align-items:baseline;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:12px}
+.rate-plot svg{display:block;width:100%;color:var(--brand);margin:8px 0 0}
+.rate-times{font-size:11px;color:var(--muted);margin:0 0 5px}
+.rate-plot small+small{margin-top:4px}
+.model-file{display:flex;gap:6px;align-items:center;justify-content:space-between;padding:8px 0;color:var(--brand);border-bottom:1px solid var(--thin)}
+.model-file:last-child{border:0}
+.model-file b{display:inline-block;font:600 11px ui-monospace,monospace;margin-right:7px;color:var(--body)}
+.model-file span{min-width:0}
 .obs-credit{margin-top:10px}
 .obs-action{display:flex;gap:6px;flex-direction:column;padding-top:12px}
 .obs-action button{display:flex;align-items:center;gap:9px;border-radius:7px;background:var(--cloud);color:var(--body);padding:11px 12px;font-weight:530;font-size:14px;text-align:left}

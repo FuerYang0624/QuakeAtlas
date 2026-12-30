@@ -77,5 +77,101 @@
     "basis": "以海啸到达为独立测试任务，报告观测序列检验的提前量。",
     "sourceTitle": "Extreme event precursor detection in dynamical systems using a recurrence-based deep learning framework",
     "sourceRevision": 0
+  },
+  "10.1073/pnas.1001921107": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2010",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ],
+    "source": "https://www.pnas.org/doi/10.1073/pnas.1001921107",
+    "basis": "西藏两条测线的 P 波与 S 波接收函数。",
+    "sourceTitle": "The boundary between the Indian and Asian tectonic plates below Tibet",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2000015117": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2020",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ],
+    "source": "https://www.pnas.org/doi/10.1073/pnas.2000015117",
+    "basis": "沿碰撞带的接收函数成像、卫星重力与深部地震位置对比。",
+    "sourceTitle": "Localized foundering of Indian lower crust in the India–Tibet collision zone",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2013806117": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2020",
+    "tags": [
+      "waveform",
+      "source"
+    ],
+    "source": "https://www.pnas.org/doi/10.1073/pnas.2013806117",
+    "basis": "全球地震波传播模拟检验海浪激发的双频微震勒夫波。",
+    "sourceTitle": "The origin of secondary microseism Love waves",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2203155119": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2022",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/36269858/",
+    "basis": "面波层析成像与剪切波分裂测量，研究青藏高原东北缘和东部。",
+    "sourceTitle": "Seismic constraints and geodynamic implications of differential lithosphere-asthenosphere flow revealed in East Asia",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2317809121": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2024",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/38466842/",
+    "basis": "以地震波层析成像研究加州地热区的地壳速度结构。",
+    "sourceTitle": "Multilevel transcrustal magmatic system beneath the Geysers-Clear Lake area",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2404939121": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2024",
+    "tags": [
+      "tectonics",
+      "cycle"
+    ],
+    "source": "https://www.pnas.org/doi/10.1073/pnas.2404939121",
+    "basis": "俯冲起始阶段将地震活动、地层和地形与三维热力学计算对照。",
+    "sourceTitle": "Rapid shear zone weakening during subduction initiation",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2411776122": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2025",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/39928876/",
+    "basis": "全波形层析成像约束印度板片几何与地幔流动。",
+    "sourceTitle": "Wholesale flat subduction of the Indian slab and northward mantle convective flow: Plateau growth and driving force of the India–Asia collision",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2420996122": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2025",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/40294265/",
+    "basis": "局地台网的各向同性和各向异性速度结构，结合岩石物理建模。",
+    "sourceTitle": "Anatomy of the magmatic–hydrothermal system beneath Uturuncu volcano, Bolivia, by joint seismological and petrophysical analysis",
+    "sourceRevision": 0
   }
 }
