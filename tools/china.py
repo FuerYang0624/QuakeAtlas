@@ -94,8 +94,112 @@ def cast_issue(doc,key):
     if not articles:raise ValueError('Unrecognized CAST issue')
     return list(articles.values())
 
+DD_PREFIX='10.3969/j.issn.0253-4967.'
+DZ_PREFIX='10.12196/j.issn.1000-3274.'
+# Issues 36(1) and 36(2) both print the same DOI suffixes 001–021.
+# The official abstract endpoints differ. A DOI request can land in the
+# wrong issue, so it must never be an identifier for either copy.
+DD_SHARED={DD_PREFIX+f'2014.02.{n:03d}' for n in range(1,22)}
+DD_SHARED.update((DD_PREFIX+'2016.04.001',DD_PREFIX+'2021.01.003'))
+LOCAL_KEYS={'dd':('ddcn-','https://www.dzdz.ac.cn/CN/abstract/abstract'),
+            'dz':('dzcn-','https://dizhen.ief.ac.cn/CN/abstract/abstract')}
+
+def archived_identity(p):
+    """Publisher-issued, non-DOI records require an exact journal/ID/URL tuple."""
+    if '期刊官网' not in p.get('sources',()):return False
+    k=p.get('id','');link=p.get('url','')
+    if p.get('journal')==ISSUES['zg'][0]:
+        return bool(re.fullmatch(r'zgdz-(?:20[1-3]\d\d{4,7}|zgdzzwb-\d{2}-\d-\d{1,4})',k)
+                    and link==ISSUES['zg'][1]+'zgdz/article/abstract/'+k[5:])
+    for key,(prefix,base) in LOCAL_KEYS.items():
+        if p.get('journal')==ISSUES[key][0] and re.fullmatch(prefix+r'[1-9]\d{0,8}',k):
+            return link==base+k[len(prefix):]+'.shtml'
+    return False
+
+def issue_id(r,key,lang):
+    link=r.select_one('a.biaoti[href],a.biaoti_en[href]' if key=='dd' else 'a.txt_biaoti[href]')
+    if not link:return
+    root=ISSUES[key][1].split('/CN/')[0]+'/'+lang+'/'
+    full=url.urljoin(root,unicodedata.normalize('NFKC',link['href'].strip()))
+    if not full.startswith(root):return
+    tail=full[len(root):]
+    slot=re.fullmatch(r'art([1-9]\d{0,8})',r.get('id',''))
+    meta=val(r,'.kmnjq,.abs_njq,.txt_njq')
+    pos=re.search(r'\b(20[1-3]\d)(?:,\s*\d*)?\s*\(\s*(\d{1,2})\s*\)\s*:\s*([1-9]\d{0,4})\b',meta)
+    if not pos:return
+    year,issue,page=map(int,pos.groups())
+    if not 1<=issue<=12 or year>now().astimezone(BJ).year:return
+    key_id=None
+    prefix,base=LOCAL_KEYS[key]
+    if key=='dz' and slot and tail=='abstract/abstract'+slot[1]+'.shtml':
+        key_id=prefix+slot[1]
+    elif key=='dd' and slot and re.fullmatch(rf'Y{year}/V\d*/I{issue}/{page}',tail):
+        key_id=prefix+slot[1]
+    else:
+        stem=DD_PREFIX if key=='dd' else DZ_PREFIX
+        if not tail.startswith(stem):return
+        suffix=tail[len(stem):]
+        if tail in DD_SHARED:
+            if not slot or not ((tail.startswith(DD_PREFIX+'2014.') and year==2014 and issue in (1,2)) or
+                (tail==DD_PREFIX+'2016.04.001' and (year,issue)==(2016,4)) or
+                (tail==DD_PREFIX+'2021.01.003' and (year,issue)==(2021,1))):return
+            key_id=prefix+slot[1]
+        elif (key=='dd' and (year,issue)==(2014,1) and suffix in ('2014.02.022','2014.02.023')
+              or re.fullmatch(fr'{year}\.{issue:02d}\.\d{{3}}',suffix)
+              or key=='dd' and (re.fullmatch(fr'{year}\.{issue:02d}\.20\d{{6}}',suffix)
+                   or year==2015 and issue==1 and re.fullmatch(r'2015\.\d{2}',suffix)
+                   or re.fullmatch(r'20\d{6}',suffix) and year-4<=int(suffix[:4])<=year)):
+            key_id=doi(tail)
+        if not key_id:return
+        displayed=re.search(r'\b10\.\d+/[\w./-]+',meta)
+        if displayed and displayed[0].rstrip('.')!=tail:return
+    ref=base+slot[1]+'.shtml' if key_id.startswith(prefix) else root.replace('/EN/','/CN/')+key_id
+    title=text(link.get_text('',strip=True),850,title=True)
+    return key_id,ref,str(year),issue,page,title
+
+def issue_translation(rows,body,key):
+    """English tables can omit covers or reorder articles. Never zip by row."""
+    entries={};reused=set()
+    for r in soup(body).select('.noselectrow'):
+        item=issue_id(r,key,'EN')
+        if not item:continue
+        k,ref,year,issue,page,title=item
+        if k in entries:reused.add(k)
+        entries[k]=(ref,year,issue,page,title)
+    for p in rows:
+        k=p['id']
+        if k in reused or k not in entries:continue
+        link,year,issue,page,title=entries[k]
+        if p.get('_issueSlot')!=(issue,page):continue
+        if (p.get('url')==link and p['date'][:4]==year and chinese(p['title']) and
+             not chinese(title) and len(re.findall('[A-Za-z]',title))>=10 and
+             len(title)<=510 and not re.search(r'@|https?://|\ufffd',title) and not BAD.search(title)):
+            p.update(translation=title,publisherTitle=True)
+    return rows
+
+def seismic_issue(doc,key):
+    records={}
+    for r in doc.select('.noselectrow'):
+        item=issue_id(r,key,'CN')
+        if not item:continue
+        k,ref,year,issue,page,title=item
+        auth=val(r,'.zuozhe,.abs_zuozhe,.txt_zuozhe')
+        authors=[a.strip() for a in re.split('[,，、;；]',auth) if a.strip()]
+        if not authors or any(len(a)>95 or re.search(r'@|https?://',a)for a in authors):continue
+        if len(title)<6 or BAD.search(title) or re.search(r'目录|会议通知|征稿|稿约|编者按|封[面底]|编委会|补正|纪念|^前言|讣告|致读者|审稿专家|^序言|征文|会议纪要|学术研讨会|征文通知|收录名录',title):continue
+        p=dict(id=k,kind='article',title=title,journal=ISSUES[key][0],authors=authors,
+               sources=['期刊官网'],date=year,basis='published',url=ref,_issueSlot=(issue,page))
+        box=r.select_one('.white_content.zhaiyao')
+        ab=text(box.get_text('',strip=True),5400) if box else ''
+        if len(ab)>=100 and chinese(ab) and not re.search(r'@|https?://|参考文献',ab):p['_abstract']=ab
+        if k in records and records[k]['title']!=title:raise ValueError('Conflicting publisher IDs')
+        records[k]=p
+    if not records:raise ValueError('Journal issue lacks verifiable article identifiers')
+    return list(records.values())
+
 def toc(body,key):
     b=soup(body)
+    if key in LOCAL_KEYS:return seismic_issue(b,key)
     if key in CAST:return cast_issue(b,key)
     if key=='zg':return china_earthquakes(b)
     rows=b.select('.article-list' if key=='whu' else '.noselectrow')
@@ -131,10 +235,6 @@ def toc(body,key):
             if doi(val(r,'.j-doi'))!=k or not year or k.split('.')[-3]!=year[1]:continue
             ab=text(val(r,'.j-abstract'),5400)
             if len(ab)>=100 and chinese(ab) and not re.search(r'@|https?://|关键词[:：]|参考文献',ab):item['_abstract']=ab
-        if key=='dd':
-            box=r.select_one('.white_content.zhaiyao')
-            ab=text(box.get_text('',strip=True),5400) if box else ''
-            if len(ab)>=100 and not re.search(r'@|https?://',ab):item['_abstract']=ab
         if key=='whu' and not re.match('^10.13203/',k):continue
         if key=='whu':item['url']='https://ch.whu.edu.cn/article/doi/'+k
         else:item['url']=url.urljoin(ISSUES[key][1],ref)
@@ -160,7 +260,13 @@ def publisher_details(p,body):
         return [text(x.get('content'))for x in b.select('meta[name="citation_'+name+'"]')if x.get('content')]
     def first(name):
         return next(iter(values(name)),'')
-    if not p.get('id') or doi(first('doi'))!=p['id']:raise ValueError('Publisher DOI mismatch')
+    if archived_identity(p):
+        if (p['journal'] not in values('journal_title') or not any(fold(t)==fold(p['title']) for t in values('title'))
+            or (first('doi') and doi(first('doi')) not in DD_SHARED)):
+            raise ValueError('Publisher article mismatch')
+    elif not p.get('id') or doi(first('doi'))!=p['id']:raise ValueError('Publisher DOI mismatch')
+    elif p['id'].startswith((DD_PREFIX,DZ_PREFIX)) and not any(fold(t)==fold(p['title']) for t in values('title')):
+        raise ValueError('Publisher issue title mismatch')
     hep=next((title for title,issn,pattern in HEP.values() if re.fullmatch(pattern,p['id'])),None)
     if hep:
         if first('journal_title')!=hep or fold(first('title'))!=fold(p['title']):raise ValueError('Journal title or article mismatch')

@@ -40,6 +40,7 @@ def title_id(name):
 
 def sources(key):
     if key=='regional':return dict(OA_REGIONAL)
+    if key=='extra':return read(CONFIG/'openalex-companion.json')
     if key=='pnas':return {'S125754415':serials.PNAS}
     if key!='core':raise ValueError('Unknown OpenAlex group')
     return {'S36624081':serials.GRL,'S119230507':serials.EPSL}
@@ -53,31 +54,55 @@ def seal(path,ids,year,total):
     write(path.with_suffix('.done'),dict(query=oa_query(ids,year),total=total,
           digest=hashlib.sha256(path.read_bytes()).hexdigest()))
 
-def fetch_year(folder,key,year):
-    """Complete one annual query before saving the receipt. No deep offsets."""
-    from fetch import get,pack
-    ids=sources(key)
-    folder.mkdir(exist_ok=True,parents=True)
-    path=folder/(str(year)+'.json.gz')
-    if path.exists() and path.with_suffix('.done').is_file():return
-    results={};expected=None;cursor='*';used=set()
-    while cursor and cursor not in used:
-        used.add(cursor)
-        time.sleep(3.5)
-        data=get('https://api.openalex.org/works',dict(filter=oa_query(ids,year),per_page=200,
-            sort='publication_date:desc',cursor=cursor,
-            select='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'))
+def _pages(ids,year):
+    """Check the full query, partitioning before the public 10,000-work limit."""
+    from fetch import get
+    from supplement import API,OA_FIELDS
+    results={};expected=None
+    for page in range(1,101):
+        time.sleep(3.8)
+        data=get(API,dict(filter=oa_query(ids,year),per_page=100,
+                 sort='publication_date:desc',page=page,select=OA_FIELDS))
         count=int(data['meta']['count'])
         if expected is not None and count!=expected:raise ValueError('Annual count changed')
         expected=count
+        if count>10000:
+            if len(ids)<2:raise ValueError('Split this source into smaller dates before proceeding')
+            keys=sorted(ids);mid=len(keys)//2
+            for part in (keys[:mid],keys[mid:]):
+                items=_pages({k:ids[k] for k in part},year)
+                if results.keys() & items.keys():raise ValueError('Overlap between journal groups')
+                results.update(items)
+            break
         for item in data['results']:
             if item['id'] in results:raise ValueError('Duplicate work ID')
             results[item['id']]=item
-        if len(results)==count or not data['results']:break
-        cursor=data['meta'].get('next_cursor')
+        if len(results)>=count or not data['results']:break
     if len(results)!=expected:raise ValueError('Incomplete OpenAlex year')
-    path.write_bytes(gzip.compress(pack(list(results.values())).encode(),3))
-    seal(path,ids,year,expected)
+    return results
+
+def fetch_year(folder,key,year):
+    """Require ID, issue year and ISSN checks before committing a receipt."""
+    from fetch import pack
+    ids=sources(key)
+    folder.mkdir(exist_ok=True,parents=True)
+    path=folder/(str(year)+'.json.gz')
+    issns={c:k for k,(_,codes)in registry().items()for c in codes}
+    def checked(file):source_year(file,year,defaultdict(Counter),issns,ids)
+    if path.exists() and path.with_suffix('.done').is_file():
+        checked(path)
+        return
+    results=_pages(ids,year)
+    tmp=folder/(str(year)+'.working')
+    try:
+        tmp.write_bytes(gzip.compress(pack(list(results.values())).encode(),3))
+        seal(tmp,ids,year,len(results))
+        checked(tmp)
+        tmp.replace(path)
+        tmp.with_suffix('.done').replace(path.with_suffix('.done'))
+    finally:
+        tmp.unlink(missing_ok=True)
+        tmp.with_suffix('.done').unlink(missing_ok=True)
 
 def source_year(path,year,years,issns,ids):
     raw=path.read_bytes()
@@ -101,7 +126,7 @@ def source_year(path,year,years,issns,ids):
         years[code][year]+=1
     return len(rows)
 
-def inventory(cache,through,*,core=None,regional=None,secondary=None,pnas=None,recoveries=None):
+def inventory(cache,through,*,core=None,regional=None,secondary=None,pnas=None,extra=None,recoveries=None):
     if not START<=through<=now().year:raise ValueError('Invalid last year')
     journals=registry()
     byissn={x:k for k,(_,ids) in journals.items() for x in ids}
@@ -134,7 +159,7 @@ def inventory(cache,through,*,core=None,regional=None,secondary=None,pnas=None,r
                 else:other[name[:150] or '(missing)']+=1
                 if not text(doc.get('title'),850,title=True):missing[key]=matched
     oa_titles={};checks=defaultdict(set)
-    for key,folder in [('regional',regional),('core',secondary),('pnas',pnas)]:
+    for key,folder in [('regional',regional),('core',secondary),('pnas',pnas),('extra',extra)]:
         if not folder:continue
         ids=sources(key)
         oa_titles[key]=sorted(set(title_id(name) for name in ids.values()))
@@ -174,7 +199,13 @@ def verify(report):
             for issn in report['filters'][key]:requested[issn].add(int(year))
     if sum(sum(m.values()) for m in report['groups'].values())<report['crossref']:
         raise ValueError('More records than fetched')
+    if set(report['supplement'])!=set(report['oaTitles']):raise ValueError('Missing OpenAlex journal list')
+    aligned=set()
     for key,windows in report['supplement'].items():
+        expected={title_id(v) for v in sources(key).values()}
+        if not all(expected) or report['oaTitles'][key]!=sorted(expected) or aligned & expected:
+            raise ValueError('Changed or overlapping OpenAlex journal groups')
+        aligned.update(expected)
         for year,n in windows.items():
             if int(year) not in domain or type(n)!=int or n<0:raise ValueError('Invalid OpenAlex receipt')
             for code in report['oaTitles'][key]:oa_years[code].add(int(year))
@@ -225,14 +256,15 @@ if __name__=='__main__':
     args.add_argument('--regional',type=Path)
     args.add_argument('--secondary',type=Path)
     args.add_argument('--pnas',type=Path)
-    args.add_argument('--oa-fetch',choices=('core','regional','pnas'))
+    args.add_argument('--extra',type=Path)
+    args.add_argument('--oa-fetch',choices=('core','regional','pnas','extra'))
     args.add_argument('--through',type=int,default=now().year)
     args.add_argument('--fetch',choices=groups())
     args.add_argument('--publish',action='store_true')
     o=args.parse_args()
     if o.oa_fetch:
-        folder={'regional':o.regional,'core':o.secondary,'pnas':o.pnas}[o.oa_fetch]
-        if not folder:args.error('Set --regional, --pnas or --secondary for this OpenAlex inventory')
+        folder={'regional':o.regional,'core':o.secondary,'pnas':o.pnas,'extra':o.extra}[o.oa_fetch]
+        if not folder:args.error('Set --regional, --pnas, --extra or --secondary for this OpenAlex inventory')
         for y in range(o.through,START-1,-1):fetch_year(folder,o.oa_fetch,y)
     if o.fetch:
         target=(o.core or o.cache)if o.fetch in serials.VENUES else o.cache
@@ -240,7 +272,7 @@ if __name__=='__main__':
             docs,_=audit.ensure(target,o.fetch,y)
             print(o.fetch,y,len(docs),flush=True)
     if o.publish or not (o.fetch or o.oa_fetch):
-        x=inventory(o.cache,o.through,core=o.core,regional=o.regional,secondary=o.secondary,pnas=o.pnas,
+        x=inventory(o.cache,o.through,core=o.core,regional=o.regional,secondary=o.secondary,pnas=o.pnas,extra=o.extra,
                     recoveries=read(CONFIG/'catalogue-recoveries.json',{}))
         verify(x)
         for label in ('crossref','openalex','unassigned','missing','recovered'):print(label,x[label])

@@ -238,6 +238,10 @@ def build():
     priority={code:[p for p in library if serials.venue(p)==code] for code in serials.VENUES}
     meta['priority']={code:{'papers':len(rows),'linked':sum(bool(p['events']) for p in rows),
                   'journal':serials.VENUES[code][0]} for code,rows in priority.items()}
+    addresses=read(CONFIG/'work-redirects.json',{})
+    # Corrections only apply to retired IDs. Never mask a live record.
+    meta['workRedirects']={old:new for old,new in addresses.items()
+                           if old not in works and old not in subjects and (new in works or new in subjects)}
     meta['journalAudit']=audit_serials.summary(read(audit_serials.REPORT))
     coverage=catalogue_audit.compact(read(catalogue_audit.REPORT),library)
     coverage['dzyj']=dzyj.inventory(read(CONFIG/'dzyj-issues.json'))

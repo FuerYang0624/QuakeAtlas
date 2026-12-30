@@ -324,6 +324,15 @@ class Families:
                 venue=fold((p.get('journal') or '').partition(' · ')[0])
                 if venue and p.get('date'):
                     editions.setdefault((title,venue,p['date'][:4]),[]).append(k)
+            # Only a literal bilingual title from the journal may bridge the
+            # publisher's Chinese record and an English-only OpenAlex copy.
+            # Generated translations must never become identity evidence.
+            if (p['kind']=='article' and p.get('publisherTitle') and
+                '期刊官网' in p.get('sources',()) and chinese(p['title']) and p.get('date')):
+                parallel=''.join(fold(p.get('translation') or '').split())
+                venue=fold((p.get('journal') or '').partition(' · ')[0])
+                if venue and len(parallel)>=48 and not chinese(parallel):
+                    editions.setdefault((parallel,venue,p['date'][:4]),[]).append(k)
             if not p['authors']:continue
             # Chinese titles are often short. Only fold an OA-only copy into
             # its DOI edition if the authors, year, journal and title all agree.
@@ -361,5 +370,5 @@ class Families:
         groups={}
         for k,p in self.works.items():groups.setdefault(self.find(k),[]).append(p)
         for vv in groups.values():
-            vv.sort(key=lambda p:({'article':5,'preprint':4,'conference':3,'data':2,'report':1}[p['kind']],not p['id'].startswith(('oa-','dzyj-','chxb-')),p.get('updated',p['date']),p.get('registered',''),p['id']),reverse=True)
+            vv.sort(key=lambda p:({'article':5,'preprint':4,'conference':3,'data':2,'report':1}[p['kind']],not p['id'].startswith('oa-'),not p['id'].startswith(('dzyj-','chxb-','dzcn-','ddcn-','zgdz-')),p.get('updated',p['date']),p.get('registered',''),p['id']),reverse=True)
             yield vv

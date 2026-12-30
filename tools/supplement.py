@@ -21,6 +21,7 @@ CORE_VENUES={
  'S36624081':'Geophysical Research Letters',
  'S119230507':'Earth and Planetary Science Letters',
  'S125754415':'Proceedings of the National Academy of Sciences'}
+CORE_VENUES.update(read(CONFIG/'openalex-companion.json'))
 
 def lookup(keys,timeout=27):
     if not keys:return []

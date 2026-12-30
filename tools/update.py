@@ -3,7 +3,7 @@ from __future__ import annotations
 from library import *
 from ocean import hazard
 from fetch import quakes as earthquake_query
-from china import CAST,HEP,ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
+from china import CAST,HEP,ISSUES,IEF,LOCAL_KEYS,issue_translation,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
 import concurrent.futures as cf
 import fieldnotes
 import dzyj
@@ -75,6 +75,7 @@ class Probe:
     priority:dict=field(default_factory=dict)
     periods:dict=field(default_factory=dict)
     next_quarter:int|None=None
+    next_month:int|None=None
     def batches(self,rows,limit,identifier,priority=1):
         """Try new entries early and rotate the rest, even on a failed detail request.
 
@@ -126,6 +127,9 @@ class Probe:
         elif self.previous.get('success'):out['success']=self.previous['success']
         if self.problems:out['errors']=sorted(set(self.problems))[:6]
         if self.queries:out['queries']=self.queries
+        if self.key=='core':
+            marker=self.next_month if self.next_month is not None else self.previous.get('nextMonth')
+            if marker is not None:out['nextMonth']=marker
         if self.key=='isc':
             out['nextQuarter']=self.next_quarter if self.next_quarter is not None else self.previous.get('nextQuarter',0)
         if self.periods:out['periods']=self.periods
@@ -428,9 +432,28 @@ def domestic_issues(p,deep,offset):
         p.queries.append(lo+' – '+hi)
         issue_window(p,OA_REGIONAL,lo,hi)
 
-def core_issues(p):
+def archive_month(month,today):
+    """Use an absolute month checkpoint so January never moves an unfinished window."""
+    last=today.replace(day=1)-timedelta(days=1)
+    upper=last.year*12+last.month-1
+    if type(month)!=int or not 2010*12<=month<=upper:month=upper
+    y,m=divmod(month,12)
+    start=today.replace(year=y,month=m+1,day=1)
+    end=start.replace(year=y+int(m==11),month=(m+1)%12+1)-timedelta(days=1)
+    return start.isoformat(),end.isoformat(),month-1
+
+def core_issues(p,deep=False):
     # A title can omit both the word earthquake and the event name.
-    issue_window(p,supplement.CORE_VENUES,p.start(15),now().date().isoformat(),types=',type:article')
+    today=now().date()
+    issue_window(p,supplement.CORE_VENUES,p.start(15),today.isoformat(),types=',type:article')
+    if deep and not p.problems:
+        # Keep a distinct cursor from the Chinese journals' quarterly pass.
+        # If an individual page is missing, next run retries the same month.
+        lo,hi,nxt=archive_month(p.previous.get('nextMonth'),today)
+        p.queries.append(lo+' – '+hi)
+        p.next_month=nxt+1
+        issue_window(p,supplement.CORE_VENUES,lo,hi,types=',type:article',pages=20)
+        if not p.problems:p.next_month=nxt
 
 def open_stream(p):
     # A compact, keyless fall-back search across titles and abstracts.
@@ -449,7 +472,7 @@ def thematic_issues(p):
 def oa_stream(tasks,deep,position,first='oa'):
     # One sequential queue for one shared service. A limit stops the entire
     # queue. Give the next search a turn first on the next independent run.
-    streams={'oa':(open_stream,()),'core':(core_issues,()),'domestic':(domestic_issues,(deep,position)),
+    streams={'oa':(open_stream,()),'core':(core_issues,(deep,)),'domestic':(domestic_issues,(deep,position)),
              'thematic':(thematic_issues,())}
     keys=list(streams)
     split=keys.index(first) if first in keys else 0
@@ -519,7 +542,9 @@ def journal(p,known,index=None):
         # event vocabulary for the independent geophysics subject filter.
         p.accept(rows)
         return
-    todo=[r for r in rows if FOCUS.search(r['title']+' '+r.get('_abstract','')[:640])]
+    # Keep the full table available to the independent subject filter.
+    # Detailed requests still target the event and waveform vocabulary.
+    todo=[r for r in rows if FOCUS.search(r['title']+' '+r.get('_abstract','')[:640]) or serials.SIGNAL.search(scope_filter.norm(r['title']))]
     def relevant(row):
         title=row['title']
         previous=known.get(row['id'],{})
@@ -542,7 +567,13 @@ def journal(p,known,index=None):
             if not isinstance(e,ValueError) or len(p.problems)>1:break
     for r in todo:
         if not r['date'] or r['basis']=='seen':r.update(date=known.get(r['id'],{}).get('date') or now().date().isoformat(),basis=known.get(r['id'],{}).get('basis','seen'))
-    p.accept(todo,len(rows))
+    if p.key in LOCAL_KEYS and not p.problems and any(r.get('journal')==ISSUES[p.key][0] for r in rows):
+        try:
+            time.sleep(4)
+            en=get(ISSUES[p.key][1].replace('/CN/','/EN/'),text=True,timeout=20,attempts=1)
+            issue_translation(rows,en,p.key)
+        except Exception as e:p.issue(e)
+    p.accept([v for v in rows if v.get('date')],len(rows))
 
 def hep_stream(tasks,known,index,group=HEP):
     """One sequential reader per shared publisher origin."""

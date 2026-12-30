@@ -62,7 +62,7 @@ def check():
         if p.get('model','').startswith('Qwen'):
             from notes import consistent_subject,translated_title
             assert consistent_subject(p['title'],p.get('zh','')+' '+p.get('en','')),k
-            if p.get('translation') and k not in reviewed:assert translated_title(p['translation'],p['title']),k
+            if p.get('translation') and not p.get('publisherTitle') and k not in reviewed:assert translated_title(p['translation'],p['title']),k
     scope_filter.verify(works.values())
     for family in Families(works).groups():
         actual=set(direct_events(family))

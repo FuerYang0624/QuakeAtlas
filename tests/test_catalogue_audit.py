@@ -40,6 +40,31 @@ class Catalogue(unittest.TestCase):
             other=read(ca.REPORT);other[field]+=1
             with self.assertRaises(ValueError):ca.verify(other)
 
+    def test_basic_paging_no_cursor_and_no_unverified_checkpoints(self):
+        ids=ca.sources('core')
+        self.assertIsNotNone(ca.sources('extra').get('S108821158'))
+        self.assertTrue(all(ca.title_id(v) for v in ca.sources('extra').values()))
+        item=dict(type='article',publication_date='2023-06-01',
+                  primary_location=dict(source=dict(id='S36624081',issn=['0094-8276'])))
+        page=dict(meta=dict(count=101),results=[dict(item,id='W'+str(i))for i in range(100)])
+        final=dict(meta=dict(count=101),results=[dict(item,id='W100')])
+        with tempfile.TemporaryDirectory() as path,patch.object(ca.time,'sleep'):
+            folder=Path(path)
+            for partial in (dict(final,meta=dict(count=102)),dict(final,results=[]),
+                            dict(final,results=[dict(item,id='W9')]),
+                            dict(final,results=[dict(item,id='W101',publication_date='2024-02-10')])):
+                with patch('fetch.get',side_effect=[page,partial]),self.assertRaises(ValueError):
+                    ca.fetch_year(folder,'core',2023)
+                self.assertEqual(list(folder.iterdir()),[])
+            with patch('fetch.get',side_effect=[page,final]) as request:
+                ca.fetch_year(folder,'core',2023)
+                ca.fetch_year(folder,'core',2023)
+                self.assertEqual([args[0][1]['page'] for args in request.call_args_list],[1,2])
+                self.assertFalse(any('cursor' in args[0][1] for args in request.call_args_list))
+            self.assertEqual(read(folder/'2023.json.done')['query'],ca.oa_query(ids,2023))
+        with patch('fetch.get',return_value=dict(meta=dict(count=10001),results=[])),patch.object(ca.time,'sleep'):
+            with self.assertRaisesRegex(ValueError,'Split'):ca._pages({'S1':'A'},2023)
+
     def test_oa_id_date_issn_and_total(self):
         from collections import defaultdict,Counter
         dest=defaultdict(Counter);ids=ca.sources('core')

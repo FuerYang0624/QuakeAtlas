@@ -112,6 +112,7 @@ let previewRequest,previewData=null;
 let allRows=[],paperMap=new Map(),loading=null,ready=false,fetchError=false;
 const savedList=k=>{let items=storage.get(k,[]);return new Set(Array.isArray(items)?items:[])};
 const saves=savedList('stars'),savedPapers=savedList('articles');
+const correctedId=id=>Object.hasOwn(meta.workRedirects||{},id)?meta.workRedirects[id]:id;
 const familyIds=p=>p?[p.id,...(p.versions||[]).map(k=>k.id||k)]:[];
 function reconcile(rows){
  let changed=false;
@@ -1100,7 +1101,7 @@ function renderShelf(){
 }
 function metaLink(p){
  const doi=p.id.startsWith('10.');
- return linkOut(ext(p),`${doi?'<strong>DOI</strong> '+esc(p.id):p.id.startsWith('oa-')?t('OpenAlex 题录','OpenAlex record'):/^(?:zgdz|dzyj|chxb)-/.test(p.id)?t('期刊原文','Journal record'):t('机构原文','Institutional source')} ${ic('upRight',13)}`,'doi')
+ return linkOut(ext(p),`${doi?'<strong>DOI</strong> '+esc(p.id):p.id.startsWith('oa-')?t('OpenAlex 题录','OpenAlex record'):/^(?:zgdz|dzyj|chxb|ddcn|dzcn)-/.test(p.id)?t('期刊原文','Journal record'):t('机构原文','Institutional source')} ${ic('upRight',13)}`,'doi')
 }
 const observations=window.QuakeObservations.create({t,ic,esc,linkOut});
 const inventoryView=window.QuakeInventory.create({t,ic,esc,fmt,linkOut,read,showDialog,download,abbr,distance:window.QuakeObservations.distance});
@@ -1650,6 +1651,7 @@ function proofEN(z){
 }
 function findWork(v,key){return v.find(p=>p.id===key||p.versions?.some(k=>(k.id||k)===key))}
 async function showWork(key,historyUpdate=true){
+ key=correctedId(key);
  const request=++opening;
  let p=findWork(evPapers,key);
  if(!p){
@@ -2002,7 +2004,7 @@ async function restore(file){
   const data=JSON.parse(await file.text());
   if(!Array.isArray(data.stars)||!Array.isArray(data.articles)||data.source!=='QuakeAtlas')throw Error();
   for(const id of data.stars)if(Number.isInteger(id)&&byId.has(meta.redirects?.[id]||id))saves.add(meta.redirects?.[id]||id);
-  for(const id of data.articles)if(typeof id==='string'&&id.length>1&&id.length<400)savedPapers.add(id);
+  for(const id of data.articles)if(typeof id==='string'&&id.length>1&&id.length<400)savedPapers.add(correctedId(id));
   initResearch();
   if(ready)reconcile(allRows);
   const success=storage.set('stars',[...saves])&&storage.set('articles',[...savedPapers]);
@@ -2403,6 +2405,7 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
    else if(query.has('map'))openSharedMap();
  }
  if(key&&new URL(location.href).searchParams.get('paper')===key){
+   if(correctedId(key)!==key){const u=new URL(location.href);u.searchParams.set('paper',correctedId(key));history.replaceState(history.state,'',u);query=u.searchParams}
    if(!active&&!paperMap.has(key)&&(!ready||limitedTo!==null)){
       limitedTo=null;ready=false;await fullLibrary();
       if(mine!==view)return;
@@ -2439,6 +2442,9 @@ window.addEventListener('hashchange',()=>{
 // list or a dialog keep their position until they choose to load the update.
 function useCatalogue(res){
  meta=res.meta;atlas=res.events;byId=new Map(atlas.map(e=>[e.i,e]));
+ let moved=false;
+ for(const id of savedPapers){const target=correctedId(id);if(target!==id){savedPapers.delete(id);savedPapers.add(target);moved=true}}
+ if(moved)storage.set('articles',[...savedPapers]);
  for(const id of saves)if(meta.redirects?.[id]){saves.delete(id);saves.add(meta.redirects[id])}
  initResearch();
  compileSearch=window.AtlasSearch.create(atlas,meta,p=>{

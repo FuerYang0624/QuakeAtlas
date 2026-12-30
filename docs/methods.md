@@ -50,6 +50,7 @@
 
 - Crossref 一栏只列出按该刊全部监测 ISSN 查过、各组总数与去重 DOI 数相符的年份。OpenAlex 以独立来源编号、ISSN、发表年份及作品编号核对，两列可能指向相同论文，请勿相加。期号、上线日、登记日可能跨年，年间差额需要核对原件。
 - 目录核对只回答对应索引的返回页是否完整。零条也可能源于未登记、数据库覆盖不足或无 DOI。刊名未能明确落到具体分刊时保留未分配数。缺失题名可在其他索引用同一 DOI 或出版商永久页面补核，[查证链接](../config/catalogue-recoveries.json)与待核 DOI 分开列出。
+- [《地震地质》](https://www.dzdz.ac.cn/CN/0253-4967/current.shtml)和[《地震》](https://dizhen.ief.ac.cn/CN/1000-3274/current.shtml)以同一文章标识、年份、期号和起页配对中英文原题。缺 DOI 时可用原刊编号。[2014 年第 1 期](https://www.dzdz.ac.cn/CN/volumn/volumn_1284.shtml)与[第 2 期](https://www.dzdz.ac.cn/CN/volumn/volumn_1285.shtml)重复使用 DOI，另在[2016 年第 4 期](https://www.dzdz.ac.cn/CN/volumn/volumn_1295.shtml)、[2021 年第 1 期](https://www.dzdz.ac.cn/CN/volumn/volumn_1320.shtml)发现不同题名同号。这些记录改用各自的原文页。旧收藏依[更正表](../config/work-redirects.json)跳转。英文题名去重仅使用原刊提供的对照题名、刊名和年份，模型译题不参与。
 - [《地震研究》](https://dzyj.paperopen.com/)使用原刊当期及过刊目录。以原刊显示的出版日期为准，卷期年份可晚于实际出版日期。每次查最新一期，深查再轮换一期历史目录。原刊同一 DOI 指向多篇文章时保留各自的文章编号。2022 年第 2、4 期出现两组此类冲突。另查中国科协平台的[《地球物理学进展》](https://castjournals.cast.org.cn/joweb/dqwlxjz/CN/current)和[《测绘学报》](https://castjournals.cast.org.cn/joweb/chxb/CN/current)最新目录。校验刊名、链接路径、DOI 和期号，仅将标题与公开摘要用于学科和震例判断。
 - 震相拾取、接收函数、剪切波分裂、高频 GNSS、地壳形变等方法可独立命中专题。少数跨学科论文有[逐篇证据](../config/subject-evidence.json)。原题、刊名、年份或版本改变即失效，绝不由这条证据单独生成震例关联。文献中的数值试验和假设情景不能当作观测量。
 
@@ -58,16 +59,20 @@
 ```bash
 # 每次选一个组，组名见 config/catalogue-groups.json，另有 grl、epsl、pnas
 python tools/catalogue_audit.py --fetch seis --through 2026
-# OpenAlex 各组分别核对。其他组为 pnas、regional
+# OpenAlex 各组分别核对。另有 pnas、regional、extra 组
 python tools/catalogue_audit.py --oa-fetch core --secondary .cache/oa-core --through 2026
+python tools/catalogue_audit.py --oa-fetch extra --extra .cache/oa-extra --through 2026
 # 只在准备好需要的历史回执后重建快照。另行存放的三刊 Crossref 回执可用 --core 指定
-python tools/catalogue_audit.py --through 2026 --secondary .cache/oa-core --pnas .cache/oa-pnas --regional .cache/oa-regional --publish
+python tools/catalogue_audit.py --through 2026 --secondary .cache/oa-core --pnas .cache/oa-pnas --regional .cache/oa-regional --extra .cache/oa-extra --publish
 ```
+
+历史核对按 [OpenAlex 分页约定](https://help.openalex.org/api/paging/)每页 100 条。组内超过 10,000 条时先拆刊，复核原年度总数、独立编号、年份、ISSN 与完整性后才写入回执。历史核对覆盖的年份只代表成功枚举到该期刊当年可访问的题录，不能保证所有论文均有完整摘要、主题判定或震例关联。
 
 ### 学科范围与证据
 
 先依据原题、来源期刊及从题名和公开摘要提取的专业术语[筛查研究对象](../tools/scope_filter.py)，再核对震例。自动生成的译名与导读不参与判断。综合期刊、预印本和数据集也可进入文库。仅写有地名、震级或 “earthquake” 不能单独作为学科依据。
 
+- 对未写震名的接收函数、面波和体波层析成像、海底地震仪、微震噪声和 GNSS 速度场等研究，单独按观测方法、研究对象和地球物理背景筛查。例行排除医疗传感、油气勘探和工程结构监测等同名技术。单靠研究方法不能把论文挂到某次地震。
 - 优先保留震源、破裂与滑动、波形、地震定位、强震动、大地测量、地质构造、海啸传播及反演，以及滑坡、液化、场地响应等物理过程。以医院为台站的地震动记录和以宏观烈度为目标的问卷调查可以收录。
 - 以患者健康、心理创伤、救援组织、教育、社会治理、保险或经济损失为对象的论文不进入文库。只用地震动或海啸淹没深度计算建筑、铁路受损概率，或只用 GIS 估计人口暴露，缺少地学观测或物理模拟成果的研究也暂缓收录。
 - 版本归并前逐条核查，补查 DOI、预印本、小震发现和跨库线索沿用此范围。只有范围明确的结果进入网页、周报、RSS 和导读队列。证据不足的部分 DOI 可留在内部补查队列。范围调整与撤稿分别处理，历史版本仍可核对。
@@ -99,7 +104,7 @@ EarthArXiv 每轮读取原站新稿，每日加查地球物理与地震学、构
 
 对 [EGU 年会摘要](https://meetingorganizer.copernicus.org/EGU26/)单独识别会议编号。即使由预印本平台登记，也按会议资料统计。Copernicus 历史讨论稿另按预印本收录。会议、观测资料和技术简报不计入周报中的期刊论文与预印本数。
 
-还按刊检索 [14 种地球物理与地震期刊](../tools/supplement.py)，包括 BSSA、SRL、Seismica、EPS、JGR Solid Earth 和 GJI。另按 OpenAlex 的[地震与构造](https://openalex.org/topics/T10110)和[地震与海啸效应](https://openalex.org/topics/T14146)主题检索近 18 天的论文与预印本，每次至多取 4 页。这样也有机会找到只在摘要中提及震例的论文。主题命中只用于扩展候选范围，仍须核对具体震例。若候选缺少摘要，按 DOI 分批补查。
+还按刊检索 [21 种地球物理与综合期刊](../tools/supplement.py)，包括 BSSA、SRL、Seismica、EPS、JGR Solid Earth 和 GJI。另按 OpenAlex 的[地震与构造](https://openalex.org/topics/T10110)和[地震与海啸效应](https://openalex.org/topics/T14146)主题检索近 18 天的论文与预印本，每次至多取 4 页。这样也有机会找到只在摘要中提及震例的论文。主题命中只用于扩展候选范围，仍须核对具体震例。若候选缺少摘要，按 DOI 分批补查。
 
 1. 首轮回溯以年度关键词、预印本登记前缀、震例名称和中文期刊目录建立候选库。定期检查依据新登记、更新或公开日期拉取重叠窗口，另按震例轮换查漏。跨源的实际截止时间不同，查询上限和上游异常显示在检查记录中。
 2. 题名、地名和可得摘要经 Unicode 归一化。对中英文震例别名、序列名及地名尝试匹配，检查发震年份、日期与震级。宽泛地区需要更多证据。匹配不确定时可能漏收。双震与跨震例比较可同时挂接多场事件。详情显示关联依据。
@@ -135,7 +140,7 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 
 ### 期刊目录补查
 
-[OpenAlex](https://openalex.org/sources) 另查 16 个中文刊源和 Science of Tsunami Hazards。滚动核对近 85 天，深查按季度从 2010 年回看。每页最多 200 条，逐条检查刊源、日期、条目编号与返回总数。缺页、重复页或检索中途总数变动会阻止该窗口推进。额外核查的 15 种地学和重点综合期刊也使用相同的分页校验。
+[OpenAlex](https://openalex.org/sources) 另查 16 个中文刊源和 Science of Tsunami Hazards。滚动核对近 85 天，深查按季度从 2010 年回看。每页最多 200 条，逐条检查刊源、日期、条目编号与返回总数。缺页、重复页或检索中途总数变动会阻止该窗口推进。地学和重点综合期刊另有 21 种，每轮查近 15 天。深查从上个完整月份起向前轮换，每次一月，覆盖 2010 年以来的各月。若有缺页，保留月份供复查。此进度独立于中文期刊。
 
 无 DOI 的补充题录须有可验证的来源和 OpenAlex 作品链接。对照刊名、题名、年份与署名合并重复版本，长题名在同年同刊仅有一个对应出版条目时可兼容中文姓名与拼音差异。论文只以某次地震作背景时，保留符合条件的专题条目，排除不可靠的震例关联。
 
@@ -179,7 +184,7 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 
 - 可用 `python tools/extend_reserve.py --first 2010` 预览 USGS ComCat 5.0 至不足 5.5 级的历史候选，核对后加 `--write` 写入候选库。重复执行会排除已有机构编号和相近的目录解。日常更新由云端的滚动查询完成，无需每天重跑历史目录。
 - 执行 `python tools/recheck.py` 可以按现行规则复核旧题名关联。默认只在缓存写入修改清单。核对后加 `--write` 可保存调整，来源明确的同一研究其他版本和人工核对记录会保留。研究所公开简报的历史补查可用 `python tools/fieldnotes.py igp --pages 3` 或 `python tools/fieldnotes.py gec --pages 3`，每轮增量检索会另查首页。
-- 按研究主题补查历史元数据可用 `python tools/topics.py --first 2010 --last 2026 --limit 10`，每次从上轮完成的页之后继续，限流即停。历史主题补查限有摘要、DOI、以这两个主题为主要分类且不在上述 14 种期刊中的文章。关键词历史元数据补查可用 `python tools/backfill.py earthquake --start 2020 --end 2020 --step 3`。每个季度核对返回的不同 DOI 数与上游搜索总数。出现短页会继续向后取数。若结果未取完，使用更小的时间窗重试。临时题录只进本地缓存，`python tools/library.py --rebuild` 生成本机缓存范围内的候选清单，发布前需要与在用数据合并并审查差异。
+- 按研究主题补查历史元数据可用 `python tools/topics.py --first 2010 --last 2026 --limit 10`，每次从上轮完成的页之后继续，限流即停。历史主题补查限有摘要、DOI、以这两个主题为主要分类且不在上述 21 种期刊中的文章。关键词历史元数据补查可用 `python tools/backfill.py earthquake --start 2020 --end 2020 --step 3`。每个季度核对返回的不同 DOI 数与上游搜索总数。出现短页会继续向后取数。若结果未取完，使用更小的时间窗重试。临时题录只进本地缓存，`python tools/library.py --rebuild` 生成本机缓存范围内的候选清单，发布前需要与在用数据合并并审查差异。
 - 先归并本轮震源目录，随后给近期震例安排额外的题名检索。以发震时刻起算，首轮和满 1、3、7、14、30、60、90 天分别进入补查队列。每轮最多增加 3 个查询，优先处理新震与关注清单，再处理其余到期项。普通轮查已命中相同目标时共享结果。晚到的震例从当前阶段开始，避免重复请求。到第 105 天结束这组加查，此后仍参与全库增量匹配及常规轮查。失败的请求不记成功，不推进该震例阶段。
 - 震例页的「自动检索记录」区分全库最近检查与 Crossref 最近一次定向查询。时间只说明接口成功返回，不能据此断定已搜全。每次定向回查最多读取 120 条候选，中文地名、英文地名及拼音轮换，入库前还要重新核对具体地震。
 - [dated.json](../config/dated.json) 按机构事件 ID 增补仅在题名明确写出发震日期时使用的地名。对比研究保留多个日期，目录同时考虑 UTC 和当地日期。对土耳其哈塔伊等同时是受灾地区和后续震中的地点，结合日期、震级与事件名区分主震序列研究与后续地震。无法细分的受灾区研究标明为序列关联。

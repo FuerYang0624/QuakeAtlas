@@ -83,7 +83,7 @@ centros urbanos|depression symptoms?|natural disasters vulnerability|crisis anal
 human risks?|risks? to humans?|fiction|reconstruction of tsunami affected areas|communicating aftershock\w*|
 information needs?|life safety|relief workers?|social assistance|teaching materials?|affected populations?|
 safety planning|self help|mutual assistance|gestion de desastres|perdidas de vidas|cultural heritage|
-mobile signaling|mobile phone locat\w*|participatory planning|post earthquake community|
+mobile (?:phone )?signall?ing|mobile phone locat\w*|participatory planning|post earthquake community|
 casualt\w*|people (?:loss|trapped|living|affected)|older people|human exposure|exposure population|
 population distribution|displaced population\w*|public response|protective action|community response|
 (?:community|public) (?:engagement|development|empowerment)|local community|safety of people|

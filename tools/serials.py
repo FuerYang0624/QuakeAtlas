@@ -65,9 +65,12 @@ def tracked(p):
     key=p.get('id','')
     name=p.get('journal') or ''
     label=name.partition(' · ')[0]
+    from china import DD_SHARED,archived_identity
+    if key in DD_SHARED:return ''
     if not doi(key):
         # Stable publisher IDs are valid only on their own journal's exact
         # article page. Do not treat arbitrary URLs as scholarly identifiers.
+        if archived_identity(p):return TRACKED.get(serial_key(name),'')
         if '期刊官网' in p.get('sources',()):
             if name=='地震研究' and re.fullmatch(r'dzyj-[1-9]\d{0,8}',key):
                 from dzyj import LINK
@@ -95,7 +98,7 @@ building damage|recovery of (?:the )?(?:city|tourism)|children|healthcare|mental
 public perception|psycho\w*|perceived|death toll|anthropolog\w*|medical|epidemiology|fukushima daiichi|water quality|forest recovery|land use change|housing|
 inorganic carbon|magnetic reconnection|bow shock|solar corona|seismology of (?:the )?sun|foreshock cavity|suprathermal|lunar seismic|
 slope stability of (?:a |the )?(?:designed |reinforced )?(?:embankments?|earth dams?)|soil structure interaction|reinforced concrete|masonry|reinforced buildings?
-""",r'专辑序言|编者按|编后记|征稿|会议纪要|纪念专辑|楼房震害|伤亡|伤员|医疗|灾后重建|灾后恢复|舆情')
+""",r'专辑序言|编者按|编后记|防震思考|地震预警服务管理|征稿|会议纪要|纪念专辑|楼房震害|伤亡|伤员|医疗|灾后重建|灾后恢复|舆情')
 CHINESE_TOPIC=re.compile(r'地震波|发震构造|地震破裂|震源|余震|主震|前震|强震动|地震动|海啸|慢滑|反投影|同震|震后形变|地震序列|地震定位|地震活动|地震震级|震级测定|矩张量|地震目录|断层滑动|断层闭锁|地震预警|破裂过程|震间形变|地震矩|地震断层|震源机制|地震应力|地震形变|古地震|诱发地震|地壳形变|地震成核|断层蠕滑|スロースリップ|すべり分布|地震動|津波伝播|地震発生前')
 
 # Article titles, not free-floating words in the references. In particular,
@@ -220,6 +223,36 @@ SIGNAL=scope.pattern(r"""
 high rate (?:gnss|gps) (?:displacement\w*|waveforms?|seismology|seismogeodesy)|
 geodetic (?:locking|coupling)|(?:insar|gnss|gps) (?:coseismic|ground displacement|surface displacement)|seismogeodes\w*
 """,r'震相(?:拾取|识别|检测|关联)|震群(?:重定位|精定位)|断层(?:闭锁|滑动|滑移|错动)|剪切波分裂|地壳(?:形变|运动速度场)|同震形变|震后余滑|大地测量反演|断层带围陷波')
+# Terrestrial waveform and geodetic methods are often published without
+# "earthquake" in the title. Restrict ambiguous wave names to solid-Earth
+# settings. A receiver/sensor application by itself is not an earthquake study.
+WAVE_METHOD=scope.pattern(r"""
+(?:p |s |ps |radial |converted |common conversion point )?receiver functions?|
+(?:ambient noise|surface wave|body wave|rayleigh wave|love wave|local earthquake|seismic|seismological|teleseismic|seismic noise|seismic ambient noise|p wave|s wave) (?:travel time |adjoint |waveform |phase velocity |velocity |dispersion )?tomograph\w*|
+(?:crustal|upper mantle|lithospheric|fault zone|near surface) (?:shear wave |p wave |s wave |seismic )?(?:wave speeds?|seismicity|seismic structure|velocity (?:structure|models?))|
+(?:ocean bottom|broadband|borehole|short period|three component|ocean floor) seismometers?|
+(?:seismic|seismological) (?:array processing|noise interferometry|noise correlations?|interferometry|wavefields?|velocity (?:structure|models?)|anisotropy|slowness|phase velocities|phas\w* arrivals?)|
+(?:seismic|teleseismic|earthquake|strong motion|seismogeodetic) (?:recordings?|wave fields?)|
+(?:ambient|seismic) noise (?:cross correlations?|interferometry)|microseisms?|
+geodetic (?:slip|strain|velocity|constraints on (?:slip|faulting|strain))|(?:gnss|gps|insar) (?:velocity fields?|ground (?:motion|displacements?)|strain rates?)
+""",r'接收函数|面波(?:频散|层析|成像|群速度|相速度)|体波层析|地震层析|地震背景噪声|地震(?:干涉|台阵|波场|各向异性)|(?:地壳|上地幔)(?:速度结构|三维速度|波速结构)|(?:地震|地壳|地幔)各向异性|海底地震仪|(?:gnss|gps).{0,8}(?:速度场|应变场|应变率|形变场|震后)|(?:震源|断层|破裂)(?:成像|反演|滑动速率)|断层位错|震源谱|地震矩张量')
+WAVE_AMBIGUOUS=scope.pattern(r"""
+(?:surface|love|rayleigh|shear|s|p|coda|guided|scattered|converted) waves?|(?:rupture|slip) (?:imaging|kinematics)|wavefield reconstruction|full waveform inversion|
+distributed acoustic sensing|wave propagation|phase velocity|seismic noise|s wave velocity|vp vs|surface displacements?|deformation fields?
+""",r'瑞利波|勒夫波|横波|纵波|全波形反演|分布式声学传感|波速比|地表形变')
+EARTH_CONTEXT=scope.pattern(r"""
+crust\w*|lithospher\w*|continental margin\w*|seismolog\w*|seismometers?|seismic (?:arrays?|networks?|stations?|waves?)|
+(?:plate|fault) boundar\w*|fault\w*|moho|upper mantle|plate interfaces?|subduct\w*|tecton\w*|earthquakes?|ambient (?:seismic )?noise|subduction zones?|strong motion|seafloor geodesy|interstation|earth s (?:surface|interior)
+""",r'地震|地壳|岩石圈|上地幔|俯冲|断层|地震台网|震中|测震|大地测量')
+WAVE_OTHER=scope.pattern(r"""
+spacecraft|ionosonde|seismic exploration|seismic prospecting|ore deposits?|unconventional reservoirs?|hydraulic fracturing in shale|
+hydrocarbons?|petroleum|oil (?:and gas|exploration|fields?)|(?:geothermal|gas|oil|carbonate|coal|shale) reservoirs?|shale gas|oilfield\w*|
+exploration seismic|coal exploration|reservoir characterization|(?:co2|co 2|carbon) (?:sequestration|storage)|seismic facies|co 2 2|reservoir monitoring|monitoring of (?:buildings?|bridges?)|(?:wind|solar) (?:farms?|turbines?)|building response|high rise buildings?|structural health monitoring|civil structures?|archaeological|structure prediction|crystallographic preferred orientations?|single crystals?|mineral physics|lowermost mantle|planetary core|oil wells?|steel|concrete|metamaterials?|ultrasonic\w*|acoustic wave (?:sensors?|devices?)|piezoelectri\w*|immunosensors?|biosensors?|tumou?rs?|brain|clinical|acoustic emission of|solar (?:corona|atmosphere)|stars?|galax\w*|planets?
+""",r'医疗|临床|肿瘤|石油勘探|油气勘探|地震勘探|煤田勘探|煤矿开采|油藏|油气藏|储层预测|混凝土|超声波|压电传感|月球|火星')
+def wave_study(t):
+    return bool((WAVE_METHOD.search(t) or (WAVE_AMBIGUOUS.search(t) and EARTH_CONTEXT.search(t)))
+                and not WAVE_OTHER.search(t))
+
 def qualifies(p):
     code=tracked(p)
     if not code:return False
@@ -227,6 +260,7 @@ def qualifies(p):
     t=scope.norm(scope.positive_methods(p.get('title','')))
     if OUTSIDE.search(t) or EXTRA_NOISE.search(t) or scope.reason(p):return False
     if code not in VENUES and secondary_noise(p,t):return False
+    if wave_study(t):return True
     if CHINESE_TOPIC.search(t):return True
     if SIGNAL.search(t) and not re.search(r'\b(?:co ?2 storage|carbon storage|oil exploration|hydrocarbon|reservoir characterization|petroleum|coal exploration|geologic co ?2)\b',t):return True
     if re.search(r'\bforeshocks?\b',t) and not re.search(r'\b(?:\w*earthquakes?|seismic\w*|main ?shocks?|after ?shocks?|fault\w*|california|sequences?|foreshock activity|damage zone|spatial density)\b',t):
@@ -267,6 +301,8 @@ def candidate(p):
                 if len(keys)>=2:candidate['scopeSignals']=keys
     if qualifies(candidate):
         if review:=reviewed_subject(candidate):candidate['tags']=list(review['tags'])
+        if candidate['tags']==['other'] and wave_study(scope.norm(title)):
+            candidate['tags']=['geodesy' if GEODETIC.search(scope.norm(title)) else 'waveform']
         if candidate['tags']==['other'] and 'labrock' in candidate.get('scopeSignals',()):
             candidate['tags']=['rupture']
         return candidate
