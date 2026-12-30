@@ -13720,7 +13720,6 @@
 {"solutions":{"usgs":{"id":"us10008ju1","t":"2017-04-22T21:26:57Z","lat":31.4786,"lon":104.1057,"z":10.0,"m":4.8,"type":"mb","place":"46 km NW of Deyang, China"},"emsc":{"id":"20170422_0000139","t":"2017-04-22T21:26:57Z","lat":31.52,"lon":104.18,"z":10.0,"m":4.7,"type":"mb","place":"Eastern Sichuan, China"}}}
 {"solutions":{"usgs":{"id":"us10008jux","t":"2017-04-23T01:19:46Z","lat":9.2681,"lon":126.2879,"z":52.78,"m":5.3,"type":"mb","place":"10 km E of Cortes, Philippines"}}}
 {"solutions":{"usgs":{"id":"us10008jy5","t":"2017-04-23T05:21:33Z","lat":-6.4689,"lon":153.2843,"z":10.0,"m":5.1,"type":"mb","place":"244 km W of Panguna, Papua New Guinea"}}}
-{"solutions":{"usgs":{"id":"us10008jyr","t":"2017-04-23T06:37:08Z","lat":46.1712,"lon":142.1756,"z":10.0,"m":5.2,"type":"mb","place":"37 km SE of Shebunino, Russia"}}}
 {"solutions":{"usgs":{"id":"us10008k20","t":"2017-04-23T18:01:13Z","lat":-7.7404,"lon":108.0192,"z":72.22,"m":5.2,"type":"mb","place":"44 km SSW of Singaparna, Indonesia"}}}
 {"solutions":{"usgs":{"id":"us10008k2i","t":"2017-04-23T19:40:10Z","lat":-33.0147,"lon":-72.1154,"z":20.0,"m":5.6,"type":"mww","place":"45 km W of Valparaíso, Chile","products":["moment-tensor","shakemap"]},"emsc":{"id":"20170423_0000142","t":"2017-04-23T19:40:10Z","lat":-32.98,"lon":-72.05,"z":20.0,"m":5.5,"type":"mw","place":"Offshore Valparaiso, Chile"}}}
 {"solutions":{"usgs":{"id":"us10008k6d","t":"2017-04-24T03:24:02Z","lat":10.87,"lon":-86.4531,"z":18.92,"m":5.0,"type":"mb","place":"76 km WSW of San Juan del Sur, Nicaragua"}}}
@@ -15857,7 +15856,6 @@
 {"solutions":{"usgs":{"id":"us2000h85g","t":"2018-09-04T14:37:48Z","lat":-57.9016,"lon":-25.4629,"z":35.0,"m":5.2,"type":"mb","place":"South Sandwich Islands region"}}}
 {"solutions":{"usgs":{"id":"us2000h8bu","t":"2018-09-04T18:38:02Z","lat":-58.2744,"lon":-24.8291,"z":10.0,"m":5.1,"type":"mb","place":"South Sandwich Islands region"}}}
 {"solutions":{"emsc":{"id":"20180904_0000073","t":"2018-09-04T20:11:20Z","lat":36.49,"lon":141.39,"z":46.0,"m":5.8,"type":"mb","place":"Near East Coast Of Honshu, Japan"}}}
-{"solutions":{"usgs":{"id":"us2000h8g8","t":"2018-09-04T22:58:19Z","lat":54.8078,"lon":57.9778,"z":10.0,"m":5.0,"type":"mww","place":"15 km WNW of Katav-Ivanovsk, Russia","products":["moment-tensor","shakemap"]}}}
 {"solutions":{"usgs":{"id":"us2000h8gm","t":"2018-09-04T23:22:54Z","lat":-28.9276,"lon":74.4996,"z":10.0,"m":5.4,"type":"mww","place":"Mid-Indian Ridge","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us2000h8h6","t":"2018-09-05T00:36:23Z","lat":-58.3179,"lon":-24.9323,"z":10.0,"m":5.6,"type":"mww","place":"South Sandwich Islands region","products":["moment-tensor","shakemap"]}}}
 {"solutions":{"usgs":{"id":"us2000h8h8","t":"2018-09-05T00:43:12Z","lat":-58.3307,"lon":-24.9306,"z":10.0,"m":5.0,"type":"mb","place":"South Sandwich Islands region"}}}
@@ -15933,7 +15931,6 @@
 {"solutions":{"usgs":{"id":"us2000hf6h","t":"2018-09-15T15:37:59Z","lat":26.6904,"lon":129.6387,"z":10.15,"m":5.2,"type":"mww","place":"164 km E of Nago, Japan","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us2000hf6l","t":"2018-09-15T15:40:15Z","lat":49.8508,"lon":156.1699,"z":49.28,"m":5.4,"type":"mww","place":"91 km S of Severo-Kuril’sk, Russia","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us2000hf73","t":"2018-09-15T16:24:34Z","lat":26.5742,"lon":129.5279,"z":10.2,"m":5.6,"type":"mww","place":"153 km E of Nago, Japan","products":["moment-tensor","shakemap"]},"emsc":{"id":"20180915_0000083","t":"2018-09-15T16:24:36Z","lat":26.6,"lon":129.53,"z":10.0,"m":5.6,"type":"mb","place":"Ryukyu Islands, Japan"}}}
-{"solutions":{"usgs":{"id":"us2000hfcw","t":"2018-09-16T04:56:25Z","lat":-34.3146,"lon":116.759,"z":10.0,"m":5.3,"type":"mww","place":"57 km E of Manjimup, Australia","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us2000hfdd","t":"2018-09-16T06:54:33Z","lat":-4.9123,"lon":102.9571,"z":50.13,"m":5.0,"type":"mb","place":"103 km SSW of Pagar Alam, Indonesia"}}}
 {"solutions":{"usgs":{"id":"us2000hfgl","t":"2018-09-16T13:10:48Z","lat":-18.0824,"lon":-177.9614,"z":550.28,"m":5.4,"type":"mww","place":"288 km E of Levuka, Fiji","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us2000hfhb","t":"2018-09-16T15:00:30Z","lat":-14.6103,"lon":166.8169,"z":35.0,"m":5.3,"type":"mww","place":"55 km NNW of Port-Olry, Vanuatu","products":["moment-tensor"]}}}
@@ -16233,7 +16230,6 @@
 {"solutions":{"usgs":{"id":"us1000hp6t","t":"2018-11-08T09:02:47Z","lat":-15.2739,"lon":-173.3016,"z":9.76,"m":5.0,"type":"mb","place":"92 km NE of Hihifo, Tonga"}}}
 {"solutions":{"usgs":{"id":"iscgem613954640","t":"2018-11-08T13:39:38Z","lat":-57.664,"lon":-147.192,"z":10.0,"m":5.18,"type":"mw","place":"Pacific-Antarctic Ridge"}}}
 {"solutions":{"usgs":{"id":"us1000hp94","t":"2018-11-08T13:40:14Z","lat":-2.9289,"lon":119.4235,"z":10.0,"m":5.0,"type":"mww","place":"52 km W of Rantepao, Indonesia"}}}
-{"solutions":{"usgs":{"id":"us1000hpej","t":"2018-11-08T21:07:01Z","lat":-34.3508,"lon":116.8388,"z":10.0,"m":5.2,"type":"mww","place":"64 km SSW of Kojonup, Australia","sig":626,"products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us1000hpl6","t":"2018-11-09T07:39:16Z","lat":-42.5965,"lon":-16.1562,"z":10.0,"m":5.5,"type":"mb","place":"southern Mid-Atlantic Ridge","products":["shakemap"]},"emsc":{"id":"20181109_0000034","t":"2018-11-09T07:39:16Z","lat":-42.63,"lon":-16.11,"z":10.0,"m":5.5,"type":"mw","place":"Southern Mid-Atlantic Ridge"}}}
 {"solutions":{"usgs":{"id":"us1000hple","t":"2018-11-09T07:54:52Z","lat":-42.713,"lon":-16.0205,"z":10.0,"m":5.7,"type":"mww","place":"southern Mid-Atlantic Ridge","products":["moment-tensor","shakemap"]},"emsc":{"id":"20181109_0000038","t":"2018-11-09T07:54:52Z","lat":-42.69,"lon":-16.0,"z":10.0,"m":5.8,"type":"mw","place":"Southern Mid-Atlantic Ridge"}}}
 {"solutions":{"usgs":{"id":"us1000hsqy","t":"2018-11-09T07:57:37Z","lat":-42.5766,"lon":-15.8062,"z":10.0,"m":5.0,"type":"mb","place":"Tristan da Cunha region"}}}

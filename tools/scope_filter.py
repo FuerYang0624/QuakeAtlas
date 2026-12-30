@@ -353,7 +353,7 @@ def reason(p):
                  tuple(sorted(TECH.intersection(p.get('terms',())))),
                  tuple(p.get('sources',())) if p.get('kind')=='report' else ())
     if why=='unconfirmed' and p.get('kind')=='article' and 'J-STAGE' in p.get('sources',()):
-        # An editor checked the article's figures. A bare disaster title,
+        # An editor checked the figures or publisher abstract. A disaster title,
         # or a generated gloss, is never sufficient evidence by itself.
         from metadata import FIELD_REPORTS
         audit=FIELD_REPORTS.get(p.get('id'))
@@ -602,6 +602,13 @@ def unrelated_projection(t,venue):
     return bool(PROJECTION_IMAGING.search(t) or venue in PROJECTION_SERIALS)
 
 def discipline(text,venue,kind,terms,sources):
+    # A named earthquake can motivate a storage design without being studied.
+    # Preserve observations of induced seismicity and fault mechanics.
+    if (kind in ('article','conference','preprint') and
+            re.search(r'\b(?:injection (?:schedule\w*|optimiza\w*|strateg\w*|scenario\w*)|optimi[sz]\w* (?:co ?2 |carbon dioxide )?injection)\b',text)
+            and re.search(r'\b(?:co ?2|carbon dioxide|carbon sequestration)\b',text)
+            and not re.search(r'\b(?:earthquakes?|seismicity|microseismic\w*|fault (?:slip|reactivation|rupture)|ground deformation|focal mechanisms?)\b',text)):
+        return 'application'
     if kind=='article' and unrelated_projection(text,venue):return 'application'
     if kind=='article' and MEETING_ONLY.search(text):return 'editorial'
     if kind=='article' and IMPACT_ONLY.search(text) and not re.search(

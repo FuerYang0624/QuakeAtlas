@@ -13,6 +13,28 @@ def entry(title='Geodetic constraints on megathrust earthquake rupture',**fields
          basis='online',date='2024-10-19'),**fields)
 
 class Literature(unittest.TestCase):
+    def test_isprs_annals_alternate_landing_pages(self):
+        import metadata as meta
+        a,b=[meta.normalize_serial(entry(id='10.5194/'+prefix+'-iii-8-3-2016',
+              journal='ISPRS Annals',date='2016-06-07')) for prefix in ('isprsannals','isprs-annals')]
+        for p in (a,b):
+            self.assertEqual((p['kind'],p['journal']),('conference',meta.ISPRS_ANNALS))
+        def groups(x,y):
+            return [[p['id'] for p in g] for g in meta.Families({x['id']:x,y['id']:y}).groups()]
+        self.assertEqual(groups(a,b),[[b['id'],a['id']]])
+        self.assertEqual(groups(b,a),groups(a,b))
+        for changed in [dict(authors=[]),dict(authors=['J. Doe']),dict(date='2016-06-09'),
+                        dict(title='A different study of the same earthquake')]:
+            self.assertEqual(len(groups(a,{**b,**changed})),2)
+        self.assertFalse(meta.copernicus_edition('10.5194/isprsannals-iii-8-3-2017'))
+
+    def test_regional_editions_keep_their_identity(self):
+        from metadata import serial_identity
+        self.assertEqual(serial_identity('Lithosphere','10.24930/1681-9004-2020-20-3-432-448'),'Lithosphere (Russia)')
+        self.assertEqual(serial_identity('Lithosphere','10.2113/2024/lithosphere_2024_176'),'Lithosphere')
+        self.assertEqual(serial_identity('Journal of Remote Sensing','10.11834/jrs.2020001'),'National Remote Sensing Bulletin')
+        self.assertEqual(serial_identity('Journal of Remote Sensing','10.34133/remotesensing.1111'),'Journal of Remote Sensing')
+
     def test_applied_sciences_keep_physical_earthquake_mechanisms(self):
         for title in ('Seismic inversion of hydrocarbon reservoirs with multichannel records',
                       'Seismic tomography to evaluate reservoir porosity in gas fields',

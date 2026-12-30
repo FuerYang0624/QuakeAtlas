@@ -2278,5 +2278,55 @@
     "translation": "2015 年 12 月 2 日土耳其东安纳托利亚宾格尔地震（Mw 5.3）：最有利取向断层面上的破裂",
     "sourceTitle": "The December 2nd, 2015 Bingöl, Eastern Anatolia-TURKEY, earthquake (Mw = 5.3): A rupture on optimally oriented fault plane",
     "sourceRevision": 0
+  },
+  "10.1007/s10040-020-02207-w": {
+    "sourceTitle": "Groundwater circulation and earthquake-related changes in hydrogeological karst environments: a case study of the Sibillini Mountains (central Italy) involving artificial tracers",
+    "sourceRevision": 0,
+    "translation": "意大利中部锡比利尼山区岩溶地下水循环及其震后变化的人工示踪研究"
+  },
+  "10.1007/s10040-025-02934-y": {
+    "sourceTitle": "Seismic observations from injection experiments and a recharge event in a karst aquifer: potential compressed air pocket release",
+    "sourceRevision": 0,
+    "translation": "岩溶含水层注入试验与补给事件的地震观测及压缩气囊释放的可能性"
+  },
+  "10.18654/1000-0569/2020.10.15": {
+    "sourceTitle": "Rock characteristics and internal structures of the Beichuan fault zone at Nanba outcrop in the northeastern segment of the 2008 Wenchuan seismogenic fault",
+    "sourceRevision": 0,
+    "translation": "2008 年汶川地震发震断裂东北段南坝露头的北川断裂带岩石特征与内部结构"
+  },
+  "10.2113/2022/6387274": {
+    "sourceTitle": "Earthquake-Induced Stress Amplification and Rock Fragmentation within a Deep-Seated Bedding Fault: Case Study of the Daguangbao Landslide Triggered by the 2008 Wenchuan Earthquake (Ms=8.0)",
+    "sourceRevision": 0,
+    "translation": "深层顺层断层内的地震应力放大与岩石破碎机制，以 2008 年汶川 Ms 8.0 地震触发的大光包滑坡为例"
+  },
+  "10.2113/2022/7323670": {
+    "sourceTitle": "3D S-Wave Velocity Model of the Crust and Upper Mantle beneath the Sea of Okhotsk and the Kamchatka Peninsula",
+    "sourceRevision": 0,
+    "translation": "鄂霍次克海及堪察加半岛下方地壳和上地幔的三维 S 波速度模型"
+  },
+  "10.2113/2022/8773676": {
+    "sourceTitle": "Rupture Behavior of the Litang Fault within the Sichuan-Yunnan Active Block, Southeastern Tibetan Plateau",
+    "sourceRevision": 0,
+    "translation": "青藏高原东南缘川滇活动地块内理塘断裂的破裂行为"
+  },
+  "10.2113/2024/lithosphere_2024_116": {
+    "sourceTitle": "Hydraulic Fracturing, Fault System Architecture, and the Details of Anthropogenic Earthquakes in the Post-Pennsylvanian Delaware Basin of West Texas",
+    "sourceRevision": 0,
+    "translation": "得克萨斯州西部特拉华盆地宾夕法尼亚亚纪后地层的水力压裂、断层系统结构与人为诱发地震"
+  },
+  "10.36435/jgf.v23i1.660": {
+    "sourceTitle": "Analisis Nilai Coda Pada Data Gempa Di Daerah Ternate, Maluku Utara, Menggunakan Seismolog Atenuasi",
+    "sourceRevision": 0,
+    "translation": "用地震衰减方法分析印度尼西亚北马鲁古特尔纳特地区地震记录的尾波参数"
+  },
+  "10.4236/ijg.2018.910034": {
+    "sourceTitle": "Deformations of Land, Sea and Gravity Levels by the 2009 Samoa Earthquake",
+    "sourceRevision": 0,
+    "translation": "2009 年萨摩亚地震引起的陆地、海面和重力变化"
+  },
+  "10.7582/gge.2016.19.1.001": {
+    "sourceTitle": "Performance Test of Hypocenter Determination Methods under the Assumption of Inaccurate Velocity Models: A case of surface microseismic monitoring",
+    "sourceRevision": 0,
+    "translation": "速度模型存在误差时的震源定位方法性能测试，以地表微震监测为例"
   }
 }

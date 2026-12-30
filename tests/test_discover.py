@@ -100,6 +100,19 @@ class Discover(unittest.TestCase):
         self.assertEqual(screen_notices(docs,[],{'withdrawn':alerts},'2026-12-30'),alerts)
         self.assertNotIn('10.1111/q',docs)
 
+    def test_two_kumamoto_mainshocks_need_event_evidence(self):
+        kyushu=[dict(town(key,time,mag),id=i,key=key) for i,key,time,mag in [
+          (1,'us20005iis','2016-04-15T16:25:00Z',7.0),
+          (2,'us6000tgb9','2026-07-28T07:27:14Z',6.8)]]
+        ix=Index(kyushu)
+        for place in ('Kumamoto','Hinagu'):
+            for year,expected in [('2016',{1}),('2026',{2}),('',set())]:
+                p=study(f'Crustal deformation of the {year} {place} earthquake detected by satellite SAR',date='2026-11-10')
+                self.assertEqual(set(ix.assign(p)),expected,p['title'])
+        for page in [271,273,276,285,289,292,294,298,302]:
+            p=study(id='10.4287/jsprs.65.'+str(page),date='2026-11-10')
+            self.assertEqual(set(ix.assign(p)),{2})
+
     def test_title_geography_and_years(self):
         from notes import translated_title,glossary
         title='Satellite observations of the 2010 and 2011 earthquakes'

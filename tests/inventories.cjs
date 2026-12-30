@@ -101,15 +101,15 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
    await find.waitFor();
    assert.ok(await rows.count()>=140);
    assert.ok(await scope.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
-   for(const [q,serial]of [['PNAS','0027-8424'],['E-ISSN 1944-8007','0094-8276'],['EPSL','0012-821X'],['地震学报','0253-3782']]){
+   for(const [q,serial]of [['PNAS','0027-8424'],['E-ISSN 1944-8007','0094-8276'],['EPSL','0012-821X'],['地震学报','0253-3782'],['ISSN 2194-9050','2194-9050']]){
     await find.fill(q);
     assert.equal(await rows.count(),1);
     assert.ok((await rows.innerText()).includes(serial),q+' did not resolve to '+serial)
    }
    await find.fill('');
    await scope.locator('select').selectOption('series');
-   assert.ok(await rows.count()>=3);
-   for(const [serial,type]of [['1682-1777','conference'],['2688-6294','report'],['0096-3941','report']]){
+   assert.ok(await rows.count()>=4);
+   for(const [serial,type]of [['2194-9050','conference'],['1682-1777','conference'],['2688-6294','report'],['0096-3941','report']]){
     await find.fill(serial);
     assert.equal(await rows.count(),1);
     const sources=await rows.locator('a[href*="repo="]').evaluateAll(el=>el.map(e=>new URL(e.href).search));

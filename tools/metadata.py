@@ -168,8 +168,9 @@ HOMONYMS={
         ('Geodesy and Cartography (Russia)',{'0016-7126','2587-8492'},'10.22389/')),
 }
 ISPRS_ARCHIVES='The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences'
+ISPRS_ANNALS='ISPRS Annals of the Photogrammetry, Remote Sensing and Spatial Information Sciences'
 EOS_TRANSACTIONS='Eos, Transactions American Geophysical Union'
-SERIES_KINDS={'Eos':'report',EOS_TRANSACTIONS:'report','Temblor':'report',ISPRS_ARCHIVES:'conference'}
+SERIES_KINDS={'Eos':'report',EOS_TRANSACTIONS:'report','Temblor':'report',ISPRS_ARCHIVES:'conference',ISPRS_ANNALS:'conference'}
 
 def serial_identity(label,key='',issns=()):
     title=label.strip() if isinstance(label,str) else text(label)
@@ -181,6 +182,14 @@ def serial_identity(label,key='',issns=()):
         possible=via_number if supplied else via_doi
         if len(possible)==1 and (not via_doi or possible==via_doi):return next(iter(possible))
         return title
+    if key.startswith(('10.5194/isprs-annals-','10.5194/isprsannals-')):return ISPRS_ANNALS
+    if title.casefold() in ('lithosphere','litosfera','lithosphere (russia)'):
+        if key.startswith('10.24930/') or title.casefold() in ('litosfera','lithosphere (russia)'):
+            return 'Lithosphere (Russia)'
+    if title.casefold()=='journal of remote sensing' and (key.startswith('10.11834/') or '1007-4619' in (issns or [])):
+        return 'National Remote Sensing Bulletin'
+    if title.casefold()=='journal of the japan society of photogrammetry and remote sensing':
+        return 'Journal of the Japan Society of Photogrammetry and Remote Sensing'
     if key.startswith(('10.5194/isprs-archives-','10.5194/isprsarchives-')):return ISPRS_ARCHIVES
     if re.fullmatch(r'eos,? transactions american geophysical union',title,re.I):return EOS_TRANSACTIONS
     if title.casefold()=='eos':return 'Eos'
@@ -207,8 +216,9 @@ def normalize_serial(p,issns=None):
     if p['kind']=='article' and name in SERIES_KINDS:p['kind']=SERIES_KINDS[name]
     return p
 
-# Publisher-verified field reports with blank titles in the DOI registry.
-# A new title or a correction is always evaluated on its own metadata.
+# J-STAGE evidence from the issue abstract or inspected figures. Keep the
+# year precision when the publisher supplies no month or day. Do not attach
+# a previous observation to a correction, competing journal or changed title.
 FIELD_REPORTS=read(CONFIG/'field-reports.json',{})
 
 def crossref(a):
@@ -229,10 +239,12 @@ def crossref(a):
     if date>now().date().isoformat() and registered and name=='published':date=registered;name='registered'
     auth=[(p.get('name') or (p.get('given','')+' '+p.get('family',''))).strip()for p in (a.get('author')or[])]
     report=FIELD_REPORTS.get(key)
-    if (kind=='article' and report and not text(a.get('title'),title=True)
-            and text(journal)==report['journal'] and date[:4]==report['published'][:4]):
-        return record('Crossref',key,kind,report['title'],auth,journal,report['published'],'published',
-                      a.get('abstract'),links,registered=registered,sources=['Crossref','J-STAGE'])
+    if (kind=='article' and report and text(a.get('title'),title=True) in ('',report['title'])
+            and serial_identity(journal,key,a.get('ISSN'))==report['journal']
+            and date and (report['published'].startswith(date) or date==report['published'])):
+        return record('Crossref',key,kind,report['title'],auth or report.get('authors',[]),journal,
+                      report['published'],'published',a.get('abstract'),links,
+                      registered=registered,sources=['Crossref','J-STAGE'],_issns=a.get('ISSN'))
     return record('Crossref',key,kind,a.get('title'),auth,journal,date,name,a.get('abstract'),links,registered=registered,_issns=a.get('ISSN'))
 # OpenAlex source IDs checked against ISSNs. Catch Mandarin titles absent from English keyword searches.
 CN_JOURNALS={
@@ -428,6 +440,12 @@ def merge(a,b):
     if r.get('title')!=b.get('title') and b.get('model') and not a.get('model'):
         for field in ('translation','zh','en','model','publisherTitle'):r.pop(field,None)
     return normalize_serial(r)
+def copernicus_edition(key):
+    """Copernicus also registered some 2016 ISPRS pages without a hyphen."""
+    if re.fullmatch(r'10\.5194/isprs(?:annals|archives)-[a-z0-9-]+-2016',key):
+        return key.replace('/isprs','/isprs-',1)
+    return ''
+
 def family(k):
     if k.startswith(('10.21203/','10.22541/')):return re.sub(r'/v\d+$','',k)
     if k.startswith(('10.1002/essoar.',)):return re.sub(r'\.\d+$','',k)
@@ -440,6 +458,11 @@ class Families:
         editions={};publisher_copies={}
         for k,p in works.items():
             self.union(k,family(k))
+            if (alias:=copernicus_edition(k)) and (canonical:=works.get(alias)):
+                if (p['kind']==canonical['kind']=='conference' and p['title']==canonical['title']
+                        and p.get('date') and p['date']==canonical.get('date')
+                        and p.get('authors') and p['authors']==canonical.get('authors')):
+                    self.union(k,alias)
             inferred=p.get('inferred')
             if inferred in works and p['kind']=='preprint' and works[inferred]['kind']in ('article','preprint'):
                 self.union(k,inferred)
@@ -505,5 +528,5 @@ class Families:
         groups={}
         for k,p in self.works.items():groups.setdefault(self.find(k),[]).append(p)
         for vv in groups.values():
-            vv.sort(key=lambda p:({'article':5,'preprint':4,'conference':3,'data':2,'report':1}[p['kind']],not p['id'].startswith('oa-'),not p['id'].startswith(('dzyj-','chxb-','dzcn-','ddcn-','zgdz-')),p.get('updated',p['date']),p.get('registered',''),p['id']),reverse=True)
+            vv.sort(key=lambda p:({'article':5,'preprint':4,'conference':3,'data':2,'report':1}[p['kind']],not copernicus_edition(p['id']),not p['id'].startswith('oa-'),not p['id'].startswith(('dzyj-','chxb-','dzcn-','ddcn-','zgdz-')),p.get('updated',p['date']),p.get('registered',''),p['id']),reverse=True)
             yield vv

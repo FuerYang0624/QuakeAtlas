@@ -38,6 +38,25 @@ class EarthScope(unittest.TestCase):
         self.assertNotIn('J-STAGE',changed['sources'])
         self.assertTrue(reason(changed))
 
+    def test_pohang_storage_schedules_are_separate_from_induced_seismicity(self):
+        title='Improved injection schedules of CO2 for Pohang basin'
+        self.assertEqual(reason(work(title)),'application')
+        self.assertFalse(reason(work(title+' constrained by focal mechanisms of induced earthquakes')))
+        self.assertFalse(reason(work('Fault reactivation and induced seismicity during CO2 injection')))
+
+    def test_jsprs_recovers_the_verified_byline_and_preserves_date_precision(self):
+        from metadata import crossref, FIELD_REPORTS
+        key='10.4287/jsprs.55.166'
+        spec=FIELD_REPORTS[key]
+        x={'type':'journal-article','DOI':key,'title':[''],'container-title':[spec['journal'].lower()],
+           'published':{'date-parts':[[2016]]}}
+        p=crossref(x)
+        self.assertEqual((p['date'],p['title'],p['authors']),('2016',spec['title'],spec['authors']))
+        self.assertIn('J-STAGE',p['sources'])
+        newer=crossref({**x,'title':['A new earthquake deformation paper']})
+        self.assertNotIn('J-STAGE',newer['sources'])
+        self.assertFalse(newer['authors'])
+
     def test_remote_sensing_back_projection_is_not_earthquake_stacking(self):
         for title in ('A fast back-projection algorithm for strip-map SAR imaging',
                       'Recursive sidelobe minimization for synthetic aperture sonar backprojection',

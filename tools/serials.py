@@ -217,6 +217,7 @@ EXPLORATION_VENUES=frozenset((
     'Geofísica Internacional','Geoscience Data Journal','Advances in Geosciences','Advances in Geosciences (Hans)',
     'Advances in Geosciences (Copernicus)','Journal of Applied Remote Sensing',
     'Journal of the Geological Society of Korea','Exploration Geophysics','Near Surface Geophysics','The Leading Edge',
+    'Geophysics and Geophysical Exploration','Marine and Petroleum Geology','Hydrogeology Journal',
     'Geological Society, London, Special Publications','IEEE Geoscience and Remote Sensing Letters',
     'IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing',
 ))

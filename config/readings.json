@@ -3589,5 +3589,496 @@
       "usp000h60h": "较早的破裂 · 应力来源",
       "us6000f65h": "后续破裂 · 应力变化评估"
     }
+  },
+  "10.4287/jsprs.65.271": {
+    "sourceTitle": "Crustal Deformation Caused by the 2026 Kumamoto Earthquake Detected by Satellite SAR",
+    "sourceRevision": 0,
+    "translation": "卫星 SAR 揭示的 2026 年熊本地震地壳形变",
+    "zh": "日本国土地理院联合 ALOS-2、ALOS-4 和 NISAR 观测，估算三维地表位移，识别位移场中变化突出的边界。做破裂反演时可先将这些边界与航片中的破裂迹线对照。三维位移属于多视角观测的解算结果，不能直接读成断层面上的滑动量。",
+    "en": "GSI combined observations from three SAR missions to estimate surface motion in three dimensions and map displacement boundaries. The boundaries can be compared with aerial traces. Fault slip still requires a separate model.",
+    "tags": [
+      "geodesy",
+      "rupture"
+    ]
+  },
+  "10.4287/jsprs.65.273": {
+    "sourceTitle": "Emergency Aerial Photography for the 2026 Kumamoto Earthquake (GSI)",
+    "sourceRevision": 0,
+    "translation": "日本国土地理院对 2026 年熊本地震的应急航摄",
+    "zh": "日本国土地理院调动“国风Ⅲ”测量机及四家航测公司的飞机，介绍受影响地区的应急摄影和影像提供方式。查找近断层航片时可从这份观测记录入手，具体破裂长度和位移应查阅同专题的判读与测量研究。",
+    "en": "GSI describes which survey teams flew the affected area, how imagery was distributed and how damage was assessed. It is a guide to aerial coverage. Quantitative measurements appear in separate studies.",
+    "tags": [
+      "geodesy"
+    ]
+  },
+  "10.4287/jsprs.65.276": {
+    "sourceTitle": "Disaster Observation of the 2026 Kumamoto Earthquake Using ALOS-2 and ALOS-4",
+    "sourceRevision": 0,
+    "translation": "ALOS-2 和 ALOS-4 对 2026 年熊本地震的应急观测",
+    "zh": "7 月 28 日地震后，JAXA 调用两颗卫星完成六次应急观测，文中介绍了数据、分析产品及其发布方式。对需要干涉图的人，首先要分清成像次数、独立的观测方向和可配对的干涉组合，再核查原始产品的使用条件。",
+    "en": "JAXA describes six emergency satellite observations after 28 July and the release of data and interferometric results. Acquisition counts alone do not establish how many independent viewing geometries constrain the displacement.",
+    "tags": [
+      "geodesy"
+    ]
+  },
+  "10.4287/jsprs.65.285": {
+    "sourceTitle": "3D Gaussian Splatting Reconstruction from Oblique Photographs and Detection of Ground Surface Changes Using Airborne LiDAR Surveying",
+    "sourceRevision": 0,
+    "translation": "利用倾斜航片重建三维高斯场景并以机载激光雷达检测地表变化",
+    "zh": "作者将震后倾斜航片做成可在线浏览的三维高斯泼溅场景。同时用震前、震后机载激光数据，量化八代市和冰川町一带的地表变化。两组成果用途不同。前者方便定位地貌细节，后者提供跨时相的形变约束。",
+    "en": "The authors used oblique images for an interactive 3D reconstruction and compared airborne LiDAR from two epochs to measure surface changes around Yatsushiro and Hikawa. The displacement evidence comes from the repeat survey.",
+    "tags": [
+      "geodesy"
+    ]
+  },
+  "10.4287/jsprs.65.289": {
+    "sourceTitle": "Assessment of Topographic Changes and Earthquake Damage Using Aerial Imagery Following the 2026 Kumamoto Earthquake",
+    "sourceRevision": 0,
+    "translation": "航片揭示的 2026 年熊本地震地形变化与破坏分布",
+    "zh": "作者把垂直和倾斜航片制成地面采样间距 10 厘米的正射影像，目视判读出断续延伸约 12 公里的地表破裂。这里的长度指影像中可追踪的地表破裂带。深部断层是否连续、实际破裂有多长，还需结合地震波和大地测量进一步约束。",
+    "en": "Interpreters mapped discontinuous breaks over about 12 km using orthophotos sampled at 10 cm on the ground. This measures the observed surface expression. It leaves the depth extent and continuity of subsurface rupture open.",
+    "tags": [
+      "rupture",
+      "geodesy"
+    ]
+  },
+  "10.4287/jsprs.65.292": {
+    "sourceTitle": "Ground Deformation Mapping Based on Airborne Laser Scanning Data",
+    "sourceRevision": 0,
+    "translation": "用机载激光扫描刻画地表形变",
+    "zh": "研究对比 2026 年熊本地震前后的两期机载激光扫描，细查日奈久断层一带的地形变化和东部山区斜坡失稳。在利用这类近场观测约束断层几何时，应先把斜坡重力运动与断层附近的形变分区，再与覆盖范围更大的 InSAR 对照。",
+    "en": "Repeat airborne laser surveys resolve near-fault changes along the Hinagu fault and slope failures in the eastern mountains. Separating hillslope movement is important when combining these observations with regional InSAR.",
+    "tags": [
+      "geodesy",
+      "rupture",
+      "landslide"
+    ]
+  },
+  "10.4287/jsprs.65.294": {
+    "sourceTitle": "Handling aerial surveying operations, including oblique aerial photography and airborne laser scanning",
+    "sourceRevision": 0,
+    "translation": "倾斜航摄和机载激光扫描在震后快速测绘中的应用",
+    "zh": "团队在熊本地震后用倾斜航片和高密度机载激光扫描快速制备数字高程模型，比较前后两期地形以圈出崩塌范围。对破裂研究而言，这类结果有助于标记滑坡等局部变化，减少把非构造地表变化带入位移反演的风险。",
+    "en": "The team accelerated terrain mapping by transmitting aerial survey data during the response. Differencing the resulting elevation surfaces helps delineate slope failures that may complicate tectonic displacement estimates.",
+    "tags": [
+      "geodesy",
+      "landslide"
+    ]
+  },
+  "10.4287/jsprs.65.298": {
+    "sourceTitle": "Identification of Surface Deformation Associated with the 2026 Kumamoto Earthquake Using Satellite Imagery, Aerial Data, and Field Surveys",
+    "sourceRevision": 0,
+    "translation": "综合卫星影像、航空数据与现场调查识别 2026 年熊本地震地表变形",
+    "zh": "作者先用 SAR 干涉、像素偏移和光学影像圈定疑似变形区，再布置地面核查。第二步将航片和机载激光测量转为正射影像、坡度与高程差分图，细查局部变形。这个流程能将卫星尺度的异常与地面可见的破裂逐段对应。",
+    "en": "Radar interferometry, image offsets and optical imagery guided field visits. Aerial photographs and laser surveys then provided local topography and elevation changes for checking the broader satellite signals.",
+    "tags": [
+      "geodesy",
+      "rupture"
+    ]
+  },
+  "10.4287/jsprs.65.302": {
+    "sourceTitle": "Early Assessment of Damage Factors and Surface Faulting in the Yatsushiro Area, Distant from the Epicenter of the 2026 Kumamoto Earthquake : Detailed Surveys Using Aircraft and UAVs",
+    "sourceRevision": 0,
+    "translation": "2026 年熊本地震震中以外的八代地区地表断层与破坏调查",
+    "zh": "团队在震中西南约 15 公里的八代地区先用大范围航摄寻找地表破裂，再结合 ALOS-2 和 ALOS-4 干涉结果选择加密测区。7 月 30 日与 31 日两轮航摄的地面采样间距分别为 22 和 7 厘米，无人机补充记录局部断层迹象。采样间距与断层位移测量误差是两个不同指标。",
+    "en": "Reconnaissance southwest of the epicenter and satellite interferograms guided a more detailed second survey around Yatsushiro. The aircraft imagery had 22 and 7 cm ground sampling, respectively. UAV observations documented local fault-related effects.",
+    "tags": [
+      "rupture",
+      "geodesy"
+    ]
+  },
+  "10.4287/jsprs.50.122": {
+    "sourceTitle": "高分解能XバンドSAR衛星による東日本大震災大津波の湛水域モニタリング",
+    "sourceRevision": 0,
+    "translation": "用高分辨率 X 波段 SAR 卫星监测日本东北海啸后的积水范围",
+    "zh": "研究用多期 X 波段雷达影像识别海啸退去后仍有积水的低地。图 4 叠加 2011 年 3 月 13 日、3 月 24 日和 4 月 4 日的结果，可比较各片低地退水的时间差。海啸到达与卫星成像之间相隔数日，模拟最大淹没范围时还需要现场水痕等独立证据。",
+    "en": "Three radar acquisitions from March and April show how standing water receded on low ground. The first satellite scene postdates the tsunami, so these mapped water bodies alone cannot constrain maximum inundation.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.4287/jsprs.50.124": {
+    "sourceTitle": "巨大津波災害直後の斜め写真による被害状況把握",
+    "sourceRevision": 0,
+    "translation": "利用斜向航片判读大海啸过后的现场状况",
+    "zh": "图 1 和图 2 对照垂直与倾斜摄影下的积水区。垂直视角容易把暗色湿土和仍有积水的地表混在一起，斜片提供水面和周围物体的相对位置。使用影像校验海啸淹没计算时，应记录摄影时间及判读依据。",
+    "en": "A comparison of vertical and oblique photographs illustrates how viewing geometry helps distinguish standing water from wet ground. The time of observation matters when comparing the image boundary with simulated inundation.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.4287/jsprs.50.126": {
+    "sourceTitle": "マルチプラットホーム衛星画像による東日本大震災の被災状況把握",
+    "sourceRevision": 0,
+    "translation": "多平台卫星影像揭示日本东北地震海啸影响范围",
+    "zh": "图 1 用 MODIS 和 RADARSAT-2 勾勒广域受淹范围，图 2 用 GeoEye-1 细查陆前高田，图 3 补充雷达观测中的地形变化。不同平台的覆盖范围、像元尺度和成像时刻有差别，比较边界时应把这些差别一起保留。",
+    "en": "Regional optical and radar mapping is compared with detailed imagery around Rikuzentakata. The image sequence shows why acquisition time and pixel size must accompany an interpreted flood boundary.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.4287/jsprs.50.128": {
+    "sourceTitle": "高解像度衛星による津波被害状況の早期把握と解析",
+    "sourceRevision": 0,
+    "translation": "用高分辨率卫星快速判断海啸到达范围及其影响",
+    "zh": "研究结合 IKONOS 影像、基础地图和高程资料判读海啸波及范围，并单独统计范围内的建筑物。图 3 和图 4 适合追溯边界如何划定。最大到达范围、成像时仍有积水的范围以及建筑物受损范围对应不同的物理量。",
+    "en": "The authors interpret IKONOS imagery alongside elevations and existing maps, then inventory buildings within the interpreted area. Tsunami reach, retained water and damage polygons have distinct meanings when evaluating an inundation model.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.4287/jsprs.50.154": {
+    "sourceTitle": "地球観測衛星が捉えた東日本大震災",
+    "sourceRevision": 0,
+    "translation": "对地观测卫星记录的日本东北地震与海啸",
+    "zh": "文中汇集多个平台的震后观测。若关注震源，可先看图 8 的差分干涉图。大范围条纹在部分沿岸地区变密，反映沿雷达视线的形变梯度变化。要恢复三维位移，还需其他观测方向或地面测站约束。",
+    "en": "The report surveys several satellite products. Figure 8 maps range change with differential interferometry. Crowded coastal fringes indicate a strong spatial gradient in the radar projection. Three-dimensional motion requires additional viewing directions or station data.",
+    "tags": [
+      "geodesy",
+      "tsunami"
+    ]
+  },
+  "10.4287/jsprs.50.326": {
+    "sourceTitle": "車載型レーザー計測装置による東日本大震災被災状況の確認",
+    "sourceRevision": 0,
+    "translation": "车载激光测量记录日本东北地震后的地表变化",
+    "zh": "作者用车辆搭载的激光设备记录局部地表。图 2 至图 5 将裂缝、杆件倾斜及井盖上浮等现象与现场照片对照，展示液化造成的局部变形。把道路附近的高分辨率形变用于构造分析时，需要先辨认这种场地效应。",
+    "en": "Mobile laser observations and field photographs document local cracking, tilting and uplift associated with liquefaction. These site effects should be screened before interpreting fine-scale deformation in terms of regional fault motion.",
+    "tags": [
+      "ground",
+      "geodesy"
+    ]
+  },
+  "10.4287/jsprs.55.152": {
+    "sourceTitle": "3. 平成28年熊本地震の緊急撮影活動",
+    "sourceRevision": 0,
+    "translation": "2016 年熊本地震应急航摄与地表破裂调查",
+    "zh": "日本国土地理院记录了主震后的航摄与无人机观测。图 2 至图 4 把南阿苏河阳一带的垂直航片、阿苏大桥附近的正射影像和无人机拍摄的地表破裂放在一起，可用于定位需要现场复核的断裂和斜坡破坏。",
+    "en": "The illustrated survey locates post-earthquake observations in Minamiaso. Aerial coverage near Aso Bridge and a UAV view of surface faulting identify where field mapping and image measurements can be compared.",
+    "tags": [
+      "rupture",
+      "geodesy",
+      "landslide"
+    ]
+  },
+  "10.4287/jsprs.55.154": {
+    "sourceTitle": "4. だいち2号および国際災害チャータ・センチネルアジアによる平成28年熊本地震の対応",
+    "sourceRevision": 0,
+    "translation": "ALOS-2、国际灾害宪章与哨兵亚洲对 2016 年熊本地震的联合观测",
+    "zh": "这篇观测简报列出应急数据及提供渠道。图 1 至图 4 分别展示 ALOS-2、SPOT、WorldView-2 和 THEOS 的观测或产品。查找灾后影像时，可先从图注确认传感器及观测范围，再选择适合做形变分析的影像对。",
+    "en": "The figures inventory rapid-response radar and optical products and identify their providers. They help locate suitable imagery for follow-up mapping. Quantitative displacement work still requires matching acquisitions.",
+    "tags": [
+      "geodesy"
+    ]
+  },
+  "10.4287/jsprs.55.156": {
+    "sourceTitle": "5. FORMOSAT-2衛星による平成28年熊本地震の観測",
+    "sourceRevision": 0,
+    "translation": "FORMOSAT-2 卫星记录的 2016 年熊本地震",
+    "zh": "2016 年 4 月 20 日获取的光学影像覆盖阿苏大桥附近区域。图 1 给出整景，图 2 放大桥西侧的大规模滑坡。利用卫星影像测量断层位移时，这个滑坡区需单独标注，避免坡体运动干扰邻区的构造形变。",
+    "en": "An optical scene acquired on 20 April locates a major slope failure near Aso Bridge. The enlarged image helps identify unstable terrain where local mass movement can affect estimates of tectonic displacement.",
+    "tags": [
+      "landslide"
+    ]
+  },
+  "10.4287/jsprs.55.158": {
+    "sourceTitle": "6. 二時期の垂直写真から見る変状と被害",
+    "sourceRevision": 0,
+    "translation": "两期垂直航片揭示的熊本主震地表破裂与崩塌",
+    "zh": "作者逐处对照 4 月 15 日与 16 日的垂直航片。前一组影像拍于强前震之后，后一组拍于主震之后。图 3 至图 5 可追踪益城町多段新出现的破裂，图 6 显示河岸崩塌。时间窗能够分辨主震前后的变化，无法单独恢复前震之前的地貌。",
+    "en": "The first survey followed the foreshock and the second followed the mainshock. Comparisons reveal surface breaks in Mashiki and a riverbank collapse. Their timing isolates changes across the mainshock but does not provide a pre-sequence baseline.",
+    "tags": [
+      "rupture",
+      "landslide"
+    ]
+  },
+  "10.4287/jsprs.55.160": {
+    "sourceTitle": "7. 航空レーザ計測差分による熊本地震本震前後の益城町近辺の変状解析",
+    "sourceRevision": 0,
+    "translation": "机载激光高程差分揭示熊本主震前后益城町附近的地表变化",
+    "zh": "研究将 4 月 15 日和 23 日两期激光测量配准，结合点云匹配和高程差分判读断层附近的位移。图 2 给出位移向量，图 4 标出断层迹线。坡地或路堤水平移动也能造成表观高程差，因此不能将每个差分值直接解释为垂向位移。",
+    "en": "Point-cloud registration and elevation differencing resolve changes across the mainshock near Mashiki. A lateral shift of sloping terrain also changes the elevation at a fixed map coordinate. The mapped differences need geometric interpretation.",
+    "tags": [
+      "geodesy",
+      "rupture"
+    ]
+  },
+  "10.4287/jsprs.55.162": {
+    "sourceTitle": "8. PALSによる平成28年熊本地震の災害撮影について",
+    "sourceRevision": 0,
+    "translation": "PALS 航空影像记录的 2016 年熊本地震影响区",
+    "zh": "图 2 给出 4 月 20 日阿苏大桥周边的全景航片，显示滑坡堆积与道路受覆盖的空间关系。这组斜向实景影像适合与垂直卫星影像相互定位。仅凭单幅全景照片难以计算滑动体体积或震源断层错动量。",
+    "en": "Panoramic imagery near Aso Bridge documents the path of slope debris across the road. It complements vertical satellite observations. The panorama alone does not quantify displaced volume or tectonic slip.",
+    "tags": [
+      "landslide"
+    ]
+  },
+  "10.4287/jsprs.55.166": {
+    "sourceTitle": "10. だいち2号の干渉SARによる熊本地震の地殻変動の把握",
+    "sourceRevision": 0,
+    "translation": "用 ALOS-2 雷达干涉观测 2016 年熊本地震的地壳形变",
+    "zh": "图 1 给出卫星雷达干涉观测，图 2 给出据此推定的震源断层模型。模型沿布田川断层带设置 A1、A2 两段，沿日奈久断层带设置 B 段。研究断层几何时可把条纹分布和分段模型并排比较，区分观测能分辨的边界与模型采用的分段。",
+    "en": "ALOS-2 interferograms constrain a source model with two segments along Futagawa and one along Hinagu. Comparing the first two figures separates the observed displacement pattern from the authors’ proposed fault geometry.",
+    "tags": [
+      "geodesy",
+      "source",
+      "rupture"
+    ]
+  },
+  "10.11834/jrs.20187480": {
+    "sourceTitle": "Coseismic displacement derived from Sentinel-1 data: Latest techniques and case studies",
+    "sourceRevision": 0,
+    "translation": "Sentinel-1 卫星数据提取同震形变场的技术与震例",
+    "zh": "王腾和廖明生对照四次地震，解释同一颗卫星在远场和断层附近为何需要不同的处理方法。纳帕展示常规干涉，尼泊尔展示 TOPS 宽幅数据。熊本和凯库拉近断层梯度大，解缠困难，需要比较分频干涉与幅度偏移追踪。做反演前可先对照图 2 至图 5，检查相位失相干区域是否正好落在最大位移带上。",
+    "en": "The four Sentinel-1 examples trace a progression from conventional and wide-swath interferometry to split-band methods and pixel tracking. Offset measurements can recover near-field information where steep displacement gradients defeat phase unwrapping. See sections 3.1 to 3.4.",
+    "tags": [
+      "geodesy",
+      "rupture"
+    ],
+    "roles": {
+      "nc72282711": "第 3.1 节 · 纳帕条带模式干涉",
+      "us20002926": "第 3.2 节 · 尼泊尔 TOPS 干涉",
+      "us20005iis": "第 3.3 节 · 熊本近场形变",
+      "us1000778i": "第 3.4 节 · 凯库拉偏移追踪"
+    }
+  },
+  "10.11834/jrs.20197390": {
+    "sourceTitle": "Investigation on earthquake-induced landslide in Jiuzhaigou using fully polarimetric GF-3 SAR images",
+    "sourceRevision": 0,
+    "translation": "高分三号卫星全极化 SAR 影像九寨沟地震滑坡普查",
+    "zh": "研究把极化、纹理和地形特征送入 BP 神经网络，从高分三号影像识别地震滑坡，并对比单一特征的提取效果。这里的 BP 指神经网络的误差反向传播。研究成果是滑坡空间分布，可为同震形变分析标记潜在的坡体干扰区。",
+    "en": "The study integrates polarimetric SAR, image texture and terrain information to classify landslides after the Jiuzhaigou earthquake. BP refers to training a neural network. The resulting inventory is useful for identifying unstable slopes in deformation maps.",
+    "tags": [
+      "landslide"
+    ]
+  },
+  "10.11834/jrs.20254324": {
+    "sourceTitle": "融合LT-1升降轨地表形变观测的泸定9·5地震灾后滑坡易发性评价",
+    "sourceRevision": 0,
+    "translation": "Evaluating landslide susceptibility after the 5 September Luding earthquake with ascending and descending LT-1 surface deformation observations",
+    "zh": "作者将陆探一号升轨、降轨时序 InSAR 监测结果与震后滑坡分布融合，用于评价地震后斜坡继续失稳的可能性。读图时要分清已有滑坡位置、观测时段内仍在持续的位移，以及基于这些信息估计的易发性。后者不能直接用于主震滑动反演。",
+    "en": "Ascending and descending LT-1 time series update the mapped landslide information after the Luding earthquake. Ongoing movement and mapped failures contribute to susceptibility assessment. The inferred susceptibility is distinct from the coseismic displacement field.",
+    "tags": [
+      "landslide",
+      "geodesy"
+    ]
+  },
+  "10.7582/gge.2017.20.1.049": {
+    "sourceTitle": "Hypocentral Depth Determination of Gyeongju Earthquake Aftershock Sequence",
+    "sourceRevision": 0,
+    "translation": "韩国庆州地震余震序列的震源深度测定",
+    "zh": "研究对 2016 年 9 月 12 日庆州地震的 103 次余震重新定位，比较 HYPO71、HYPOINVERSE 和七种区域速度模型。作者发现，较大震级以及较近台站的 S 波到时有助于减小深度不确定性。用余震拟合断层倾角时，应同步检查速度模型和近台约束。",
+    "en": "Relocations of 103 aftershocks were compared across seven velocity models and two location programs. The reported depth uncertainties were smaller for larger events and when a nearby S-phase observation was available. Both factors matter for fault-plane fitting.",
+    "tags": [
+      "aftershock",
+      "waveform"
+    ]
+  },
+  "10.1007/s10040-019-01966-5": {
+    "sourceTitle": "Evaluating the responses of alluvial and bedrock aquifers to earthquakes (ML5.1 and ML5.8) using hydrological and environmental tracer data",
+    "sourceRevision": 0,
+    "translation": "利用水文和环境示踪资料分析庆州两次地震中冲积层与基岩含水层的响应",
+    "zh": "作者比较庆州序列中 ML 5.1 和 ML 5.8 两次地震前后的含水层响应，用水文观测和环境示踪资料区分冲积层与基岩的影响。研究关注的是地震扰动如何传到地下水系统。本文归入主震序列，保留前震信息。",
+    "en": "Hydrological observations and environmental tracers are used to compare alluvial and bedrock aquifers during the two Gyeongju shocks. The entry is grouped under the mainshock sequence because both shocks are part of the experiment.",
+    "tags": [
+      "ground"
+    ],
+    "roles": {
+      "us10006p1f": "庆州序列 · 含两次强震观测"
+    }
+  },
+  "10.1007/s10040-021-02328-w": {
+    "sourceTitle": "Seismically induced changes in groundwater levels and temperatures following the ML5.8 (ML5.1) Gyeongju earthquake in South Korea",
+    "sourceRevision": 0,
+    "translation": "韩国庆州地震引起的地下水位和温度变化",
+    "zh": "作者检查震中以西约 135 公里观测井的长期水位和温度序列，比较地震前后的不同响应。论文讨论压力脉冲改变裂缝通水条件的可能性。时间序列是直接观测，介质内部的裂缝变化属于机制解释。",
+    "en": "Well records roughly 135 km west of the epicenter show changes in groundwater level and temperature. The proposed pressure-pulse mechanism concerns subsurface fractures and is inferred from the observed responses.",
+    "tags": [
+      "ground"
+    ],
+    "roles": {
+      "us10006p1f": "庆州序列 · 远场水位与水温"
+    }
+  },
+  "10.1007/s10040-026-03049-8": {
+    "sourceTitle": "Characterization of groundwater response and hydrogeological properties surrounding the Pohang earthquake, South Korea",
+    "sourceRevision": 0,
+    "translation": "韩国浦项地震附近的地下水响应与水文地质性质",
+    "zh": "研究考察 2017 年 11 月 15 日浦项地震附近的地下水响应，并测定不同深度介质的水力传导特性。作者报告传导系数总体随深度增加而减小。利用井水变化讨论震时压力传递时，需先考虑这种场地差异。",
+    "en": "The study examines groundwater responses near Pohang together with hydraulic properties measured at different depths. The reported decrease in conductivity with depth is a site constraint on interpretations of earthquake-related pressure changes.",
+    "tags": [
+      "ground"
+    ]
+  },
+  "10.1155/2017/9059825": {
+    "sourceTitle": "Focal Mechanisms of Mw 6.3 Aftershocks from Waveform Inversions, Phayao Fault Zone, Northern Thailand",
+    "sourceRevision": 0,
+    "translation": "泰国北部帕尧断裂带清莱地震的三次余震波形反演与震源机制",
+    "zh": "作者选取三次余震，在三个宽频带台站上用三分量波形反演矩张量，并比较合成波形与观测的拟合。结果指向浅于 10 公里的左旋走滑兼逆冲分量。题名中的 6.3 对应序列主震的文献震级，不能当作三次余震的震级。",
+    "en": "Three aftershocks were inverted using three-component records at three broadband stations. The solutions suggest shallow left-lateral mechanisms with a reverse component. The magnitude in the paper title refers to the parent earthquake.",
+    "tags": [
+      "source",
+      "waveform",
+      "aftershock"
+    ],
+    "roles": {
+      "usb000qack": "清莱序列 · 三次余震机制"
+    }
+  },
+  "10.1080/08120099.2021.1848924": {
+    "sourceTitle": "A geophysical investigation of the 2018 Lake Muir earthquake sequence: reactivated Precambrian structures controlling modern seismicity",
+    "sourceRevision": 0,
+    "translation": "2018 年澳大利亚缪尔湖地震序列的地球物理研究与前寒武纪构造再活动",
+    "zh": "作者把高分辨率航磁资料揭示的基底断裂与震中、余震、地表陡坎和 InSAR 形变叠加。部分西北走向构造与新生陡坎南段相合，提示先存构造可能控制破裂位置。9 月主震和 11 月较强余震分别保留日期和震级，文献合并计一次。",
+    "en": "Aeromagnetic mapping is compared with the earthquake sequence, fault scarp and InSAR observations. Alignment of part of the scarp with an inherited structure supports a reactivation interpretation. Both events share this paper.",
+    "tags": [
+      "rupture",
+      "geodesy",
+      "aftershock"
+    ],
+    "roles": {
+      "us2000hfcw": "9 月 16 日主震 · 地表破裂",
+      "us1000hpej": "11 月 8 日强余震 · 同一序列"
+    }
+  },
+  "10.24930/1681-9004-2021-21-5-734-742": {
+    "sourceTitle": "Seismic process on the Krillon Peninsula (Sakhalin Island) after the earthquake on April 23, 2017",
+    "sourceRevision": 0,
+    "translation": "2017 年 4 月 23 日地震后萨哈林岛克里利翁半岛的地震活动",
+    "zh": "论文跟踪 2018 至 2021 年间震中周边的地震活动，用不同半径的空间窗比较震后衰减和阶段性增强。这里记录的是长期序列变化，不能从两次活动增强与后续地震之间的时间间隔推出稳定的预报规律。",
+    "en": "The authors compare seismic activity at different distances from the 2017 epicenter during 2018–2021. The sequence shows an overall decline with intermittent increases. The reported temporal associations are retrospective.",
+    "tags": [
+      "aftershock",
+      "cycle"
+    ]
+  },
+  "10.4236/ojer.2017.61002": {
+    "sourceTitle": "The South-Western Alboran Earthquake Sequence of January-March 2016 and Its Associated Coulomb Stress Changes",
+    "sourceRevision": 0,
+    "translation": "2016 年 1 至 3 月阿尔沃兰海西南部地震序列及其库仑应力变化",
+    "zh": "研究重新定位 1 月 25 日主震与相关地震，比较不同机构的震源机制。震中分成两个空间簇，西侧沿阿尔伊德里西断裂带，东侧靠近阿尔沃兰海脊北部逆冲断层。解释库仑应力变化时需分别指定接收断层的几何和滑动方向。",
+    "en": "Relocations and focal mechanisms distinguish a western cluster along the Al-Idrissi system from an eastern thrust cluster near the Alboran Ridge. The stress calculation depends on which geometry is used for the receiving fault.",
+    "tags": [
+      "source",
+      "aftershock",
+      "cycle"
+    ]
+  },
+  "10.4236/ojer.2020.94019": {
+    "sourceTitle": "Strong Earthquake Sequences in Greece during 2008-2014: Moment Tensor Inversions and Fault Plane Discrimination",
+    "sourceRevision": 0,
+    "translation": "2008 至 2014 年希腊强震序列的矩张量反演与断层面判别",
+    "zh": "作者逐个序列求解矩张量并讨论两个节面中哪个更可能对应实际破裂面。第 3.5 至 3.7 节依次涉及利姆诺斯、卡利德罗莫山和凯法利尼亚岛。研究凯法利尼亚双震时，应按发震时间区分 1 月 26 日当天的强余震与 2 月 3 日的第二次强震。",
+    "en": "The study uses moment tensors to evaluate candidate fault planes for several Greek sequences. Sections 3.5 to 3.7 cover the post-2010 cases indexed here. The January aftershock at Cephalonia is distinct from the second large event in February.",
+    "tags": [
+      "source",
+      "waveform",
+      "aftershock"
+    ],
+    "roles": {
+      "usp000jy2b": "第 3.5 节 · 利姆诺斯主震",
+      "ncei-10033": "第 3.6 节 · 卡利德罗莫山主震",
+      "usb000m8ch": "第 3.7 节 · 1 月 26 日主震",
+      "usb000m8gr": "第 3.7 节 · 当日 18:45 UTC 余震",
+      "usc000mfuh": "第 3.7 节 · 2 月 3 日第二次强震"
+    }
+  },
+  "10.4236/ojer.2023.124009": {
+    "sourceTitle": "Geophysical Reactions to Remote 2022 Tonga Eruption and to Türkiye Earthquakes in Georgia (Caucasus): Hydrogeology, Geomagnetics and Seismicity",
+    "sourceRevision": 0,
+    "translation": "格鲁吉亚对汤加喷发和土耳其地震的远场水文、地磁与地震响应",
+    "zh": "文章比较高加索地区远距离观测，分别查看土耳其两次强震到达时的井水位变化，并与汤加喷发后的信号对照。作者认为相邻地点的响应差异受局部含水介质控制。井水位振荡不能直接换算为震源断层位移。",
+    "en": "The authors compare remote hydrological, magnetic and seismic records associated with Tonga and Türkiye. Well responses to the two Turkish shocks vary with local hydrogeology. These observations describe propagation and site response.",
+    "tags": [
+      "ground",
+      "waveform"
+    ],
+    "roles": {
+      "us6000jllz": "第一次强震 · 远场水位响应",
+      "us6000jlqa": "第二次强震 · 远场水位响应"
+    }
+  },
+  "10.4236/ojer.2026.152002": {
+    "sourceTitle": "A Multi-Parametric Investigation of Seismogenic Signals: A Case Study of the 2018 Aomori Earthquake (Mw 6.2)",
+    "sourceRevision": 0,
+    "translation": "2018 年青森近海地震前后多种候选信号的回顾性分析",
+    "zh": "文章围绕 2018 年 1 月 24 日地震，对照大气与电离层等指标在震前、震时和震后的变化。这里的时间对应来自单次事件的回顾分析，仍须检验背景波动、非地震扰动与独立事件中的误报率。它不提供经过验证的地震预测能力。",
+    "en": "This retrospective case study examines atmospheric and ionospheric indicators around the 24 January event. A temporal association in one case does not establish a predictive signal. Independent validation and false-alarm rates remain essential.",
+    "tags": [
+      "synthesis"
+    ]
+  },
+  "10.1061/(asce)ww.1943-5460.0000673": {
+    "sourceTitle": "Numerical Simulation of the Boundary Layer Flow Generated in Monterey Bay, California, by the 2010 Chilean Tsunami: Case Study",
+    "sourceRevision": 0,
+    "translation": "2010 年智利海啸在加州蒙特雷湾引起的边界层流动模拟",
+    "zh": "研究从蒙特雷湾的海啸实测记录出发，用垂向一维边界层模型和 k–ω 湍流闭合，对照四组有无对流加速度及短周期风浪的数值实验。计算表明，局地水流辐合、辐散和风浪都可能改变近底流动。用远场流速约束海啸源时，需先估计这些局地效应。",
+    "en": "A vertical boundary-layer model driven by tsunami observations in Monterey Bay tests four combinations of local acceleration and wind-wave forcing. Both flow convergence and short waves can alter the near-bed response to a distant tsunami.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.24930/1681-9004-2020-20-3-432-448": {
+    "sourceTitle": "Geophysical study of the epicentral area of the Katav-Ivanovsk earthquake (05.09.2018, M5.8)",
+    "sourceRevision": 0,
+    "translation": "2018 年 9 月 5 日卡塔夫伊万诺夫斯克地震震中区的地球物理研究",
+    "zh": "可核实的信息来自论文题名和震例目录。文献按当地日期标作 9 月 5 日，目录采用 UTC 9 月 4 日 22:58，两者对应同一地震。题名中的 M5.8 沿用作者写法。暂未取得可核对的论文摘要，不推断具体仪器、反演参数和作者结论。",
+    "en": "The title identifies the Katav-Ivanovsk epicentral study. The local date of 5 September corresponds to 22:58 UTC on 4 September. The event association is checked, but the abstract and the specific geophysical methods remain unverified.",
+    "tags": [
+      "synthesis"
+    ],
+    "roles": {
+      "us2000h8g8": "题名核实 · 当地日期 9 月 5 日"
+    }
+  },
+  "10.36435/jgf.v17i2.413": {
+    "sourceTitle": "Shear Wave Velocity Structure Construction Using Ambient Seismic Noise Tomography (ANT) In Palu, Central Sulawesi",
+    "sourceRevision": 0,
+    "translation": "环境噪声层析成像揭示印度尼西亚帕卢地区的剪切波速度结构",
+    "zh": "研究以 2018 年帕卢地震为背景，用环境噪声层析成像重建城市下方的剪切波速度。作者比较东西向剖面及断层两侧的速度差异，讨论沉积层厚度对地面运动的影响。这类速度结构可为场地响应计算提供介质模型。",
+    "en": "Ambient-noise tomography constrains shear-wave speeds beneath Palu. Cross sections reveal lateral contrasts associated with sediment thickness and local structures, informing interpretation of strong shaking during the 2018 earthquake.",
+    "tags": [
+      "waveform",
+      "ground"
+    ]
+  },
+  "10.36435/jgf.v18i1.432": {
+    "sourceTitle": "Analysis of H/V Ratio Curve to Estimate Seismic Hazard Vulnerability in Lombok Island, West Nusa Tenggara, Indonesia",
+    "sourceRevision": 0,
+    "translation": "用水平与垂直谱比评价印度尼西亚龙目岛的地震场地效应",
+    "zh": "作者利用 2018 年龙目岛地震序列期间布设的 17 个台站，比较水平与垂直分量的谱比曲线。软弱、厚覆盖层地区表现出较高的放大特征。观测时段跨越多次强震，此处以 8 月 5 日主震作为序列入口，避免把整段观测当成单次破裂记录。",
+    "en": "Horizontal-to-vertical spectral ratios from the Lombok deployment are used to compare site amplification. The authors associate higher amplification with thick, soft deposits. Records span multiple events in the sequence.",
+    "tags": [
+      "ground",
+      "waveform"
+    ],
+    "roles": {
+      "us1000g3ub": "序列研究 · 多次地震期间的台站资料"
+    }
+  },
+  "10.4236/ijg.2020.114013": {
+    "sourceTitle": "Some Foreshocks and Aftershocks Associated with the Moiyabana Earthquake of 2017 in Botswana",
+    "sourceRevision": 0,
+    "translation": "博茨瓦纳 2017 年莫伊亚巴纳地震的前震与余震",
+    "zh": "作者采用博茨瓦纳地球科学研究所的数据，用 SEISAN 分析主震前后的地震位置。论文把九个震中分布较散的早期事件列作前震，余震则主要集中在主震附近。由于早期事件相距较远，解释它们和主震之间的关系时需检验选取的时空窗口。",
+    "en": "SEISAN locations from Botswana observations show a compact aftershock cluster and nine more widely distributed earlier events. The authors’ foreshock classification is retrospective and depends on the adopted spatial and temporal windows.",
+    "tags": [
+      "aftershock"
+    ]
+  },
+  "10.4287/jsprs.50.236": {
+    "sourceTitle": "Effectiveness of airborne laser scanner and aerial photography for earthquake deformation survey",
+    "sourceRevision": 0,
+    "translation": "机载激光扫描与航空摄影在地表断层和液化调查中的应用",
+    "zh": "论文用福岛县磐城市西南部的地表断层检验机载激光和航片在破裂调查中的应用，并另外分析茨城、千叶的液化现象。磐城案例对应 2011 年 4 月 11 日滨通地震。判读时要把断层两侧的连续错移和液化造成的斑块状地表变化分开。",
+    "en": "The article evaluates aerial photography and laser scanning using surface faulting near Iwaki and separate liquefaction examples in Ibaraki and Chiba. The event link refers to the faulting case in the Hamadori earthquake.",
+    "tags": [
+      "rupture",
+      "geodesy",
+      "ground"
+    ],
+    "roles": {
+      "usp000hzq8": "磐城地表断层调查"
+    }
   }
 }

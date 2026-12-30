@@ -102,7 +102,10 @@ const eventURL=(i,key)=>i?base('e/'+i+'/'+(key?'?paper='+enc(key):'')):base('?ta
 const label=e=>english?e.e:e.z;
 const enZh=s=>/[\u3400-\u9fff]{3}/.test(s);
 const cname=(p)=>p.translation&&enZh(p.translation)?p.translation:p.title;
-const pTitle=p=>p.translation&&(english?enZh(p.title):!enZh(p.title))?p.translation:p.title;
+// A Japanese title can also contain three or more consecutive Han characters.
+const jaReading=p=>p.translation&&enZh(p.translation)&&/[\u3040-\u30ff]/.test(p.title);
+const pTitle=p=>jaReading(p)?(english?p.title:p.translation):
+ p.translation&&(english?enZh(p.title):!enZh(p.title))?p.translation:p.title;
 const kind=k=>({article:t('期刊论文','Journal'),preprint:t('预印本','Preprint'),conference:t('会议资料','Conference'),data:t('数据与模型','Data & models'),report:t('研究简报','Report')})[k]||'';
 const sourceLabel=b=>({online:t('在线发表','Published online'),published:t('出版日期','Publication'),registered:t('登记日期','Registered'),seen:t('首次发现','First seen'),issued:t('公开日期','Released'),posted:t('预印本上线','Posted'),indexed:t('索引所列日期','Index date')})[b]||'';
 const dateTime=time=>time?new Date(time).toISOString().slice(0,16).replace('T',' '):'—';
@@ -1767,7 +1770,7 @@ function noteBody(p){
  if(active&&names.length>1)names.sort((a,b)=>Number(b.i===active)-Number(a.i===active));
  const other=!!p.translation;
  const description=has?(p.model==='整理'?t('据原文整理','Source-based note'):t('AI 摘要导读','AI reading note')):t('题录信息','Citation only');
- const title=english&&enZh(p.title)?p.translation||p.title:p.title;
+ const title=jaReading(p)?pTitle(p):english&&enZh(p.title)?p.translation||p.title:p.title;
  const sub=title===p.title?p.translation:p.title;
  return `<div class="paper-dialog">
  <div class="p-line">${badge(p.kind)}${journals.venue(p,'note')}</div>
