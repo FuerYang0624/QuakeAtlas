@@ -1,6 +1,6 @@
 """Earthquake literature that does not yet identify a specific catalogue event.
 
-The subject index accepts individually monitored serials and qualified data deposits.
+The subject index accepts monitored serials, verified preprint and agency records, and qualified data deposits.
 Its records never witness an event. They can graduate to a confirmed event link
 when a subsequent deposit supplies the missing evidence.
 """
@@ -65,6 +65,9 @@ def tracked(p):
     if p.get('kind')=='data':
         from deposits import topic
         return 'repository' if topic(p) else ''
+    if p.get('kind') in ('preprint','report'):
+        from manuscripts import platform
+        return platform(p)
     if p.get('kind')!='article':return ''
     key=p.get('id','')
     name=p.get('journal') or ''
@@ -339,6 +342,9 @@ def qualifies(p):
     # A calving-generated tsunami is a physical source study. Remove only
     # the ice token when checking the non-terrestrial and editorial vetoes.
     ice=observables.ice_source(t)
+    if code in ('manuscript','agency'):
+        from manuscripts import relevant
+        if not relevant(p,t):return False
     if OUTSIDE.search(observables.ICE.sub(' ',t) if ice else t) or EXTRA_NOISE.search(t):return False
     reason=scope.reason(p)
     interior=observables.interior_method(t,set(p.get('scopeSignals',()))) if p.get('abstractAvailable') else ''
@@ -465,7 +471,8 @@ def refresh(previous,rows,works,withdrawn,stamp):
         linked=any(p['id'] in works for p in family)
         # Keep each verified deposit DOI searchable. Group versions at build
         # time, exactly as in the event library, and count the set only once.
-        if not linked and all(p['kind']=='data' for p in family):continue
+        if not linked and (all(p['kind']=='data' for p in family) or
+            any(p['kind']=='preprint' for p in family) and all(p['kind']in ('preprint','article') for p in family)):continue
         for p in family if linked else family[1:]:result.pop(p['id'],None)
     return result
 

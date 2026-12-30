@@ -77,6 +77,7 @@ class Probe:
     periods:dict=field(default_factory=dict)
     next_quarter:int|None=None
     next_month:int|None=None
+    version_after:str=''
     def batches(self,rows,limit,identifier,priority=1):
         """Try new entries early and rotate the rest, even on a failed detail request.
 
@@ -710,19 +711,29 @@ def catch_up_events(events,tasks,prior,targets,at):
     print('Event searches',len(probe.completed),'including recent checks',len(probe.completed)-done,flush=True)
     return history
 
-def related_records(works,probe,offset):
+def version_candidates(works,subjects,incoming):
+    """Use recent primary records and the subject index without treating them as event evidence."""
+    pending={p['id']:p for p in incoming if p and p.get('kind')=='preprint' and p.get('related')
+             and serials.candidate(p)}
+    return {**subjects,**pending,**works}
+
+def related_records(works,probe,cursor=''):
     """Hydrate explicit publication links in small batches, never arbitrary upstream URLs."""
     ids=sorted({v for p in works.values() if p['kind'] in ('article','preprint','conference')
                 for v in p.get('related',[]) if v not in works and doi(v) and ',' not in v and ':' not in v
                 and not v.startswith(('10.5281/','10.13140/','10.17632/','10.48550/'))})
     if not ids or 'HTTP 429' in probe.problems:return []
-    start=(offset//3*12)%len(ids)
+    # Keep this position independent of retrospective searches. Long
+    # backfills can otherwise cause the first 12 identifiers to repeat.
+    from bisect import bisect_right
+    start=bisect_right(ids,cursor or '')%len(ids)
     batch=(ids[start:]+ids[:start])[:12]
     try:
         time.sleep(1.8)
         res=get(CR,{'rows':len(batch),'select':FIELDS,'filter':','.join('doi:'+d for d in batch)},timeout=25,attempts=2)['message']['items']
         probe.accept([],len(res))
-        return [crossref(row) for row in res if doi(row.get('DOI')) in batch]
+        probe.version_after=batch[-1]
+        return [p for row in res if doi(row.get('DOI')) in batch and (p:=crossref(row))]
     except Exception as exc:
         probe.issue(exc);return []
 
@@ -899,7 +910,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     held={}
     works=pinned(collect(rows,fresh,known,held,references=refs),fresh)
     if deep and tasks['cr'].calls and not tasks['cr'].problems and not any('HTTP 429'in tasks[k].problems for k in ('rotate','venues')):
-        more=related_records(works,tasks['cr'],int(old.get('offset',0)))
+        more=related_records(version_candidates(works,previous_subjects,rows),tasks['cr'],old.get('versionAfter',''))
         if more:
             works=pinned(collect(more,fresh,works,held,references=refs),fresh)
             rows.extend(p for p in more if p)
@@ -979,6 +990,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         added=len(added),addedEvents=len(updated)-len(events),deep=stamp if deep else old.get('deep'),ai=old.get('ai',{}))
     state.update(backfill=old.get('backfill',0),pending=old.get('pending',{}),cooldown=old.get('cooldown',{}))
     if old.get('readingAfter'):state['readingAfter']=old['readingAfter']
+    if after:=tasks['cr'].version_after or old.get('versionAfter'):state['versionAfter']=after
     state['openNext']=oa_run.result()
     state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn

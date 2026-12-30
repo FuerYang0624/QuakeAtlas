@@ -6,7 +6,7 @@ from associate import pinyin
 from update import SOURCES
 import serials
 import audit_serials
-import catalogue_audit, deposits
+import catalogue_audit, deposits, warehouse_archive
 import dzyj
 import observatories,source_products,geonet,myanmar
 from journal_metrics import display_journal
@@ -120,7 +120,7 @@ def feed(path,rows,name,events,pathMore='',published=False,journal=''):
     for p in r[:50]:
         e=events[p['events'][0]] if p['events'] else {'z':'专题研究'}
         cn=p['title']if chinese(p['title'])else p.get('translation')or p['title']
-        target=(pathMore or 'e/'+str(e['i'])+'/')+'?paper=' if p['events'] else '?tab=library&q='+journal+'&paper='
+        target=(pathMore or 'e/'+str(e['i'])+'/')+'?paper=' if p['events'] else '?tab=library&'+('q='+journal if journal else 'kind='+p['kind'])+'&paper='
         link=SITE+target+url.quote(p['id'],safe='')
         info=[p['title'],p.get('translation'),', '.join(p.get('authors',[])),p['journal']+' · '+p['date'],p.get('zh'),p.get('en')]
         text=''.join('<p>'+safe(z)+'</p>'for z in info if z)+'<p><a href="'+safe(href(p))+'">访问原文</a></p>'
@@ -247,6 +247,7 @@ def build():
     # Corrections only apply to retired IDs. Never mask a live record.
     meta['workRedirects']={old:new for old,new in addresses.items()
                            if old not in works and old not in subjects and (new in works or new in subjects)}
+    meta['warehouseAudit']=warehouse_archive.summary(read(warehouse_archive.REPORT))
     meta['depositAudit']=deposits.summary(read(deposits.REPORT))
     meta['journalAudit']=audit_serials.summary(read(audit_serials.REPORT))
     coverage=catalogue_audit.compact(read(catalogue_audit.REPORT),library)
@@ -363,6 +364,8 @@ def build():
     feed('recent.xml',dated_science(papers,through),'最近 30 天发表',atlas,published=True)
     feed('sources.xml',dated_science(recent,through),'震源与观测专题 · 最近 30 天',atlas,published=True)
     feed('conferences.xml',[p for p in papers if p['kind']=='conference'],'会议摘要与会议论文',atlas)
+    feed('all-preprints.xml',[p for p in library if p['kind']=='preprint'],'独立预印本 · 含专题',atlas)
+    feed('reports.xml',[p for p in library if p['kind']=='report'],'研究报告 · 含专题',atlas)
     feed('preprints.xml',[p for p in papers if p['kind']=='preprint'],'独立预印本',atlas)
     for code,rows in priority.items():
         dated=[p for p in rows if len(pub_day(p))==10 and p['date']<=through]

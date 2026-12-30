@@ -56,8 +56,13 @@ def collect(rows,index:Index,known=None,held=None,*,references=None):
     # Do not mutate the last checked version while testing a changed record.
     library=known.copy() if known is not None else {}
     new=set()
-    for p in rows:
-        if not p:continue
+    for source in rows:
+        if not source:continue
+        # A replay can contain a candidate tested on a previous snapshot.
+        # Only the checked library may carry forward a prior association.
+        # Do not let a match mutate the source, even on an unsuccessful pass.
+        p=source.copy()
+        for field in ('events','proof','_pinned'):p.pop(field,None)
         key=p['id']
         if key in library:
             fresh=merge(p,library[key]) if known is not None else merge(library[key],p)

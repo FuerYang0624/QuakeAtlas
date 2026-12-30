@@ -2940,5 +2940,94 @@
     ],
     "sourceRevision": 0,
     "sourceTitle": "Subduction zone slip variability during the last millennium, south-central Chile"
+  },
+  "10.2205/2026es001126": {
+    "sourceTitle": "Seismic Monitoring in Severo-Kurilsk Before and After the July 29 (30), 2025 Earthquake Based on Data from an Engineering Seismometric Station",
+    "sourceRevision": 0,
+    "translation": "2025 年勘察加大震前后北库里尔斯克的强震动观测",
+    "zh": "同一场地震在楼内和地面能留下多大的记录差异？作者把居民楼内的工程强震仪与相距约 900 米的固定台站作对照，分析勘察加 Mw 8.8 大震前后的震动。2025 年 7 月 29 日至 10 月 15 日，区域台网记录的 1,790 场 M≥3.5 地震中，195 场在建筑内达到了文中采用的震动强度门槛。两站安装条件不同，楼内记录包含结构响应，不能直接当作自由场地震动。",
+    "en": "The study compares a building installation in Severo-Kurilsk with a station roughly 900 m away across the 2025 Kamchatka sequence. It separates the regional catalog from the subset that produced appreciable motion in the building. Sensor placement and structural response matter when using the records to characterize local shaking.",
+    "tags": [
+      "ground",
+      "waveform",
+      "aftershock"
+    ],
+    "roles": {
+      "us6000qw60": "摘要 · 勘察加 Mw 8.8 主震及后续台站记录对比"
+    }
+  },
+  "10.2205/2026es001091": {
+    "sourceTitle": "Analysis of Crustal Deformations Associated with Major Chilean Earthquakes of the Early 21st Century Using GNSS Observations",
+    "sourceRevision": 0,
+    "translation": "用 GNSS 观测分析 21 世纪初智利大震前后的地壳形变",
+    "zh": "作者利用智利与阿根廷的连续 GNSS 站，采用 Shen 方法估算水平方向的应变率，比较几次大震前后智利沿海的空间变化。研究发现，震前靠近震源的区域应变率升高，震后破裂区附近则降低，作者将其解释为应力逐步释放。应变率由测站位移估计，不能直接给出断层上的应力，也未验证能据此预报地震。",
+    "en": "Continuous GNSS positions in Chile and Argentina were converted into horizontal strain rates with the Shen method. The study reports increased rates near several future source regions and decreases near rupture zones afterwards. These deformation estimates do not measure fault stress directly or demonstrate predictive skill.",
+    "tags": [
+      "geodesy",
+      "cycle",
+      "rupture"
+    ]
+  },
+  "10.1038/s44304-026-00312-6": {
+    "sourceTitle": "Testing stochastic and finite-fault inversion slip models using far-field deep-ocean tsunami observations",
+    "sourceRevision": 0,
+    "translation": "用远场深海海啸观测检验随机滑移模型与有限断层反演模型",
+    "zh": "在海啸危险性模拟中，随机生成的断层滑移能否再现实测波形？作者对太平洋俯冲带 14 次海啸进行正演，把模拟结果同远场深海观测比较。8 个随机模型版本中有 7 个通过文中的统计检验。优选随机模型对海啸的拟合可好于仅由远震资料约束的有限断层解，但把海啸资料纳入反演后，这一优势并不稳定。远场拟合也不能单独确定海沟附近的滑移，仍需近场观测检验。",
+    "en": "The authors simulate 14 Pacific tsunamis and compare far-field deep-ocean observations with predictions from stochastic and inverted slip distributions. Seven of eight stochastic variants pass their tests. The best realizations can fit better than teleseismic models unless tsunami constraints enter the inversion. Near-field observations are still needed to evaluate shallow slip.",
+    "tags": [
+      "tsunami",
+      "source",
+      "rupture",
+      "waveform"
+    ]
+  },
+  "10.60825/agsp-ja69": {
+    "sourceTitle": "On the gigantic southeast Alaska landslide-generated tsunami of 10 August 2025 and its failure to reach the north coast of British Columbia",
+    "sourceRevision": 0,
+    "translation": "2025 年 8 月 10 日阿拉斯加特雷西峡湾滑坡海啸及其有限的远场传播",
+    "zh": "这次巨浪由岩体崩塌入水引起。作者结合现场影像、卫星资料和美加两国共 12 个验潮站的记录，对比源区爬高与峡湾外的海面变化。报告估算局部爬高达 470 至 500 米，12 站中只有距源区最近的朱诺站出现清晰信号。爬高是海水在岸上到达的高程，不能等同于验潮仪记录的波幅。这份资料归入滑坡海啸专题。",
+    "en": "Images and satellite observations of a rockfall at Tracy Arm were assessed alongside records from twelve US and Canadian tide gauges. The authors estimate very high local runup, yet identify a clear tsunami at Juneau alone. The shoreline elevation reached by water and the amplitude recorded at a distant gauge are different observables.",
+    "tags": [
+      "tsunami",
+      "landslide",
+      "waveform"
+    ]
+  },
+  "10.3133/ofr20101048": {
+    "sourceTitle": "The MW 7.0 Haiti Earthquake of January 12, 2010: USGS/EERI Advance Reconnaissance Team Report",
+    "sourceRevision": 0,
+    "translation": "2010 年 1 月 12 日海地 Mw 7.0 地震的 USGS 与 EERI 联合现场初查",
+    "zh": "调查队于主震后约两周前往太子港及以西城镇，综合现场调查与临时测震观测，考察震动和不同地点的受震程度。报告指出，主震时当地缺少能定量刻画地面运动的近场台站，事后架设的四台便携式地震仪记录的是余震。阅读时应分清现场迹象、余震波形与对主震地震动的间接推断。",
+    "en": "The reconnaissance combined field observations west of Port-au-Prince with portable seismographs installed after the mainshock. Local recordings could characterize aftershocks, while the team had to infer features of mainshock motion indirectly. The report documents what the initial survey could and could not resolve.",
+    "tags": [
+      "ground",
+      "aftershock",
+      "synthesis"
+    ]
+  },
+  "10.5194/se-2020-58": {
+    "sourceTitle": "Statistics of the Seismic Sequence and Rupture Directivity of the M5.5 Earthquake in Orkney, South Africa",
+    "sourceRevision": 0,
+    "translation": "南非奥克尼 M5.5 地震序列统计与破裂方向",
+    "zh": "作者将矿区地震目录中的主震余震、流体诱发地震与采矿诱发地震分组，再用两个局部台网的记录分别做反投影成像。两组资料都指向主震破裂主要向南传播，延伸约 6 千米。余震集中在主震震源以南，为传播方向提供了另一条线索。出版平台标注该稿件曾进入评议，暂无正式论文发表计划，引用时请标明预印本。",
+    "en": "Two local seismic networks were used independently to image rupture by back projection. Both indicate predominantly southward propagation over roughly six kilometres, consistent with the asymmetric aftershock distribution. The discussion page says no final article is foreseen. This record remains a preprint.",
+    "tags": [
+      "bp",
+      "source",
+      "aftershock",
+      "rupture"
+    ]
+  },
+  "10.1029/2021jb023564": {
+    "sourceTitle": "Slip Characteristics of Induced Earthquakes: Insights From the 2015 Mw 4.0 Guthrie, Oklahoma Earthquake",
+    "sourceRevision": 0,
+    "translation": "诱发地震的滑动特征：2015 年俄克拉荷马州格思里 Mw 4.0 地震的启示",
+    "zh": "这次地震破裂的部位与先前的地震活动有什么关系？作者用地震记录反演断层滑移分布，发现主要滑移集中在四个斑块。较早发生的小震多在这些斑块周边。作者推断，这些部位可能较强，在孔隙压力变化和先前地震共同影响下逐渐接近失稳。滑移分布是反演结果，断层强度与触发机制仍属于物理解释。",
+    "en": "A slip inversion for the Guthrie earthquake places most slip on four patches bounded by earlier seismicity. The authors propose that relatively strong fault patches approached failure under the combined influence of pore pressure changes and earlier earthquakes. Fault strength is an interpretation of the pattern, not a direct measurement.",
+    "tags": [
+      "source",
+      "rupture",
+      "waveform"
+    ]
   }
 }

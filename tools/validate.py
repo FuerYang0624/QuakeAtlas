@@ -5,7 +5,7 @@ from xml.etree.ElementTree import parse as xmlparse
 from urllib.parse import urlsplit,parse_qs
 import collections
 import serials
-import catalogue_audit, deposits
+import catalogue_audit, deposits, warehouse_archive
 import dzyj
 import audit_serials
 import observatories,source_products
@@ -57,11 +57,12 @@ def check():
     if subjects:
         assert len(subjects)==sum(1 for _ in jsonlines(serials.FILE))
         assert all(len(g)==1 or not any(v['id']in subjects for v in g) or
-                   all(v['kind']=='data' and v['id']in subjects for v in g)
+                   all(v['kind']=='data' and v['id']in subjects for v in g) or
+                   any(v['kind']=='preprint' for v in g) and all(v['kind'] in ('preprint','article') and v['id'] in subjects for v in g)
                    for g in Families({**works,**subjects}).groups())
     for k,p in subjects.items():
         assert p==public(p) and p['events']==[] and p['proof']==[],k
-        assert serials.qualifies(p) and p['kind'] in ('article','data') and legal_url(href(p)),k
+        assert serials.qualifies(p) and p['kind'] in ('article','data','preprint','report') and legal_url(href(p)),k
         assert valid_date(p['added']) and valid_date(p['date']) and p['tags'] and set(p['tags'])<=set(RULES),k
         if p.get('indexedAt'):assert asdate(p['indexedAt']).astimezone(BJ).date().isoformat()==p['added'],k
         assert bool(p.get('en'))==bool(p.get('zh')),k
@@ -136,6 +137,7 @@ def check():
     assert geonet.generate(works,compare_collection)==meta.get('geonet',{})
     assert myanmar.generate({**works,**subjects},compare_collection)==meta.get('gcap',{})
     source_products.validate(events,meta['products'],OUT)
+    assert meta['warehouseAudit']==warehouse_archive.summary(read(warehouse_archive.REPORT))
     assert meta['depositAudit']==deposits.summary(read(deposits.REPORT))
     assert meta['journalAudit']==audit_serials.summary(read(audit_serials.REPORT))
     assert meta['events']==len(keys) and meta['identifiers']==len(works)+len(subjects)
@@ -174,7 +176,7 @@ def check():
     assert {k for p in search if not p['events'] for k in [p['id']]+p.get('versions',[])}==set(subjects)
     for p in search:
         if not p['events'] and p.get('versions'):
-            assert p['kind']=='data' and [v['id'] for v in p['versionDetails']]==p['versions']
+            assert p['kind'] in ('data','article','preprint') and [v['id'] for v in p['versionDetails']]==p['versions']
     for code,(journal,_) in serials.VENUES.items():
         items=[p for p in search if serials.venue(p)==code]
         assert meta['priority'][code]==dict(papers=len(items),linked=sum(bool(p['events']) for p in items),journal=journal)
@@ -220,6 +222,13 @@ def check():
             assert gu and gu not in ids
             ids.add(gu)
             link=item.findtext('link')
+            if f.name in ('all-preprints.xml','reports.xml'):
+                key=parse_qs(urlsplit(link).query)['paper'][0]
+                typ='preprint' if f.name=='all-preprints.xml' else 'report'
+                assert (subjects.get(key) or works[key])['kind']==typ
+                if key in subjects:
+                    assert link.startswith(SITE+'?tab=library&kind='+typ+'&paper=')
+                    continue
             if f.parent==OUT/'journals':
                 key=parse_qs(urlsplit(link).query)['paper'][0]
                 assert gu=='quakeatlas:'+key and serials.venue(subjects.get(key) or works[key])==f.stem
@@ -262,7 +271,7 @@ def check():
     indexed={p['id']:p for p in search}
     assert all(indexed[p['id']]==p for p in preview['rows'])
     for path in ['weekly/index.html','index.html','style.css','app.js','globe.js','atlas-map.js','comparison.js','terrain/pb2002.gmt','discovery.js','search.js','journals.js',
-                 'metrics/journals.json','metrics/LICENSE.txt','manrope-latin.woff2','manrope-OFL.txt','observations.js','records.js','imaging.js','mark.svg','relief.webp','relief-preview.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
+                 'metrics/journals.json','metrics/LICENSE.txt','manrope-latin.woff2','manrope-OFL.txt','observations.js','records.js','imaging.js','mark.svg','relief.webp','relief-preview.webp','share.png','feed.xml','events.xml','preprints.xml','all-preprints.xml','reports.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
     assert totalsize<900_000_000

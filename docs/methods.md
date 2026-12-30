@@ -143,6 +143,15 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 
 如需复现历史回查，可在本地运行 `python tools/usgs_works.py --history`。该命令按 earthquake、tsunami、aftershock、coseismic 查找 2010 年以来的候选元数据，仅写入本地缓存。公开快照只保留引文、来源链接、索引词和整理后的导读。摘要用于判断相关性，作者联系字段不参与处理。
 
+补查时可另运行 `python tools/warehouse_archive.py --through 2026`，用 `--offline` 复验缓存。程序核对 33 组英文题名词，earthquake 和 seismic 分年查，按 USGS 编号去重并核对每页记录数。要写入[汇总回执](../config/warehouse-audit.json)时加 `--publish`。回执统计检索命中，包含未入库的记录，不能用于推算某次地震的论文总数。
+
+### 预印本与报告的检索
+
+- [按预印本平台筛选](https://fueryang0624.github.io/QuakeAtlas/?tab=library&kind=preprint)或[按报告机构筛选](https://fueryang0624.github.io/QuakeAtlas/?tab=library&kind=report)。没有明确震例的记录也可进入专题库。先核对平台、DOI、作者和摘要可用性，再检查原始题名、学科与研究对象。USGS 报告还要匹配出版库入口与报告系列。专题记录不用于推断发震时间。
+- 预印本平台包括 EarthArXiv、ESS Open Archive、EGUsphere、Copernicus Discussions、Research Square 和 arXiv。深度检查会轮流向 Crossref 补查已登记的版本 DOI，每次最多 12 个。请求失败时保留之前的位置。未能核实对应论文时，仍可从预印本查看来源列出的 DOI。
+- 同一研究有正式发表版本时，默认列在期刊论文下面，详情页保留已核实的题名、日期与 DOI。暂时未能归并的不同题名可能重复出现。对[格思里](https://doi.org/10.1029/2021JB023564)、[伊斯基亚](https://doi.org/10.1109/TGRS.2021.3111400)和[门通](https://doi.org/10.1785/0120230142)的版本关系，核对了作者顺序、震例、资料与主要结果，页面保留推定标记。引用前仍应查看正式文本。
+- [独立预印本订阅](https://fueryang0624.github.io/QuakeAtlas/all-preprints.xml)及[研究报告订阅](https://fueryang0624.github.io/QuakeAtlas/reports.xml)各列出最近入库或有版本变化的 50 项，包含专题。原有 `preprints.xml` 仍限震例。历史补录的收录时间与论文发表时间分开显示。
+
 ### 双语导读校验
 
 译题仅依据原题。导读同时参照原题和可用摘要。生成后核对原文中出现的具体日期、震级标度、观测仪器与研究方法，并筛查明确的断层运动方向矛盾和同数值的距离、速度单位错配。遇到生成中断时可保留已通过的完整译题，舍弃未完成的导读。上游缺摘要时不以题名推演结论。这些规则无法核实所有地名、数值对应、推断或因果关系，引用参数仍须核对论文原文。

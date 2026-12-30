@@ -144,7 +144,7 @@ function restoreQuery(){
  journal=value('journal').slice(0,500);cas=rank('cas');jcr=rank('jcr');
  if(tab==='home'||(tab==='shelf'&&mode==='list'))journal=cas=jcr='';
  if(journal||cas||jcr){category='article';repository=''}
- repository=category==='data'?value('repo').slice(0,170):'';
+ repository=archiveCategory(category)?value('repo').slice(0,170):'';
  filtersOpen=!!(term||year||method||(active&&linkType)||shared);
 }
 restoreQuery();
@@ -165,7 +165,7 @@ const pageKey=()=>tab==='event'?current?.i||0:0;
 function notify(s){const node=$('#toast');const host=$('#modal').open?$('#modal'):document.body;if(node.parentNode!==host)host.append(node);clearTimeout(toastTimeout);node.textContent=s;node.classList.add('on');toastTimeout=setTimeout(()=>node.classList.remove('on'),3000)}
 function setQuery(){
  const u=new URL(location.href);
- for(const [key,v]of Object.entries({q:search,journal,cas,jcr,quick:tab==='home'&&quickMin===7?'7':'',locate:tab==='home'&&selectedId||'',focus:tab==='home'&&quickMode==='recent'?'recent':'',scope:tab==='home'&&scope!=='focus'?scope:'',region,year:year.startsWith('last')?'':year,days:year.startsWith('last')?year.slice(4):'',method,min:mag,kind:category,repo:category==='data'?repository:'',term,sort,evidence:linkType,shared,mode:mode==='list'?'':mode,page:pageNo>1?pageNo:''})){
+ for(const [key,v]of Object.entries({q:search,journal,cas,jcr,quick:tab==='home'&&quickMin===7?'7':'',locate:tab==='home'&&selectedId||'',focus:tab==='home'&&quickMode==='recent'?'recent':'',scope:tab==='home'&&scope!=='focus'?scope:'',region,year:year.startsWith('last')?'':year,days:year.startsWith('last')?year.slice(4):'',method,min:mag,kind:category,repo:archiveCategory(category)?repository:'',term,sort,evidence:linkType,shared,mode:mode==='list'?'':mode,page:pageNo>1?pageNo:''})){
     if(v)u.searchParams.set(key,v);else u.searchParams.delete(key);
  }
  history.replaceState(history.state,'',u);
@@ -902,6 +902,8 @@ function archiveNote(){
  if(!v)return '';
  return `<div class="archive-note"><p><b>${t('机构目录匹配','Agency matches')}</b></p>
  <p><a href="${base('?tab=library&kind=data'+(english?'&lang=en':''))}">${t('按平台查数据、模型与代码','Browse research data and code')}</a> · ${fmt(meta.counts?.data||0)} ${t('条资料，含独立台站记录。','records including station deposits.')}</p>
+ <p><a href="${base('?tab=library&kind=preprint'+(english?'&lang=en':''))}">${t('按平台查独立预印本','Standalone preprints by server')}</a> · ${fmt(meta.counts?.preprint||0)}　<a href="${base('?tab=library&kind=report'+(english?'&lang=en':''))}">${t('按机构查报告','Reports by agency')}</a> · ${fmt(meta.counts?.report||0)}</p>
+ ${meta.warehouseAudit?`<p class="deposit-check">${linkOut(repo+'/blob/main/config/warehouse-audit.json',t('USGS 出版库核对','USGS publications audit'))} · ${meta.warehouseAudit.start}–${meta.warehouseAudit.through} · ${fmt(meta.warehouseAudit.unique)} ${t('个不同的候选编号，含未通过主题筛选的记录。','unique candidate IDs before topic selection.')}</p>`:''}
  ${meta.depositAudit?`<p class="deposit-check">${linkOut(repo+'/blob/main/config/deposit-audit.json',t('DataCite 历年核对','DataCite historical check'))} · ${meta.depositAudit.start}–${meta.depositAudit.through} · ${fmt(meta.depositAudit.records)} ${t('个候选 DOI，已逐页核对。包括待筛选和不同版本的资料。','candidate DOIs checked page by page, including separate versions and unselected records.')} ${t('登记截止','Registered through')} ${beijing(meta.depositAudit.cutoff).slice(0,16)} ${t('北京时间','UTC+8')}</p>`:''}
  <p>GFZ GEOFON ${fmt(v.gfz)} · Global CMT ${fmt(v.gcmt)} · GEOSCOPE ${fmt(v.geoscope||0)} · ISC ${fmt(v.isc)} ${t('个震例。以上资料独立于论文统计。','events. These records are separate from publication totals.')}</p>
  ${v.samples?`<p><a href="${base('?method=geoscope'+(english?'&lang=en':''))}">GEOSCOPE · ${t('查带波形包的震例','Earthquakes with waveform files')}</a> · ${fmt(v.samples)} ${t('场，按机构页面列出的附件统计。','events with archive links listed by IPGP.')}</p>`:''}
@@ -1265,7 +1267,7 @@ function paperRows(baseList,forPicker=false,forTypes=false,ignoreEvidence=false)
  const exact=D.titleKey(journal);
  const restrict=!!(journal||cas||jcr);
  const matches=search?compileSearch(search).forRows(baseList).matches:null;
- let l=baseList.filter(p=>(forTypes||forPicker||category!=='data'||!repository||archiveName(p)===repository)&&commonChoice(p)&&(ignoreEvidence||!linkType||evidenceType(p)===linkType)&&(!term||p.terms?.includes(term))&&(forTypes||(forPicker?p.kind==='article':(!category||(category==='research'?scholarship(p)&&(!year||paperDated(p)):p.kind===category))))
+ let l=baseList.filter(p=>(forTypes||forPicker||!archiveCategory(category)||!repository||archiveName(p)===repository)&&commonChoice(p)&&(ignoreEvidence||!linkType||evidenceType(p)===linkType)&&(!term||p.terms?.includes(term))&&(forTypes||(forPicker?p.kind==='article':(!category||(category==='research'?scholarship(p)&&(!year||paperDated(p)):p.kind===category))))
   &&(forTypes||forPicker||!restrict||(p.kind==='article'&&(!exact||D.journalKey(p)===exact)&&D.accepts(journals.data.get(D.journalKey(p)),cas,jcr)))&&(!method||(method==='core'?p.tags.slice(0,2).some(v=>primaryTopics.has(v)):p.tags.includes(method)))&&withinPeriod(p,period)&&(!matches||matches(p)));
  if(forPicker||forTypes)return l;
  if(D.journalSorts.has(sort))return D.sortPapers(l,sort,journals.data);
@@ -1301,8 +1303,10 @@ function noPapers(){
  </div>`
 }
 // Data platform names do not participate in journal rankings or article counts.
+function archiveCategory(k){return k==='data'||k==='preprint'||k==='report'}
 function archiveName(p){
- if(p.kind!=='data')return '';
+ if(!archiveCategory(p.kind))return '';
+ if(p.kind==='report'&&p.id.startsWith('10.3133/'))return 'USGS';
  const j=p.journal||'';
  for(const [re,name] of [[/^Zenodo(?: |$)/i,'Zenodo'],[/^Mendeley(?: Data)?$/i,'Mendeley Data'],
     [/^U\.S\. Geological Survey$/,'USGS'],[/^NOAA National (Centers|Geophysical)/,'NOAA NCEI'],
@@ -1313,16 +1317,20 @@ function archiveName(p){
  return !j||/^(?:Root|Repository|None)$/i.test(j)?'—':j;
 }
 function archiveTools(rows){
- if(category!=='data')return '';
+ if(!archiveCategory(category))return '';
  const totals=new Map();
- for(const p of rows)if(p.kind==='data'){
+ for(const p of rows)if(p.kind===category){
     const key=archiveName(p);totals.set(key,(totals.get(key)||0)+1)
  }
  if(repository&&!totals.has(repository))totals.set(repository,0);
  const choices=[...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([key,n])=>[key,(key==='—'?t('其他资料库','Other archive'):key)+' · '+fmt(n)]);
  if(!choices.length)return '';
- return `<section class="archive-selector">${select('repository',t('全部资料平台','All archives'),choices,repository,'layers')}
- <span>${t('版本合并展示，资料单列统计。','Versions are grouped. Data are counted separately.')}</span></section>`
+ const prompt=category==='report'?t('全部报告机构','All agencies'):category==='preprint'?t('全部预印本平台','All preprint servers'):t('全部资料平台','All archives');
+ const hint=category==='report'?t('机构报告单列，统计中不算期刊论文。','Agency reports are separate from journal articles.'):
+    category==='preprint'?t('这里只列独立预印本。已有正式版的稿件可用原 DOI 在全部文献中查找。','Preprints with a published match appear under the article. Search all works by either DOI.'):
+    t('版本合并展示，资料单列统计。','Versions are grouped. Data are counted separately.');
+ return `<section class="archive-selector">${select('repository',prompt,choices,repository,'layers')}
+ <span>${hint}</span></section>`
 }
 function geonetTools(rows){
  const g=meta.geonet;
@@ -1419,7 +1427,7 @@ function filterPanel(rows){
    $('#edits').insertAdjacentHTML('beforeend',`<div class="active-journal"><button data-act="journals">${ic('journals',15)}<span>${filters.map(esc).join(' · ')}</span></button>
    ${button('clear-journal','close',t('清除期刊筛选','Clear journal filters'))}</div>`);
  }
- if(category==='data'){
+ if(archiveCategory(category)){
    $('#edits').insertAdjacentHTML('beforeend',archiveTools(covered));
    if(!search&&!year&&!term&&!method&&!shared&&!linkType)geonetTools(rows)
  }
@@ -1440,7 +1448,7 @@ function filterPanel(rows){
     $('#edits').insertAdjacentHTML('beforeend',`<div class="shared-info"><div>${pair?`<a href="${eventURL(pair.i)}">${t('共同收录于','Also indexed under')} ${esc(commonLabel(pair.i))} ${ic('arrow',13)}</a>`:(!['only','any'].includes(shared)?`<strong>${t('未找到震例','Event unavailable')} ${esc(abbr(shared))}</strong>`:'')}<p>${caption}</p></div><button data-act="clearShared" aria-label="${t('清除共同震例筛选','Clear event filter')}">${ic('close',16)}</button></div>`)
  }
  if(search)$('#edits').insertAdjacentHTML('beforeend',searchTokens());
- if((isEv||tab==='library')&&(byJournal||shared||term||method||year||search||sort||linkType||category==='data'||(isEv&&category))){
+ if((isEv||tab==='library')&&(byJournal||shared||term||method||year||search||sort||linkType||archiveCategory(category)||(isEv&&category))){
     $('#edits').insertAdjacentHTML('beforeend',`<div class="filtered-actions"><button data-act="filterLink">${ic('copy',13)}${t('复制筛选链接','Copy filtered link')}</button>${n?`<button data-act="risall">${ic('down',14)}${t('导出','Export')} ${fmt(n)} ${t('条 RIS','as RIS')}</button>`:''}</div>`)
  }
  const pairName=$('#shared')?.closest('.select')?.querySelector('span');
@@ -1717,8 +1725,13 @@ function bindGcap(){
 function versionInfo(p){
  if(gcapRow(p.id))return '';
  const versions=[p,...(p.versionDetails||p.versions||[])].filter(k=>typeof k==='object');
- if(versions.length<=1)return '';
- return `<section class="note-block"><h3>${t('版本沿革','Publication history')}</h3>${versions.some(v=>v.inferred)?`<p class="version-hint">${t('存在根据题名、作者及摘要相似度推定的版本关系。请用下方 DOI 核对原文。','A version link is inferred from titles, authors and abstracts. Check the source identifiers.')}</p>`:''}${versions.sort((a,b)=>a.date.localeCompare(b.date)).map(v=>`<div class="version"><span>${esc(v.date)}</span><b>${kind(v.kind)}${v.revision?' v'+esc(v.revision):''}</b>${metaLink(v)}</div>`).join('')}</section>`
+ const included=new Set(versions.map(v=>v.id));
+ const related=p.kind==='preprint'?[...new Set((p.related||[]).filter(v=>/^10\.\d{4,9}\/[-._;()/:a-z0-9%+]+$/i.test(v)&&!included.has(v)))].slice(0,6):[];
+ const more=related.length?`<section class="note-block"><h3>${t('平台标注的其他版本','Other versions listed by the source')}</h3>
+ <p class="caption">${t('这些 DOI 来自预印本登记记录，尚未在本站合并。发表状态与内容请到原站核对。','These links come from the source metadata and have not been merged. Check the publication status with the publisher.')}</p>
+ ${related.map(v=>`<p class="doi-line">${linkOut('https://doi.org/'+v,v)}</p>`).join('')}</section>`:'';
+ if(versions.length<=1)return more;
+ return more+`<section class="note-block"><h3>${t('版本沿革','Publication history')}</h3>${versions.some(v=>v.inferred)?`<p class="version-hint">${t('存在根据题名、作者及摘要相似度推定的版本关系。请用下方 DOI 核对原文。','A version link is inferred from titles, authors and abstracts. Check the source identifiers.')}</p>`:''}${versions.sort((a,b)=>a.date.localeCompare(b.date)).map(v=>`<div class="version"><span>${esc(v.date)}</span><b>${kind(v.kind)}${v.revision?' v'+esc(v.revision):''}</b>${metaLink(v)}</div>`).join('')}</section>`
 }
 const noteLanguages=['both','zh','en'];
 let noteView=storage.get('noteView','both');
@@ -1851,7 +1864,7 @@ function crossLookup(){
  <div class="actions">${linkOut(repo+'/issues/new?template=paper.yml&event='+enc(abbr(e.i)),t('补充文献与纠错','Suggest a correction')+xlink,'line')}</div>`,'subscriptions');
 }
 function rssDialog(){
- const all=[...(active?[[t('本震例 · 近 30 天新发表','This event · past 30 days'),'e/'+active+'/recent.xml'],[t('本震例 · 论文与预印本，含补录','This event · papers incl. backfills'),'e/'+active+'/papers.xml'],[t('本震例 · 全部资料','This event · all records'),'e/'+active+'/feed.xml']]:[]),[t('近 30 天新发表 · 按发表日期','Past 30 days · publication date'),'recent.xml'],[t('震源与观测专题 · 近 30 天','Source studies · Past 30 days'),'sources.xml'],[t('震例论文与预印本 · 按收录日期','Event papers · date indexed'),'feed.xml'],[t('仅独立预印本','Standalone preprints'),'preprints.xml'],[t('震例期刊论文','Event articles'),'journals.xml'],[t('会议摘要与会议论文','Meetings and proceedings'),'conferences.xml'],[t('新增震例','New earthquakes'),'events.xml'],...['PNAS','GRL','EPSL'].map(v=>[v+t(' · 地震与海啸（含专题）',' · Earthquakes and tsunamis incl. subject studies'),'journals/'+v.toLowerCase()+'.xml']),...methods().map(([k,v])=>[v,'feeds/'+k+'.xml'])];
+ const all=[...(active?[[t('本震例 · 近 30 天新发表','This event · past 30 days'),'e/'+active+'/recent.xml'],[t('本震例 · 论文与预印本，含补录','This event · papers incl. backfills'),'e/'+active+'/papers.xml'],[t('本震例 · 全部资料','This event · all records'),'e/'+active+'/feed.xml']]:[]),[t('近 30 天新发表 · 按发表日期','Past 30 days · publication date'),'recent.xml'],[t('震源与观测专题 · 近 30 天','Source studies · Past 30 days'),'sources.xml'],[t('震例论文与预印本 · 按收录日期','Event papers · date indexed'),'feed.xml'],[t('独立预印本 · 含专题','All standalone preprints'),'all-preprints.xml'],[t('独立预印本 · 仅震例','Event preprints'),'preprints.xml'],[t('研究报告 · 含专题','Research reports'),'reports.xml'],[t('震例期刊论文','Event articles'),'journals.xml'],[t('会议摘要与会议论文','Meetings and proceedings'),'conferences.xml'],[t('新增震例','New earthquakes'),'events.xml'],...['PNAS','GRL','EPSL'].map(v=>[v+t(' · 地震与海啸（含专题）',' · Earthquakes and tsunamis incl. subject studies'),'journals/'+v.toLowerCase()+'.xml']),...methods().map(([k,v])=>[v,'feeds/'+k+'.xml'])];
  showDialog(`<p class="eyebrow">QUAKEATLAS · RSS 2.0</p><h2 id="dialog-title">${t('订阅更新','Subscribe')}</h2>
  <p class="dialog-intro">${t('在 NetNewsWire 等阅读器中新建订阅并粘贴地址。“新发表”只收有明确日期的期刊论文和预印本。“含补录”也会推送刚找到的旧论文和新版本。','Paste a feed URL into NetNewsWire or another RSS reader. Publication feeds use verified release dates. Index feeds include newly found older works and revisions.')}</p>
  <div class="feeds">${all.map(([label,path])=>`<div><a href="${base(path)}" target="_blank" rel="noopener">${ic('rss',15)} ${esc(label)} ${ic('upRight',12)}</a><button class="line" data-act="copy" data-link="${base(path)}">${ic('copy',14)}${t('复制地址','Copy URL')}</button></div>`).join('')}</div>`)
@@ -2344,8 +2357,8 @@ document.addEventListener('click',async evt=>{
  else if(act==='scope')scope=value;
  else if(act==='method')method=method===value?'':value;
  else if(act==='kind'){
+    if(category!==value)repository='';
     category=value;
-    if(category!=='data')repository='';
     if(category!=='article')journal=cas=jcr='';
     if((sort==='latest'&&category)||(category&&!['article','research'].includes(category)&&D.journalSorts.has(sort)))sort='';
  }

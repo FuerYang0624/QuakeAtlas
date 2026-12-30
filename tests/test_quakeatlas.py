@@ -24,6 +24,11 @@ class Associations(unittest.TestCase):
         self.assertTrue(date_describes_origin(title))
         for typ in ['data','report','article']:
             self.assertFalse(self.ix.assign(dict(title=title,kind=typ,date='2026-01-05')))
+        stale=record('DataCite','10.60825/agsp-ja69','report',title,['A Researcher'],
+                     'Fisheries and Oceans Canada','2026-11-18','published')
+        stale.update(events=[3131],proof=['标题地名 · 年份'])
+        self.assertFalse(collect([stale],self.ix))
+        self.assertEqual(stale['events'],[3131])
         self.assertFalse(date_describes_origin('Ground deformation analyses, Sulawesi, Indonesia (2018-12-21)'))
         self.assertFalse(date_describes_origin('Satellite image acquired on 10 August 2025, Alaska earthquake'))
         self.assertTrue(date_describes_origin('Seismic observations of the 11 March 2011 Tohoku earthquake'))
@@ -174,6 +179,7 @@ class Associations(unittest.TestCase):
     def test_idempotent_backfill(self):
         p=record('Crossref','10.9999/test','article','Rupture of the 2026 Baqing earthquake',['A Author'],'Journal','2026-12-10','online')
         prior=collect([p],self.ix)
+        self.assertFalse(p.get('events'))
         prior[p['id']]['added']='2026-12-11'
         after=collect([p.copy(),p.copy()],self.ix,prior.copy())
         self.assertEqual(len(after),1)
