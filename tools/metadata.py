@@ -75,7 +75,7 @@ def byline(p):
     if p.get('authorCount'):out['authorCount']=max(len(out['authors']),p['authorCount']-len(extra))
     return out
 
-def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**more):
+def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,_issns=None,**more):
     title=text(title,850,title=True);date=valid_date(date);abstract=text(abstract,10500)
     if not key or not kind or not date or int(date[:4])<2010 or len(title)<9 or title.endswith('...'):return
     if BAD.search(title) or re.search(r'(?:-(?:rc|ac|cc|ec|ar|ce)\d+|\.s\d+|\.supp\.\d+|/supp(?:lementary)?\w*|\.(?:s|suppl)\.\d+)$',key,re.I):return
@@ -112,7 +112,7 @@ def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**
     links=sorted(set(k for k in (rel or []) if k and k!=key))
     if links:p['related']=links
     p.update({k:v for k,v in more.items()if v})
-    return byline(p)
+    return byline(normalize_serial(p,_issns))
 def crossref_alerts(record):
     """A correction to a paper is not a withdrawal of that paper."""
     marker=doi(record.get('DOI'))
@@ -156,6 +156,57 @@ SERIAL_TITLES={
 def serial_title(name):
     return SERIAL_TITLES.get(re.sub(r'[\W_]+',' ',text(name).casefold()).strip())
 
+# Same printed name, different publishers and editorial boards. A title
+# alone is not enough to choose an edition. DOI prefixes are fallbacks for
+# providers that omit the serial number, not evidence of an earthquake.
+HOMONYMS={
+    'advances in geosciences':(
+        ('Advances in Geosciences (Copernicus)',{'1680-7340','1680-7359'},'10.5194/adgeo-'),
+        ('Advances in Geosciences (Hans)',{'2163-3967','2163-3975'},'10.12677/ag.')),
+    'geodesy and cartography':(
+        ('Geodesy and Cartography (VILNIUS TECH)',{'2029-6991','2029-7009'},'10.3846/'),
+        ('Geodesy and Cartography (Russia)',{'0016-7126','2587-8492'},'10.22389/')),
+}
+ISPRS_ARCHIVES='The International Archives of the Photogrammetry, Remote Sensing and Spatial Information Sciences'
+EOS_TRANSACTIONS='Eos, Transactions American Geophysical Union'
+SERIES_KINDS={'Eos':'report',EOS_TRANSACTIONS:'report','Temblor':'report',ISPRS_ARCHIVES:'conference'}
+
+def serial_identity(label,key='',issns=()):
+    title=label.strip() if isinstance(label,str) else text(label)
+    choices=HOMONYMS.get(title.casefold())
+    if choices:
+        supplied={str(c).upper() for c in ([issns] if isinstance(issns,str) else (issns or []))}
+        via_number={name for name,ids,_ in choices if supplied & ids}
+        via_doi={name for name,_,prefix in choices if key.startswith(prefix)}
+        possible=via_number if supplied else via_doi
+        if len(possible)==1 and (not via_doi or possible==via_doi):return next(iter(possible))
+        return title
+    if key.startswith(('10.5194/isprs-archives-','10.5194/isprsarchives-')):return ISPRS_ARCHIVES
+    if re.fullmatch(r'eos,? transactions american geophysical union',title,re.I):return EOS_TRANSACTIONS
+    if title.casefold()=='eos':return 'Eos'
+    if title.casefold()=='temblor':return 'Temblor'
+    if title.casefold() in ('fizika zemli','физика земли'):return 'Физика Земли'
+    if title.casefold()=='doklady rossijskoj akademii nauk. nauki o zemle':
+        return 'Доклады Российской академии наук. Науки о Земле'
+    if title.casefold()=='science in china series e: technological sciences':
+        return 'Science China Technological Sciences'
+    # A bilingual source label can contain the English translation of a
+    # different edition. Keep the Russian-language DOI with its own journal.
+    if key.startswith(('10.31857/s00023337','10.7868/s00023337')) and title.lower().startswith('физика земли'):
+        return 'Физика Земли'
+    if key.startswith(('10.31857/s26867397','10.7868/s30345065','10.83906/s30345065')) and title.lower().startswith('доклады российской академии наук'):
+        return 'Доклады Российской академии наук. Науки о Земле'
+    if key.startswith('10.6038/pg') and title.casefold()=='progress in geophysics':
+        return '地球物理学进展'
+    return title
+
+def normalize_serial(p,issns=None):
+    if p.get('kind') not in ('article','report','conference'):return p
+    name=serial_identity(p.get('journal'),p.get('id',''),issns)
+    if name:p['journal']=name
+    if p['kind']=='article' and name in SERIES_KINDS:p['kind']=SERIES_KINDS[name]
+    return p
+
 # Publisher-verified field reports with blank titles in the DOI registry.
 # A new title or a correction is always evaluated on its own metadata.
 FIELD_REPORTS=read(CONFIG/'field-reports.json',{})
@@ -182,7 +233,7 @@ def crossref(a):
             and text(journal)==report['journal'] and date[:4]==report['published'][:4]):
         return record('Crossref',key,kind,report['title'],auth,journal,report['published'],'published',
                       a.get('abstract'),links,registered=registered,sources=['Crossref','J-STAGE'])
-    return record('Crossref',key,kind,a.get('title'),auth,journal,date,name,a.get('abstract'),links,registered=registered)
+    return record('Crossref',key,kind,a.get('title'),auth,journal,date,name,a.get('abstract'),links,registered=registered,_issns=a.get('ISSN'))
 # OpenAlex source IDs checked against ISSNs. Catch Mandarin titles absent from English keyword searches.
 CN_JOURNALS={
     'S2764368349':'地球物理学报', 'S135168741':'地震学报', 'S2764844618':'地震地质',
@@ -266,7 +317,7 @@ def openalex(a):
         if key=='oa-w3159279168' and '/595801/' in link['url']:
             title=title.replace('Network-An Experiment','Network – An Experiment')
             au=['Sarah Mader','Joachim R. R. Ritter']
-    return record('OpenAlex',key,kind,title,au,name or ('Repository' if kind=='data' else ''),dt,'indexed',absstr,**link)
+    return record('OpenAlex',key,kind,title,au,name or ('Repository' if kind=='data' else ''),dt,'indexed',absstr,_issns=src.get('issn'),**link)
 def datacite(x):
     from deposits import additional,unsuitable,unverified_claim
     a=x.get('attributes') or x
@@ -376,7 +427,7 @@ def merge(a,b):
         r['translation']=b['translation']
     if r.get('title')!=b.get('title') and b.get('model') and not a.get('model'):
         for field in ('translation','zh','en','model','publisherTitle'):r.pop(field,None)
-    return r
+    return normalize_serial(r)
 def family(k):
     if k.startswith(('10.21203/','10.22541/')):return re.sub(r'/v\d+$','',k)
     if k.startswith(('10.1002/essoar.',)):return re.sub(r'\.\d+$','',k)

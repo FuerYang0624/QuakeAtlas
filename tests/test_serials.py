@@ -94,6 +94,35 @@ class Literature(unittest.TestCase):
         later=dict(p,id='10.1785/0220200357',sources=['Crossref'])
         self.assertEqual(len(list(meta.Families({x['id']:x for x in (p,later)}).groups())),1)
 
+    def test_ambiguous_editions_and_publication_type(self):
+        import metadata as meta
+        label='Geodesy and Cartography'
+        self.assertEqual(meta.serial_identity(label,'', ['2029-6991']), label+' (VILNIUS TECH)')
+        self.assertEqual(meta.serial_identity(label,'10.22389/0016-7126-2018'),label+' (Russia)')
+        self.assertEqual(meta.serial_identity(label,'10.3846/gac.2023.19369',['0016-7126']),label)
+        self.assertEqual(meta.serial_identity('Advances in Geosciences'), 'Advances in Geosciences')
+        for prefix,press in [('10.5194/adgeo-','Copernicus'),('10.12677/ag.','Hans')]:
+            self.assertEqual(meta.serial_identity('Advances in Geosciences',prefix+'1234'),
+                             'Advances in Geosciences ('+press+')')
+        for label in ('Eos','Temblor',meta.EOS_TRANSACTIONS):
+            self.assertEqual(meta.normalize_serial(entry(journal=label))['kind'],'report')
+        for prefix in ('isprsarchives','isprs-archives'):
+            paper=meta.normalize_serial(entry(id='10.5194/'+prefix+'-xli-a1',journal='ISPRS Archives'))
+            self.assertEqual((paper['journal'],paper['kind']),(meta.ISPRS_ARCHIVES,'conference'))
+        self.assertEqual(meta.normalize_serial(entry(journal=s.PNAS))['kind'],'article')
+        self.assertEqual(meta.normalize_serial(entry(kind='data',journal='Temblor'))['kind'],'data')
+        self.assertFalse(s.tracked(entry(kind='conference',journal=meta.ISPRS_ARCHIVES)))
+        self.assertTrue(s.tracked(entry(journal='Geodesy and Cartography (VILNIUS TECH)',id='10.3846/gac.2023.19369')))
+        for title in ('A report on the 2023 Tsunami Deposit Workshop',
+                      'Workshop Preview: Injection-Induced Seismicity Workshop',
+                      'Population distributions in tsunami-prone areas'):
+            self.assertTrue(s.secondary_noise(entry(title),s.scope.norm(title)))
+        self.assertFalse(s.secondary_noise(entry(),s.scope.norm('Postseismic and coseismic deformation from GPS')))
+        for title in ('The Curious Case of the Ultradeep 2015 Ogasawara Earthquake',
+                      'Are the 2021 and 2010 Haiti earthquakes part of a progressive sequence?'):
+            self.assertFalse(s.scope.reason(entry(title,kind='report',journal='Temblor')))
+        self.assertTrue(s.scope.reason(entry('Recovery after the Haiti earthquake',kind='report',journal='Temblor')))
+
     def test_geodesy_and_journal_aliases(self):
         import metadata as meta
         self.assertEqual(meta.serial_title('地震学报:英文版'),'Earthquake Science')
@@ -198,6 +227,26 @@ class Literature(unittest.TestCase):
             s.transfer({k:p},{k:new})
             self.assertEqual(eligible,'translation' in new)
             self.assertEqual(eligible,'abstractAvailable' in new)
+
+    def test_graph_requires_matching_title_unique_doi_and_complete_batch(self):
+        p=entry()
+        key=p['id']
+        abstract='We use seismograms and global navigation satellite measurements from a regional array to determine the evolution of earthquake rupture and the spatial distribution of fault slip.'
+        rec={'pids':[{'scheme':'doi','value':key}],'mainTitle':p['title'],
+             'type':'publication','descriptions':[abstract]}
+        data={'header':{'numFound':1,'page':1},'results':[rec]}
+        with patch.object(oa,'get',return_value=data) as request:
+            self.assertEqual(oa.lookup({key:p}),{key:abstract})
+            self.assertEqual(request.call_args[0][1]['filter'],'type:publication,pid:'+key)
+        for change in ({'mainTitle':'A revised version'},{'type':'dataset'},
+                       {'descriptions':['Retraction '+abstract]},
+                       {'pids':rec['pids']+[{'scheme':'doi','value':'10.1234/different'}]},
+                       {'pids':[{'scheme':'handle','value':key}]}):
+            self.assertFalse(oa.graph_descriptions(dict(data,results=[dict(rec,**change)]),{key:p}))
+        with self.assertRaises(ValueError):
+            oa.graph_descriptions(dict(data,results=[]),{key:p})
+        with self.assertRaises(ValueError):
+            oa.lookup({key+'|10.1234/unrequested':p})
 
     def test_oa_edition_guard(self):
         p=entry()

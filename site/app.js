@@ -950,7 +950,7 @@ function journalCoverage(){
  const c=meta.catalogueAudit;
  if(!c)return '';
  return `<details id="coverage" class="coverage"${location.hash==='#coverage'?' open':''}>
- <summary>${t('逐刊核对','Journal coverage')} <span>${c.titles} ${t('本期刊','journals')} · ${c.start}–${c.through}</span></summary>
+ <summary>${t('逐刊核对','Journal coverage')} <span>${c.titles} ${t('份来源目录','serial catalogues')} · ${c.start}–${c.through}</span></summary>
  <div class="coverage-body"><p role="status">${t('正在加载核对表…','Loading inventory…')}</p></div></details>`
 }
 function yearIntervals(numbers){
@@ -966,11 +966,11 @@ async function loadCoverage(box){
   const c=await read(meta.catalogueAudit.path);
   if(!node.isConnected)return;
   const size=c.through-c.start+1;
-  const filters=[['',t('全部期刊','All journals')],['pending',t('有年份待查','Years pending')],['empty',t('目录未返回','No directory records')],['missing',t('有题名待补','Missing titles')],['noStudies',t('站内未收录','No studies indexed')]];
+  const filters=[['',t('全部来源','All sources')],['series',t('会议与简报','Proceedings & reports')],['pending',t('有年份待查','Years pending')],['empty',t('目录未返回','No directory records')],['missing',t('有题名待补','Missing titles')],['noStudies',t('站内未收录','No studies indexed')]];
   const short=name=>D.acronyms.get(D.titleKey(name))||'';
-  const url=name=>base('?tab=library&kind=article&journal='+enc(name)+(english?'&lang=en':''));
+  const url=name=>base('?tab=library&'+(c.series?.[name]?'kind='+c.series[name]+'&repo=':'kind=article&journal=')+enc(name)+(english?'&lang=en':''));
   const rows=c.rows.map(([name,ids,years,cr,oa,missing,editions,extra])=>{
-   const issues=new Set();
+   const group=c.series?.[name],issues=new Set(group?['series']:[]);
    if(years.length<size)issues.add('pending');
    if(!cr&&!oa&&(years.length||extra.length))issues.add('empty');
    if(missing)issues.add('missing');
@@ -984,7 +984,7 @@ async function loadCoverage(box){
    const source=(sourceName,n,windows)=>`<span>${sourceName} <b>${windows.length?fmt(n):'—'}</b></span>`;
    const anchor=(label,n,compact)=>`<a href="${url(label)}" aria-label="${esc(label)} · ${n}">${compact?'':esc(label)+' · '}${fmt(n)} ${ic('upRight',12)}</a>`;
    return {issues,abbr,terms,html:`<li>
-    <div class="coverage-label"><strong>${esc(name)}</strong>${abbr?`<small>${esc(abbr)}</small>`:''}</div>
+    <div class="coverage-label"><strong>${esc(name)}</strong>${group?'<small>'+kind(group)+'</small>':''}${abbr?`<small>${esc(abbr)}</small>`:''}</div>
     <span class="coverage-count">${t('站内','Indexed')} ${editions.length===1?anchor(editions[0][0],total,true):fmt(total)}</span>
     <div class="coverage-id">ISSN ${ids.map(esc).join(' / ')}</div>
     <div class="coverage-detail">${source('Crossref',cr,years)}<span>${dates}</span></div>
@@ -998,7 +998,7 @@ async function loadCoverage(box){
     </li>`}
   });
   node.innerHTML=`<p>${t('按 ISSN 逐年查 Crossref，部分期刊另查 OpenAlex。列出的年份有完整分页回执。目录含所有学科，两库有重叠，请勿相加。','Crossref is checked by ISSN and year, with a second check in OpenAlex for selected journals. Only years with reconciled page counts are shown. Counts include other fields and overlap across sources.')}</p>
-  <p>${t('站内仅计通过研究范围筛选的期刊论文，包含其他来源。点数量查看原文列表。','Indexed counts link to selected research articles from all sources.')} ${t('核对截至','Inventory as of')} ${beijing(c.asOf).slice(0,10)} · ${linkOut(repo+'/blob/main/config/catalogue-audit.json',t('逐年底表','Annual data')+ic('upRight',12))}</p>
+  <p>${t('站内仅计筛选后的相关成果。会议资料和研究简报单列，点击数量可查看清单。','Indexed counts include relevant studies from all sources. Proceedings and research reports are listed separately. Select a count to view the records.')} ${t('核对截至','Inventory as of')} ${beijing(c.asOf).slice(0,10)} · ${linkOut(repo+'/blob/main/config/catalogue-audit.json',t('逐年底表','Annual data')+ic('upRight',12))}</p>
   <div class="coverage-tools"><input type="search" placeholder="${t('刊名、缩写或 ISSN','Journal, acronym or ISSN')}" aria-label="${t('搜索核对表','Search journal coverage')}">
   <select aria-label="${t('核对范围','Coverage filter')}">${filters.map(([k,s])=>`<option value="${k}">${s} (${rows.filter(r=>!k||r.issues.has(k)).length})</option>`).join('')}</select></div>
   <div class="coverage-results" role="status"></div><ul class="coverage-list" tabindex="0" aria-label="${t('期刊核对结果','Journal inventory')}"></ul>
@@ -1010,7 +1010,7 @@ async function loadCoverage(box){
    const q=norm(input.value.replace(/^(?:(?:e|p|print|online)[ -]*)?issn[\s:：-]*/i,''));
    const exact=rows.filter(r=>q&&r.terms.some(s=>norm(s)===q));
    const found=(exact.length?exact:rows.filter(r=>r.terms.some(s=>norm(s).includes(q)))).filter(r=>!select.value||r.issues.has(select.value));
-   $('.coverage-results',node).textContent=found.length?found.length+' '+t('本期刊','journals'):t('未找到期刊，请更换关键词或筛选条件。','No matching journals. Change the search or filter.');
+   $('.coverage-results',node).textContent=found.length?found.length+' '+t('份来源目录','serial catalogues'):t('未找到期刊，请更换关键词或筛选条件。','No matching journals. Change the search or filter.');
    list.innerHTML=found.map(r=>r.html).join('');
    list.hidden=!found.length;list.scrollTop=0
   }
@@ -1311,7 +1311,7 @@ function noPapers(){
  </div>`
 }
 // Data platform names do not participate in journal rankings or article counts.
-function archiveCategory(k){return k==='data'||k==='preprint'||k==='report'}
+function archiveCategory(k){return k==='data'||k==='preprint'||k==='report'||k==='conference'}
 function archiveName(p){
  if(!archiveCategory(p.kind))return '';
  if(p.kind==='report'&&p.id.startsWith('10.3133/'))return 'USGS';
@@ -1333,8 +1333,8 @@ function archiveTools(rows){
  if(repository&&!totals.has(repository))totals.set(repository,0);
  const choices=[...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([key,n])=>[key,(key==='—'?t('其他资料库','Other archive'):key)+' · '+fmt(n)]);
  if(!choices.length)return '';
- const prompt=category==='report'?t('全部报告机构','All agencies'):category==='preprint'?t('全部预印本平台','All preprint servers'):t('全部资料平台','All archives');
- const hint=category==='report'?t('机构报告单列，统计中不算期刊论文。','Agency reports are separate from journal articles.'):
+ const prompt=category==='conference'?t('全部会议与论文集','All proceedings'):category==='report'?t('全部报告与简报来源','All report sources'):category==='preprint'?t('全部预印本平台','All preprint servers'):t('全部资料平台','All archives');
+ const hint=category==='conference'?t('会议论文与会议摘要单列统计。','Conference papers and abstracts are counted separately.'):category==='report'?t('机构报告与科研简报单列统计。','Agency reports and research briefings are counted separately.'):
     category==='preprint'?t('这里只列独立预印本。已有正式版的稿件可用原 DOI 在全部文献中查找。','Preprints with a published match appear under the article. Search all works by either DOI.'):
     t('版本合并展示，资料单列统计。','Versions are grouped. Data are counted separately.');
  return `<section class="archive-selector">${select('repository',prompt,choices,repository,'layers')}

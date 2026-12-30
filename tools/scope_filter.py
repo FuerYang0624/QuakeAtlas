@@ -696,6 +696,11 @@ def discipline(text,venue,kind,terms,sources):
         return ''
     if journal=='earth' and len(text)>15:return ''
     if BASIC.search(text) and terms:return ''
+    # Research briefings are not journal articles. The physics still needs
+    # to be explicit in the source title; the publisher alone is not enough.
+    if (kind=='report' and venue in ('Eos','Eos, Transactions American Geophysical Union','Temblor')
+            and re.search(r'\bearthquakes?\b',text)
+            and re.search(r'\b(?:ultra ?deep|deep focus|progressive sequence|rupture directivity|fault reactivation|stress triggering)\b',text)):return ''
     if kind=='report' and set(sources)&{'USGS Publications Warehouse','中国地震局地球物理研究所'}:return ''
     return 'unconfirmed'
 

@@ -45,6 +45,7 @@ def _serials():
         'Journal of Japan Association for Earthquake Engineering':['Journal of JAEE'],
         'Earthquakes in Northern Eurasia':['Zemletriaseniia Severnoi Evrazii [Earthquakes in Northern Eurasia]'],
         'Russian Journal of Seismology':['Российский сейсмологический журнал [Russian Journal of Seismology]'],
+        'Eos':['Eos, Transactions American Geophysical Union'],
         'Marine Geophysical Research':['Marine Geophysical Researches'],
         '地球物理学报':['Chinese Journal of Geophysics','地球物理学报 · Chinese Journal of Geophysics','Chinese Journal of Geophysics Chinese Edition'],
         '中国科学：地球科学':['SCIENTIA SINICA Terrae'],
@@ -213,8 +214,9 @@ EXPLORATION_VENUES=frozenset((
     'Geophysics','Applied Geophysics','Journal of Applied Geophysics','BUTSURI-TANSA(Geophysical Exploration)',
     'Arabian Journal of Geosciences','Journal of African Earth Sciences','Geosciences Journal',
     'Environmental Earth Sciences','Journal of the Geological Society of India','Geological Journal',
-    'Geofísica Internacional','Geoscience Data Journal','Advances in Geosciences',
-    'Journal of the Geological Society of Korea','Exploration Geophysics','Near Surface Geophysics',
+    'Geofísica Internacional','Geoscience Data Journal','Advances in Geosciences','Advances in Geosciences (Hans)',
+    'Advances in Geosciences (Copernicus)','Journal of Applied Remote Sensing',
+    'Journal of the Geological Society of Korea','Exploration Geophysics','Near Surface Geophysics','The Leading Edge',
     'Geological Society, London, Special Publications','IEEE Geoscience and Remote Sensing Letters',
     'IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing',
 ))
@@ -234,7 +236,20 @@ SOURCE_PROCESS=scope.pattern(r"""
     focal mechanisms?|rupture processes|(?:main|after|fore)shocks?|slow slip|crustal deformation|stress drops?|microseismic (?:events?|sources?)
 """,r'震源|同震|余震|誘発地震|诱发地震|海啸|津波')
 
+# In applied journals the same words may refer to a meeting, a load on
+# a structure or to oil exploration. Preserve actual source analyses.
+APPLIED_OUTCOMES=scope.pattern(r"""
+    workshop (?:report|preview|review)|(?:injection induced seismicity|tsunami deposits?) workshops?|
+    (?:industry|annual|spe|seg) workshops?|(?:wave|bore) (?:loads?|loading|forces?) (?:on|acting)|
+    (?:wave|bore) (?:impact|impingement|effects?) on (?:a |the )?(?:rectangular |vertical )?(?:walls?|structures?)|
+    (?:tsunami|tsunami waves?) (?:loads?|loading|forces?|induced (?:loads?|forces?)) on |
+    induced forces? on (?:the |a )?structure|underwater barriers?|silo structures?|
+    stick slip piezoelectric|(?:recovery status and challenges|extrapolation of population|population distributions?)|
+    next generation marine seismic sources?|acoustic modelling of low frequency seismic sources
+""")
 def secondary_noise(p,t):
+    if APPLIED_OUTCOMES.search(t) and not re.search(
+            r'\b(?:seismic source parameters?|earthquake rupture|slip distribution|inversion of tsunami (?:waveforms?|sources?)|tsunami source inversion)\b',t):return True
     if (p.get('journal') in EXPLORATION_VENUES and INDUSTRIAL_TARGET.search(t)
             and not SOURCE_PROCESS.search(t)):return True
     if OPINION.search(t) or NEWS_KEY.search(p['id']):return True

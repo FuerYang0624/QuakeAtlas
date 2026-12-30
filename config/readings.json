@@ -3501,5 +3501,93 @@
     "tags": [
       "tsunami"
     ]
+  },
+  "10.3846/gac.2023.19369": {
+    "sourceTitle": "GEODETIC EVIDENCE FOR POST-SEISMIC DEFORMATIONS FOLLOWING THE 2014 NORTH AEGEAN MW 6.9 EARTHQUAKE",
+    "sourceRevision": 0,
+    "translation": "2014 年北爱琴海 Mw 6.9 地震震后形变的大地测量证据",
+    "zh": "作者用精密单点定位处理 5 个连续 GPS 站 2010 年 5 月至 2022 年 4 月的观测，比较震前速度、震后瞬态和后期速度。萨莫色雷斯岛和莱姆诺斯岛的震后形变持续两年多，累积水平位移分别约 22 和 27 毫米，两处速度变化量约为每年 2 毫米。这里的位移是台站在震后逐渐累积的运动，不能直接当作断层面上的同震滑动量。",
+    "en": "Precise point positioning at five permanent GPS stations resolves over two years of postseismic deformation. Horizontal displacements reached about 22 mm on Samothrace and 27 mm on Lemnos. Changes of roughly 2 mm/yr refer to station velocities.",
+    "tags": [
+      "geodesy",
+      "cycle"
+    ]
+  },
+  "10.5194/isprs-archives-xlii-3-1065-2018": {
+    "sourceTitle": "EXTRACTING 3-D DEFORMATION FIELDS FROM LEFT- AND RIGHT-LOOKING INSAR WITH SM-VCE METHOD: A CASE STUDY OF OCTOBER 21, 2016 CENTRAL TOTTORI EARTHQUAKE",
+    "sourceRevision": 0,
+    "translation": "联合左右视 InSAR 提取 2016 年鸟取县中部地震的三维形变场",
+    "zh": "一次雷达观测只能约束沿视线方向的位移。作者把 ALOS-2 升轨、降轨及左右视的四种观测几何组合起来，用应变模型和方差分量估计给不同观测赋权，求解地表三维位移。与 GNSS 台站对比后，作者报告这种方法比常规加权最小二乘得到的形变场更完整，精度也更高。文中还估计了逐点误差，可帮助判断哪些区域适合作为后续震源反演的约束。",
+    "en": "Four ascending, descending, left- and right-looking ALOS-2 geometries constrain the 3-D surface displacement field. GNSS comparisons favor strain modelling with variance component estimation over conventional weighted least squares. Pointwise uncertainties are also estimated.",
+    "tags": [
+      "geodesy"
+    ]
+  },
+  "10.5194/isprs-archives-xlii-2-w13-1907-2019": {
+    "sourceTitle": "INSAR ANALYSIS OF AYVACIK 2017 (MW 5.3) EARTHQUAKE SWARM (CANAKKALE, NW-TURKEY)",
+    "sourceRevision": 0,
+    "translation": "2017 年土耳其艾瓦哲克 Mw 5.3 震群的 InSAR 分析",
+    "zh": "研究聚焦土耳其比加半岛古尔珀纳尔附近 2017 年 2 月 6 日的地震及余震。作者用差分雷达干涉测量提取卫星视线方向的地表位移，再用库仑应力分析讨论形变向海域的延伸。海域的推断依赖模型。使用这些数据时，还应核对两次卫星成像间包含了哪些地震，以免把震群的累积位移归给单次破裂。",
+    "en": "Differential InSAR constrains line-of-sight deformation during the Ayvacık sequence. The authors use Coulomb analysis to explore possible offshore continuation. Modelled offshore changes and the observed radar displacements have different evidential bases.",
+    "tags": [
+      "geodesy",
+      "aftershock"
+    ]
+  },
+  "10.5194/adgeo-41-65-2016": {
+    "sourceTitle": "The Hellenic Seismological Network of Crete (HSNC): validation and results of the 2013 aftershock sequences",
+    "sourceRevision": 0,
+    "translation": "克里特岛地震台网评估及 2013 年两组余震的重新定位",
+    "zh": "作者评估 HSNC 台网的覆盖和噪声水平，用 HYPOINVERSE 重新定位 6 月 15 日岛南和 10 月 12 日岛西两次主震及各自的余震。文中分别列出所用地壳速度模型并展示垂直剖面。对比两组震源深度时，需要同时看台站分布、定位误差和所用速度模型。两条震例链接对应两组实际分析过的序列。",
+    "en": "The HSNC network study relocates the June and October 2013 Crete mainshocks and aftershocks with HYPOINVERSE. Separate velocity models and cross sections allow readers to assess the influence of network coverage and location errors.",
+    "tags": [
+      "aftershock",
+      "waveform"
+    ],
+    "roles": {
+      "usc000hrl4": "表 2–3 · 6 月余震重定位",
+      "usb000kbn7": "表 2–3 · 10 月余震重定位"
+    }
+  },
+  "10.5459/bnzsee.46.4.169-187": {
+    "sourceTitle": "Ground motions and damage observations in the Marlborough region from the 2013 Lake Grassmere earthquake",
+    "sourceRevision": 0,
+    "translation": "新西兰 2013 年格拉斯米尔湖地震的马尔堡地区地震动与震害观测",
+    "zh": "论文以 8 月 16 日格拉斯米尔湖地震为主，比较近场实测记录的拟加速度反应谱、7 月 21 日库克海峡地震的反应谱和当地设计谱。反应谱描述不同自振周期的振子对地面运动的响应。研究还整理了现场震害，可结合两次记录判断不同周期上地面振动的强弱。",
+    "en": "The authors compare observed pseudo-acceleration spectra from the August Lake Grassmere and July Cook Strait earthquakes against the New Zealand design spectrum. Field observations provide context for the near-source shaking.",
+    "tags": [
+      "ground",
+      "waveform"
+    ],
+    "roles": {
+      "usb000j4iz": "主研究对象 · 近场记录",
+      "usb000iivv": "对比记录 · 反应谱"
+    }
+  },
+  "10.5670/oceanog.2019.129": {
+    "sourceTitle": "Tōhoku-oki Fault Zone Frictional Heat Measured During IODP Expeditions 343 and 343T",
+    "sourceRevision": 0,
+    "translation": "IODP 第 343 和 343T 航次观测到的日本东北地震断层带摩擦热",
+    "zh": "研究利用日本海沟钻探穿越浅部板块边界断层，在震后记录地层温度。断层滑动产生的摩擦热会向周围扩散，温度异常因而可约束破裂时耗散的热量。结合独立的滑动量估计，研究支持这段断层在 2011 年大震时剪应力较低。钻孔约束的是局部断层段，外推到整个破裂面需要额外证据。",
+    "en": "Borehole temperatures across the shallow plate boundary constrain heat dissipated during the 2011 rupture. Combining the thermal signal with independent slip estimates supports low coseismic shear stress near the drill site.",
+    "tags": [
+      "rupture",
+      "source"
+    ]
+  },
+  "10.32858/temblor.197": {
+    "sourceTitle": "Are the 2021 and 2010 Haiti earthquakes part of a progressive sequence?",
+    "sourceRevision": 0,
+    "translation": "海地 2010 年与 2021 年两次地震是否构成逐段发展的破裂序列？",
+    "zh": "这篇科研简报将两次破裂放到同一断层系统中比较，讨论 2010 年地震的应力变化是否使 2021 年破裂的断层更接近失稳。作者认为存在这种可能。这个判断取决于断层几何和滑动模型，不能单凭应力增加就断定存在直接触发关系，也无法据此预报下一次地震的时间。",
+    "en": "This research briefing examines whether stresses imparted by the 2010 rupture brought the 2021 fault closer to failure. The proposed relationship depends on fault geometry and slip models. It does not establish direct triggering or a recurrence time.",
+    "tags": [
+      "cycle",
+      "rupture"
+    ],
+    "roles": {
+      "usp000h60h": "较早的破裂 · 应力来源",
+      "us6000f65h": "后续破裂 · 应力变化评估"
+    }
   }
 }

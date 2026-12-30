@@ -49,7 +49,7 @@ SOURCES={
     'runups':('NOAA · 海啸观测点','https://doi.org/10.7289/V5PN93H7'),
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
-    'venues':(f'Crossref · {len(JOURNAL_ROWS)} 刊目录','https://github.com/FuerYang0624/QuakeAtlas/blob/main/config/journals.tsv'),
+    'venues':(f'Crossref · {len(JOURNAL_ROWS)} 份期刊与系列目录','https://github.com/FuerYang0624/QuakeAtlas/blob/main/config/journals.tsv'),
     'warehouse':(usgs_works.NAME,usgs_works.DOCS),
     'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
     'egujournals':('EGUsphere · Copernicus 四刊',copernicus.LISTS['egusphere']),
@@ -665,7 +665,7 @@ def hep_stream(tasks,known,index,group=HEP,deep=False):
         limited='HTTP 429'in p.problems
 
 def reports(p,known):
-    links=institutional_list(get(IEF,text=True,timeout=20,attempts=2))
+    links=institutional_list(get(IEF,text=True,timeout=23,attempts=3))
     p.accept([],len(links))
     fresh=[(h,t) for h,t in links.items() if ('ief-'+h.split('/')[-1].split('.')[0]) not in known]
     for h,title in p.batches(fresh,18,lambda x:x[0]):
@@ -802,7 +802,7 @@ def open_metadata(p,rows,known,subjects):
             fresh[key]=merge(row,fresh.get(key))
     candidates={}
     for key,item in fresh.items():
-        if item.get('_abstract') or ',' in key:continue
+        if item.get('_abstract') or not openaire.supported(key):continue
         previous=archived.get(key,{})
         if previous.get('zh') and previous.get('title')==item['title']:continue
         title=scope_filter.norm(item['title'])
@@ -812,7 +812,7 @@ def open_metadata(p,rows,known,subjects):
         candidates[key]=item
     for key in sorted(archived):
         item=archived[key]
-        if (not item.get('zh') and key not in fresh and ',' not in key and
+        if (not item.get('zh') and key not in fresh and openaire.supported(key) and
                 serials.venue(item) and item.get('model')!='整理'):
             candidates[key]=item
     batch={item['id']:item for item in p.batches(list(candidates.values()),openaire.BATCH,

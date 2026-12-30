@@ -11,7 +11,7 @@ from collections import Counter,defaultdict
 from functools import lru_cache
 from pathlib import Path
 from fetch import CACHE,CONFIG,read,write,asdate,now
-from metadata import doi,serial_title,text,OA_REGIONAL
+from metadata import doi,serial_title,text,OA_REGIONAL,serial_identity,SERIES_KINDS
 import audit_serials as audit
 import serials
 
@@ -151,7 +151,7 @@ def inventory(cache,through,*,core=None,regional=None,secondary=None,pnas=None,e
                 if key in seen:continue
                 seen.add(key)
                 name=text(doc.get('container-title'))
-                matched=title_id(name)
+                matched=title_id(serial_identity(name,key,doc.get('ISSN')))
                 declared={byissn[x]for x in doc.get('ISSN',[]) if x in byissn}
                 if not matched and len(declared)==1:matched=next(iter(declared))
                 if declared and matched not in declared:matched=''
@@ -234,8 +234,8 @@ def compact(report,library=()):
     entries=[]
     selected=defaultdict(Counter)
     for p in library:
-        if p['kind']!='article':continue
         label=p.get('journal','')
+        if p['kind']!=SERIES_KINDS.get(label,'article'):continue
         if not label:continue
         code=title_id(label) or title_id(label.partition(' · ')[0])
         if code:selected[code][label]+=1
@@ -247,7 +247,7 @@ def compact(report,library=()):
         entries.append([name,issns,row['checked'],sum(row['crossref'].values()),
                         sum(row['openalex'].values()),row['unresolved'],
                         [list(pair) for pair in sorted(selected[k].items())],row['oaChecked']])
-    return {**{k:report[k] for k in ('start','through','asOf','crossref','openalex','unassigned','missing','recovered','unresolved')},'rows':entries}
+    return {**{k:report[k] for k in ('start','through','asOf','crossref','openalex','unassigned','missing','recovered','unresolved')},'rows':entries,'series':SERIES_KINDS}
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()

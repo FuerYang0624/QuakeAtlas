@@ -106,6 +106,19 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
     assert.equal(await rows.count(),1);
     assert.ok((await rows.innerText()).includes(serial),q+' did not resolve to '+serial)
    }
+   await find.fill('');
+   await scope.locator('select').selectOption('series');
+   assert.ok(await rows.count()>=3);
+   for(const [serial,type]of [['1682-1777','conference'],['2688-6294','report'],['0096-3941','report']]){
+    await find.fill(serial);
+    assert.equal(await rows.count(),1);
+    const sources=await rows.locator('a[href*="repo="]').evaluateAll(el=>el.map(e=>new URL(e.href).search));
+    assert.ok(sources.length>0);
+    for(const v of sources)assert.equal(new URLSearchParams(v).get('kind'),type);
+   }
+   await scope.locator('select').selectOption('');
+   await find.fill('2029-6991');
+   assert.match(await rows.innerText(),/VILNIUS TECH/);
    await find.fill('PNAS');
    await scope.locator('select').selectOption('empty');
    assert.equal(await rows.count(),0);
@@ -116,6 +129,16 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
    assert.equal(new URL(p.url()).searchParams.get('journal'),'Proceedings of the National Academy of Sciences');
    assert.ok(amount>=73);
    assert.equal(Number((await p.locator('#edits .paper-tools>strong').innerText()).replace(/\D/g,'')),amount);
+   for(const [serial,type]of [['1682-1777','conference'],['2688-6294','report']]){
+    await p.goto(base+'?tab=about#coverage');
+    await find.fill(serial);
+    const jump=rows.locator('.coverage-count a');
+    const total=Number((await jump.innerText()).replace(/\D/g,''));
+    await jump.click();
+    await p.locator('.paper').first().waitFor();
+    assert.equal(new URL(p.url()).searchParams.get('kind'),type);
+    assert.equal(Number((await p.locator('#edits .paper-tools>strong').innerText()).replace(/\D/g,'')),total);
+   }
    for(const [id,kind,selector]of [[3145,'gsi','.gsi-files'],[3309,'nisar','.response-files'],[1895,'aria','.response-files']]){
     await p.goto(base+'e/'+id+'/#observations');
     const deck=p.locator('#observations '+selector);
