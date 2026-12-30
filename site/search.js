@@ -130,6 +130,8 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
  function tokenize(raw){
   let s=plain(raw).replace(usgs,'$1')
     .replace(/^(?:https?:\/\/)?(?:www\.)?geonet\.org\.nz\/earthquake\/([0-9p]+)\/?$/i,'$1')
+    .replace(/^(?:https?:\/\/)?esm-db\.eu\/(?:fdsnws\/event|esmws\/flatfile)\/1\/query\?eventid=([a-z0-9_-]{5,39})(?:&[^#\s]*)?$/i,'$1')
+    .replace(/^esm\s*[:#]?\s+([a-z0-9_-]{5,39})$/i,'$1')
     .replace(/^geonet\s*[:#]?\s*(\d{6,9}|20\d\dp\d{6})$/i,'$1')
     .replace(/^(?:https?:\/\/)?geofon\.gfz\.de\/eqinfo\/event\.php\?id=(gfz\d{4}[a-z]{4,7})(?:#\S+)?$/i,'$1')
     .replace(/^(?:https?:\/\/)?geoscope\.ipgp\.fr\/(?:(?:index\.php\/en\/catalog\/earthquake-description|scripts\/seismes\/fiche\.php)\?seis=([a-z0-9_-]{4,28})|seismes\/events\/\d{4}\/([a-z0-9_-]{4,28})\/event\.html)(?:#\S+)?$/i,(_,a,b)=>a||b)
@@ -179,6 +181,7 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
      const date=word.replace(/\//g,'-');
      return {label,date,eventIds:new Set(events.filter(e=>e.d.startsWith(date)||e.u.startsWith(date)).map(e=>e.i))}
    }
+   if(key==='esm')return {label,model:true,eventIds:new Set(events.filter(e=>e.esm).map(e=>e.i)),hard:true};
    if(['nied','geonet'].includes(key))return {label,model:true,eventIds:new Set(events.filter(e=>key==='nied'?e.nied:e.nzSlip).map(e=>e.i)),hard:true};
    if(['usgs','usgs有限断层模型','finitefaultmodel'].includes(key))return {label,model:true,eventIds:new Set(events.filter(e=>e.finite).map(e=>e.i)),hard:true};
    const journal=directory.match(word);

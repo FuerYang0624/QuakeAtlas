@@ -179,6 +179,25 @@ function create({t,ic,esc,linkOut}){
    <small>${data?t('文件由 IPGP 托管。使用前请核对实际台站、分量与缺测。理论到时和合成波形来自模型。','IPGP hosts these files. Verify channel coverage and data gaps. Predicted times and synthetics are model outputs.'):t('本页仅核到 IPGP 的震源资料，未核到可下载的台网波形包。图中的断层节面来自模型反演。','Source products only. No station waveform archive verified here. The nodal planes come from an inversion.')}</small>
    ${jump(geo,t('查看 IPGP 原始页面','IPGP event page'),h.t.slice(0,19).replace('T',' ')+' UTC')}</details>`
  }
+ function esm(v){
+  if(!v)return '';
+  const id=enc(v.id),url='https://esm-db.eu/',link=(src,type,label)=>linkOut(url+src,`<span><b>${esc(type)}</b>${esc(label)}</span>${arrow()}`,'model-file');
+  const nets=Object.entries(v.networks).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]));
+  const label=t('强震动台站','Strong-motion stations');
+  const stamp=v.t.slice(0,19).replace('T',' ');
+  return `<details class="model-files national-model esm-stations"><summary><span>ESM · ${label}
+    <small>${t(v.stations+' 个台站 · '+nets.length+' 个台网',v.stations+' stations · '+nets.length+' networks')}</small></span>${ic('next',14)}</summary>
+    <article class="one-model">
+     <b>${esc(v.id)}</b><small>${esc(stamp)} UTC · ${esc('M'+v.scale.slice(1))} ${Number(v.m).toFixed(2)}</small>
+     <div class="model-downloads">
+      ${link('esmws/flatfile/1/query?eventid='+id+'&include-fields=ESM_event_id,network_code,station_code,st_latitude,st_longitude','CSV',t('台站代码与经纬度','Station coordinates'))}
+      ${link('fdsnws/event/1/query?eventid='+id+'&format=text','TXT',t('核对震源参数','Check origin'))}
+     </div>
+     <small>${t('各台网台站数','Stations by network')} · ${nets.map(([code,n])=>esc(code)+' '+n).join(' · ')}</small>
+     <small>${t('按公开表的台网与台站代码去重。台站数不代表可下载波形数。','Unique network and station pairs in the public table. Waveform access varies.')} ${linkOut('https://doi.org/10.13127/esm.3','ESM 3.0 ↗')} · ${esc(v.checked.slice(0,10))}</small>
+    </article>
+   </details>`;
+ }
  function regional(e){
   const link=(url,type,label)=>linkOut(url,`<span><b>${esc(type)}</b>${esc(label)}</span>${arrow()}`,'model-file');
   if(e.nied?.length){
@@ -234,6 +253,7 @@ function create({t,ic,esc,linkOut}){
   const ref=g?'https://geofon.gfz.de/eqinfo/event.php?id='+enc(g.id):'';
   return `<section class="summary-block resources" id="observations"><h2>${t('观测与震源资料','Observations & sources')}</h2>
   ${regional(e)}
+  ${esm(e.esm)}
   ${modelFiles(e)}
   ${e.comet?jump('https://comet.nerc.ac.uk/earthquakes/'+enc(e.comet)+'.html','COMET · LiCSAR',t('雷达响应页面，需核对同震干涉图是否可用','InSAR response page. Verify interferogram dates and availability.')):''}
   ${g?jump(ref+(g.mt?'#mt':''),'GFZ · '+(g.mt?t('震源机制','Focal mechanism'):t('目录解','Bulletin')),g.id+' · '+g.type+' '+g.m+' · '+g.z+' km'):''}

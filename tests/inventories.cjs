@@ -23,7 +23,7 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
     if(id===3145||id===2609){
      const key=id===3145?'us6000qw60':'us6000jllz';
      assert.equal(await p.locator('#observations a[href*="comet.nerc.ac.uk/"]').getAttribute('href'),'https://comet.nerc.ac.uk/earthquakes/'+key+'.html');
-     const ff=p.locator('.model-files:not(.geoscope-files)');
+     const ff=p.locator('.model-files:not(.geoscope-files):not(.national-model)');
      await ff.locator('summary').click();
      assert.ok((await ff.locator('.rate-plot').count())>=1);
      assert.match(await ff.locator('a[href$=".fsp"]').first().getAttribute('href'),/^https:\/\/earthquake\.usgs\.gov\/(?:product\/finite-fault|pdl\/products)\//);
@@ -116,6 +116,15 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
    assert.equal(new URL(p.url()).searchParams.get('journal'),'Proceedings of the National Academy of Sciences');
    assert.ok(amount>=73);
    assert.equal(Number((await p.locator('#edits .paper-tools>strong').innerText()).replace(/\D/g,'')),amount);
+   for (const [id,key] of [[2609,'INT-20230206_0000008'],[2612,'INT-20230206_0000222']]){
+    await p.goto(base+'e/'+id+'/#observations');
+    const box=p.locator('#observations .esm-stations');
+    await box.locator('summary').click({timeout:11000});
+    assert.ok((await box.innerText()).includes(key));
+    assert.equal(await box.locator('a[href*="eventid='+key+'"]').count(),2);
+    assert.ok(await box.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   }
    for(const [id,cls,count] of [[1350,'nz-model',2],[751,'nz-model',1],[1248,'nied-model',2],[2767,'nied-model',1]]){
     await p.goto(base+'e/'+id+'/#observations');
     const deck=p.locator('#observations .'+cls);

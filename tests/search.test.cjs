@@ -11,6 +11,11 @@ const all=[main,old,twin,baqing];
 const search=create(all,meta,()=>['GRL','0094-8276']);
 const paper={kind:"article",id:'10.1029/2025gl123456',date:'2026-07-01',title:'Observations of a tsunami',translation:'海啸观测',authors:['N. García','F. Yang'],terms:['SWOT'],tags:['tsunami','swot'],journal:'Geophysical Research Letters',events:[3145],versions:[{id:'10.31223/x1(v2)'},'10.5194/egusphere-2025-1']};
 test('national fault slip collections, earthquake URLs and NIED file references',()=>{
+ const tr={...main,esm:251,ids:['INT-20230206_0000008']};
+ const searchESM=create([tr,old],meta);
+ for(const q of ['ESM','INT-20230206_0000008','ESM: INT-20230206_0000008','https://esm-db.eu/esmws/flatfile/1/query?eventid=INT-20230206_0000008&include-fields=ESM_event_id,network_code']){
+    assert.ok(searchESM(q).event(tr),q);assert.ok(!searchESM(q).event(old),q)
+ }
  const nz={...main,nzSlip:1,ids:['2016p858000']};
  const jp={...old,nied:1,ids:['src_nied_160416Kumamoto_v3c.txt']};
  const ids=create([nz,jp],meta);

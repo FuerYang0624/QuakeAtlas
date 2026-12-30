@@ -273,6 +273,9 @@ def build():
     for i,assets in sourced.items():
         if 'comet' in assets:atlas[i]['comet']=1
         if 'finiteModels'in assets:atlas[i]['finite']=1
+        if 'esm'in assets:
+            atlas[i]['esm']=assets['esm']['stations']
+            atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{assets['esm']['id']})
         if 'nied'in assets:
             atlas[i]['nied']=1
             atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{v['file'] for v in assets['nied'] if v.get('file')})

@@ -3131,5 +3131,99 @@
       "us20005hzn": "日本时间 4 月 14 日 · Mj 6.5 前震",
       "us20005iis": "日本时间 4 月 16 日 · Mj 7.3 主震，曲面断层"
     }
+  },
+  "10.1073/pnas.1316708111": {
+    "sourceTitle": "A seismologically consistent compositional model of Earth’s core",
+    "sourceRevision": 0,
+    "translation": "地震学观测允许怎样的地核成分？",
+    "zh": "研究把多种轻元素加入富铁合金，计算其地震学响应，再与地核的已知波速等性质对照。结果表明，在文中考察的合金组合里，氧是解释观测所需的主要轻元素，硅、硫和碳则并非必需。这个约束来自模型与观测的比较，无法直接给出地核的唯一配方。",
+    "en": "Predicted seismic properties of several iron-rich alloys are compared with constraints on Earth’s core. In the compositions examined, oxygen is needed as a major light element. The comparison places bounds on other constituents without determining a unique composition.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.1073/pnas.1411154111": {
+    "sourceTitle": "Hidden carbon in Earth’s inner core revealed by shear softening in dense Fe 7 C 3",
+    "sourceRevision": 0,
+    "translation": "高密度碳化铁的剪切软化能否解释内核低横波速度？",
+    "zh": "固态内核中的横波传播得异常慢。作者考察了候选矿物 Fe₇C₃ 的弹性，提出高压下铁的自旋状态改变可能使剪切刚度降低，从而解释低横波速度。由此推测内核可能储存大量碳，前提是这种碳化物确实占较大比例。",
+    "en": "A pressure-driven spin transition could lower the shear rigidity of Fe₇C₃ enough to account for slow shear waves in the solid inner core. Inferring a substantial deep carbon reservoir would also require this carbide to be abundant.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.1073/pnas.1322427111": {
+    "sourceTitle": "Spin crossover in ferropericlase and velocity heterogeneities in the lower mantle",
+    "sourceRevision": 0,
+    "translation": "铁方镁石的自旋转变如何影响下地幔波速？",
+    "zh": "在约 1,500 至 2,000 千米深处，纵波层析成像中的横向波速差异减弱。作者用密度泛函理论计算铁方镁石的弹性响应，发现铁的自旋转变会降低纵波速度对温度的敏感性。解释这一深度段的成像结果时，需要同时考虑矿物物理效应和成分变化。",
+    "en": "Density-functional calculations show how a spin change in ferropericlase could reduce the temperature sensitivity of P-wave velocity at roughly 1,500–2,000 km depth. This offers a mineral-physics explanation for weaker lateral contrasts in tomographic images.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.1073/pnas.2407543121": {
+    "sourceTitle": "Deep mantle plumes feeding periodic alignments of asthenospheric fingers beneath the central and southern Atlantic Ocean",
+    "sourceRevision": 0,
+    "translation": "中南大西洋下方的深部地幔柱与指状低速通道",
+    "zh": "研究用高分辨率全波形层析成像，识别出大西洋中脊两侧沿板块绝对运动方向伸展的软流圈低横波速度带，间距约 1,800 至 2,000 千米。作者结合海底残余地形和热点分布，提出非洲一侧的几条通道可能由不同的深部地幔柱供给。成像约束的是波速，物质流向属于进一步解释。",
+    "en": "Full-waveform tomography resolves elongated channels of slow shear velocity on both sides of the Mid-Atlantic Ridge. Their alignment and residual seafloor relief suggest that distinct deep plumes may supply the most prominent channels on the African side.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.1029/2024gl109957": {
+    "sourceTitle": "The Influence of Fault Geometrical Complexity on Surface Rupture Length",
+    "sourceRevision": 0,
+    "translation": "断层的弯折和阶区怎样限制地表破裂长度？",
+    "zh": "研究逐段检查了 31 次走滑地震的地表破裂，把阶区、弯折、间断和分支逐一标出，再统计破裂穿过每类几何障碍的概率。结果显示，阶区和弯折可能阻止破裂扩展，但约两成破裂也会在平直段终止。评估潜在破裂长度时，既要看断层几何，也要考虑破裂扩展中的能量收支。",
+    "en": "The authors mapped geometrical obstacles along 31 strike-slip ruptures and estimated how often rupture propagated past each type. Steps and bends can arrest rupture, yet about one in five terminations occurred on straight segments. Geometry alone therefore gives probabilistic constraints on rupture length.",
+    "tags": [
+      "rupture",
+      "tectonics"
+    ]
+  },
+  "10.1029/2010gl045769": {
+    "sourceTitle": "PCAIM joint inversion of InSAR and ground‐based geodetic time series: Application to monitoring magmatic inflation beneath the Long Valley Caldera",
+    "sourceRevision": 0,
+    "translation": "用主成分分析联合反演 InSAR 与地面大地测量时间序列",
+    "zh": "以美国长谷火山口 1997 至 1998 年的岩浆膨胀为例，作者将 InSAR 密集的空间采样与地面大地测量连续的时间采样放在同一反演中，用主成分提取共同变化。噪声不太强且相关性弱时，这种做法还能抑制部分对流层误差。该案例展示的是形变源随时间变化的求解方法。",
+    "en": "The Long Valley inflation episode illustrates how principal components can combine spatially dense radar measurements with frequent ground observations. The inversion constrains source evolution and can suppress some atmospheric noise when it is neither large nor strongly correlated.",
+    "tags": [
+      "geodesy",
+      "source"
+    ]
+  },
+  "10.1029/2018gl079834": {
+    "sourceTitle": "A Bimaterial Interface Along the Northern San Jacinto Fault Through Cajon Pass",
+    "sourceRevision": 0,
+    "translation": "圣哈辛托断层北段穿过卡洪山口的双介质界面",
+    "zh": "作者利用断层带首波检查圣哈辛托与圣安德烈斯断层交会区。圣哈辛托断层北段两侧的速度差超过 7.5%，东北侧波速较低，界面可连续追踪通过卡洪山口。结合邻近断层相反的速度差方向，研究讨论了跨断层破裂可能具有方向性，具体事件能否跨越仍取决于破裂条件。",
+    "en": "Fault-zone head waves reveal a velocity contrast exceeding 7.5% along the northern San Jacinto fault, with slower material to the northeast. Its continuity through Cajon Pass and the opposite contrast nearby motivate a directional hypothesis for rupture transfer.",
+    "tags": [
+      "waveform",
+      "rupture"
+    ]
+  },
+  "10.1016/j.epsl.2014.11.025": {
+    "sourceTitle": "Rupture speed dependence on initial stress profiles: Insights from glacier and laboratory stick-slip",
+    "sourceRevision": 0,
+    "translation": "破裂前应力分布如何影响黏滑破裂速度？",
+    "zh": "研究把南极惠兰斯冰原的间歇性滑移与加载条件相近的实验室黏滑过程进行对照。两套资料都显示，破裂前应力越高，平均破裂速度通常越快，局部速度还会随界面应力起伏。对地震研究的启发在于检验预应力对破裂传播的控制，直接套用到天然断层仍需验证。",
+    "en": "A comparison of Antarctic ice slip and laboratory friction experiments links higher initial stress to faster average rupture. Local variations in interface stress help explain the spread in rupture speeds. Extending the relationship to natural faults requires independent tests.",
+    "tags": [
+      "rupture"
+    ]
+  },
+  "10.1002/2017gl072511": {
+    "sourceTitle": "Detecting remotely triggered microseismicity around Changbaishan Volcano following nuclear explosions in North Korea and large distant earthquakes around the world",
+    "sourceRevision": 0,
+    "translation": "大震远震波能否触发长白山火山区微震？",
+    "zh": "作者检查长白山宽频带台站的波形，在筛选的 26 次远震中发现 3 次有较明确的动态触发迹象，主要出现在大振幅面波通过期间。结果提示长周期面波可能更有利于触发局地微震。微震响应并不直接说明火山即将喷发。",
+    "en": "A broadband station near Changbaishan recorded local microearthquakes during surface-wave passage in three of 26 selected distant events. The comparison suggests that long-period waves may promote dynamic triggering. A local response alone does not establish impending eruption.",
+    "tags": [
+      "waveform",
+      "cycle"
+    ]
   }
 }

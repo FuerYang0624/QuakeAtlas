@@ -341,7 +341,7 @@ def qualifies(p):
     t=scope.norm(scope.positive_methods(p.get('title','')))
     # A calving-generated tsunami is a physical source study. Remove only
     # the ice token when checking the non-terrestrial and editorial vetoes.
-    ice=observables.ice_source(t)
+    ice=observables.ice_source(t) or observables.ice_waveform(t)
     if code in ('manuscript','agency'):
         from manuscripts import relevant
         if not relevant(p,t):return False
@@ -350,8 +350,11 @@ def qualifies(p):
     interior=observables.interior_method(t,set(p.get('scopeSignals',()))) if p.get('abstractAvailable') else ''
     if reason and not (reason=='unconfirmed' and interior):return False
     if code not in VENUES and secondary_noise(p,t):return False
+    if (re.search(r'\b(?:gas explosions?|large gas reservoirs?|reservoir scale subsurface monitoring|bubbles attenuate elastic waves)\b',t)
+            and not re.search(r'\b(?:earthquakes?|induced seismicity|tsunamis?)\b',t)):return False
     if STRUCTURAL_SEQUENCE.search(t) and (scope.OBSERVABLE.search(t) or re.search(r'\b(?:main|after|fore) ?shocks?\b',t)):return False
-    if ice or interior:return True
+    if (ice or interior or observables.solid_waveform(t) or observables.direct_source(t)
+            or observables.motion_method(t)):return True
     if not (WAVE_OTHER.search(t) or NONTECTONIC.search(t) or STRUCTURAL_SEQUENCE.search(t)) and observables.measure(t):
         if not observables.off_target(t,scope.norm(p.get('_abstract','')[:3500])):return True
     if scope.OBSERVABLE.search(t) and not WAVE_OTHER.search(t.replace('lowermost mantle','mantle')) and not re.search(

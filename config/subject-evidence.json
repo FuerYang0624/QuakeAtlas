@@ -361,5 +361,49 @@
     "basis": "第 5.2 节以非线性地震走时层析成像说明有效零空间。",
     "sourceTitle": "Hamiltonian Nullspace Shuttles",
     "sourceRevision": 0
+  },
+  "10.1073/pnas.1316708111": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2014",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4040578/",
+    "basis": "比较合金预测的波速与地核地震学约束，讨论轻元素组成。",
+    "sourceTitle": "A seismologically consistent compositional model of Earth’s core",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1411154111": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2014",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4273394/",
+    "basis": "由候选内核物质的剪切软化解释内核低 S 波速度。",
+    "sourceTitle": "Hidden carbon in Earth’s inner core revealed by shear softening in dense Fe 7 C 3",
+    "sourceRevision": 0
+  },
+  "10.1002/2017gl072511": {
+    "journal": "Geophysical Research Letters",
+    "year": "2017",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://agupubs.onlinelibrary.wiley.com/doi/10.1002/2017GL072511",
+    "basis": "利用长白山宽频带记录检验远震表面波与局地微震的触发关系。",
+    "sourceTitle": "Detecting remotely triggered microseismicity around Changbaishan Volcano following nuclear explosions in North Korea and large distant earthquakes around the world",
+    "sourceRevision": 0
+  },
+  "10.1016/j.epsl.2014.11.025": {
+    "journal": "Earth and Planetary Science Letters",
+    "year": "2015",
+    "tags": [
+      "rupture"
+    ],
+    "source": "https://www.sciencedirect.com/science/article/pii/S0012821X14007171",
+    "basis": "比较冰层黏滑与实验室黏滑中，破裂速度和初始应力分布的关系。",
+    "sourceTitle": "Rupture speed dependence on initial stress profiles: Insights from glacier and laboratory stick-slip",
+    "sourceRevision": 0
   }
 }

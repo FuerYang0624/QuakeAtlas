@@ -16,6 +16,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 
 在[土耳其地震资料页](https://fueryang0624.github.io/QuakeAtlas/e/2609/#observations)可核对 GFZ、Global CMT、ISC 编号，按震中查询 EarthScope 台站波形与震前震后 Sentinel-1 雷达影像。台站、影像与震源解独立列示，研究论文单独统计。
 
+[ESM 强震动台站](https://fueryang0624.github.io/QuakeAtlas/?method=esm)可按事件打开台站经纬度表和原始震源参数。可试搜 `INT-20230206_0000008` 或 `INT-20230206_0000222`，分别查看土耳其双震。台站按台网与站码去重，波形使用权限以 INGV 和各数据提供方为准。
+
 [日本 NIED 震源反演](https://fueryang0624.github.io/QuakeAtlas/?method=nied)和[新西兰 GeoNet 滑动模型](https://fueryang0624.github.io/QuakeAtlas/?method=nz-slip)可以直接按震例查找。试试[熊本两种断层几何](https://fueryang0624.github.io/QuakeAtlas/e/1248/#observations)和[凯库拉两套滑动模型](https://fueryang0624.github.io/QuakeAtlas/e/1350/#observations)。GeoNet 文件链接指向核过的版本。NIED 数字模型需在原站注册下载。
 
 [USGS 有限断层模型](https://fueryang0624.github.io/QuakeAtlas/?method=usgs-model)和 [COMET 雷达响应](https://fueryang0624.github.io/QuakeAtlas/?method=comet)可直接筛选。在「观测与震源资料」里展开模型，查看矩率曲线、5%–95% 累计矩时段，下载原始滑移模型、预测形变和可用的降采样干涉图。资料来源与核对方法见[说明](docs/methods.md)。

@@ -20,6 +20,46 @@ class Methods(unittest.TestCase):
         self.assertTrue(s.qualifies(stored))
         return stored
 
+    def test_terrestrial_waveform_titles(self):
+        for title in (
+            'Seismological observations on energy dissipation in the crust and uppermost mantle',
+            'Structure and dynamics of lithosphere and asthenosphere in Asia: a seismological perspective',
+            'Broadband seismological data and long-period signals',
+            'Full-waveform inversion for crustal velocity model building',
+            'Seismic imaging of the lithosphere beneath Hudson Bay',
+            'Shear wave anisotropy of the mantle beneath Peru',
+            'Basal micro-earthquakes and tremor for ice stream mechanics',
+            'Source time functions of glacial earthquakes in Greenland',
+            'Complex force history of a calving-generated glacial earthquake derived from broadband seismic inversion'):
+            self.assertTrue({'waveform','source'} & set(self.check(paper(title))['tags']),title)
+        for title in (
+            'Seismological observations on the crust of Mars',
+            'Seismological data and urban population displacement',
+            'Physics of glacier sliding and the life cycle of ice shelves',
+            'Public health after glacial earthquakes',
+            'Seismo-acoustic signals of the Baumgarten gas explosion detected by the AlpArray seismic network',
+            'Ab initio constraints from seismological observations of lower mantle iron',
+            'Full waveform inversion for velocity model building in oil fields and coal mining'):
+            self.assertIsNone(s.candidate(paper(title)),title)
+
+    def test_process_target_and_abstract_evidence(self):
+        title='Kinematically consistent models of viscoelastic stress evolution'
+        raw='We calculate Coulomb stress changes around a fault zone using aftershock data.'
+        stored=self.check(paper(title,raw))
+        self.assertEqual(set(stored['scopeSignals']),{'seismicData','faultProcess'})
+        self.assertEqual(stored['tags'],['cycle'])
+        self.assertFalse(s.qualifies(dict(stored,abstractAvailable=False)))
+        for name, body in (
+            ('Dilational deformation of faults','We consider earthquakes.'),
+            ('Mechanisms of cellular stress',raw),
+            ('Vertical-Slice Ocean Tomography With Seismic Waves',
+             'We reconstruct travel times of seismic waves to map water temperatures.'),
+            ('Tracking Groundwater Levels Using the Ambient Seismic Field',
+             'Our GPS data constrain vertical displacement fields in nearby aquifers.')):
+            self.assertIsNone(s.candidate(paper(name,body)),name)
+        self.assertIn('geodesy',self.check(paper('Deformation of faults in eastern Anatolia',
+                    'GNSS constraints on slip rates from measured horizontal velocities.'))['tags'])
+
     def test_technical_title(self):
         for name in (
             'High-Resolution Surface Velocities and Strain for Anatolia From Sentinel-1 InSAR and GNSS Data',
