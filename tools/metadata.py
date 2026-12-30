@@ -138,6 +138,8 @@ SERIAL_TITLES={
         'Proceedings of the Bulgarian Academy of Sciences':(),
         'Proceedings of NAS RA. Earth Sciences':(),
         'Proceedings of the IEEE':(),
+        'Earthquake Science':('地震学报:英文版','地震学报 英文版'),
+        'IEEE Transactions on Geoscience and Remote Sensing':('Geoscience and Remote Sensing, IEEE Transactions on',),
         'Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences':(),
         'Proceedings of the Royal Society B: Biological Sciences':(),
     }.items()
@@ -178,6 +180,26 @@ def oa_alerts(r):
     key=doi(r.get('doi'))
     return {key:{'source':'OpenAlex'}} if key and r.get('is_retracted') is True else {}
 
+# The GeoscienceWorld catalogue has stable volume, issue, page and record
+# links even for some SSA items without a resolvable Crossref registration.
+SSA={
+    'S183957208':('srl','Seismological Research Letters'),
+    'S59098468':('bssa','Bulletin of the Seismological Society of America'),
+}
+def ssa_link(name,link,title):
+    journal=next((code for code,label in SSA.values() if name==label),None)
+    if not journal:return False
+    article=re.fullmatch(r'https://pubs\.geoscienceworld\.org/ssa/'+journal+
+             r'/article(?:-abstract)?/[1-9]\d{0,2}/[1-9]\d?[A-Za-z]?/[1-9]\d{0,4}/[1-9]\d{3,8}/([A-Za-z0-9-]{14,160})',link or '')
+    if not article:return False
+    slug=fold(article[1]).replace(' ','')
+    return bool(len(slug)>=14 and fold(title or '').replace(' ','').startswith(slug))
+
+def ssa_identity(p):
+    return bool('OpenAlex' in p.get('sources',()) and p.get('authors') and
+                re.fullmatch(r'oa-w[0-9]{5,14}',p.get('id','')) and
+                ssa_link(p.get('journal'),p.get('url'),p.get('title')))
+
 def openalex(a):
     if a.get('is_retracted'):return
     kind={'article':'article','preprint':'preprint','conference-paper':'conference','report':'report','dataset':'data'}.get(a.get('type'))
@@ -187,9 +209,13 @@ def openalex(a):
     link={}
     if not key:
         oa=a.get('id') or ''
-        if kind!='article' or source not in OA_REGIONAL or not re.fullmatch(r'https://openalex\.org/W[0-9]{5,14}',oa):return
+        if kind!='article' or not re.fullmatch(r'https://openalex\.org/W[0-9]{5,14}',oa):return
         key='oa-'+oa.split('/')[-1].lower()
-        link={'url':oa}
+        if source in OA_REGIONAL:link={'url':oa}
+        elif source in SSA and SSA[source][1]==src.get('display_name') and a.get('authorships') and ssa_link(
+                src['display_name'],loc.get('landing_page_url'),a.get('title')):
+            link={'url':loc['landing_page_url']}
+        else:return
     name=src.get('display_name')
     if source in OA_REGIONAL and source not in CN_JOURNALS:name=OA_REGIONAL[source]
     if source in CN_JOURNALS:
@@ -207,7 +233,19 @@ def openalex(a):
     au=[s.partition(' ')[0] if re.fullmatch(r'([\u3400-\u9fff]{2,5}) \1',s) else s for s in au]
     dt=a.get('publication_date') or ''
     if dt.endswith('-01-01'):dt=dt[:4]
-    return record('OpenAlex',key,kind,a.get('title'),au,name or ('Repository' if kind=='data' else ''),dt,'indexed',absstr,**link)
+    title=a.get('title')
+    # Correct only these three verified publication identities. The index
+    # attaches a running header to one title and conflates two Tao authors.
+    if source in SSA and not doi(key):
+        if not any(au):return
+        if key=='oa-w3139036981' and '/593424/' in link['url']:au=['Zelin Cao','Xiaxin Tao','Zhengru Tao']
+        if key=='oa-w2975734601' and '/572980/' in link['url']:
+            title=title.removesuffix('Probabilistic Seismic Hazard Analysis of Victoria, British Columbia')
+            au=['Jacob Kukovica','Hadi Ghofrani','Sheri Molnar','Karen Assatourians']
+        if key=='oa-w3159279168' and '/595801/' in link['url']:
+            title=title.replace('Network-An Experiment','Network – An Experiment')
+            au=['Sarah Mader','Joachim R. R. Ritter']
+    return record('OpenAlex',key,kind,title,au,name or ('Repository' if kind=='data' else ''),dt,'indexed',absstr,**link)
 def datacite(x):
     a=x.get('attributes')or x
     kind={'Preprint':'preprint','Dataset':'data','Report':'report','ConferencePaper':'conference'}.get(a.get('types',{}).get('resourceTypeGeneral'))

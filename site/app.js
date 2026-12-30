@@ -1099,9 +1099,10 @@ function renderShelf(){
  if(!saves.size){$('#edits').innerHTML='';$('#results').innerHTML=blank(t('还没有关注震例','Follow an event'),t('在震例旁点击书签，即可集中查看这些地震新发表的研究。','Use the bookmark beside an event to follow its literature.'))+`<a href="${base()}" class="line">${t('浏览震例','Browse events')} ${ic('arrow')}</a>`}
  else renderEventDirectory();
 }
+const isIndexOnly=p=>p.id.startsWith('oa-')&&p.url?.startsWith('https://openalex.org/');
 function metaLink(p){
  const doi=p.id.startsWith('10.');
- return linkOut(ext(p),`${doi?'<strong>DOI</strong> '+esc(p.id):p.id.startsWith('oa-')?t('OpenAlex 题录','OpenAlex record'):/^(?:zgdz|dzyj|chxb|ddcn|dzcn)-/.test(p.id)?t('期刊原文','Journal record'):t('机构原文','Institutional source')} ${ic('upRight',13)}`,'doi')
+ return linkOut(ext(p),`${doi?'<strong>DOI</strong> '+esc(p.id):isIndexOnly(p)?t('OpenAlex 题录','OpenAlex record'):/^(?:zgdz|dzyj|chxb|ddcn|dzcn|oa)-/.test(p.id)?t('期刊原文','Journal record'):t('机构原文','Institutional source')} ${ic('upRight',13)}`,'doi')
 }
 const observations=window.QuakeObservations.create({t,ic,esc,linkOut});
 const inventoryView=window.QuakeInventory.create({t,ic,esc,fmt,linkOut,read,showDialog,download,abbr,distance:window.QuakeObservations.distance});
@@ -1622,7 +1623,7 @@ function noteBody(p){
  </section>${versionInfo(p)}
  <section class="note-block"><h3>${names.length?t('震例关联依据','Event association'):t('专题研究','Subject study')}</h3>${!names.length?`<p class="caption">${t('依据研究主题收录。暂未核实与库内某次地震的直接关联，不计入震例论文数。','Indexed by subject. A link to a specific earthquake has not been verified. This paper is excluded from event counts.')}</p>`:''}${p.proof.some(v=>v.startsWith('表 '))?`<p class="caption">${t('按原论文表中数据行核对，从 1 起算，不含表头。入选样本仅说明研究使用了这场地震。','Rows are numbered from 1, excluding headers. Inclusion means this earthquake was used as a sample.')}${p.id==='10.1093/gji/ggz081'?linkOut('https://academic.oup.com/view-large/136097941',t('查看表 1','View Table 1')+' ↗'):''}</p>`:''}${samplePaper(p)?`<a class="bp-all" href="${base('?scope=all&method=bp-figure')}">${t('打开 56 场反投影图解','Explore 56 back-projection plots')} ↗</a>`:''}${names.map(e=>`<a class="proof" href="${eventURL(e.i)}${samplePaper(p)?'#imaging':''}"><span>${esc(label(e))} · ${e.d} ${ic('upRight',13)}</span><small>${esc(english?proofEN(p.proof[p.events.indexOf(e.i)]):p.proof[p.events.indexOf(e.i)])}</small></a>`).join('')}
  <p class="caption">${t('题录来源','Metadata')} · ${esc(p.sources.join(' / '))}</p></section>
- <div class="modal-actions">${linkOut(ext(p),(p.id.startsWith('oa-')?t('访问索引','Open index'):t('查看原文','Open source'))+' '+ic('upRight'),'primary-button')}
+ <div class="modal-actions">${linkOut(ext(p),(isIndexOnly(p)?t('访问索引','Open index'):t('查看原文','Open source'))+' '+ic('upRight'),'primary-button')}
  <button class="line" data-act="cite">${ic('copy',15)} ${t('复制引文','Copy citation')}</button>
  <button class="line" data-act="ris">RIS ${ic('down',15)}</button>
  <button class="line" data-act="bib">BibTeX ${ic('down',15)}</button>
