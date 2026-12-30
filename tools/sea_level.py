@@ -175,7 +175,7 @@ def update_pages(probe,out):
 def update_files(probe,out):
     """Bounded incremental checks. Do not reuse a station or infer an event from its name."""
     existing=read(SERIES,{})
-    directories_seen=set(directories(get(DART,text=True,timeout=16,attempts=1,size=1_500_000)))
+    directories_seen=set(directories(get(DART,text=True,timeout=23,attempts=2,size=1_500_000)))
     if not set(ARCHIVES)<=directories_seen:raise ValueError('Incomplete DART directory')
     probe.accept([],len(directories_seen))
     # 2022 Hunga Tonga is a volcanic eruption, not a seismic source.
@@ -187,7 +187,7 @@ def update_files(probe,out):
     # Rotate one event at a time. Advance on a successful listing only.
     selected=min(ARCHIVES,key=lambda v:(checks.get(v,''),-int(v[:8])))
     time.sleep(2)
-    names=file_names(get(DART+selected+'/',text=True,timeout=16,attempts=1,size=1_800_000))
+    names=file_names(get(DART+selected+'/',text=True,timeout=23,attempts=2,size=1_800_000))
     stored=existing.get(selected,[])
     keys=checked_files(selected,stored)
     if not names or not keys<=set(names):raise ValueError('Incomplete station listing')

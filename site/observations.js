@@ -77,7 +77,7 @@ function tensor(rec){
   lmw:'6.0',umw:10,lms:0,ums:10,lmb:0,umb:10,llat:-90,ulat:90,llon:-180,ulon:180,lhd:0,uhd:1000,
   lts:-9999,uts:9999,lpe1:0,upe1:90,lpe2:0,upe2:90,list:4})
 }
-function create({t,ic,esc,linkOut}){
+function create({t,ic,esc,linkOut,eventURL}){
  const arrow=()=>ic('upRight',13);
  const jump=(url,label,desc='')=>linkOut(url,`<span>${esc(label)}${desc?'<small>'+esc(desc)+'</small>':''}</span>${arrow()}`,'archive-row');
  const files={
@@ -179,6 +179,38 @@ function create({t,ic,esc,linkOut}){
    <small>${data?t('文件由 IPGP 托管。使用前请核对实际台站、分量与缺测。理论到时和合成波形来自模型。','IPGP hosts these files. Verify channel coverage and data gaps. Predicted times and synthetics are model outputs.'):t('本页仅核到 IPGP 的震源资料，未核到可下载的台网波形包。图中的断层节面来自模型反演。','Source products only. No station waveform archive verified here. The nodal planes come from an inversion.')}</small>
    ${jump(geo,t('查看 IPGP 原始页面','IPGP event page'),h.t.slice(0,19).replace('T',' ')+' UTC')}</details>`
  }
+ function coseis(e){
+  const frames=e.coseis;
+  if(!frames?.length)return '';
+  const home='https://aria-share.jpl.nasa.gov/COSEIS-ONE_STOP_SHOP/';
+  const names={mainshock:t('主震','Mainshock'),'doublet partner':t('双震之一','Doublet partner'),aftershock:t('余震','Aftershock'),foreshock:t('前震','Foreshock')};
+  const eventRef=([i,role])=>{
+   const text=names[role]+' · QA-'+String(i).padStart(5,'0');
+   return i===e.id?'<strong>'+esc(text)+'</strong>':`<a href="${esc(eventURL(i))}#observations">${esc(text)}</a>`;
+  };
+  const shared=frames.filter(v=>v.total>1).length;
+  const size=n=>!n?'':n>=1e9?' · '+(n/1e9).toFixed(2)+' GB':' · '+Math.ceil(n/1e6)+' MB';
+  const card=v=>{
+   const id=v.name,base=home+(v.release==='urgent'?'URGENT_RESPONSE/':'HISTORIC_EVENTS/')+v.directory+'/'+id+'/'+id;
+   const track=v.optical?'Sentinel-2 · '+t('光学偏移','Optical offsets')+' · '+v.resolution+' m':'Sentinel-1 · '+t(v.orbit==='A'?'升轨':'降轨',v.orbit==='A'?'Ascending':'Descending')+' '+v.orbit+String(v.track).padStart(3,'0');
+   const when=v.optical?t('前期 ','Before ')+v.pre+' – '+v.optical[0]+'<br>'+t('后期 ','After ')+v.optical[1]+' – '+v.post:v.pre+' → '+v.post;
+   const file=(ext,type,title)=>linkOut(base+ext,`<span><b>${type}</b>${esc(title)}</span>${arrow()}`,'model-file');
+   return `<article class="one-model"><b>${esc(track)}</b>${v.release==='urgent'?` <small>${t('应急发布','Rapid response')}</small>`:''}
+    <small>${when}</small>
+    ${v.total>1?`<small>${t('共涉及 ','Spans ')}${v.total}${t(' 场地震',' events')} · ${v.shared.map(eventRef).join(' / ')}</small>`:''}
+    <div class="model-downloads">
+     ${v.preview?file('.png','PNG',t('先看预览','Preview')):''}
+     ${file('.nc','NetCDF',t('数据文件','Data file')+size(v.bytes))}
+    </div></article>`;
+  };
+  const list=[...frames].sort((a,b)=>Number(!!a.optical)-Number(!!b.optical)||a.post.localeCompare(b.post)||a.name.localeCompare(b.name));
+  return `<details class="model-files national-model coseis-files"><summary><span>NASA JPL · COSEIS
+   <small>${[frames.some(v=>!v.optical)?t('雷达','Radar')+' '+frames.filter(v=>!v.optical).length:'',frames.some(v=>v.optical)?t('光学','Optical')+' '+frames.filter(v=>v.optical).length:'',shared?t('跨震例','Shared')+' '+shared:''].filter(Boolean).join(' · ')}</small></span>${ic('next',14)}</summary>
+   <p class="caption">${t('日期为影像采集日或合成时段。雷达给出视线向位移，光学产品给出水平偏移。','Dates refer to acquisitions or composite windows. Radar measures line-of-sight displacement, optical products measure horizontal offsets.')}</p>
+   ${shared?`<small class="units-caution">${t('部分影像覆盖多次地震，不能把全部形变归给一场。震序关系沿用 JPL 标注。','Some frames span several events. Displacement cannot be attributed to one event alone. Roles follow JPL.')}</small>`:''}
+   ${list.map(card).join('')}
+   <small>${linkOut(home+'catalog.json',t('核对 ARIA 原始目录 ↗','ARIA source catalogue ↗'))}</small></details>`;
+ }
  function esm(v){
   if(!v)return '';
   const id=enc(v.id),url='https://esm-db.eu/',link=(src,type,label)=>linkOut(url+src,`<span><b>${esc(type)}</b>${esc(label)}</span>${arrow()}`,'model-file');
@@ -252,6 +284,7 @@ function create({t,ic,esc,linkOut}){
   const geo=h&&'https://geoscope.ipgp.fr/'+(legacy?'seismes/events/'+h.t.slice(0,4)+'/'+enc(h.id)+'/event.html':'index.php/en/catalog/earthquake-description?seis='+enc(h.id));
   const ref=g?'https://geofon.gfz.de/eqinfo/event.php?id='+enc(g.id):'';
   return `<section class="summary-block resources" id="observations"><h2>${t('观测与震源资料','Observations & sources')}</h2>
+  ${coseis(e)}
   ${regional(e)}
   ${esm(e.esm)}
   ${modelFiles(e)}

@@ -165,6 +165,16 @@ class Literature(unittest.TestCase):
         with self.assertRaises(ValueError):oa.descriptions(data,{k:p})
 
 class Collection(unittest.TestCase):
+    def test_compact_notice_query_never_imports_notices_as_studies(self):
+        a={'DOI':'10.1000/notice','title':['Withdrawal notice'],
+           'update-to':[{'DOI':'10.1000/target','type':'retraction'}]}
+        with patch.object(up.time,'sleep'),patch.object(up,'get',return_value={'message':{'items':[a],'total-results':1}})as get:
+            p=up.Probe('cr');up.cross(p,filters='from-index-date:2026-01-01,update-type:retraction')
+            self.assertEqual(get.call_args.args[1]['select'],'DOI,title,update-to')
+            self.assertIn('10.1000/target',p.notices)
+            self.assertEqual(p.rows,[])
+            self.assertEqual(p.status()['status'],'ok')
+
     def test_subject_monitoring_is_independent_of_priority_totals(self):
         for journal in ('Geophysical Journal International','Seismica','Earthquake Science','Scientific Reports',
                         'Journal of Geophysical Research: Solid Earth','Journal of Geodesy','Nature Geoscience',

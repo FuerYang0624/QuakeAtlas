@@ -10,6 +10,17 @@ const baqing={i:3387,z:'西藏巴青',e:'Baqing',d:'2026-01-02',u:'2026-01-01',a
 const all=[main,old,twin,baqing];
 const search=create(all,meta,()=>['GRL','0094-8276']);
 const paper={kind:"article",id:'10.1029/2025gl123456',date:'2026-07-01',title:'Observations of a tsunami',translation:'海啸观测',authors:['N. García','F. Yang'],terms:['SWOT'],tags:['tsunami','swot'],journal:'Geophysical Research Letters',events:[3145],versions:[{id:'10.31223/x1(v2)'},'10.5194/egusphere-2025-1']};
+test('COSEIS filename, copied URLs, radar and optical searches respect shared products',()=>{
+ const name='S1-COSEIS_SAR-A-R-033-tops-20260625_20260618-224236-00069W_00010N-PP-4449-v1_0_0';
+ const one={...main,coseis:1,s2:1,ids:[name]},two={...twin,coseis:1,ids:[name]};
+ const find=create([one,two,old],meta);
+ for(const q of ['COSEIS','JPL',name,name+'.nc','https://aria-share.jpl.nasa.gov/COSEIS-ONE_STOP_SHOP/HISTORIC_EVENTS/2026/m_75_us6000t7zp/'+name+'/'+name+'.png']){
+    const s=find(q);assert.ok(s.event(one)&&s.event(two)&&!s.event(old),q)
+ }
+ for(const q of ['S2','Sentinel-2']){
+    const s=find(q);assert.ok(s.event(one)&&!s.event(two)&&!s.event(old),q)
+ }
+});
 test('national fault slip collections, earthquake URLs and NIED file references',()=>{
  const tr={...main,esm:251,ids:['INT-20230206_0000008']};
  const searchESM=create([tr,old],meta);

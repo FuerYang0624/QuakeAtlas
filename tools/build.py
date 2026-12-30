@@ -273,6 +273,11 @@ def build():
     for i,assets in sourced.items():
         if 'comet' in assets:atlas[i]['comet']=1
         if 'finiteModels'in assets:atlas[i]['finite']=1
+        if 'coseis'in assets:
+            frames=assets['coseis']
+            atlas[i]['coseis']=len(frames)
+            if any('optical'in f for f in frames):atlas[i]['s2']=1
+            atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{v['name'] for v in frames})
         if 'esm'in assets:
             atlas[i]['esm']=assets['esm']['stations']
             atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{assets['esm']['id']})

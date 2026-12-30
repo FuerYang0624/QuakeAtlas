@@ -10,7 +10,7 @@ import dzyj,geodesy
 import serials
 import openaire
 import europe_pmc
-import observatories,source_products,sea_level,regional_models,strongmotion
+import observatories,source_products,sea_level,regional_models,strongmotion,coseis
 import directories,isc_links,isc_cn
 import scope_filter
 import earth_archive
@@ -26,6 +26,7 @@ OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstr
 CR='https://api.crossref.org/works'
 JOURNAL_ROWS=tuple(row for row in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines() if row and not row.startswith('#'))
 SOURCES={
+    'coseis':('NASA JPL · COSEIS 形变产品',coseis.CATALOG),
     'esm':('INGV / ORFEUS · ESM 强震动台站',strongmotion.HOST+'/esmws/flatfile/1/'),
     'nied':('NIED · 强震波形反演',regional_models.JAPAN),
     'nzslip':('GeoNet · 有限断层模型',regional_models.NZ+'/tree/main/rupture-models'),
@@ -318,7 +319,8 @@ def priority_pass(p,params):
     print('GRL EPSL PNAS ·',params['label'],days,counts,flush=True)
 
 def cross(p,term='',filters='',depth=2,rows=260,cursor=True,label=''):
-    params={'rows':rows,'select':FIELDS}
+    notices_only='update-type:retraction' in filters.split(',')
+    params={'rows':rows,'select':'DOI,title,update-to' if notices_only else FIELDS}
     if term:params['query.title']=term
     if filters:params['filter']=filters
     if cursor:params['cursor']='*'
@@ -329,7 +331,7 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True,label=''):
         res=get(CR,params,timeout=28 if cursor else 24,attempts=2 if cursor or p.key=='rotate' else 1)
         a=res['message'];items=a['items']
         for v in items:p.notices.update(crossref_alerts(v))
-        p.accept([crossref(v)for v in items],len(items))
+        p.accept([] if notices_only else [crossref(v)for v in items],len(items))
         previous=len(seen)
         seen.update(v.get('DOI')for v in items if v.get('DOI'))
         if not cursor or len(seen)>=a['total-results']:break
@@ -344,7 +346,7 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True,label=''):
                 other=verify['items']
                 for v in other:p.notices.update(crossref_alerts(v))
                 fresh_rows=[v for v in other if v.get('DOI') and v['DOI']not in seen]
-                p.accept([crossref(v)for v in fresh_rows],len(fresh_rows))
+                p.accept([] if notices_only else [crossref(v)for v in fresh_rows],len(fresh_rows))
                 new_ids={v.get('DOI')for v in other if v.get('DOI')}
                 if len(new_ids)>=max(a['total-results'],verify['total-results']):break
             p.issue('incomplete page');break
@@ -377,7 +379,7 @@ def cross_stream(probes,retros,deep,streams=('primary','earth','cr','rotate'),bu
             if deep:
                 qs.extend(dict(term=q,filters='from-update-date:'+p.start(2),depth=4)for q in ('earthquake','tsunami'))
                 begin=(now()-timedelta(days=4)).date().isoformat()
-                qs.append(dict(filters='from-index-date:'+begin+',update-type:retraction',depth=3,rows=300))
+                qs.append(dict(filters='from-index-date:'+begin+',update-type:retraction',depth=8,rows=800))
         if key in ('primary','venues'):
             # First fetch the small high-priority feed. Scan the remaining
             # journals after the urgent event queries with the same API budget.
@@ -530,15 +532,15 @@ def dc_stream(p):
     fields='doi,titles,creators,publisher,publicationYear,types,descriptions,dates,relatedIdentifiers,container,created,state'
     import deposits
     start=p.start()+'T00:00:00Z';end=iso(now())
-    params={'query':expression+' AND created:['+start+' TO '+end+']','page[size]':50,'sort':'-created','fields[dois]':fields}
+    params={'query':expression+' AND created:['+start+' TO '+end+']','page[size]':50,'fields[dois]':fields}
     stop=time.monotonic()+180
     seen=set()
-    expected=None
+    expected=None;cursor='1';used={cursor}
     for page in range(1,13):
         if time.monotonic()>stop:
             p.issue('transfer budget');break
         def request():
-            return get(deposits.API,{**params,'page[number]':page},timeout=48,attempts=2)
+            return get(deposits.API,{**params,'page[cursor]':cursor},timeout=48,attempts=2)
         a,issue=deposits.paged_result(request,len(seen),expected,50,stop)
         if expected is None:expected=a['meta']['total']
         rows=[]
@@ -554,6 +556,9 @@ def dc_stream(p):
         if len(seen)==expected:
             p.queries.append('created '+start[:10]+' – '+end[:10])
             return
+        cursor=deposits.cursor_after(a,used)
+        if not cursor:
+            p.issue('missing deposit cursor');return
         time.sleep(2)
     else:p.issue('page limit')
 def geoatom_stream(p):
@@ -880,6 +885,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         if 'significant' in tasks:futures.append(executor.submit(noaa_stream,tasks,observations))
         for k,p in tasks.items():
             if k in HEP or k in CAST or k in ('usgs','finite','dc','repositories','significant','waves','runups','dart'):continue
+            if k=='coseis':
+                futures.append(executor.submit(safely,coseis.update,p,observations))
+                continue
             if k=='esm':
                 futures.append(executor.submit(safely,strongmotion.update,p,observations,events,deep))
                 continue
@@ -924,6 +932,8 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     for key in ('significant','waves'):
         if key in tasks:pool.supplement(key,tasks[key].rows)
     updated=pool.finish(cases())
+    product_catalogue=observations.get('coseis') or read(coseis.FILE,{})
+    coseis.promote(updated,discover.candidates(pool),product_catalogue)
     lookups=catch_up_events(updated,tasks,old,targets,now())
     priority_records=priority_doi.request(urgent,tasks)
     # The three priority titles have already run. Never retry a limited

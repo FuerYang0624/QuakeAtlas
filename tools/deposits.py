@@ -135,6 +135,22 @@ def topic(p):
 RECENT='types.resourceTypeGeneral:(Dataset OR Model OR Collection OR Software OR Other OR Text OR ComputationalNotebook OR Workflow)'
 # Language-specific aliases and common abbreviations are in update.DC_BASE.
 SECONDARY='(titles.title:('+TITLES+') OR subjects.subject:('+DESCRIPTIONS+') OR descriptions.description:('+DESCRIPTIONS+'))'
+def cursor_after(response,used):
+    """Use only the token. Never send a request to a server-supplied URL."""
+    from urllib.parse import urlsplit,parse_qs
+    link=response.get('links',{}).get('next','')
+    if not isinstance(link,str) or len(link)>65536:return ''
+    try:
+        parts=urlsplit(link)
+        tokens=parse_qs(parts.query,max_num_fields=80).get('page[cursor]',[])
+    except ValueError:return ''
+    if (parts.scheme!='https' or parts.netloc!='api.datacite.org' or
+            parts.path.rstrip('/')!='/dois' or len(tokens)!=1):return ''
+    token=tokens[0]
+    if not token or token in used or len(token)>4096:return ''
+    used.add(token)
+    return token
+
 def paged_result(fetch_page,before,expected,size,budget,tries=3):
     """Retry an internally short HTTP 200 using the very same time bounds.
 
@@ -164,13 +180,13 @@ def window(probe,field,start,end,budget,limit=8):
     if field not in ('created','updated'):raise ValueError('Invalid field')
     q=f'{field}:[{start}T00:00:00Z TO {end}] AND {RECENT} AND {SECONDARY}'
     # If newly indexed records enter the previously fixed time window,
-    # numeric pages shift. Never append those fragments to the previous scan.
+    # re-start the cursor rather than mixing pages from different snapshots.
     # Restart once without lowering the number of identifiers owed.
     page_size=200
-    base={'query':q,'page[size]':page_size,'sort':'-'+field,'fields[dois]':FIELDS+',updated'}
+    base={'query':q,'page[size]':page_size,'fields[dois]':FIELDS+',updated'}
     minimum=0
     for attempt in range(2):
-        seen=set();target=None;pending=[]
+        seen=set();target=None;pending=[];cursor="1";used={cursor}
         def emit():
             for converted,n in pending:probe.accept(converted,n)
             pending.clear()
@@ -178,7 +194,7 @@ def window(probe,field,start,end,budget,limit=8):
             if time.monotonic()>=budget:
                 emit();probe.issue('transfer budget');return
             def request():
-                return get(API,{**base,'page[number]':number},timeout=42,attempts=2,size=20_000_000)
+                return get(API,{**base,'page[cursor]':cursor},timeout=42,attempts=2,size=20_000_000)
             try:page,issue=paged_result(request,len(seen),target,page_size,budget)
             except Exception:
                 emit();raise
@@ -204,6 +220,9 @@ def window(probe,field,start,end,budget,limit=8):
             pending.append((converted,len(items)))
             if len(seen)==target:
                 emit();probe.queries.append(field+' '+start+' – '+end[:10]);return
+            cursor=cursor_after(page,used)
+            if not cursor:
+                emit();probe.issue('missing deposit cursor');return
             time.sleep(2)
         else:
             emit();probe.issue('deposit page limit');return

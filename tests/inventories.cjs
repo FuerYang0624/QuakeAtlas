@@ -116,6 +116,18 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
    assert.equal(new URL(p.url()).searchParams.get('journal'),'Proceedings of the National Academy of Sciences');
    assert.ok(amount>=73);
    assert.equal(Number((await p.locator('#edits .paper-tools>strong').innerText()).replace(/\D/g,'')),amount);
+   for(const [id,other] of [[3309,3310],[3310,3309],[2609,2612],[2612,2609]]){
+    await p.goto(base+'e/'+id+'/#observations');
+    const deck=p.locator('#observations .coseis-files');
+    await deck.locator('summary').click({timeout:11000});
+    assert.ok(await deck.locator('a[href*="/e/'+other+'/"][href$="#observations"]').count());
+    assert.equal(await deck.locator('a[href*="/e/'+id+'/"]').count(),0);
+    assert.ok(await deck.locator('a[href^="https://aria-share.jpl.nasa.gov/"][href$=".png"]').count());
+    assert.equal(await deck.locator('.one-model').count(),await deck.locator('a[href$=".nc"]').count());
+    assert.ok((await deck.innerText()).includes('Sentinel-2'));
+    assert.ok(await deck.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   }
    for (const [id,key] of [[2609,'INT-20230206_0000008'],[2612,'INT-20230206_0000222']]){
     await p.goto(base+'e/'+id+'/#observations');
     const box=p.locator('#observations .esm-stations');

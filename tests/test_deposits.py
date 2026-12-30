@@ -195,8 +195,8 @@ class Harvest(unittest.TestCase):
     def test_repository_count_growth_restarts_with_the_same_time_bounds(self):
         with patch.object(dep.time,'sleep'),patch.object(dep,'get')as get:
             rows=[deposit('10.5281/zenodo.'+str(1922600+i),typ='Dataset')for i in range(202)]
-            changed=[page(*rows[:200],total=201),page(rows[-2],rows[-1],total=202)]
-            get.side_effect=changed+[page(*rows[:200],total=202),page(*rows[200:],total=202)]
+            changed=[page(*rows[:200],total=201,cursor="a"),page(rows[-2],rows[-1],total=202)]
+            get.side_effect=changed+[page(*rows[:200],total=202,cursor="b"),page(*rows[200:],total=202)]
             p=update.Probe('repositories')
             dep.window(p,'created','2025-11-01',STAMP,time.monotonic()+120)
             self.assertEqual(p.status()['status'],'ok')
@@ -208,6 +208,24 @@ class Harvest(unittest.TestCase):
             dep.window(p,'created','2025-11-01',STAMP,time.monotonic()+120)
             self.assertNotEqual(p.status()['status'],'ok')
             self.assertFalse(p.rows)
+
+    def test_live_cursor_preserves_query_and_rejects_loops(self):
+        stamp=iso(now())
+        rows=[deposit('10.5281/zenodo.'+str(4833200+i),typ='Dataset',created=stamp)for i in range(51)]
+        with patch.object(dep.time,'sleep'),patch.object(update,'get')as get:
+            for token in ['abc%2Bz','1',None]:
+                get.reset_mock();get.side_effect=[page(*rows[:50],total=51,cursor=token),page(rows[50],total=51)]
+                p=update.Probe('dc')
+                update.dc_stream(p)
+                self.assertEqual(get.call_args_list[0].args[1]['page[cursor]'],'1')
+                if token=='abc%2Bz':
+                    self.assertEqual(get.call_args_list[1].args[1]['page[cursor]'],'abc+z')
+                    self.assertEqual(get.call_args_list[0].args[1]['query'],get.call_args_list[1].args[1]['query'])
+                    self.assertEqual((p.status()['status'],len(p.rows)),('ok',51))
+                else:
+                    self.assertEqual((p.status()['status'],get.call_count),('partial',1))
+                    self.assertNotIn('success',p.status())
+        self.assertFalse(dep.cursor_after({'links':{'next':'https://external.invalid/dois?page[cursor]=a'}},set()))
 
     def test_created_plus_updated_refuses_partial_success(self):
         with patch.object(dep.time,'sleep'),patch.object(dep,'get')as get:
