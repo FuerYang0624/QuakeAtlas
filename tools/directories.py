@@ -274,7 +274,7 @@ def fetch_gcmt(probe):
     seen=set()
     offset=None
     for _ in range(4):
-        page=get(gcmt_query(start,end,offset),text=True,timeout=32,attempts=1,size=1_000_000)
+        page=get(gcmt_query(start,end,offset),text=True,timeout=40,attempts=2,size=1_000_000)
         items,offset=cmt_page(page)
         if seen.intersection(x['id'] for x in items):raise ValueError('Repeated GCMT page')
         seen.update(v['id'] for v in items)

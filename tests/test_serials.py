@@ -92,6 +92,40 @@ class Literature(unittest.TestCase):
                       'Full waveform tomography in a lunar crust','A profile of medical risk among earthquake survivors']:
             self.assertFalse(s.candidate(entry(title)),title)
 
+    def test_recovered_observations_do_not_lower_endpoint_requirements(self):
+        examples=[
+            ('Foreshock-induced slip transients set mainshock nucleation timing','Nature'),
+            ('An empirically based steady state friction law and implications for fault stability',s.GRL),
+            ('Train Traffic as a Powerful Noise Source for Monitoring Active Faults With Seismic Interferometry',s.GRL),
+            ('Imaging the distribution of transient viscosity after the 2016 Mw 7.1 Kumamoto earthquake','Science'),
+            ('Seismological evidence for a multifault network at the subduction interface','Nature'),
+            ("Multiple seismic reflectors in Earth's lowermost mantle",s.PNAS),
+            ('Rayleigh wave attenuation and phase velocity maps from Rayleigh wave dispersion',s.EPSL),
+        ]
+        for title,journal in examples:
+            q=s.candidate(entry(title,journal=journal,abstractAvailable=True,id='10.1000/test'))
+            self.assertTrue(q,title)
+            self.assertEqual(q['events'],[])
+        for title in [
+            'Emergency medical services following aftershock sequences',
+            'The law and economics of disaster relief following earthquakes',
+            'Traffic management after earthquakes and seismic emergency services',
+            'Seismic performance assessment of steel moment frames under mainshock-aftershock sequences',
+            'Influence of aftershock sequences on collapse capacity of reinforced concrete piers',
+            'Single crystal elasticity of the Martian mantle',
+            'Study of fault stability for hydrocarbon exploration and recovery',
+            'Seismic evidence for mantle melt on Mars']:
+            self.assertFalse(s.candidate(entry(title,abstractAvailable=True)),title)
+    def test_eartharxiv_omitted_item_rechecked_outside_cursor(self):
+        def answer(*ids):
+            return dict(message={'total-results':2,'items':[{'DOI':'10.31223/'+v}for v in ids]})
+        p=up.Probe('earth')
+        with patch.object(up.time,'sleep'),patch.object(up,'get',side_effect=[answer('a'),answer('a','b')])as req:
+            up.cross(p,filters='prefix:10.31223',depth=2)
+            self.assertEqual(p.status()['status'],'ok')
+            self.assertNotIn('cursor',req.call_args_list[-1].args[1])
+            self.assertEqual(p.total,2)
+
     def test_no_scope_leaks(self):
         for title in ['Depression and anxiety among earthquake survivors',
                       'A tsunami of infections in humans','Foreshock bubbles in the solar wind',
@@ -200,6 +234,45 @@ class Collection(unittest.TestCase):
         self.assertEqual({r['DOI']for r in rows},{'10.0000/a','10.0000/b'})
         self.assertEqual(stamp['got'],stamp['total'])
         self.assertEqual(stamp['pages'],4)
+
+    def test_verify_large_journal_months_even_on_resume(self):
+        def ok(i):
+            return {'message':{'total-results':1,'items':[{'DOI':f'10.0000/one{i}','type':'journal-article'}]}}
+        with tempfile.TemporaryDirectory() as tmp,patch.object(audit.time,'sleep'),patch.object(audit,'get')as req:
+            root=Path(tmp)
+            req.side_effect=[ok(1),ok(2),OSError('failed month')]
+            self.assertRaises(OSError,audit.partitioned,'reports',2025,12,root)
+            req.side_effect=[ok(i)for i in range(3,13)]
+            rows,receipt=audit.partitioned('reports',2025,12,root)
+            self.assertEqual((len(rows),receipt['months'],req.call_count),(12,12,13))
+            self.assertRaises(ValueError,audit.partitioned,'reports',2025,13,root)
+            left=root/'parts/reports/2025/1.gz'
+            left.write_bytes(left.with_name('2.gz').read_bytes())
+            self.assertRaises(ValueError,audit.partitioned,'reports',2025,12,root)
+
+    def test_crossref_partition_union_fails_closed_and_retries_short_page(self):
+        def answer(total,*ids):
+            return {'message':{'total-results':total,'items':[{'DOI':f'10.0000/{i}','type':'journal-article'}for i in ids]}}
+        with patch.object(audit.time,'sleep'),patch.object(audit,'get')as req,patch.object(audit,'PARTITION_AT',2):
+            req.side_effect=[answer(3),answer(2,1),answer(2,2),answer(1,3)]+[answer(0)]*10
+            rows,receipt=audit.retrieve('reports',2024)
+            self.assertEqual(len(rows),3)
+            self.assertEqual(req.call_args_list[2].args[1]['order'],'desc')
+            req.side_effect=[answer(3),answer(1,1),answer(2,2,1)]+[answer(0)]*10
+            self.assertRaises(ValueError,audit.retrieve,'reports',2024)
+
+    def test_no_zero_credit_outside_confirmed_prelaunch(self):
+        empty={'message':{'total-results':0,'items':[]}}
+        with tempfile.TemporaryDirectory()as tmp,patch.object(audit.time,'sleep'),patch.object(audit,'get')as req:
+            req.return_value=empty
+            self.assertRaises(ValueError,audit.retrieve,'reports',2011)
+            self.assertRaises(ValueError,audit.retrieve,'pnas',2010)
+            audit.ensure(Path(tmp),'reports',2010)
+            data,report=audit.inspect(Path(tmp),'reports',2010)
+            self.assertEqual((data,report['emptyChecks']),([],2))
+            report.pop('emptyChecks')
+            write(audit.paths(Path(tmp),'reports',2010)[1],report)
+            self.assertRaises(ValueError,audit.inspect,Path(tmp),'reports',2010)
 
     def test_audit_rejects_repeated_doi(self):
         with tempfile.TemporaryDirectory() as name:

@@ -173,5 +173,170 @@
     "basis": "局地台网的各向同性和各向异性速度结构，结合岩石物理建模。",
     "sourceTitle": "Anatomy of the magmatic–hydrothermal system beneath Uturuncu volcano, Bolivia, by joint seismological and petrophysical analysis",
     "sourceRevision": 0
+  },
+  "10.1073/pnas.2221770120": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2023",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/37523543/",
+    "basis": "高压下测量含水橄榄石集合体的衰减，讨论海洋岩石圈底界的波速与衰减突变。属于实验约束。",
+    "sourceTitle": "Effect of water on seismic attenuation of the upper mantle: The origin of the sharp lithosphere-asthenosphere boundary",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1116342109": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2012",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/22547788/",
+    "basis": "使用班达海地震在日本 Hi-net 台阵记录的内核边界反射纵波，分析走时和振幅的横向变化。",
+    "sourceTitle": "Irregular topography at the Earth's inner core boundary",
+    "sourceRevision": 0
+  },
+  "10.1016/j.epsl.2014.06.051": {
+    "journal": "Earth and Planetary Science Letters",
+    "year": "2014",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/25843967/",
+    "basis": "分析东阿尔卑斯地震台站的 Ps 和 Sp 接收函数，讨论岩石圈底部的速度界面。",
+    "sourceTitle": "Insights on the upper mantle beneath the Eastern Alps",
+    "sourceRevision": 0
+  },
+  "10.1029/2021gl093831": {
+    "journal": "Geophysical Research Letters",
+    "year": "2021",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/35865190/",
+    "basis": "依据出露岩石检验俯冲界面低速带的岩石学解释。",
+    "sourceTitle": "Constraints From Exhumed Rocks on the Seismic Signature of the Deep Subduction Interface",
+    "sourceRevision": 0
+  },
+  "10.1029/2019gl084480": {
+    "journal": "Geophysical Research Letters",
+    "year": "2020",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/32713971/",
+    "basis": "利用跨断层 P 波速度梯度研究帕克菲尔德附近圣安德烈亚斯断层的滑动差异。",
+    "sourceTitle": "Across-Fault Velocity Gradients and Slip Behavior of the San Andreas Fault Near Parkfield",
+    "sourceRevision": 0
+  },
+  "10.1029/2018gl077338": {
+    "journal": "Geophysical Research Letters",
+    "year": "2018",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/30034050/",
+    "basis": "整合波形约束的多尺度速度模型，给出第一代协作地震地球模型。",
+    "sourceTitle": "The Collaborative Seismic Earth Model: Generation 1",
+    "sourceRevision": 0
+  },
+  "10.1002/2016gl071061": {
+    "journal": "Geophysical Research Letters",
+    "year": "2016",
+    "tags": [
+      "tectonics"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/28190902/",
+    "basis": "通过运动守恒和滑动分配模型研究洛杉矶地区断层的运动学。",
+    "sourceTitle": "Constraining the kinematics of metropolitan Los Angeles faults with a slip-partitioning model",
+    "sourceRevision": 0
+  },
+  "10.1002/grl.50288": {
+    "journal": "Geophysical Research Letters",
+    "year": "2013",
+    "tags": [
+      "geodesy"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/25821263/",
+    "basis": "为射电空间大地测量提供经验斜路径延迟模型，用于校正传播延迟。",
+    "sourceTitle": "GPT2: Empirical slant delay model for radio space geodetic techniques",
+    "sourceRevision": 0
+  },
+  "10.1126/science.abm4470": {
+    "journal": "Science",
+    "year": "2022",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/35951699/",
+    "basis": "综述深度学习在地震学观测分析中的应用。",
+    "sourceTitle": "Deep-learning seismology",
+    "sourceRevision": 0
+  },
+  "10.1126/science.1235637": {
+    "journal": "Science",
+    "year": "2013",
+    "tags": [
+      "rupture"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/23744944/",
+    "basis": "对花岗岩做黏滑实验，测量破裂由亚瑞利速度转为超剪切速度的条件。",
+    "sourceTitle": "From sub-Rayleigh to supershear ruptures during stick-slip experiments on crustal rocks",
+    "sourceRevision": 0
+  },
+  "10.1126/science.abo7063": {
+    "journal": "Science",
+    "year": "2022",
+    "tags": [
+      "tsunami"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/35549311/",
+    "basis": "用全球地震和声学记录分析 2022 年汤加喷发产生的传播波动及其海面响应。",
+    "sourceTitle": "Atmospheric waves and global seismoacoustic observations of the January 2022 Hunga eruption, Tonga",
+    "sourceRevision": 0
+  },
+  "10.1126/science.1197341": {
+    "journal": "Science",
+    "year": "2011",
+    "tags": [
+      "rupture"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/21330536/",
+    "basis": "研究 1999 年伊兹密特地震的震源成核信号，作为方法专题保存。",
+    "sourceTitle": "Extended nucleation of the 1999 Mw 7.6 Izmit earthquake",
+    "sourceRevision": 0
+  },
+  "10.1126/science.1241514": {
+    "journal": "Science",
+    "year": "2013",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/24009355/",
+    "basis": "用波形层析成像研究海洋软流圈中的横向速度变化。",
+    "sourceTitle": "Waveform tomography reveals channeled flow at the base of the oceanic asthenosphere",
+    "sourceRevision": 0
+  },
+  "10.1038/nature22355": {
+    "journal": "Nature",
+    "year": "2017",
+    "tags": [
+      "tectonics"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/28514440/",
+    "basis": "研究活动板块边界断层的温度与孔隙流体压力。",
+    "sourceTitle": "Extreme hydrothermal conditions at an active plate-bounding fault",
+    "sourceRevision": 0
+  },
+  "10.1038/s41586-018-0045-y": {
+    "journal": "Nature",
+    "year": "2018",
+    "tags": [
+      "tectonics"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/29695846/",
+    "basis": "用地震造成的破碎和变质作用研究下地壳的力学性质。",
+    "sourceTitle": "Earthquake-induced transformation of the lower crust",
+    "sourceRevision": 0
   }
 }

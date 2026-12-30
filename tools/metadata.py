@@ -252,7 +252,7 @@ def openalex(a):
             au=['Sarah Mader','Joachim R. R. Ritter']
     return record('OpenAlex',key,kind,title,au,name or ('Repository' if kind=='data' else ''),dt,'indexed',absstr,**link)
 def datacite(x):
-    from deposits import additional,unsuitable
+    from deposits import additional,unsuitable,unverified_claim
     a=x.get('attributes') or x
     typ=(a.get('types') or {}).get('resourceTypeGeneral')
     kind={'Preprint':'preprint','Dataset':'data','Report':'report','ConferencePaper':'conference'}.get(typ)
@@ -261,7 +261,7 @@ def datacite(x):
     title=(a.get('titles') or [{}])[0].get('title')
     # A dataset suitability check must not discard a scientific preprint
     # about prediction performance. Scholarly records still pass scope checks.
-    if kind!='preprint' and unsuitable(key,title):return
+    if unverified_claim(key,title) or (kind!='preprint' and unsuitable(key,title)):return
     publisher=a.get('publisher') or ''
     if isinstance(publisher,dict):publisher=publisher.get('name','')
     def clean(s):

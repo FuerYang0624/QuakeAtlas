@@ -163,9 +163,11 @@ function create({t,ic,esc,linkOut}){
    return linkOut(host+path,`<span><b>${esc(type)}</b>${esc(label)}</span>${arrow()}`,'model-file')
   };
   const data=row('samples',zip?'ZIP':'GZ',zip?t('miniSEED 波形与台站元数据','miniSEED & station metadata'):t('SEED 波形包','SEED waveforms'));
-  const plots=row('plot',legacy?'VHZ':'LHZ',t('垂直分量记录图','Vertical traces · PDF'));
+  const plots=row('plot',legacy?'PDF':'LHZ',t('垂直分量记录图','Vertical traces · PDF'));
   const segments=row('segments','TXT',t('台站与记录时段','Station and segment list'));
-  const fit=row('records','SCARDEC',t('反演所用记录','Records used for inversion'))+
+  const fit=row('map','SCARDEC',t('自动震源参数图','Automatic source solution'))+
+   row('planes',t('节面','Planes'),t('两种可能的错动方向','Two nodal-plane interpretations'))+
+   row('records','SCARDEC',t('反演所用记录','Records used for inversion'))+
    row('P','P / PP',t('观测与合成波形','Observed vs. synthetic'))+
    row('S','S / SS',t('观测与合成波形','Observed vs. synthetic'));
   const arrival=row('arrival',t('理论','Predicted'),t('各站震相到时','Phase arrivals'));

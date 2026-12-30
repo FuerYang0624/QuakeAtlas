@@ -195,6 +195,9 @@ remembering|research spotlight|conference proceedings|prize|acceptance speech|me
 workshop on|call for papers|editorial|obituary|tribute to|memorial lecture|bylaws|seismological society of america annual|
 (?:announcement|highlights|overview) of (?:the )?(?:annual|workshop|conference)|errata|publisher correction|peer review
 """,r'序言|序文|卷首语|讣告|编者|勘误|专题简介|特集号に')
+# A time series or test record may be input to a study of structural damage.
+# Only use the broadened shock/sequence vocabulary for Earth-system targets.
+STRUCTURAL_SEQUENCE=scope.pattern(r"""(?:steel|ordinary rc) moment frames?|(?:fragility (?:of|curves|analysis of)|collapse capacity|damage spectra|damage potential|cumulative damage|structural straightening|inelastic sdof|inelastic displacement|constant damage|distortion and damage|collapse resistance|seismic collapse|seismic performance (?:investigation|assessment|evaluation)|cantilevered retaining walls?|seismic response of subway stations?|seismic responses? of a diaphragm|tension braces?|performance based plastic design|smrf structures?|reliability of damage|soil foundation embankment|near fault structures?|post mainshock damaged|aftershock risk|velocity pulse .{0,80}subway stations?|through earth dams|deformation of foundation pit|batter pile groups?|casing damage|cement sheath|dynamic response of offshore|railway bridges?|induced damage .{0,20}(?:buildings?|bridges?))|preface$|seismic performance of|residual displacement demand|cyclic shear behaviors of soft clay|response characteristics of soil slope|estimating damage of buildings""")
 def secondary_noise(p,t):
     if OPINION.search(t) or NEWS_KEY.search(p['id']):return True
     if re.search(r'^responses? to (?:the )?comments? of| (?:reply|comment)$',t):return True
@@ -327,10 +330,17 @@ def qualifies(p):
     t=scope.norm(scope.positive_methods(p.get('title','')))
     if OUTSIDE.search(t) or EXTRA_NOISE.search(t) or scope.reason(p):return False
     if code not in VENUES and secondary_noise(p,t):return False
+    if STRUCTURAL_SEQUENCE.search(t) and (scope.OBSERVABLE.search(t) or re.search(r'\b(?:main|after|fore) ?shocks?\b',t)):return False
+    if scope.OBSERVABLE.search(t) and not WAVE_OTHER.search(t.replace('lowermost mantle','mantle')) and not re.search(
+        r'\b(?:mars|marsquakes?|martian|moon|lunar|mercury|venus|planetary|meteorites?|single crystals?|ab initio|'
+        r'coal mining|oil exploration|petroleum|solar wind|bow shock)\b',t):return True
     if DEEP_EARTH.search(t):
         return bool(DEEP_OBSERVATION.search(t) and not WAVE_OTHER.search(t) and
                     not re.search(r'\b(?:mercury|venus|planetary|meteorites?|experimental deformation|lattice preferred|textured hcp|single crystals?|ab initio)\b',t))
     if wave_study(t) or geophysical_study(t):return True
+    if (re.search(r'\b(?:fore ?shock|after ?shock|main ?shock)s?\b',t) and
+        re.search(r'\b(?:slip|trigger\w*|earthquake\w*|stress transfer|seism\w*|rupture\w*|epicentr\w*|hypocentr\w*)\b',t)
+        and not re.search(r'\b(?:interplanetary|solar|bow shock|foreshock transients?)\b',t)):return True
     if CHINESE_TOPIC.search(t):return True
     if SIGNAL.search(t) and not re.search(r'\b(?:co ?2 storage|carbon storage|oil exploration|hydrocarbon|reservoir characterization|petroleum|coal exploration|geologic co ?2)\b',t):return True
     if re.search(r'\bforeshocks?\b',t) and not re.search(r'\b(?:\w*earthquakes?|seismic\w*|main ?shocks?|after ?shocks?|fault\w*|california|sequences?|foreshock activity|damage zone|spatial density)\b',t):
@@ -380,6 +390,10 @@ def candidate(p):
             candidate['tags']=['geodesy' if GEODETIC.search(scope.norm(title)) else 'waveform']
         if candidate['tags']==['other'] and 'labrock' in candidate.get('scopeSignals',()):
             candidate['tags']=['rupture']
+        if candidate['tags']==['other'] and scope.OBSERVABLE.search(t:=scope.norm(title)):
+            candidate['tags']=['waveform' if re.search(r'\bseismic|mantle|(?:love|rayleigh) wave|seismolog',t)
+                    else 'geodesy' if re.search(r'viscosity|viscoelastic|geodetic|postseismic',t)
+                    else 'rupture' if re.search(r'slip|nucleation|strength|rupture|friction|gouge',t) else 'cycle']
         return candidate
 
 def load(path=FILE):

@@ -322,6 +322,26 @@ def venue_class(name):
     if SOCIETY.search(s):return 'social'
     return ''
 
+# A named measurement can be the only cue in a multidisciplinary title.
+# Keep early exits for health, society and engineering; never infer an event.
+OBSERVABLE=pattern(r"""
+(?:main ?shock|after ?shock|fore ?shock) (?:nucleation|migration|density|triggering|rupture|sequences?|distributions?|decay|productivity|clustering|rates?)|
+(?:earthquake|megathrust) (?:nucleation|growth|source process\w*|rupture|stress drops?)|
+(?:multi ?fault (?:network|rupture)|seismological evidence) .{0,60}subduction interface|
+(?:deep|tectonic|episodic) tremors?|tidal (?:triggering|modulation) of (?:tectonic )?tremor|
+(?:faults?|fault zone) (?:stability|strength|gouge|reactivation|friction|rheology|slip|mechanics|motion|locking)|
+(?:strain|slip) transients? .{0,60}(?:main ?shock|subduction|megathrust|faults?)|
+seismogeodetic (?:unrest|observations?|measurements?|waveforms?|displacements?|inversions?)|
+(?:after|following) (?:the )?(?:19|20)\d{2} .{0,36}earthquake.{0,40}(?:afterslip|viscoelastic\w*|transient viscosity)|
+(?:transient viscosity|viscoelastic relaxation|postseismic deformation) .{0,68}earthquakes?|
+(?:seismolog\w*|seismic) (?:data|sensing|observation\w*|waves?|and water wave sensing) .{0,44}(?:fiber optic\w*|transoceanic cables?|submarine cables?)|
+(?:seismic (?:normal modes?|reflectors?)|shear wave splitting) .{0,52}(?:mantle|earth s (?:inner |outer )?core)|
+(?:mantle|lithosphere|inner core) .{0,55}(?:seismic (?:normal modes?|reflectors?|data|tomography)|receiver functions?)|
+(?:seismic|seismological) (?:evidence|imaging|constraints?) .{0,60}(?:asthenosphere|mantle|subduct\w* slab|plate boundar\w*)|
+(?:rayleigh|love) waves? .{0,50}(?:ambient noise|crust\w*|lithospher\w*|upper mantle|dispersion|tomograph\w*)|
+(?:crust\w*|lithospher\w*|upper mantle) .{0,42}(?:rayleigh|love) wave (?:dispersion|tomography)
+""")
+
 def reason(p):
     why=classify(p.get('title',''),p.get('journal',''),p.get('kind',''),
                  tuple(sorted(TECH.intersection(p.get('terms',())))),
@@ -534,6 +554,11 @@ def discipline(text,venue,kind,terms,sources):
         if re.search(r'房屋人口|震后应急避险|避险安置点|乡村聚落|道路中断风险|救援路径|应急物资',text):return 'social'
     journal=venue_class(venue)
     tested=AMBIGUOUS.sub(' ',text)
+    # 'law and' can mean a constitutive law, or traffic can provide the
+    # seismic illumination. Keep any other social or engineering endpoint.
+    tested=re.sub(r'\b(?:friction|frictional|constitutive|rate and state|power|scaling|attenuation|gutenberg richter|omori s?) laws?\b','physical relation',tested)
+    if re.search(r'\b(?:seismic interferometry|ambient noise tomography|seismic velocity changes?)\b',text):
+        tested=re.sub(r'\b(?:train|railway|road|vehicular) traffic\b','ambient noise',tested)
     # Earthquake modelling vocabulary and school names at instrument sites.
     tested=re.sub(r'\bfamilies of (?:dynamic |rupture |fault |slip |earthquake )?models\b','models',tested)
     if 'geophysical imaging' in text and 'liquefaction' in text:
@@ -591,7 +616,7 @@ def discipline(text,venue,kind,terms,sources):
     if (OCEAN_WORD.search(text) and journal!='earth' and not terms and
         not (PHYSICS.search(OCEAN_WORD.sub(' ',text)) or OCEAN_PHYSICS.search(text))):
         return 'unconfirmed'
-    if PHYSICS.search(text) or MEASURED.search(text):return ''
+    if PHYSICS.search(text) or MEASURED.search(text) or OBSERVABLE.search(text):return ''
     # Observable earthquake responses in multidisciplinary journals.
     if re.search(r'\b(?:earthquakes?|tohoku oki)\b',text) and re.search(
             r'\b(?:near surface softening|seismic velocity recovery|(?:new )?streams and springs|'

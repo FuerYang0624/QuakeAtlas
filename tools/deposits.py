@@ -90,6 +90,12 @@ emergency\ (?:plan\w*|response)|railway\ bridges?|tank\ farm|building\ damage|bu
 reinforced\ concrete\ (?:buildings?|beams?)|prophec\w*|therapy|tourism|relief\ distribution|population\ exposure|life\ loss|
 cultural\ heritage|mortality|fatalities|insurance|supply\ chain|damage\ to\ buildings?|empirical\ fragility|ground\ motion\ selection
 )\b|地震预测模型|死亡人数|人员伤亡|医疗卫生|经济损失""",re.X)
+# Non-journal uploads can use earthquake vocabulary to advertise a forecast
+# service, an unrelated social endpoint, or an untestable universal theory.
+UNVERIFIED=re.compile(r"""(?:\bicgps\b|taiji unified|gyroscopic precession sweep|太极统一场|slbf seismic|fibonacci phase transitions|occupancy entropy.{0,20}wcm|foreign home buyers|damage explorer for the database|deprem gpt|^[^ ]* *amendment [clxiv]{3,}|quantum consciousness|home buyers and seismic|political competition|clinical outcomes|market prices|housing prices|unified field theory|earthquake prophet|spectral numerology|sacred geometry)""")
+def unverified_claim(key,title):
+    return key.startswith('10.5281/zenodo.') and bool(UNVERIFIED.search(fold(text(title,850,title=True))))
+
 def unsuitable(key,title):
     t=fold(text(title,850,title=True))
     if key.startswith('10.17611/dp/') and t.startswith('moment tensor for '):return True
@@ -157,31 +163,51 @@ def window(probe,field,start,end,budget,limit=8):
     from metadata import datacite
     if field not in ('created','updated'):raise ValueError('Invalid field')
     q=f'{field}:[{start}T00:00:00Z TO {end}] AND {RECENT} AND {SECONDARY}'
-    seen=set();target=None
-    base={'query':q,'page[size]':100,'sort':'-'+field,'fields[dois]':FIELDS+',updated'}
-    for number in range(1,limit+1):
-        if time.monotonic()>=budget:probe.issue('transfer budget');return
-        def request():
-            return get(API,{**base,'page[number]':number},timeout=42,attempts=2,size=15_000_000)
-        page,issue=paged_result(request,len(seen),target,100,budget)
-        if issue:probe.issue(issue);return
-        target=page['meta']['total']
-        items=page['data'];converted=[]
-        for row in items:
-            k=identity(row)
-            a=row['attributes'];stamp=a.get(field)
-            if k in seen or not stamp or not start<=iso(asdate(stamp))<=end:
-                probe.issue('inconsistent deposit page');return
-            seen.add(k)
-            p=datacite(row)
-            if p and p['kind']=='data':converted.append(p)
-        if len(seen)>target:probe.issue('excess deposit rows');return
-        probe.accept(converted,len(items))
-        if len(seen)==target:
-            probe.queries.append(field+' '+start+' – '+end[:10])
-            return
-        time.sleep(2)
-    probe.issue('deposit page limit')
+    # If newly indexed records enter the previously fixed time window,
+    # numeric pages shift. Never append those fragments to the previous scan.
+    # Restart once without lowering the number of identifiers owed.
+    page_size=200
+    base={'query':q,'page[size]':page_size,'sort':'-'+field,'fields[dois]':FIELDS+',updated'}
+    minimum=0
+    for attempt in range(2):
+        seen=set();target=None;pending=[]
+        def emit():
+            for converted,n in pending:probe.accept(converted,n)
+            pending.clear()
+        for number in range(1,limit+1):
+            if time.monotonic()>=budget:
+                emit();probe.issue('transfer budget');return
+            def request():
+                return get(API,{**base,'page[number]':number},timeout=42,attempts=2,size=20_000_000)
+            try:page,issue=paged_result(request,len(seen),target,page_size,budget)
+            except Exception:
+                emit();raise
+            observed=page['meta']['total']
+            if issue=='changed deposit count' and not attempt and observed>(target or 0):
+                minimum=observed
+                time.sleep(3)
+                break
+            if issue or observed<minimum:
+                emit();probe.issue(issue or 'changed deposit count');return
+            target=observed
+            items=page['data'];converted=[]
+            for row in items:
+                k=identity(row)
+                a=row['attributes'];stamp=a.get(field)
+                if k in seen or not stamp or not start<=iso(asdate(stamp))<=end:
+                    emit();probe.issue('inconsistent deposit page');return
+                seen.add(k)
+                p=datacite(row)
+                if p and p['kind']=='data':converted.append(p)
+            if len(seen)>target:
+                emit();probe.issue('excess deposit rows');return
+            pending.append((converted,len(items)))
+            if len(seen)==target:
+                emit();probe.queries.append(field+' '+start+' – '+end[:10]);return
+            time.sleep(2)
+        else:
+            emit();probe.issue('deposit page limit');return
+    probe.issue('changed deposit count')
 
 def monitor(probe,deep=False):
     end=iso(now())
@@ -206,13 +232,20 @@ def archive(folder,year,until,page_size=500,retries=3):
     label=hashlib.sha256(pack(base).encode()).hexdigest()[:16]
     root=folder/f'{year}-{label}'
     root.mkdir(exist_ok=True,parents=True)
+    mark=root/'verified.json'
+    prior=read(mark) if mark.exists() else None
     rows={};total=None;cursor='1';pages=0;seen=set();digests=[]
     while cursor and cursor not in seen:
         pages+=1;seen.add(cursor)
         path=root/(str(pages)+'.json.gz')
         args={**base,'page[cursor]':cursor}
+        if prior is not None and not path.exists():
+            raise ValueError('Missing sealed DataCite page')
         if path.exists():
             blob=path.read_bytes()
+            if prior is not None and (pages>len(prior['digests']) or
+                    hashlib.sha256(blob).hexdigest()!=prior['digests'][pages-1]):
+                raise ValueError('DataCite page changed after verification')
             cached=json.loads(gzip.decompress(blob))
             if cached.get('params')!=args:raise ValueError('Different query in cache')
             page=cached['page']
@@ -233,6 +266,8 @@ def archive(folder,year,until,page_size=500,retries=3):
         if type(expected)!=int or expected<0 or (total is not None and expected!=total):
             raise ValueError('DataCite count changed, retry this year in a new snapshot')
         total=expected
+        if len(page['data'])!=min(page_size,total-len(rows)):
+            raise ValueError('Short cached DataCite response')
         for row in page['data']:
             k=identity(row);obj=row['attributes']
             if (k in rows or str(obj.get('publicationYear'))!=str(year) or
@@ -253,7 +288,6 @@ def archive(folder,year,until,page_size=500,retries=3):
         digests.append(hashlib.sha256(blob).hexdigest())
         if len(rows)==total:break
     if total!=len(rows):raise ValueError('Incomplete DataCite window')
-    mark=root/'verified.json'
     receipt=dict(year=year,total=total,cutoff=until,query=label,digests=digests)
     if mark.exists() and read(mark)!=receipt:raise ValueError('DataCite snapshot changed')
     if not mark.exists():write(mark,receipt)

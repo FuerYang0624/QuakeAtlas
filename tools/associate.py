@@ -218,6 +218,18 @@ def direct_date(title,dates):
     if re.search(r'triggered by|comparison|comparing|compare|following the|interaction|implications? for|from .{1,30} to |catalog(?:ue)?|data taken|photogrammetric|imagery|对比|比较|触发|诱发|发震前后|期间|影像',title,re.I):return False
     return True
 
+def date_describes_origin(title):
+    """A report date may be a survey date. Require a direct origin phrase."""
+    for m in (*_FULL_DATES.finditer(title),*_NUMERIC_DATE.finditer(title)):
+        left=title[max(0,m.start()-100):m.start()].lower()
+        right=title[m.end():m.end()+95].lower()
+        if re.search(r'(?:\b(?:earthquake|tsunami|main[- ]?shock|aftershock)\s+(?:(?:that )?(?:occurred|struck|took place)\s+)?(?:on|of)|(?:主震|地震|海啸)发生[于在])\s*$',left):
+            return True
+        if re.match(r'^[ ,:]+(?:the )?(?:m[wbs]?\s*\d(?:\.\d)?\s+)?(?:[a-z-]+ ){0,4}(?:earthquake|main[- ]?shock|tsunami)\b|^.{0,18}(?:地震|海啸)',right):
+            if not re.search(r'\b(?:acquisitions?|survey|fieldwork|image|satellite pass|collected|sampling|mapped|fetched|visited|presented|retrieved|delivered)\b|采集|调查|观测于',left):
+                return True
+    return False
+
 def contradicts_place_link(p,index):
     """Only replace a weak old link on explicit, contradictory origin evidence.
     A field visit, acquisition date, comparison, or incomplete abstract is neutral.
@@ -533,7 +545,7 @@ class Index:
                 # earlier earthquake or to a later earthquake in that area.
                 result={i:how for i,how in result.items() if i in anchored}
                 evidence={i:key for i,key in evidence.items() if i in anchored}
-            elif p.get('kind') not in ('data','report') and not any(dayMatch(title,self.days[i]) for i in result):
+            elif (p.get('kind') not in ('data','report') or date_describes_origin(title)) and not any(dayMatch(title,self.days[i]) for i in result):
                 # Discard strongly conflicting dates, keeping one day of
                 # tolerance for older metadata with uncertain time zones.
                 day=datetime.fromisoformat(next(iter(exact)))

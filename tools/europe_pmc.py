@@ -25,7 +25,11 @@ TOPICS=('earthquake*','tsunami*','aftershock*','foreshock*','seismogen*','seismo
         'crustal deformation','crustal strain','fault slip','fault friction','slow slip','fault rupture',
         'seismic rupture','source time function','ground shaking','seismic hazard','seismic moment',
         'waveform inversion','moment tensor','plate boundary','tectonic tremor','seismic waves',
-        'seismic source','dynamic rupture','frictional slip','stick slip','stress drop','seismic cycle')
+        'seismic source','dynamic rupture','frictional slip','stick slip','stress drop','seismic cycle',
+        'mainshock*','seismogeodetic','teleseismic','elastogravity','geodesy','receiver function',
+        'seismic attenuation','seismic tomography','seismic array','seismic interferometry',
+        'seismic sensing','seismic normal modes','seismic reflector','seismic velocity',
+        'seismic imaging','seismic anisotropy','fault stability','deep tremor','fault zone','GNSS')
 NO_PAPER={'news','comment','retracted publication','retraction of publication','published erratum',
           'correction','article-commentary','editorial','expression of concern','biography',
           'letter to the editor','interview','obituary','preprint'}

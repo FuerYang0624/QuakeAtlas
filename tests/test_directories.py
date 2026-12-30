@@ -42,6 +42,10 @@ class Origins(unittest.TestCase):
         doc=head+a(f.BASE+samples)+a(prefix+fit)+a(prefix+'arrival.html')
         valid=f.parse(v,doc)
         self.assertEqual(valid,dict(samples=samples,P=prefix+fit,arrival=prefix+'arrival.html'))
+        # Some catalogue pages (e.g. Xizang in October 2026) have a
+        # valid source solution but no downloadable station waveforms.
+        self.assertEqual(f.parse(v,head+a(prefix+'carte.jpg')+a(prefix+'Schemas_couples_plan.jpg')),
+                         {'map':prefix+'carte.jpg','planes':prefix+'Schemas_couples_plan.jpg'})
         for url in ('https://another.example.org'+samples,samples+'?arg=1',samples.replace('us0000','us7777'),
                     prefix+'../fit.jpg',prefix+fit.replace('011734','011735'),
                     prefix+'us0000.pdf','/seismes/SEED/G/2022/us0000.seed.gz'):

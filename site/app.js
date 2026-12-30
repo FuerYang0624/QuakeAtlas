@@ -1646,7 +1646,53 @@ function finishDialog(){
  focusBefore=null;
  if($('#toast'))document.body.append($('#toast'));$('#modal').replaceChildren();tidyMaps();
 }
+// DR-NTU uses the same main title for different earthquakes. A single
+// summary and several waveforms are different resources, never revisions.
+function gcapRow(key){
+ const g=meta.gcap;
+ return g&&key.startsWith(g.prefix)&&g.rows.find(r=>r[3]&&g.prefix+r[3]===key)
+}
+function gcapPanel(p){
+ const g=meta.gcap;if(!g)return '';
+ const target=gcapRow(p.id);
+ if(!target&&p.id!==g.article&&p.id!==g.supplement)return '';
+ const links=g.rows.filter(r=>r[3]),count=links.reduce((a,r)=>a+r[4],0);
+ const selected=target||links[0];
+ const related=(id,label)=>`<a href="${eventURL(null,id)}">${label} ${ic('upRight',12)}</a>`;
+ const option=([n,stamp,,key])=>{
+   const when=stamp?stamp.replace(/^(\d{4})(\d\d)(\d\d)_(\d\d)(\d\d)$/,'$1-$2-$3 $4:$5'):'';
+   return `<option value="${n}"${n===selected[0]?' selected':''}>#${String(n).padStart(2,'0')} · ${esc(when)} · ${key?'SAC + PDF':'PDF'}</option>`
+ };
+ return `<section class="gcap" aria-labelledby="gcap-heading">
+    <h3 id="gcap-heading">${t('缅甸 · 震源机制与波形','Myanmar · Focal mechanisms and waveforms')}</h3>
+    <div class="gcap-stats">${t(`${g.rows.length} 份反演图 · ${links.length} 组波形 · ${fmt(count)} 个文件`,
+    `${g.rows.length} inversions · ${links.length} waveform sets · ${fmt(count)} files`)}</div>
+    <label for="gcap-select">${t('按原始事件编号查看','Browse by author event number')}</label>
+    <select id="gcap-select">${g.rows.map(option).join('')}</select>
+    <div id="gcap-result" aria-live="polite">${gcapResult(selected)}</div>
+    <p>${t('时间取自作者标签，未换算时区。题名标为 2016–2021，补充图中 #85、#86 标为 2022 年。','Times follow author labels, without timezone conversion. The title says 2016–2021, but the PDFs label #85 and #86 in 2022.')}</p>
+    <nav>${p.id===g.article?'':related(g.article,t('研究论文','Study'))}
+    ${p.id===g.supplement?'':related(g.supplement,t('反演图集','All summaries'))}
+    <a href="${base(g.path)}" download>${t('全部索引','Index')} · CSV ${ic('down',13)}</a></nav>
+    <small>W. Fadil · DR-NTU (Data) · CC BY-NC 4.0</small>
+ </section>`
+}
+function gcapResult([n,,file,code,total]){
+ const key=meta.gcap.prefix+code;
+ return `<div>${linkOut('https://researchdata.ntu.edu.sg/api/access/datafile/'+file,`#${n} · gCAP ${t('反演图','summary')} · PDF ${ic('upRight',13)}`)}
+  ${code?linkOut('https://doi.org/'+key,`SAC · ${total} ${t('个文件','files')} ${ic('upRight',13)}`):''}</div>
+  ${code?`<span>DOI　${esc(key)}</span>`:`<span>${t('该编号仅核到反演图，未查到对应波形 DOI。','Summary available. No verified waveform DOI for this number.')}</span>`}`
+}
+function bindGcap(){
+ const selector=$('#gcap-select');
+ if(!selector)return;
+ selector.onchange=()=>{
+    const next=meta.gcap.rows.find(r=>r[0]===Number(selector.value));
+    if(next)$('#gcap-result').innerHTML=gcapResult(next);
+ }
+}
 function versionInfo(p){
+ if(gcapRow(p.id))return '';
  const versions=[p,...(p.versionDetails||p.versions||[])].filter(k=>typeof k==='object');
  if(versions.length<=1)return '';
  return `<section class="note-block"><h3>${t('版本沿革','Publication history')}</h3>${versions.some(v=>v.inferred)?`<p class="version-hint">${t('存在根据题名、作者及摘要相似度推定的版本关系。请用下方 DOI 核对原文。','A version link is inferred from titles, authors and abstracts. Check the source identifiers.')}</p>`:''}${versions.sort((a,b)=>a.date.localeCompare(b.date)).map(v=>`<div class="version"><span>${esc(v.date)}</span><b>${kind(v.kind)}${v.revision?' v'+esc(v.revision):''}</b>${metaLink(v)}</div>`).join('')}</section>`
@@ -1694,7 +1740,7 @@ function noteBody(p){
  ${depositDetail(p)}
  ${p.kind==='preprint'?`<p class="caution">${t('预印本可能尚未完成同行评议。引用前请核对修订记录。','This preprint may not be peer reviewed. Check for a later version.')}</p>`:''}
  <div class="caption">${p.publisherTitle?t('题名据期刊。','Title supplied by the publisher. '):''}${p.model?.startsWith('Qwen')?p.publisherTitle?t('导读由模型辅助整理，引用时请核对原文。','AI-assisted notes. Check the source before citation.'):t('译名和导读由模型辅助整理。数值、断层参数和结论请以原文为准。','Machine-assisted. Check numbers, source parameters and conclusions against the original.'):t('引用前请核对原始出版记录。','Verify the publication record before citing.')}</div>
- </section>${versionInfo(p)}
+ </section>${gcapPanel(p)}${versionInfo(p)}
  <section class="note-block"><h3>${names.length?t('震例关联依据','Event association'):t('专题研究','Subject study')}</h3>${!names.length?`<p class="caption">${t('依据研究主题收录。暂未核实与库内某次地震的直接关联，不计入震例论文数。','Indexed by subject. A link to a specific earthquake has not been verified. This paper is excluded from event counts.')}</p>`:''}${p.proof.some(v=>v.startsWith('表 '))?`<p class="caption">${t('按原论文表中数据行核对，从 1 起算，不含表头。入选样本仅说明研究使用了这场地震。','Rows are numbered from 1, excluding headers. Inclusion means this earthquake was used as a sample.')}${p.id==='10.1093/gji/ggz081'?linkOut('https://academic.oup.com/view-large/136097941',t('查看表 1','View Table 1')+' ↗'):''}</p>`:''}${samplePaper(p)?`<a class="bp-all" href="${base('?scope=all&method=bp-figure')}">${t('打开 56 场反投影图解','Explore 56 back-projection plots')} ↗</a>`:''}${names.map(e=>`<a class="proof" href="${eventURL(e.i)}${samplePaper(p)?'#imaging':''}"><span>${esc(label(e))} · ${e.d} ${ic('upRight',13)}</span><small>${esc(english?proofEN(p.proof[p.events.indexOf(e.i)]):p.proof[p.events.indexOf(e.i)])}</small></a>`).join('')}
  <p class="caption">${t('题录来源','Metadata')} · ${esc(p.sources.join(' / '))}</p></section>
  <div class="modal-actions">${linkOut(ext(p),(isIndexOnly(p)?t('访问索引','Open index'):t('查看原文','Open source'))+' '+ic('upRight'),'primary-button')}
@@ -1735,9 +1781,13 @@ async function showWork(key,historyUpdate=true){
  }
  if(request!==opening)return;
  if(!p)return notify(t('这条记录可能发生调整，请刷新页面','Record changed. Please reload.'));
+ if(gcapRow(p.id)){
+   const id=[key,search?.trim().replace(/^https?:\/\/doi\.org\//i,'').toLowerCase()].find(id=>id&&gcapRow(id)&&familyIds(p).includes(id)&&id!==p.id);
+   if(id)p={...p,id,url:'https://doi.org/'+id};
+ }
  activePaper=p;
  if(historyUpdate){const u=new URL(location.href);u.searchParams.set('paper',p.id);history.pushState({paper:p.id,atlasEntry:entry},'',u)}
- showDialog(noteBody(p),'reading');
+ showDialog(noteBody(p),'reading');bindGcap();
 }
 function leadPanel(){
  if(!verificationLeads.length)return '';

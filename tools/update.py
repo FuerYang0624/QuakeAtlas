@@ -319,7 +319,7 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True,label=''):
     seen=set()
     for page in range(depth):
         time.sleep(1.7)
-        res=get(CR,params,timeout=28 if cursor else 19,attempts=2 if cursor else 1)
+        res=get(CR,params,timeout=28 if cursor else 24,attempts=2 if cursor or p.key=='rotate' else 1)
         a=res['message'];items=a['items']
         for v in items:p.notices.update(crossref_alerts(v))
         p.accept([crossref(v)for v in items],len(items))
@@ -329,7 +329,8 @@ def cross(p,term='',filters='',depth=2,rows=260,cursor=True,label=''):
         if previous==len(seen) or not a.get('next-cursor'):
             # A short, stalled cursor may reflect changing index counts. Confirm
             # once with a bounded first-page request for a small recent query.
-            if p.key in ('cr','venues') and filters and a['total-results']<=rows and page<depth-1:
+            if (p.key in ('cr','venues','earth') and filters and a['total-results']<=rows and
+                    (p.key=='earth' or page<depth-1)):
                 confirmation={k:v for k,v in params.items()if k!='cursor'}
                 time.sleep(2.1)
                 verify=get(CR,confirmation,timeout=25,attempts=1)['message']

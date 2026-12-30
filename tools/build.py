@@ -8,7 +8,7 @@ import serials
 import audit_serials
 import catalogue_audit
 import dzyj
-import observatories,source_products,geonet
+import observatories,source_products,geonet,myanmar
 from journal_metrics import display_journal
 from sweeps import label_list
 from email.utils import format_datetime
@@ -260,6 +260,7 @@ def build():
     meta['observations']=observatories.generate(events,write_site)
     collection=geonet.generate(works,write_site)
     if collection:meta['geonet']=collection
+    if series:=myanmar.generate({**works,**subjects},write_site):meta['gcap']=series
     meta['products'],sourced=source_products.generate(events)
     for i,assets in sourced.items():
         if 'comet' in assets:atlas[i]['comet']=1
@@ -275,6 +276,7 @@ def build():
     stamp.update(pack(meta['catalogueAudit']).encode())
     stamp.update(pack(meta['observations']).encode())
     if collection:stamp.update(geonet.FILE.read_bytes())
+    if series:stamp.update(myanmar.FILE.read_bytes())
     stamp.update(pack(meta['products']).encode())
     if serials.FILE.is_file():stamp.update(serials.FILE.read_bytes())
     for f in [DATA/'events.jsonl',*([leads.PATH] if leads.PATH.is_file() else []),*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())

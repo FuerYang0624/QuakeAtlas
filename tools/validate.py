@@ -130,10 +130,11 @@ def check():
         assert sum(len(x['points'])for x in curves)==3190
     assert {e['i']for e in entries}==set(keys)
     observatories.validate(events,meta['observations'],OUT)
-    import geonet
+    import geonet,myanmar
     def compare_collection(path,body):
         assert (OUT/path).read_bytes()==body.encode(),path
     assert geonet.generate(works,compare_collection)==meta.get('geonet',{})
+    assert myanmar.generate({**works,**subjects},compare_collection)==meta.get('gcap',{})
     source_products.validate(events,meta['products'],OUT)
     assert meta['journalAudit']==audit_serials.summary(read(audit_serials.REPORT))
     assert meta['events']==len(keys) and meta['identifiers']==len(works)+len(subjects)

@@ -38,14 +38,78 @@ def inspect(folder,code,year):
         raise ValueError(f'Changed private cache for {code} {year}')
     items=json.loads(gzip.decompress(raw))
     ids={doi(v.get('DOI')) for v in items}
-    if (not ids or not all(ids) or len(items)!=len(ids) or
+    zero=before_launch(code,year) and header.get('emptyChecks')==2 and header.get('sha256')
+    if ((not ids and not zero) or not all(ids) or len(items)!=len(ids) or
             len(ids)!=header.get('got') or len(ids)!=header.get('total') or
             any(v.get('type')!='journal-article' for v in items)):
         raise ValueError(f'Incomplete or duplicate listing for {code} {year}')
     asdate(header['at'])
     return items,header
 
-def retrieve(code,year):
+# A full sorted cursor repeatedly stalls on very large journals. Verify
+# individual months, then check the DOI union against the annual result count.
+PARTITION_AT=12_400
+PRELAUNCH={'reports':(2011,('2045-2322',))}
+
+def before_launch(code,year):
+    info=PRELAUNCH.get(code)
+    return bool(info and year<info[0] and identifiers(code)==info[1])
+
+def partitioned(code,year,total,folder=None):
+    cache=folder/'parts'/code/str(year) if folder is not None else None
+    if cache:cache.mkdir(parents=True,exist_ok=True)
+    combined={};pages=received=0
+    for month in range(1,13):
+        filters=query(code,year,month)
+        file=cache/(str(month)+'.gz') if cache else None
+        def validate(data):
+            batch=data['items']
+            unique={doi(r.get('DOI')):r for r in batch}
+            if (data['query']!=filters or len(unique)!=len(batch) or not all(unique) or
+                type(data['count'])!=int or len(batch)!=data['count'] or
+                any(r.get('type')!='journal-article' for r in batch) or
+                type(data['pages'])!=int or data['pages']<=0):
+                raise ValueError(f'Invalid Crossref month {code} {year}/{month}')
+            return unique
+        if file and file.exists():
+            data=json.loads(gzip.decompress(file.read_bytes()))
+            part=validate(data)
+        else:
+            part={};count=None;calls=0
+            for order in ('asc','desc'):
+                params={'filter':filters,'rows':800,'select':FIELDS+',ISSN',
+                        'cursor':'*','sort':'created','order':order}
+                for _ in range(32):
+                    time.sleep(3)
+                    result=get(CR,dict(params),timeout=75,attempts=2)['message']
+                    calls+=1
+                    n=result['total-results']
+                    if type(n)!=int or n<0 or (count is not None and count!=n):
+                        raise ValueError(f'Crossref month changed during traversal {year}/{month}')
+                    count=n;before=len(part)
+                    for record in result['items']:
+                        key=doi(record.get('DOI'))
+                        if not key or record.get('type')!='journal-article':
+                            raise ValueError('Invalid Crossref journal record')
+                        part[key]=record
+                    if (len(part)>=count or not result.get('next-cursor') or
+                            not result['items'] or (order=='asc' and before==len(part))):break
+                    params['cursor']=result['next-cursor']
+                if len(part)==count:break
+            data=dict(query=filters,count=count,pages=calls,items=list(part.values()))
+            validate(data)
+            if file:
+                pending=file.with_suffix('.pending')
+                pending.write_bytes(gzip.compress(pack(data).encode(),3))
+                pending.replace(file)
+        combined.update(part)
+        pages+=data['pages'];received+=data['count']
+    if not total or len(combined)!=total:
+        raise ValueError(f'Crossref annual union mismatch {code} {year}: {len(combined)}/{total}')
+    return list(combined.values()),dict(filter=query(code,year),at=iso(now()),total=total,
+        got=len(combined),pages=pages+1,count=received,months=12)
+
+def retrieve(code,year,folder=None):
     expected=None
     requests=received=0
     unique={}
@@ -59,9 +123,7 @@ def retrieve(code,year):
             m=get(CR,dict(params),timeout=75,attempts=2)['message']
             requests+=1
             size=int(m['total-results'])
-            # Avoid walking two full 32-page cursors for a journal year
-            # that cannot fit in either pass. The annual total remains the check.
-            if filters==annual and size>24000:return size
+            if filters==annual and size>PARTITION_AT:return size
             before=len(page_ids)
             received+=len(m['items'])
             for item in m['items']:
@@ -75,11 +137,16 @@ def retrieve(code,year):
     filters=query(code,year)
     annual=filters
     expected=collect(filters)
-    if len(unique)!=expected and expected<=24000:
+    if expected>PARTITION_AT:return partitioned(code,year,expected,folder)
+    if not expected and not unique and before_launch(code,year):
+        if collect(filters,True)!=0 or unique:
+            raise ValueError('Conflicting pre-launch counts')
+        return [],dict(filter=filters,at=iso(now()),total=0,got=0,pages=requests,count=0,emptyChecks=2)
+    if len(unique)!=expected:
         # Discard an incomplete traversal before the independent sorted pass.
         unique.clear()
         expected=collect(filters,True)
-    if len(unique)<expected and len(identifiers(code))>2 and expected<=24000:
+    if len(unique)<expected and len(identifiers(code))>2:
         # Large OR filters sometimes stall even on a fresh sorted cursor.
         # Partition by ISSN first (print and e-ISSN may overlap). Keep the
         # original yearly count as the denominator, never add subgroup counts.
@@ -106,7 +173,7 @@ def ensure(folder,code,year,refresh=False,offline=False):
     if not refresh:
         try:return inspect(folder,code,year)
         except (OSError,ValueError,EOFError):pass
-    items,summary=retrieve(code,year)
+    items,summary=retrieve(code,year,None if refresh else folder)
     raw=gzip.compress(pack(items).encode(),3)
     summary['sha256']=hashlib.sha256(raw).hexdigest()
     payload.parent.mkdir(parents=True,exist_ok=True)

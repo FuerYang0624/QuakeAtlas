@@ -18,6 +18,16 @@ class Associations(unittest.TestCase):
     def setUpClass(cls):cls.ix=Index(list(jsonlines(DATA/'events.jsonl')))
     def assign(self,title,abstract='',date='2026-12-29'):
         return list(self.ix.assign(dict(title=title,_abstract=abstract,date=date)))
+    def test_reports_and_deposits_cannot_reuse_another_tsunami_in_same_state(self):
+        from associate import date_describes_origin
+        title='On the gigantic southeast Alaska landslide-generated tsunami of 10 August 2025 and its failure to reach the north coast of British Columbia'
+        self.assertTrue(date_describes_origin(title))
+        for typ in ['data','report','article']:
+            self.assertFalse(self.ix.assign(dict(title=title,kind=typ,date='2026-01-05')))
+        self.assertFalse(date_describes_origin('Ground deformation analyses, Sulawesi, Indonesia (2018-12-21)'))
+        self.assertFalse(date_describes_origin('Satellite image acquired on 10 August 2025, Alaska earthquake'))
+        self.assertTrue(date_describes_origin('Seismic observations of the 11 March 2011 Tohoku earthquake'))
+        self.assertIn(277,self.ix.assign(dict(title='Model for the 11 March 2011 Tohoku earthquake',kind='data',date='2020-02-04')))
     def test_anchors(self):
         for title,want in [
           ('2026年甘肃会宁5.8级地震破裂过程',[3417]),

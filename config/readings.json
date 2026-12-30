@@ -2369,5 +2369,183 @@
       "usp000huvq": "论文案例表 · 2011 年 2 月基督城",
       "us20005019": "论文案例表 · 2016 年 2 月 14 日基督城附近"
     }
+  },
+  "10.1038/s41586-022-04672-7": {
+    "sourceTitle": "Instantaneous tracking of earthquake growth with elastogravity signals",
+    "sourceRevision": 0,
+    "translation": "利用瞬时弹性重力信号跟踪地震破裂增长",
+    "zh": "大震破裂改变地下质量分布。由此产生的微弱弹性重力信号（PEGS）可以早于常规地震波到达测站。作者将合成信号与实测噪声混合，训练 PEGSNet 估计震源时间函数。图 3 用 2011 年日本东北地震的宽频带记录回放，比较模型估计的地震矩随时间的增长与参考解。这里检验的是地震发生后能否更快判断规模，应用于海啸预警还需考虑震源和台网条件。",
+    "en": "PEGSNet estimates rupture growth from prompt elastogravity signals. The authors train on simulations with recorded noise and replay the 2011 Tohoku event using Japanese broadband data. Figure 3 compares the inferred moment history with a reference solution. The experiment concerns rapid assessment after rupture begins.",
+    "roles": {
+      "official20110311054624120_30": "图 3 · PEGSNet 主震波形回放"
+    }
+  },
+  "10.1126/science.aal3422": {
+    "sourceTitle": "Imaging the distribution of transient viscosity after the 2016 Mw 7.1 Kumamoto earthquake",
+    "sourceRevision": 0,
+    "translation": "2016 年熊本地震后的瞬态黏度分布成像",
+    "zh": "2016 年熊本地震序列改变了周边岩石的应力。作者用大地测量记录的地表形变反推地下岩石对这次扰动的响应，寻找局部变形集中的位置和更大范围的黏度变化。反演结果显示，阿苏山和九重山下方的下地壳存在低有效黏度区。黏度是由形变和力学模型共同约束的量，解释时要区分观测到的地表位移和推断的深部流变性质。",
+    "en": "The 2016 Kumamoto sequence perturbed the stress field in Kyushu. Using geodetic deformation, the authors infer how the lower crust responded. Their inversion finds localized low effective viscosity below Aso and Kuju amid broader variations across the back arc. Viscosity depends on the mechanical interpretation of the observed deformation.",
+    "roles": {
+      "us20005iis": "震后形变 · 熊本地震序列"
+    }
+  },
+  "10.1073/pnas.1312647111": {
+    "sourceTitle": "Multiple seismic reflectors in Earth's lowermost mantle",
+    "sourceRevision": 0,
+    "translation": "地球最下地幔的多重地震波反射界面",
+    "zh": "最下地幔的反射信号能否由单一矿物相变解释？作者利用 ScS 和 SKKS 两类震相，从不同方向探测中美洲和东亚下方的深部结构。波形显示多个反射界面，单一成分的后钙钛矿相变难以解释全部信号。部分界面与俯冲板片内不同成分物质的相变相容，反射波本身仍不能唯一确定矿物组成。",
+    "en": "ScS and SKKS sample the lowermost mantle from different directions. The observations support multiple reflectors below Central America and East Asia. A single transition in homogeneous material cannot account for all the arrivals. Compositionally distinct slab material offers one explanation."
+  },
+  "10.1073/pnas.1116342109": {
+    "sourceTitle": "Irregular topography at the Earth's inner core boundary",
+    "sourceRevision": 0,
+    "translation": "地球内核边界的不规则起伏",
+    "zh": "作者选取班达海地震，利用日本 Hi-net 台阵接收的内核边界反射纵波。相邻台站的走时和振幅变化明显，作者据此建立存在多种横向尺度起伏的边界模型。论文讨论了温度、成分以及边界受力变形等解释。读图时可以先比较台站间波形差异，再看模型如何把这些差异换算成边界高度。",
+    "en": "P waves from Banda Sea earthquakes reflect at the inner core boundary and reach Japan’s Hi-net array. Variations in arrival time and amplitude motivate a model with irregular relief at several length scales. Temperature, composition and mechanical deformation remain possible explanations."
+  },
+  "10.1073/pnas.2221770120": {
+    "sourceTitle": "Effect of water on seismic attenuation of the upper mantle: The origin of the sharp lithosphere-asthenosphere boundary",
+    "sourceRevision": 0,
+    "translation": "水对上地幔地震波衰减的影响及其与岩石圈底界的关系",
+    "zh": "在远离洋中脊的位置，岩石圈底部为何仍有明显的波速降低？作者对含水量不同的橄榄石集合体施加周期载荷，并在高温高压下用原位 X 射线观测其响应。实验表明水会改变弹性模量和能量耗散。研究提出，上下两侧含水量差异可以解释部分速度与衰减突变。这是由岩石实验提出的机制，实际地幔的含水量仍需独立约束。",
+    "en": "Cyclic loading and in situ X-ray measurements on olivine aggregates test the sensitivity of seismic attenuation to water. Water changes energy loss and elastic moduli. The authors propose a hydration contrast across the oceanic lithosphere–asthenosphere boundary, a mechanism that requires independent constraints in the mantle."
+  },
+  "10.1016/j.epsl.2014.06.051": {
+    "sourceTitle": "Insights on the upper mantle beneath the Eastern Alps",
+    "sourceRevision": 0,
+    "translation": "从接收函数看东阿尔卑斯山下方的上地幔结构",
+    "zh": "作者用固定台站和临时台阵的 Ps 与 Sp 接收函数寻找波速向下减小的界面。界面在东阿尔卑斯中段较深，向潘诺尼亚盆地和中阿尔卑斯变浅。与其他地球物理结果对照后，作者认为东侧的界面可能对应岩石圈底界，西侧则可能是另一低速层。选取转换震相后，还需要速度模型把时间差换成深度。",
+    "en": "Ps and Sp receiver functions from temporary and permanent stations image a negative velocity contrast. Its depth varies laterally. The authors interpret the eastern signal as a possible lithosphere–asthenosphere boundary and the western one as a possible low-velocity zone."
+  },
+  "10.1029/2019gl083438": {
+    "sourceTitle": "Train Traffic as a Powerful Noise Source for Monitoring Active Faults With Seismic Interferometry",
+    "sourceRevision": 0,
+    "translation": "利用列车振动作为噪声源，通过地震干涉法监测活动断层",
+    "zh": "沿铁路重复运行的列车提供了位置相对稳定的地震噪声源。作者在南加州对列车引起的地面振动做互相关，逐日提取穿过圣哈辛托断层带的直达 P 波，探测深度约 4 千米。这项试验说明铁路噪声能为断层监测提供重复波形。解释长期变化还需区分震源、传播介质与台站条件的影响。",
+    "en": "Correlating train-generated vibrations in southern California recovers repeatable direct P waves that sample the San Jacinto fault to about 4 km depth. The experiment demonstrates a source for daily fault-zone monitoring. Source changes must be distinguished from changes along the path."
+  },
+  "10.1785/0120220195": {
+    "sourceTitle": "Active Faults Revealed and New Constraints on Their Seismogenic Depth from a High-Resolution Regional Focal Mechanism Catalog in Myanmar (2016–2021)",
+    "sourceRevision": 0,
+    "translation": "利用高分辨率区域震源机制目录识别缅甸活动断层并约束发震深度",
+    "zh": "作者用区域宽频带地震波形对 86 场地震进行广义分段拟合（gCAP）反演，估计震源机制与矩心深度，并用自助重采样评估不确定性。论文指出，实皆断层北段的发震层比南段更深，给出的代表深度分别约为 27 和 10 千米。下方可逐场核对反演图与可用波形。解读时要区分矩心与起破点，节面选择还应结合余震分布和构造资料。",
+    "en": "Regional broadband records constrain focal mechanisms and centroid depths for 86 earthquakes. The authors use gCAP waveform inversion and bootstrap resampling. Their catalogue suggests deeper seismogenic activity in northern Sagaing than in the south. The linked records let readers inspect the solutions and waveform inputs by event number."
+  },
+  "10.21979/n9/vm0orm": {
+    "sourceTitle": "Electronic Supplements for: Active faults revealed and new constraints on their seismogenic depth from a high-resolution regional focal mechanism catalog in Myanmar (2016-2021)",
+    "sourceRevision": 0,
+    "translation": "缅甸 86 场地震的重定位与 gCAP 震源机制反演图集",
+    "zh": "每份 PDF 对应一个原始事件编号，汇总网格搜索重定位与波形反演结果。可先查看最优解，再对照重采样得到的走向、倾角和滑动角分布，判断哪些参数约束较弱。下方索引按作者编号匹配到 77 组台网波形。编号 1 至 8 和 10 目前仅核到反演图。",
+    "en": "The 86 PDF supplements present relocation and gCAP results. Check the preferred mechanism against the bootstrap distributions for strike, dip and rake. The index pairs available SAC releases by the authors’ event number. Nine entries have only a verified summary."
+  },
+  "10.21979/n9/znwhxm": {
+    "sourceTitle": "Related Data for: Active faults revealed and new constraints on their seismogenic depth from a high-resolution regional focal mechanism catalog in Myanmar (2016-2021)",
+    "sourceRevision": 0,
+    "translation": "缅甸区域震源机制研究的宽频带波形合集",
+    "zh": "EOS-DMH-MEC 台网的波形可用于复查震源重定位和 gCAP 拟合。共查到 77 个事件级 DOI，各自对应一场地震的文件列表。先在下方选择事件号，再对照结果图和同号的 SAC 文件。波形复算前应查清采样、仪器响应和分量方向，文件数本身不能当作台站数。",
+    "en": "This series contains event-specific EOS-DMH-MEC waveform deposits used for relocation and gCAP analysis. Select an author event number to pair its SAC files with the inversion summary. Check sampling, response and channel orientation before reprocessing. File counts include multiple components."
+  },
+  "10.5281/zenodo.18501186": {
+    "sourceTitle": "Shallow Slip Deficit profiles of 10 Tibetan plateau strike slip earthquakes from InSAR model data",
+    "sourceRevision": 0,
+    "translation": "由 InSAR 断层滑动模型提取的青藏高原 10 次走滑地震浅部滑移亏损剖面",
+    "zh": "资料从已发表的 InSAR 震源模型提取滑动随深度的变化，可用于比较浅部滑动相对深部的减小程度。原清单包含 1997 年玛尼、2001 年昆仑山，以及 2010 年以来的玉树、于田、萨雷兹、阿克陶、九寨沟、玛多、门源和泸定。比较剖面时要核对断层几何、浅部网格和反演平滑方式，这些条件都能影响浅部滑移亏损的估计。",
+    "en": "Profiles derived from published InSAR slip models allow comparison of shallow slip deficits across ten strike-slip earthquakes. Eight events fall within the atlas period. The source also includes Manyi in 1997 and Kunlun in 2001. Geometry, mesh resolution and regularization matter when comparing the profiles.",
+    "roles": {
+      "usp000hbbt": "作者数据清单 · InSAR 滑动剖面",
+      "usc000mnvj": "作者数据清单 · InSAR 滑动剖面",
+      "us100044k6": "作者数据清单 · InSAR 滑动剖面",
+      "us10007ca5": "作者数据清单 · InSAR 滑动剖面",
+      "us2000a5x1": "作者数据清单 · InSAR 滑动剖面",
+      "us7000e54r": "作者数据清单 · InSAR 滑动剖面",
+      "us7000g9zq": "作者数据清单 · InSAR 滑动剖面",
+      "us7000i59t": "作者数据清单 · InSAR 滑动剖面"
+    }
+  },
+  "10.5281/zenodo.18501185": {
+    "sourceTitle": "Shallow Slip Deficit profiles of 10 Tibetan plateau strike slip earthquakes from InSAR model data",
+    "sourceRevision": 0,
+    "translation": "由 InSAR 断层滑动模型提取的青藏高原 10 次走滑地震浅部滑移亏损剖面",
+    "zh": "资料从已发表的 InSAR 震源模型提取滑动随深度的变化，可用于比较浅部滑动相对深部的减小程度。原清单包含 1997 年玛尼、2001 年昆仑山，以及 2010 年以来的玉树、于田、萨雷兹、阿克陶、九寨沟、玛多、门源和泸定。比较剖面时要核对断层几何、浅部网格和反演平滑方式，这些条件都能影响浅部滑移亏损的估计。",
+    "en": "Profiles derived from published InSAR slip models allow comparison of shallow slip deficits across ten strike-slip earthquakes. Eight events fall within the atlas period. The source also includes Manyi in 1997 and Kunlun in 2001. Geometry, mesh resolution and regularization matter when comparing the profiles.",
+    "roles": {
+      "usp000hbbt": "作者数据清单 · InSAR 滑动剖面",
+      "usc000mnvj": "作者数据清单 · InSAR 滑动剖面",
+      "us100044k6": "作者数据清单 · InSAR 滑动剖面",
+      "us10007ca5": "作者数据清单 · InSAR 滑动剖面",
+      "us2000a5x1": "作者数据清单 · InSAR 滑动剖面",
+      "us7000e54r": "作者数据清单 · InSAR 滑动剖面",
+      "us7000g9zq": "作者数据清单 · InSAR 滑动剖面",
+      "us7000i59t": "作者数据清单 · InSAR 滑动剖面"
+    }
+  },
+  "10.5281/zenodo.20206106": {
+    "sourceTitle": "Finite-fault slip models and relocated catalogs for two offshore northeastern Taiwan earthquakes (10 December 2020 and 27 December 2025)",
+    "sourceRevision": 0,
+    "translation": "台湾东北海域两次中源地震的有限断层模型与重定位目录",
+    "zh": "资料覆盖 2020 年 12 月 10 日和 2025 年 12 月 27 日的两次地震，包含有限断层滑动分布和采用震源特定台站校正（SSST）的重定位目录。可把主震断层面投影、滑动集中区与震后序列放在同一坐标系下比较。目录位置与反演网格的分辨率不同，解释余震是否沿着滑动区边缘分布时应保留这一差别。",
+    "en": "The deposit pairs finite-fault models with SSST-relocated seismicity for the December 2020 and December 2025 sequences offshore northeastern Taiwan. Compare slip and relocated hypocentres in a common coordinate frame, accounting for the different resolution of both products.",
+    "roles": {
+      "us7000cpqz": "配套模型 · 有限断层与 SSST 重定位",
+      "us7000rl2n": "配套模型 · 有限断层与 SSST 重定位"
+    }
+  },
+  "10.5281/zenodo.20206105": {
+    "sourceTitle": "Finite-fault slip models and relocated catalogs for two offshore northeastern Taiwan earthquakes (10 December 2020 and 27 December 2025)",
+    "sourceRevision": 0,
+    "translation": "台湾东北海域两次中源地震的有限断层模型与重定位目录",
+    "zh": "资料覆盖 2020 年 12 月 10 日和 2025 年 12 月 27 日的两次地震，包含有限断层滑动分布和采用震源特定台站校正（SSST）的重定位目录。可把主震断层面投影、滑动集中区与震后序列放在同一坐标系下比较。目录位置与反演网格的分辨率不同，解释余震是否沿着滑动区边缘分布时应保留这一差别。",
+    "en": "The deposit pairs finite-fault models with SSST-relocated seismicity for the December 2020 and December 2025 sequences offshore northeastern Taiwan. Compare slip and relocated hypocentres in a common coordinate frame, accounting for the different resolution of both products.",
+    "roles": {
+      "us7000cpqz": "配套模型 · 有限断层与 SSST 重定位",
+      "us7000rl2n": "配套模型 · 有限断层与 SSST 重定位"
+    }
+  },
+  "10.5281/zenodo.12801968": {
+    "sourceTitle": "Codes for Slowness-Enhanced Back-Projection (SEBP)",
+    "sourceRevision": 0,
+    "translation": "慢度增强反投影法（SEBP）的 MATLAB 代码",
+    "zh": "作者在 MUSIC 反投影框架中引入慢度信息，用远震 P 波追踪高频辐射源的位置与时间变化。说明列出了 2011 年日本东北地震和 2021 年玛多地震的应用。复现时先检查台站几何、时间校正和处理频带，再比较辐射点迁移。反投影成像主要约束辐射位置，不能直接把亮度换算成断层滑动量。",
+    "en": "The MATLAB package adds slowness information to MUSIC back-projection of teleseismic P waves. Its examples include Tohoku and Maduo. Check array geometry, alignment and frequency band when reproducing radiation tracks. Image brightness alone does not measure fault slip.",
+    "roles": {
+      "official20110311054624120_30": "作者代码说明 · 慢度增强反投影",
+      "us7000e54r": "作者代码说明 · 慢度增强反投影"
+    }
+  },
+  "10.5281/zenodo.12801967": {
+    "sourceTitle": "Codes for Slowness-Enhanced Back-Projection (SEBP)",
+    "sourceRevision": 0,
+    "translation": "慢度增强反投影法（SEBP）的 MATLAB 代码",
+    "zh": "作者在 MUSIC 反投影框架中引入慢度信息，用远震 P 波追踪高频辐射源的位置与时间变化。说明列出了 2011 年日本东北地震和 2021 年玛多地震的应用。复现时先检查台站几何、时间校正和处理频带，再比较辐射点迁移。反投影成像主要约束辐射位置，不能直接把亮度换算成断层滑动量。",
+    "en": "The MATLAB package adds slowness information to MUSIC back-projection of teleseismic P waves. Its examples include Tohoku and Maduo. Check array geometry, alignment and frequency band when reproducing radiation tracks. Image brightness alone does not measure fault slip.",
+    "roles": {
+      "official20110311054624120_30": "作者代码说明 · 慢度增强反投影",
+      "us7000e54r": "作者代码说明 · 慢度增强反投影"
+    }
+  },
+  "10.5281/zenodo.24804886": {
+    "sourceTitle": "2025–2026 Sanriku-oki sequence: catalogs, repeaters and stress budget",
+    "sourceRevision": 0,
+    "translation": "2025 至 2026 年三陆近海地震序列的重定位目录、重复地震与应力收支",
+    "zh": "作者整理了 2025 年 11 月震群、12 月近海地震及 2026 年 4 月 20 日三陆近海地震的序列资料，包含双差重定位、模板匹配补检和重复地震信息。可以沿同一剖面对比不同阶段的活动位置。模板匹配会改变小震可检出的下限，比较事件率以前应先核对目录完备性。",
+    "en": "The archive covers the November 2025 swarm, the December 2025 event and the April 2026 Sanriku earthquake. It contains double-difference locations, template detections and repeaters. Check catalogue completeness before interpreting changes in event rate across these stages.",
+    "roles": {
+      "us6000rmea": "11 月震群 · 代表事件",
+      "us6000rtdt": "12 月地震",
+      "us6000sri7": "4 月主震"
+    }
+  },
+  "10.5281/zenodo.24804885": {
+    "sourceTitle": "2025–2026 Sanriku-oki sequence: catalogs, repeaters and stress budget",
+    "sourceRevision": 0,
+    "translation": "2025 至 2026 年三陆近海地震序列的重定位目录、重复地震与应力收支",
+    "zh": "作者整理了 2025 年 11 月震群、12 月近海地震及 2026 年 4 月 20 日三陆近海地震的序列资料，包含双差重定位、模板匹配补检和重复地震信息。可以沿同一剖面对比不同阶段的活动位置。模板匹配会改变小震可检出的下限，比较事件率以前应先核对目录完备性。",
+    "en": "The archive covers the November 2025 swarm, the December 2025 event and the April 2026 Sanriku earthquake. It contains double-difference locations, template detections and repeaters. Check catalogue completeness before interpreting changes in event rate across these stages.",
+    "roles": {
+      "us6000rmea": "11 月震群 · 代表事件",
+      "us6000rtdt": "12 月地震",
+      "us6000sri7": "4 月主震"
+    }
   }
 }

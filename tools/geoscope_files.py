@@ -39,6 +39,8 @@ def classify(v,path):
     name=path[len(prefix):]
     if year<'2014':
         return {'contenu_du_volume_seed.txt':'segments',k+'.html':'arrival',k+'.pdf':'plot'}.get(name)
+    if name in ('carte.jpg','Schemas_couples_plan.jpg'):
+        return 'map' if name=='carte.jpg' else 'planes'
     if name in ('seed-content.txt','arrival.html','graphLHZ.pdf','fit.jpg'):
         return {'seed-content.txt':'segments','arrival.html':'arrival','graphLHZ.pdf':'plot','fit.jpg':'records'}[name]
     t=asdate(v['t']).strftime('%Y%m%d_%H%M%S')
@@ -47,7 +49,7 @@ def classify(v,path):
             return phase
 
 def valid(v,files):
-    return (isinstance(files,dict) and 0<len(files)<=7
+    return (isinstance(files,dict) and 0<len(files)<=9
             and all(key and classify(v,val)==key for key,val in files.items()))
 
 def parse(v,text):

@@ -165,6 +165,35 @@ class Harvest(unittest.TestCase):
             self.assertEqual(len(dep.archive(Path(tmp),2025,STAMP,1)),2)
             get.assert_not_called()
 
+    def test_verified_pages_never_silently_replaced(self):
+        with tempfile.TemporaryDirectory() as tmp,patch.object(dep.time,'sleep'),patch.object(dep,'get')as get:
+            get.return_value=page(deposit())
+            dep.archive(Path(tmp),2025,STAMP)
+            part=next(Path(tmp).glob('*/1.json.gz'))
+            get.reset_mock()
+            part.write_bytes(b'changed')
+            self.assertRaisesRegex(ValueError,'changed',dep.archive,Path(tmp),2025,STAMP)
+            part.unlink()
+            self.assertRaisesRegex(ValueError,'Missing',dep.archive,Path(tmp),2025,STAMP)
+            get.assert_not_called()
+
+    def test_repository_count_growth_restarts_with_the_same_time_bounds(self):
+        with patch.object(dep.time,'sleep'),patch.object(dep,'get')as get:
+            rows=[deposit('10.5281/zenodo.'+str(1922600+i),typ='Dataset')for i in range(202)]
+            changed=[page(*rows[:200],total=201),page(rows[-2],rows[-1],total=202)]
+            get.side_effect=changed+[page(*rows[:200],total=202),page(*rows[200:],total=202)]
+            p=update.Probe('repositories')
+            dep.window(p,'created','2025-11-01',STAMP,time.monotonic()+120)
+            self.assertEqual(p.status()['status'],'ok')
+            self.assertEqual(len(p.rows),202)
+            self.assertEqual(len({r['id']for r in p.rows}),202)
+            self.assertEqual(get.call_args_list[0],get.call_args_list[2])
+            get.side_effect=changed+[page(rows[0])]
+            p=update.Probe('repositories')
+            dep.window(p,'created','2025-11-01',STAMP,time.monotonic()+120)
+            self.assertNotEqual(p.status()['status'],'ok')
+            self.assertFalse(p.rows)
+
     def test_created_plus_updated_refuses_partial_success(self):
         with patch.object(dep.time,'sleep'),patch.object(dep,'get')as get:
             current=iso(now())
