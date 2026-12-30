@@ -1,0 +1,250 @@
+"""DataCite research objects, independent of journal and citation counts.
+
+Public metadata only. Keep raw response pages in the private cache. An annual
+snapshot advances only on unique DOI reconciliation, never on guessed page counts.
+"""
+from __future__ import annotations
+from pathlib import Path
+import argparse,gzip,hashlib,json,re,time
+from fetch import CACHE,get,read,write,pack,asdate,iso,now
+from metadata import doi
+API='https://api.datacite.org/dois'
+FIELDS='doi,titles,creators,publisher,publicationYear,types,descriptions,dates,relatedIdentifiers,container,created,state,url,subjects,version'
+TITLES='earthquake OR earthquakes OR aftershock OR aftershocks OR foreshocks OR coseismic OR postseismic OR interseismic OR tsunami OR tsunamis OR megathrust OR tsunamigenic OR seismogeodesy OR seismogeodetic OR seismograms OR "seismic waveforms" OR "fault slip" OR "slow slip" OR "slip distribution" OR "slip deficit" OR "fault rupture" OR "rupture process" OR "dynamic rupture" OR "finite fault" OR "source time function" OR "moment tensor" OR "focal mechanism" OR "back projection" OR "source inversion" OR "seismic source" OR "rupture models" OR "rupture propagation" OR "strong motion" OR "ground motion" OR "地震" OR "震源" OR "海啸" OR "同震"'
+DESCRIPTIONS='coseismic OR postseismic OR aftershocks OR megathrust OR seismogeodesy OR "earthquake rupture" OR "tsunami source" OR "tsunami waveform" OR "tsunami simulation" OR "tsunami observations" OR "fault slip" OR "fault rupture" OR "dynamic rupture" OR "finite fault" OR "earthquake source" OR "earthquake catalogue" OR "earthquake catalog" OR "moment tensor" OR "source time function" OR "focal mechanisms"'
+TOPICS='(titles.title:('+TITLES+') OR subjects.subject:('+TITLES+') OR descriptions.description:('+DESCRIPTIONS+'))'
+KINDS='types.resourceTypeGeneral:(Dataset OR Model OR Collection OR Text OR Software OR Other OR Workflow OR ComputationalNotebook OR Report OR Preprint)'
+QUERY=KINDS+' AND '+TOPICS
+
+# Match a DOI namespace AND publisher. A Zenodo upload is a deposit, not
+# evidence of journal review, even when the depositor calls it an article.
+from metadata import fold,text
+REPOS={
+ '10.5281/zenodo.':('Zenodo',),
+ '10.1594/pangaea.':('PANGAEA',),
+ '10.5880/':('GFZ Data Services','GFZ German Research Centre for Geosciences'),
+ '10.13127/':('Istituto Nazionale di Geofisica e Vulcanologia (INGV)','INGV'),
+ '10.5066/':('U.S. Geological Survey','USGS'),
+ '10.17611/':('Seismological Facility for the Advancement of Geoscience','IRIS Data Management Center','EarthScope Consortium'),
+ '10.7914/':('International Federation of Digital Seismograph Networks',),
+ '10.7283/':('Geodetic Facility for the Advancement of Geoscience','UNAVCO','EarthScope Consortium'),
+ '10.7289/':('NOAA National Centers for Environmental Information','NOAA National Geophysical Data Center'),
+ '10.5069/':('OpenTopography',),
+ '10.17603/':('DesignSafe-CI','DesignSafe'),
+ '10.22002/':('CaltechDATA','Caltech'),
+ '10.7910/dvn/':('Harvard Dataverse',),
+ '10.17632/':('Mendeley Data','Mendeley'),
+ '10.5061/dryad.':('Dryad','Dryad Digital Repository'),
+ '10.4121/':('4TU.ResearchData','4TU.Centre for Research Data'),
+ '10.6084/m9.figshare.':('figshare',),
+}
+HOLDERS={prefix:{fold(n) for n in names}for prefix,names in REPOS.items()}
+EXTRA_TYPES={'Collection','Software','Text','Model','Other','ComputationalNotebook','Workflow'}
+def repository(key,publisher):
+    base=next((k for k in HOLDERS if key.startswith(k)),'')
+    return bool(base and fold(publisher or '') in HOLDERS[base])
+
+# Method, phenomenon or data product in the original title. A place name,
+# a deposit's subject label or an AI summary alone cannot supply this evidence.
+PHYSICS=re.compile(r"""\b(?:
+(?:micro|paleo|mega|great|slow|induced|laboratory)?earthquakes?|foreshocks?|aftershocks?|mainshocks?|seismicity|
+(?:earthquake|seismic|seismological|tsunami|teleseismic|seismogeodetic|strong\ motion)\ (?:catalog\w*|sources?|stations?|signals?|waves?|waveforms?|data|recordings?|networks?|arrays?|events?|tomograph\w*|inversions?|velocity|tremor|sequences?|ruptures?)|
+tsunamis?|tsunamigenic|megathrust\w*|(?:co|post|inter|pre)seismic|seismogeod\w*|paleoseism\w*|
+(?:fault|aseismic|seismic|slow|coseismic)\ (?:slip|creep|lock\w*|coupling|rupture\w*|activity)|afterslip|moment\ tensors?|
+fault\ (?:geometry|displacements?|deformation)|focal\ mechanisms?|(?:dynamic|kinematic)\ rupture\w*|finite\ fault\w*|
+seismic\ moment|(?:crustal|geodetic|tectonic)\ (?:deformation|displacements?|velocity|strain)|source\ time\ functions?
+)\b|地震波|同震|震后形变|余震|断层滑动|震源反演|海啸""",re.X)
+MATERIAL=re.compile(r"""\b(?:
+data(?:set)?s?|catalog\w*|inventor(?:y|ies)|database\w*|models?|waveforms?|time\ series|seismograms?|
+hypocent\w*|rupture\ (?:propagation|process\w*|dynamics)|slip\ (?:models?|distributions?|rates?|inversions?|weighted)|
+source\ (?:models?|time\ functions?|inversions?)|simulations?|records?|observations?|measurements?|velocit(?:y|ies)|
+displacements?|deformation|finite\ faults?|relocation\w*|moment\ tensors?|focal\ mechanisms?|stress\ (?:drops?|changes?)|
+gnss|insar|dinsar|seismic\ (?:networks?|arrays?|stations?)|tide\ gauges?|dart|swot|strong\ motion
+)\b|波形|位移场|数据|模型|目录|反演""",re.X)
+EXCLUDE=re.compile(r"""\b(?:
+(?:supporting|supplementary|additional)\ (?:figure|table|text|info\w*)|(?:table|figure|appendix)\ [a-z]?\d+|
+news|public\ opinion|public\ health|press\ release|earthquake\ victims?|earthquake\ damage\ assessment|social\ media|
+historical\ photographs?|disaster\ response|economic\ (?:damage|loss\w*)|evacuation|tsunami\ drills?|diseases?|injuries|
+patient\w*|building\ damage|structures?\ subjected|shake\ table|socioeconomic\w*|mental\ health|vulnerability\ of\ buildings?|
+steel\ (?:frames?|buildings?|columns?)|seismic\ design|reinforced\ concrete|bridge\ damage|buildings?|structural\ health|
+frame\ structures?|emergency\ (?:management|response)|earthquake\ prediction\ by|tkqe\w*|quantum\ consciousness|
+planetary|astronomical|asteroids?|moonquakes?|marsquakes?|climate\ change|water\ supply|pandemic\ impacts?
+)\b|医学|心理|救援|混凝土|抗震设防|建筑抗震|房屋震害""",re.X)
+FILE=re.compile(r'\b(?:files?|folders?|directories|datasets?|script[s]?|input data|input parameters|waveforms?|slip models?|grids?|source code|simulation results|netcdf|miniseed|mseed|geojson|csv|hdf5|matlab|ascii|sac format)\b|数据集|文件|工作流')
+EVIDENCE=re.compile(r'\b(?:contains?|includes?|comprises?|provides?|corresponds? to|consist[s]? of|available|repository|archive|supplement|reproduce|reproducing|used in|underlying|accompanying|associated with|supporting|stored|download|directory|files?|folder|package|code for|to compute)\b|提供|包含|存储')
+OUTPUT=re.compile(r'\b(?:data(?:set)?s?|models?|simulations?|scripts?|files?|code|software|inversion|workflow|catalog\w*|results|toolkit|package|notebook)\b|资料|模型|数据集')
+# Skip forecast claims without reusable measurements and unassociated
+# products for a single tensor. GCMT solutions have their own event directory.
+UNSUITABLE=re.compile(r"""\b(?:
+earthquake\ prediction(?:s|\ model|\ ai)?|predicting\ earthquakes|proprietary\ earthquake|earthquake\ precursors?|sr\ geo\ poc|tkqe\w*|
+postdisaster|intrastate\ violence|post\ disaster|economic\w*|social\ media|political\w*|social\ impact|posttraumatic|
+mechanistic\ claims\ in\ post\ earthquake\ papers|runout\ volume\ of\ dam\ break|annualized\ loss\w*|tsunami\ loss\w*|loss\ of\ containment|bridges?\ (?:subjected|design|under)|earthquake\ bridge|
+emergency\ (?:plan\w*|response)|railway\ bridges?|tank\ farm|building\ damage|healthcare|hospitals?|post\ tsunami\ disaster\ land\ use|
+reinforced\ concrete\ (?:buildings?|beams?)|prophec\w*|therapy|tourism|relief\ distribution|population\ exposure|life\ loss|
+cultural\ heritage|mortality|fatalities|insurance|supply\ chain|damage\ to\ buildings?|empirical\ fragility|ground\ motion\ selection
+)\b|地震预测模型|死亡人数|人员伤亡|医疗卫生|经济损失""",re.X)
+def unsuitable(key,title):
+    t=fold(text(title,850,title=True))
+    if key.startswith('10.17611/dp/') and t.startswith('moment tensor for '):return True
+    return bool(UNSUITABLE.search(t))
+
+def additional(key,publisher,typ,title,authors,description):
+    """Only promote a non-dataset if the deposit explicitly describes its files."""
+    if not authors or not repository(key,publisher):return False
+    if typ not in EXTRA_TYPES and not (typ=='Dataset' and '.figshare.'in key):return False
+    t=fold(text(title,850,title=True));a=fold(text(description,7200))
+    if typ=='Collection' and key.startswith('10.1594/pangaea.') and not EXCLUDE.search(t):
+        return bool(PHYSICS.search(t) and MATERIAL.search(t) and len(a)>=100 and
+                    re.search(r'\b(?:station[s]?|waveforms?|catalog\w*|datasets?)\b',a))
+    if not PHYSICS.search(t) or EXCLUDE.search(t) or not OUTPUT.search(t):return False
+    if not (len(a)>=75 and EVIDENCE.search(a) and FILE.search(a)):return False
+    if typ in ('Text','Other') and not re.search(r'\b(?:files?|folders?|scripts?|source code|repository|directory|csv|netcdf|miniseed|download)\b|数据文件',a):return False
+    return True
+
+def topic(p):
+    """Strict eligibility for data without a verified single event."""
+    if p.get('kind')!='data' or 'DataCite' not in p.get('sources',()) or not p.get('authors'):return False
+    key=p.get('id','')
+    if not key or doi(key)!=key or not repository(key,p.get('journal')):return False
+    typ=p.get('depositType')
+    if typ not in EXTRA_TYPES|{'Dataset'}:return False
+    t=fold(p.get('title',''))
+    if unsuitable(key,t) or len(t)<19 or EXCLUDE.search(t):return False
+    if not (PHYSICS.search(t) and MATERIAL.search(t) or
+            re.search(r'\b(?:gps|cgps|gnss) (?:daily |high rate )?(?:position |displacement )time series\b',t)):return False
+    # Individual station/time slices should not dominate a topic feed.
+    if re.search(r'\b(?:sv\d+|ps\d+|station [a-z0-9]{2,6} (?:component|channel)|tls u \d+|drill site|sediment core at|runup measurement at|photograph|poster|presentation|lecture|minutes of)\b',t):return False
+    if key.startswith('10.1594/pangaea.') and not re.search(r'\b(?:models?|catalog\w*|time series|compilation|database|collection|inventory|inversion)\b',t):return False
+    return True
+
+# Keep the high-volume title feed independent. Search deposits, software
+# and descriptions in a second lane so they cannot crowd out preprints.
+RECENT='types.resourceTypeGeneral:(Dataset OR Model OR Collection OR Software OR Other OR Text OR ComputationalNotebook OR Workflow)'
+# Language-specific aliases and common abbreviations are in update.DC_BASE.
+SECONDARY='(titles.title:('+TITLES+') OR subjects.subject:('+DESCRIPTIONS+') OR descriptions.description:('+DESCRIPTIONS+'))'
+def window(probe,field,start,end,budget,limit=8):
+    from metadata import datacite
+    if field not in ('created','updated'):raise ValueError('Invalid field')
+    q=f'{field}:[{start}T00:00:00Z TO {end}] AND {RECENT} AND {SECONDARY}'
+    seen=set();target=None
+    base={'query':q,'page[size]':100,'sort':'-'+field,'fields[dois]':FIELDS+',updated'}
+    for number in range(1,limit+1):
+        if time.monotonic()>=budget:probe.issue('transfer budget');return
+        page=get(API,{**base,'page[number]':number},timeout=42,attempts=2,size=15_000_000)
+        expected=page['meta']['total']
+        if type(expected)!=int or expected<0 or target is not None and expected!=target:
+            probe.issue('changed deposit count');return
+        target=expected
+        items=page['data'];converted=[]
+        before=len(seen)
+        for row in items:
+            k=identity(row)
+            a=row['attributes'];stamp=a.get(field)
+            if k in seen or not stamp or not start<=iso(asdate(stamp))<=end:
+                probe.issue('inconsistent deposit page');return
+            seen.add(k)
+            p=datacite(row)
+            if p and p['kind']=='data':converted.append(p)
+        if len(seen)>target:probe.issue('excess deposit rows');return
+        probe.accept(converted,len(items))
+        if len(seen)==target:
+            probe.queries.append(field+' '+start+' – '+end[:10])
+            return
+        if len(seen)==before or len(items)!=100:
+            probe.issue('incomplete deposit page');return
+        time.sleep(2)
+    probe.issue('deposit page limit')
+
+def monitor(probe,deep=False):
+    end=iso(now())
+    stop=time.monotonic()+155
+    window(probe,'created',probe.start(3),end,stop)
+    if deep and not probe.problems:
+        time.sleep(2)
+        window(probe,'updated',probe.start(2),end,stop)
+
+def identity(row):
+    a=row.get('attributes')or {}
+    key=doi(a.get('doi'))
+    if not key or key!=doi(row.get('id')) or a.get('state')!='findable':
+        raise ValueError('DataCite identity mismatch')
+    return key
+
+def archive(folder,year,until,page_size=500):
+    if not 2010<=year<=now().year or asdate(until)>now() or not 1<=page_size<=1000:
+        raise ValueError('Invalid snapshot window')
+    q=QUERY+f' AND publicationYear:{year} AND created:[* TO {until}]'
+    base={'query':q,'page[size]':page_size,'sort':'created','fields[dois]':FIELDS}
+    label=hashlib.sha256(pack(base).encode()).hexdigest()[:16]
+    root=folder/f'{year}-{label}'
+    root.mkdir(exist_ok=True,parents=True)
+    rows={};total=None;cursor='1';pages=0;seen=set();digests=[]
+    while cursor and cursor not in seen:
+        pages+=1;seen.add(cursor)
+        path=root/(str(pages)+'.json.gz')
+        args={**base,'page[cursor]':cursor}
+        if path.exists():
+            blob=path.read_bytes()
+            cached=json.loads(gzip.decompress(blob))
+            if cached.get('params')!=args:raise ValueError('Different query in cache')
+            page=cached['page']
+        else:
+            time.sleep(3)
+            # A truncated response sometimes has HTTP 200 and no next link.
+            # Retry that page without advancing the cursor or saving it.
+            for retry in range(3):
+                page=get(API,args,timeout=80,attempts=2,size=56_000_000)
+                n=page['meta']['total'];items=page['data']
+                if (total is None or total==n) and len(items)==min(page_size,n-len(rows)) and (
+                        len(rows)+len(items)==n or page.get('links',{}).get('next')):break
+                print(iso(now()),'inconsistent page',year,pages,len(items),n,flush=True)
+                if retry==2:raise ValueError('Incomplete DataCite response')
+                time.sleep(4+retry*5)
+            blob=gzip.compress(pack({'params':args,'page':page}).encode(),3)
+        expected=page['meta']['total']
+        if type(expected)!=int or expected<0 or (total is not None and expected!=total):
+            raise ValueError('DataCite count changed, retry this year in a new snapshot')
+        total=expected
+        for row in page['data']:
+            k=identity(row);obj=row['attributes']
+            if (k in rows or str(obj.get('publicationYear'))!=str(year) or
+                not obj.get('created') or asdate(obj['created'])>asdate(until)):
+                raise ValueError('Duplicate or out-of-range DataCite row '+k)
+            rows[k]=row
+        if len(rows)>total:raise ValueError('Too many DataCite records')
+        if len(rows)<total:
+            from urllib.parse import urlsplit,parse_qs
+            link=page.get('links',{}).get('next','')
+            cursor=parse_qs(urlsplit(link).query).get('page[cursor]',[''])[0]
+            if not cursor or cursor in seen or not page['data']:
+                raise ValueError('Missing DataCite cursor')
+        if not path.exists():
+            tmp=path.with_suffix('.tmp')
+            tmp.write_bytes(blob);tmp.replace(path)
+            print(iso(now()),'DataCite',year,pages,len(rows),total,flush=True)
+        digests.append(hashlib.sha256(blob).hexdigest())
+        if len(rows)==total:break
+    if total!=len(rows):raise ValueError('Incomplete DataCite window')
+    mark=root/'verified.json'
+    receipt=dict(year=year,total=total,cutoff=until,query=label,digests=digests)
+    if mark.exists() and read(mark)!=receipt:raise ValueError('DataCite snapshot changed')
+    if not mark.exists():write(mark,receipt)
+    return rows
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--cache',type=Path,default=CACHE/'deposits')
+    parser.add_argument('--start',type=int,default=2010)
+    parser.add_argument('--through',type=int,default=now().year)
+    parser.add_argument('--cutoff',required=True,help='fixed ISO UTC cutoff, for example 2026-12-30T06:00:00Z')
+    parser.add_argument('--rows',type=int,default=500)
+    parser.add_argument('--keep-going',action='store_true',help='continue other years after an incomplete window')
+    o=parser.parse_args();failed=[]
+    for y in range(o.through,o.start-1,-1):
+        try:
+            rows=archive(o.cache,y,o.cutoff,o.rows)
+            print(iso(now()),'verified',y,len(rows),flush=True)
+        except (ValueError,OSError) as ex:
+            if not o.keep_going:raise
+            print(iso(now()),'incomplete',y,str(ex)[:96],flush=True);failed.append(y)
+    if failed:raise SystemExit('Incomplete years: '+str(failed))

@@ -92,7 +92,13 @@ python tools/catalogue_audit.py --through 2026 --secondary .cache/oa-core --pnas
 
 元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的[原站新稿](https://eartharxiv.org/rss/preprints/)与 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html) 检索与 [physics.geo-ph 逐日公告](https://rss.arxiv.org/atom/physics.geo-ph)、[内陆地震](https://nldz.magtechjournal.com/CN/current)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。部分 Crossref 条目将机构地址写在作者列表中。存在个人署名且机构地址特征明确时，单独展示疑似机构行，作者检索和引文导出使用其余署名。集体作者和单独机构署名按原表保留。
 
-[DataCite](https://support.datacite.org/docs/queries) 按登记日期回查，限定为数据集、预印本、会议论文和报告。除地震、海啸与破裂关键词，还查 InSAR、NISAR、震源和余震等题名。只有地点和年份的干涉图或偏移量产品先做待核线索，不发订阅。影像获取日和发震日须分开判断。以[巴青数据](https://doi.org/10.5281/zenodo.25743163)为例，L060A 文件名中的 20260929 和 20261023 跨过 10 月 22 日主震，N091D 的 20261018 和 20261030 还跨过 25 日较强余震。归到主震资料不代表每份位移都能单独解释为主震形变。版本 DOI 和总记录 DOI 只计一项。
+[DataCite](https://support.datacite.org/docs/queries) 分两轮核对。先按登记日期查数据集、预印本、会议论文和报告，随后按题名、主题词和说明补查观测、模型、代码与工作流。后者每轮复查最近三天的登记，深查另核对修订。按 DOI 去重，单独检查返回总数、时间边界与页面完整性。一轮失败时保留其他来源已经核实的结果，缺页不计为成功。
+
+专题资料先核对 DOI 前缀与资料库署名，再检查研究对象、资料类型与作者。对普通文本、代码和工作流还要从源说明确认存在可复用的文件或输入输出。例如[缅甸地震的动力破裂模型](https://doi.org/10.5281/zenodo.17443089)登记为 Text，但同时提供模型配置、初始应力和计算结果。详情保留原始登记类型。资料入口覆盖 Zenodo、PANGAEA、GFZ Data Services、USGS、EarthScope、OpenTopography、NOAA、figshare 等。开放存档不代表经过同行评议，代码、反演结果和观测资料均不计入期刊论文。单台站、系列总集和独立模型可以各有 DOI，同一份资料的不同版本合并展示。暂时不能核到具体震例的资料保留为专题。REGNOM 坐标时间序列提及 2010 年地震是为了说明建站背景，不以此确认单震归属。
+
+[Shu 与 Xu 的 GEONET 资料集](https://doi.pangaea.de/10.1594/PANGAEA.914110)包含 1,221 站的 1 Hz PPP 位移序列。日本东北震例页可查四位站号、站点 DOI 和整套下载。坐标表依据各站 DataCite 题录的 IsPartOf、题名与台站号复核，由 [geonet.py](../tools/geonet.py) 从含 geoLocations 的分页元数据生成。原始点位用 point，只有极小范围框的 148 站用几何中心并注明 box-center，统一舍入至小数点后六位。站号表用于定位资料，不提供测站基准坐标。原资料遵循 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，坐标表附源 DOI。
+
+原有题名检索除地震、海啸与破裂关键词，还查 InSAR、NISAR、震源和余震等题名。只有地点和年份的干涉图或偏移量产品先做待核线索，不发订阅。影像获取日和发震日须分开判断。以[巴青数据](https://doi.org/10.5281/zenodo.25743163)为例，L060A 文件名中的 20260929 和 20261023 跨过 10 月 22 日主震，N091D 的 20261018 和 20261030 还跨过 25 日较强余震。归到主震资料不代表每份位移都能单独解释为主震形变。版本 DOI 和总记录 DOI 只计一项。
 
 EarthArXiv 每轮读取原站新稿，每日加查地球物理与地震学、构造、海洋学、遥感四个主题的[更新索引](https://eartharxiv.org/sitemap.xml)，回看至少六天。先取题录和版本号，再按震例匹配。每轮最多核对 18 份详情，优先查新稿，同时为积压与重试条目留位。到达时间预算或遇到限流时保留未读编号与原日期。原站明确指向正式发表版本时才提取该链接。相同 DOI 的版本更新沿用最早可核实的投稿日期，修订时间单列。原站与 DOI 登记互相补充，受收录延迟、分类和元数据完整度影响。
 

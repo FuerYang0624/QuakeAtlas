@@ -52,10 +52,12 @@ def check():
     assert set(subjects).isdisjoint(read(CONFIG/'exclude.json',{}))
     if subjects:
         assert len(subjects)==sum(1 for _ in jsonlines(serials.FILE))
-        assert all(len(g)==1 or not any(v['id']in subjects for v in g) for g in Families({**works,**subjects}).groups())
+        assert all(len(g)==1 or not any(v['id']in subjects for v in g) or
+                   all(v['kind']=='data' and v['id']in subjects for v in g)
+                   for g in Families({**works,**subjects}).groups())
     for k,p in subjects.items():
         assert p==public(p) and p['events']==[] and p['proof']==[],k
-        assert serials.qualifies(p) and p['kind']=='article' and legal_url(href(p)),k
+        assert serials.qualifies(p) and p['kind'] in ('article','data') and legal_url(href(p)),k
         assert valid_date(p['added']) and valid_date(p['date']) and p['tags'] and set(p['tags'])<=set(RULES),k
         if p.get('indexedAt'):assert asdate(p['indexedAt']).astimezone(BJ).date().isoformat()==p['added'],k
         assert bool(p.get('en'))==bool(p.get('zh')),k
@@ -123,10 +125,14 @@ def check():
         assert sum(len(x['points'])for x in curves)==3190
     assert {e['i']for e in entries}==set(keys)
     observatories.validate(events,meta['observations'],OUT)
+    import geonet
+    def compare_collection(path,body):
+        assert (OUT/path).read_bytes()==body.encode(),path
+    assert geonet.generate(works,compare_collection)==meta.get('geonet',{})
     source_products.validate(events,meta['products'],OUT)
     assert meta['journalAudit']==audit_serials.summary(read(audit_serials.REPORT))
     assert meta['events']==len(keys) and meta['identifiers']==len(works)+len(subjects)
-    assert meta['subjects']==len(subjects) and meta['linked']+meta['subjects']==meta['records']
+    assert meta['subjects']==sum(1 for g in Families(subjects).groups()) and meta['linked']+meta['subjects']==meta['records']
     manifest=read(OUT/'manifest.json')
     lookup=read(OUT/'bookmarks.json')
     assert len(manifest)==32 and lookup['parts']==manifest
@@ -158,7 +164,10 @@ def check():
             assert ident not in identifiers
             identifiers.add(ident)
     assert identifiers==(set(works)|set(subjects))
-    assert {p['id'] for p in search if not p['events']}==set(subjects)
+    assert {k for p in search if not p['events'] for k in [p['id']]+p.get('versions',[])}==set(subjects)
+    for p in search:
+        if not p['events'] and p.get('versions'):
+            assert p['kind']=='data' and [v['id'] for v in p['versionDetails']]==p['versions']
     for code,(journal,_) in serials.VENUES.items():
         items=[p for p in search if serials.venue(p)==code]
         assert meta['priority'][code]==dict(papers=len(items),linked=sum(bool(p['events']) for p in items),journal=journal)

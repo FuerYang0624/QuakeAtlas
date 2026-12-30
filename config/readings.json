@@ -2233,5 +2233,82 @@
     "en": "Local seismic networks constrain isotropic and anisotropic velocities beneath Uturuncu. Rock physics and earlier imaging help interpret the anomalies as fluid pathways feeding a shallow gas accumulation beneath the crater. The study addresses the cause of present activity.",
     "sourceTitle": "Anatomy of the magmatic–hydrothermal system beneath Uturuncu volcano, Bolivia, by joint seismological and petrophysical analysis",
     "sourceRevision": 0
+  },
+  "10.1594/pangaea.914110": {
+    "translation": "2011 年日本东北 Mw 9.0 地震的 GEONET 全网 1 Hz 精密单点定位位移序列",
+    "zh": "这套资料包含 1,221 个日本 GEONET 台站的同震位移时间序列，覆盖 2011 年 3 月 11 日日本时间 14:45–15:30。作者用 PANDA 软件做精密单点定位，每秒给出一次位移估计。使用时可按站号查看单站 DOI，或下载整套资料。它能约束近场地表运动，断层面上的滑动量和破裂时间还需要通过震源反演估计。",
+    "en": "Shu and Xu processed GEONET data with PANDA precise point positioning. The collection covers 1,221 stations from 14:45 to 15:30 JST on 11 March 2011 at one sample per second. Station displacements constrain surface motion. Resolving slip and rupture timing on the fault requires an inverse model.",
+    "sourceTitle": "1-Hz PPP displacements at GEONET stations during the 2011 Tohoku Mw9.0 earthquake",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.17443089": {
+    "translation": "2025 年缅甸 Mw 7.7 地震动力破裂模拟的输入数据与计算结果",
+    "zh": "研究者用不同初始条件模拟缅甸地震的破裂过程。这份存档提供模型配置、初始应力场、模拟矩率函数和参数网格搜索结果。复现时可从首选模型目录 Mod1_preferred 入手，先核对参数，再把不同情景的矩率曲线与独立反演结果比较。初始应力属于模型设定，模拟矩率属于计算输出，二者都不能直接当作仪器实测量。",
+    "en": "The archive contains model inputs, initial stress fields, computed moment rates and grid-search outputs for dynamic rupture simulations of the Myanmar earthquake. Mod1_preferred is a starting point for reproducing the preferred scenario. Initial stress is an input assumption. The moment-rate histories are model predictions.",
+    "sourceTitle": "Data and Results for Rupture Dynamics of the 2025 Mw 7.7 Myanmar Earthquake",
+    "sourceRevision": 0
+  },
+  "10.5281/zenodo.17885494": {
+    "translation": "俯冲带大地震的滑动加权震源距 Rp 数据",
+    "zh": "常用的断层最近距离无法反映主要滑动区位于哪里。作者从同震有限断层模型和震间闭锁分布计算台站到震源的加权距离 Rp，按地震分别提供结果。比较不同模型给出的 Rp，可以检查滑动区位置对距离指标的影响。它是依赖模型的派生量，不能直接替代观测到的地震波旅行时间。",
+    "en": "The files tabulate slip-weighted source-to-site distances for individual subduction earthquakes. Distances are derived from finite-fault slip models and interseismic locking distributions. Comparisons across models reveal the sensitivity of the distance measure to the assumed source distribution.",
+    "sourceTitle": "Slip-Weighted Distance (Rp) Values for Large Subduction Earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1029/2012gl051222": {
+    "translation": "卫星大地测量揭示青藏高原西部的内部形变",
+    "zh": "震间应变是否主要集中在已知的大断层上？作者用 166 景雷达影像生成 265 幅干涉图，结合 GPS 估计覆盖青藏高原西部约 20 万平方千米的速度场。喀喇昆仑断裂的滑动速率估计低于每年 6 毫米，部分应变集中带与已知大断层并不重合。作者将部分差异解释为 1996 年 Mw 6.8 地震后的松弛。用速度场估计长期加载率时，需要辨别残留的震后形变。",
+    "en": "Combining 265 interferograms from 166 radar scenes with GPS, the authors mapped western Tibetan surface velocities. They inferred less than 6 mm/yr of slip on the Karakoram fault. Some localized deformation lies away from mapped faults and may reflect relaxation following a 1996 earthquake.",
+    "sourceTitle": "Satellite geodetic imaging reveals internal deformation of western Tibet",
+    "sourceRevision": 0
+  },
+  "10.1029/2012gl051420": {
+    "translation": "南海海槽纪伊半岛下方震颤迁移方式随深度的变化",
+    "zh": "研究以日本纪伊半岛下方的深部非火山震颤为对象，寻找在距离与时间图上呈线性的迁移片段。震颤带中不同沿倾向位置的迁移速度约为每小时 1 至 60 千米。观测时间窗越长，得到的迁移速度通常越慢，作者据此提出扩散过程可能参与控制。这里追踪的是震颤活动带的位置变化，不能把它直接解释成断层滑动速率。",
+    "en": "The study tracks linear migration patterns in deep tremor beneath the Kii Peninsula. Speeds depend on position along dip and range from 1 to 60 km/h. Their decline with increasing observation window supports a possible diffusive component. The speeds describe migrating tremor activity.",
+    "sourceTitle": "Depth‐dependent mode of tremor migration beneath Kii Peninsula, Nankai subduction zone",
+    "sourceRevision": 0
+  },
+  "10.1029/2021gl093187": {
+    "translation": "从主动源地震波预测实验室断层失稳的时间和规模",
+    "zh": "作者在实验室摩擦实验中连续测量穿过断层的弹性波，利用深度学习拟合波形特征与失稳时间、规模之间的关系，再用其他实验的数据检验模型迁移能力。模型在不同实验间仍能复用部分信息。实验条件和天然断层的应力状态、噪声与观测尺度相差很大，这项结果尚不能证明能够预报天然地震。",
+    "en": "Continuous active-source measurements were acquired across a laboratory fault during friction experiments. Wave features informed models for event timing and size. The authors tested transfer across experiments. Field-scale forecasting on natural faults remains unverified.",
+    "sourceTitle": "Deep Learning Can Predict Laboratory Quakes From Active Source Seismic Data",
+    "sourceRevision": 0
+  },
+  "10.1029/2021gl094255": {
+    "translation": "日本东北近海深海压力观测网捕捉到气象海啸",
+    "zh": "2020 年 7 月 1 日，日本 S-net 海底压力计记录到海啸状信号，当时没有相应地震报告。研究者将台阵观测与数值模拟结合，发现向东北移动的低气压可以解释向北传播的长波。直接把海底压力变化折算成水位会漏掉气压影响。该研究适合用于辨别非地震海啸信号，未归入地震震例。",
+    "en": "On 1 July 2020, S-net recorded long waves without a corresponding reported earthquake. Simulations indicate that a moving atmospheric low could account for their propagation. The atmospheric contribution matters when converting bottom pressure to sea level. This is a meteorological tsunami study.",
+    "sourceTitle": "Meteotsunami Observed by the Deep‐Ocean Seafloor Pressure Gauge Network Off Northeastern Japan",
+    "sourceRevision": 0
+  },
+  "oa-w3159279168": {
+    "translation": "StressTransfer 地震台网如何监测德国西南部阿尔卑斯前陆的活动断层",
+    "zh": "研究团队在上莱茵地堑南段、阿尔布施塔特剪切带及莫拉塞盆地等区域布设补充台站，主要记录微震，也利用远震波形研究深部结构。作者比较不同台址的背景噪声，指出合理选址有助于在人口密集区辨识小震。文章可用于设计台阵和评估微震目录的完整性。",
+    "en": "The StressTransfer stations supplement existing networks across three tectonic settings in southwest Germany. The team evaluated background noise for microearthquake detection and also recorded teleseismic waveforms. The study illustrates how site selection affects the sensitivity of regional monitoring.",
+    "sourceTitle": "The StressTransfer Seismic Network – An Experiment to Monitor Seismically Active Fault Zones in the Northern Alpine Foreland of Southwestern Germany",
+    "sourceRevision": 0
+  },
+  "oa-w3139036981": {
+    "translation": "随机有限断层地震动模拟中与滑动量相关的拐角频率",
+    "zh": "作者关注随机有限断层正演中每个子断层辐射频谱的设定。为了减弱网格尺寸对结果的影响，常规缩放也会削弱子断层拐角频率的物理作用。研究借鉴确定性模型中上升时间的处理方法，按局部滑动量生成相关的随机初始频率，再进行校准。文章讨论已给定滑动分布时如何模拟地震动，不能由此直接确定真实地震的滑动分布。",
+    "en": "The study revisits subfault corner frequencies in stochastic finite-fault ground-motion simulations. It constructs random starting frequencies correlated with local slip and then calibrates them. This is a forward-model parameterization given a slip field.",
+    "sourceTitle": "Slip‐Correlated Corner Frequency for Stochastic Finite‐Fault Modeling of Ground Motion",
+    "sourceRevision": 0
+  },
+  "oa-w2975734601": {
+    "translation": "将利奇河谷活动断层带纳入加拿大维多利亚市概率地震危险性分析",
+    "zh": "论文研究邻近利奇河谷的活动断层带如何纳入维多利亚市的概率地震危险性分析。阅读时可重点查找作者怎样定义震源区、设定发震频度，以及把断层模型转换为地震动超越概率。此次能核实的原文信息有限，尚不能给出危险性变化的具体数值。",
+    "en": "The study examines probabilistic seismic hazard in Victoria with a nearby active fault zone represented in the source model. Key items to check in the full paper are recurrence assumptions and ground-motion exceedance probabilities. No quantitative change is inferred here.",
+    "sourceTitle": "Probabilistic Seismic Hazard Analysis of Victoria, British Columbia: Considering an Active Fault Zone in the Nearby Leech River Valley",
+    "sourceRevision": 0
+  },
+  "10.1016/j.geog.2016.04.009": {
+    "translation": "地震大地测量研究进展",
+    "zh": "这篇综述讨论如何结合大地测量、地震学和地质资料研究地震及地球内部结构。阅读时可以关注地表位移场怎样约束变形的空间分布，连续观测又怎样补充地震波提供的时间信息。它适合作为不同尺度观测联合分析的入门文献。",
+    "en": "This review discusses how geodetic measurements complement seismic and geological evidence across spatial and temporal scales. It provides context for interpreting earthquake deformation and linking observations of surface motion to processes at depth.",
+    "sourceTitle": "Recent developments in seismological geodesy",
+    "sourceRevision": 0
   }
 }

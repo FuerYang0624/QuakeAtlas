@@ -2129,3 +2129,36 @@ a.bar-cell:hover b{text-decoration:underline;text-underline-offset:3px}
  .inv-place{overflow-wrap:anywhere}
  .inv-pages button,.inv-save{min-height:38px}
 }
+.archive-selector,.geonet-tools>div,.geonet-tools form,.geonet-tools nav,.geonet-entry {
+ display:flex;align-items:center;gap:10px 16px;flex-wrap:wrap
+}
+.archive-selector{margin:12px 0 8px;color:var(--muted);font-size:13px;line-height:1.55}
+.archive-selector .select{max-width:min(340px,100%)}
+.archive-selector .select span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.geonet-tools{margin:15px 0 18px;padding:17px 21px;border:1px solid var(--line);border-left:3px solid var(--brand);border-radius:4px 12px 12px 4px;background:var(--soft);color:var(--body);font-size:14px;line-height:1.6}
+.geonet-tools strong{color:var(--ink);font-size:17px}
+.geonet-tools>div span,.geonet-tools small,.geonet-entry small{color:var(--muted);font-size:13px}
+.geonet-tools p{margin:5px 0 14px}
+.geonet-tools form{gap:8px}
+.geonet-tools label,.geonet-tools button,.geonet-tools nav a{display:inline-flex;align-items:center;gap:6px}
+.geonet-tools input{width:85px;background:var(--white);border:1px solid var(--line);border-radius:6px;font:inherit;letter-spacing:1px;font-weight:600;color:var(--ink);height:39px;text-align:center}
+.geonet-tools button{border-radius:6px;font-size:13px;background:var(--brand);color:white;padding:0 13px;min-height:39px}
+.geonet-tools button:hover{background:var(--hover)}
+.geonet-tools nav{margin:13px 0 10px;border-top:1px solid var(--line);padding:10px 0 0;gap:3px 19px}
+.geonet-tools nav a{font-size:13px;min-height:30px;font-weight:650}
+.geonet-tools a,.geonet-tools [role=status],.geonet-entry{color:var(--brand)}
+.geonet-tools a:hover,.geonet-entry:hover span{text-decoration:underline}
+.geonet-tools small{display:block;line-height:1.65}
+.geonet-entry{flex-wrap:nowrap;gap:11px;font-size:14px;font-weight:680;line-height:1.5;border:1px solid var(--line);background:var(--soft);border-radius:8px;margin:7px 0;padding:10px 12px;flex:1 1 100%;width:100%}
+.geonet-entry span{flex:1;min-width:0}
+.geonet-entry small{display:block;font-weight:500;margin-top:2px;white-space:normal}
+@media(max-width:640px){
+ .archive-selector{gap:6px}
+ .archive-selector .select{max-width:100%}
+ .geonet-tools{margin:12px 0;padding:14px 15px}
+ .geonet-tools>div{gap:2px 12px}
+ .geonet-tools input{font-size:16px;width:72px}
+ .geonet-tools button{padding:0 10px}
+ .geonet-tools nav{gap:3px 12px}
+ .geonet-tools small,.geonet-entry small{font-size:12px}
+}

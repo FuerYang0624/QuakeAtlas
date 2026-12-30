@@ -8,7 +8,7 @@ import serials
 import audit_serials
 import catalogue_audit
 import dzyj
-import observatories,source_products
+import observatories,source_products,geonet
 from journal_metrics import display_journal
 from sweeps import label_list
 from email.utils import format_datetime
@@ -135,8 +135,11 @@ def page(frame,title,desc,path,version,preview=''):
 def slim(p):
     # There is no event file to open for unlinked research. Keep its full
     # public note in the same journal/search shard for stable DOI links.
-    if not p['events']:return {**p,'versions':[]}
-    q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','terms','events','date','added','basis','url','model','changed','changedAt','revision','zh')}
+    if not p['events']:
+        item={**p,'versions':[v['id']for v in p.get('versions',[])]}
+        if item['versions']:item['versionDetails']=p['versions']
+        return item
+    q={k:v for k,v in p.items() if k in ('title','translation','authors','id','kind','journal','tags','terms','events','date','added','basis','url','model','changed','changedAt','revision','zh','depositType')}
     q['versions']=[v['id']for v in p.get('versions',[])]
     if 'zh'in q:q['zh']=q['zh'][:132]
     return q
@@ -194,7 +197,8 @@ def build():
     papers=grouped(works)
     subjects=serials.load()
     if set(subjects)&set(works):raise ValueError('A linked study remains in the subject index')
-    library=papers+grouped(subjects)
+    by_subject=grouped(subjects)
+    library=papers+by_subject
     unconfirmed=leads.by_event(works,events,read(DATA/'status.json',{}).get('withdrawn',{}))
     day=now().astimezone(BJ).date().isoformat()
     for p in library:
@@ -231,7 +235,7 @@ def build():
     version=assets.hexdigest()[:10]
     source_info={k:dict(name=v[0],url=v[1],**state.get('checks',{}).get(k,{}))for k,v in SOURCES.items()}
     meta=dict(version=version,events=len(events),counts=dict(totals),records=len(library),identifiers=len(works)+len(subjects),
-        subjects=len(subjects),linked=len(papers),addedSubjects=state.get('addedSubjects',0),
+        subjects=len(by_subject),linked=len(papers),addedSubjects=state.get('addedSubjects',0),
         translations=sum(bool(p.get('translation'))for p in library),notes=sum(bool(p.get('zh'))for p in library),
         wave=sum(1 for e in events if e.get('wave')),covered=len(by.keys()&{i for i in by if len(by[i])}),
         topics=[x[:3]for x in TOPICS],at=state.get('at'),added=state.get('added'),addedEvents=state.get('addedEvents'),sources=source_info)
@@ -252,6 +256,8 @@ def build():
     meta['catalogues']['gfzMT']=sum(bool(e.get('gfz',{}).get('mt'))for e in events)
     meta['catalogues']['iscQueue']=len(state.get('iscQueue',{}))
     meta['observations']=observatories.generate(events,write_site)
+    collection=geonet.generate(works,write_site)
+    if collection:meta['geonet']=collection
     meta['products'],sourced=source_products.generate(events)
     for i,assets in sourced.items():
         if 'comet' in assets:atlas[i]['comet']=1
@@ -266,6 +272,7 @@ def build():
     stamp.update(indicators.read_bytes())
     stamp.update(pack(meta['catalogueAudit']).encode())
     stamp.update(pack(meta['observations']).encode())
+    if collection:stamp.update(geonet.FILE.read_bytes())
     stamp.update(pack(meta['products']).encode())
     if serials.FILE.is_file():stamp.update(serials.FILE.read_bytes())
     for f in [DATA/'events.jsonl',*([leads.PATH] if leads.PATH.is_file() else []),*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())

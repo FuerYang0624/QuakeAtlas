@@ -103,7 +103,7 @@ const label=e=>english?e.e:e.z;
 const enZh=s=>/[\u3400-\u9fff]{3}/.test(s);
 const cname=(p)=>p.translation&&enZh(p.translation)?p.translation:p.title;
 const pTitle=p=>p.translation&&(english?enZh(p.title):!enZh(p.title))?p.translation:p.title;
-const kind=k=>({article:t('期刊论文','Journal'),preprint:t('预印本','Preprint'),conference:t('会议资料','Conference'),data:t('数据集','Dataset'),report:t('研究简报','Report')})[k]||'';
+const kind=k=>({article:t('期刊论文','Journal'),preprint:t('预印本','Preprint'),conference:t('会议资料','Conference'),data:t('数据与模型','Data & models'),report:t('研究简报','Report')})[k]||'';
 const sourceLabel=b=>({online:t('在线发表','Published online'),published:t('出版日期','Publication'),registered:t('登记日期','Registered'),seen:t('首次发现','First seen'),issued:t('公开日期','Released'),posted:t('预印本上线','Posted'),indexed:t('索引所列日期','Index date')})[b]||'';
 const dateTime=time=>time?new Date(time).toISOString().slice(0,16).replace('T',' '):'—';
 const beijing=time=>time?dateTime((typeof time==='number'?time:Date.parse(time))+8*3600000):'—';
@@ -124,7 +124,7 @@ function reconcile(rows){
  if(changed)storage.set('articles',[...savedPapers]);
  return rows
 }
-let scope,pageNo,search,region,method,year,mag,sort,category,term,mode,linkType,shared,journal,cas,jcr,filtersOpen;
+let scope,pageNo,search,region,method,year,mag,sort,category,term,mode,linkType,shared,journal,cas,jcr,filtersOpen,repository;
 let pickerRows=[],hiddenTopics=false,toastTimeout,activePaper=null,focusBefore=null,smallMapObserver=null;
 function restoreQuery(){
  const value=name=>query.get(name)||'';
@@ -143,7 +143,8 @@ function restoreQuery(){
  const rank=name=>/^[1-4]$/.test(value(name))?value(name):'';
  journal=value('journal').slice(0,500);cas=rank('cas');jcr=rank('jcr');
  if(tab==='home'||(tab==='shelf'&&mode==='list'))journal=cas=jcr='';
- if(journal||cas||jcr)category='article';
+ if(journal||cas||jcr){category='article';repository=''}
+ repository=category==='data'?value('repo').slice(0,170):'';
  filtersOpen=!!(term||year||method||(active&&linkType)||shared);
 }
 restoreQuery();
@@ -164,7 +165,7 @@ const pageKey=()=>tab==='event'?current?.i||0:0;
 function notify(s){const node=$('#toast');const host=$('#modal').open?$('#modal'):document.body;if(node.parentNode!==host)host.append(node);clearTimeout(toastTimeout);node.textContent=s;node.classList.add('on');toastTimeout=setTimeout(()=>node.classList.remove('on'),3000)}
 function setQuery(){
  const u=new URL(location.href);
- for(const [key,v]of Object.entries({q:search,journal,cas,jcr,quick:tab==='home'&&quickMin===7?'7':'',locate:tab==='home'&&selectedId||'',focus:tab==='home'&&quickMode==='recent'?'recent':'',scope:tab==='home'&&scope!=='focus'?scope:'',region,year:year.startsWith('last')?'':year,days:year.startsWith('last')?year.slice(4):'',method,min:mag,kind:category,term,sort,evidence:linkType,shared,mode:mode==='list'?'':mode,page:pageNo>1?pageNo:''})){
+ for(const [key,v]of Object.entries({q:search,journal,cas,jcr,quick:tab==='home'&&quickMin===7?'7':'',locate:tab==='home'&&selectedId||'',focus:tab==='home'&&quickMode==='recent'?'recent':'',scope:tab==='home'&&scope!=='focus'?scope:'',region,year:year.startsWith('last')?'':year,days:year.startsWith('last')?year.slice(4):'',method,min:mag,kind:category,repo:category==='data'?repository:'',term,sort,evidence:linkType,shared,mode:mode==='list'?'':mode,page:pageNo>1?pageNo:''})){
     if(v)u.searchParams.set(key,v);else u.searchParams.delete(key);
  }
  history.replaceState(history.state,'',u);
@@ -900,6 +901,7 @@ function archiveNote(){
  const v=meta.catalogues,observed=meta.observations;
  if(!v)return '';
  return `<div class="archive-note"><p><b>${t('机构目录匹配','Agency matches')}</b></p>
+ <p><a href="${base('?tab=library&kind=data'+(english?'&lang=en':''))}">${t('按平台查数据、模型与代码','Browse research data and code')}</a> · ${fmt(meta.counts?.data||0)} ${t('条资料，含独立台站记录。','records including station deposits.')}</p>
  <p>GFZ GEOFON ${fmt(v.gfz)} · Global CMT ${fmt(v.gcmt)} · GEOSCOPE ${fmt(v.geoscope||0)} · ISC ${fmt(v.isc)} ${t('个震例。以上资料独立于论文统计。','events. These records are separate from publication totals.')}</p>
  ${meta.products?`<p>${linkOut('https://earthquake.usgs.gov/data/finitefault/','USGS')} · ${fmt(meta.products.models.matched)} ${t('个震例','events')} · ${fmt(meta.products.solutions)} ${t('套有限断层模型','finite-fault models')} · ${fmt(meta.products.archives)} ${t('个旧版资料包','legacy archives')} · ${fmt(meta.products.curves)} ${t('条矩率曲线','moment-rate curves')}</p>
  <p>${linkOut('https://comet.nerc.ac.uk/earthquakes/COMET_EIDP.html','COMET · LiCSAR')} · ${fmt(meta.products.comet.matched)} ${t('个震例匹配雷达响应页面。','events matched to InSAR response pages.')} ${linkOut('https://doi.org/10.3390/rs12152430','Lazecký et al. (2020)')}</p>`:''}
@@ -1250,7 +1252,7 @@ function openJournals(){
 }
 function applyJournal(name,casValue='',jcrValue=''){
  journal=name;cas=casValue;jcr=jcrValue;
- if(journal||cas||jcr)category='article';
+ if(journal||cas||jcr){category='article';repository=''}
  pageNo=1;refresh();
  const target=$('#edits .active-journal button')||$('#edits .pick-journal');
  target?.focus({preventScroll:true});
@@ -1261,7 +1263,7 @@ function paperRows(baseList,forPicker=false,forTypes=false,ignoreEvidence=false)
  const exact=D.titleKey(journal);
  const restrict=!!(journal||cas||jcr);
  const matches=search?compileSearch(search).forRows(baseList).matches:null;
- let l=baseList.filter(p=>commonChoice(p)&&(ignoreEvidence||!linkType||evidenceType(p)===linkType)&&(!term||p.terms?.includes(term))&&(forTypes||(forPicker?p.kind==='article':(!category||(category==='research'?scholarship(p)&&(!year||paperDated(p)):p.kind===category))))
+ let l=baseList.filter(p=>(forTypes||forPicker||category!=='data'||!repository||archiveName(p)===repository)&&commonChoice(p)&&(ignoreEvidence||!linkType||evidenceType(p)===linkType)&&(!term||p.terms?.includes(term))&&(forTypes||(forPicker?p.kind==='article':(!category||(category==='research'?scholarship(p)&&(!year||paperDated(p)):p.kind===category))))
   &&(forTypes||forPicker||!restrict||(p.kind==='article'&&(!exact||D.journalKey(p)===exact)&&D.accepts(journals.data.get(D.journalKey(p)),cas,jcr)))&&(!method||(method==='core'?p.tags.slice(0,2).some(v=>primaryTopics.has(v)):p.tags.includes(method)))&&withinPeriod(p,period)&&(!matches||matches(p)));
  if(forPicker||forTypes)return l;
  if(D.journalSorts.has(sort))return D.sortPapers(l,sort,journals.data);
@@ -1295,6 +1297,72 @@ function noPapers(){
    <div class="empty-cases">${ordered.map(e=>`<a href="${eventURL(e.i)}"><span><strong>${esc(label(e))}</strong><small>${esc(e.d)} · M ${f1(e.m)} · ${abbr(e.i)}</small></span><b>${fmt(e.n)} ${t('条资料','works')} ${ic('next',14)}</b></a>`).join('')}</div>
    ${total&&broad&&(broad!==search||category||method||term||year||journal||cas||jcr)?`<button class="line" type="button" data-act="broaden" data-value="${esc(broad)}">${t('只查','Search only')} ${esc(short(broad,30))}</button>`:`<button class="line" data-act="reset">${t('清除筛选','Clear filters')}</button>`}
  </div>`
+}
+// Data platform names do not participate in journal rankings or article counts.
+function archiveName(p){
+ if(p.kind!=='data')return '';
+ const j=p.journal||'';
+ for(const [re,name] of [[/^Zenodo(?: |$)/i,'Zenodo'],[/^Mendeley(?: Data)?$/i,'Mendeley Data'],
+    [/^U\.S\. Geological Survey$/,'USGS'],[/^NOAA National (Centers|Geophysical)/,'NOAA NCEI'],
+    [/^Istituto Nazionale di Geofisica/,'INGV'],[/^Designsafe-CI$/i,'DesignSafe'],
+    [/^(?:Geodetic|Seismological) Facility for the Advancement of Geoscience/,'EarthScope'],
+    [/^International Federation of Digital Seismograph Networks/,'FDSN'],[/^4TU\./,'4TU.ResearchData'],
+    [/^figshare$/i,'figshare']])if(re.test(j))return name;
+ return !j||/^(?:Root|Repository|None)$/i.test(j)?'—':j;
+}
+function archiveTools(rows){
+ if(category!=='data')return '';
+ const totals=new Map();
+ for(const p of rows)if(p.kind==='data'){
+    const key=archiveName(p);totals.set(key,(totals.get(key)||0)+1)
+ }
+ if(repository&&!totals.has(repository))totals.set(repository,0);
+ const choices=[...totals].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).map(([key,n])=>[key,(key==='—'?t('其他资料库','Other archive'):key)+' · '+fmt(n)]);
+ if(!choices.length)return '';
+ return `<section class="archive-selector">${select('repository',t('全部资料平台','All archives'),choices,repository,'layers')}
+ <span>${t('版本合并展示，资料单列统计。','Versions are grouped. Data are counted separately.')}</span></section>`
+}
+function geonetTools(rows){
+ const g=meta.geonet;
+ if(!g||category!=='data'||repository&&repository!=='PANGAEA'||!(active===g.event||tab==='library'&&repository==='PANGAEA'))return '';
+ const stationMap=new Map();
+ for(const p of rows){
+   if(p.kind!=='data'||p.journal!=='PANGAEA'||!p.events.includes(g.event))continue;
+   const station=/GEONET station (\d{4}) during the 2011 Tohoku/.exec(p.title)?.[1];
+   if(station)stationMap.set(station,p.id)
+ }
+ if(!stationMap.size)return '';
+ const area=$('#edits');
+ area.insertAdjacentHTML('beforeend',`<section class="geonet-tools" id="geonet">
+ <div><strong>GEONET · 1 Hz PPP</strong><span>${t('日本东北地震','Tohoku')} · 2011-03-11</span></div>
+ <p>${t('日本时间 14:45–15:30 的精密单点定位位移序列。每站有独立 DOI，共 ','PPP displacement series, 14:45–15:30 JST. Individual DOIs for ')}${fmt(stationMap.size)}${t(' 站。',' stations.')}</p>
+ <form id="geonet-finder"><label>${t('查站号','Station')}<input id="station-number" inputmode="numeric" maxlength="4" pattern="[0-9]{1,4}" autocomplete="off" placeholder="0015" aria-label="GEONET ${t('站号','station')}" required></label>
+ <button type="submit">${t('打开单站','Station record')} ${ic('next',13)}</button><span role="status"></span></form>
+ <nav>${g.collection?`<a data-act="paper" data-key="${esc(g.doi)}" href="${eventURL(g.event,g.doi)}">${t('资料说明','Overview')}</a>`:''}
+ ${linkOut('https://doi.pangaea.de/10.1594/PANGAEA.914110?format=zip',t('整套下载 · ZIP','All stations · ZIP')+' '+ic('down',13))}
+ <a href="${base('collections/geonet-2011.csv')}" download>${t('台站坐标 · CSV','Station index · CSV')} ${ic('down',13)}</a></nav>
+ <small>Shu &amp; Xu (2020) · ${linkOut('https://doi.pangaea.de/10.1594/PANGAEA.914110','PANGAEA')} · ${linkOut('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')}<br>${t('CSV 为目录坐标。box-center 表示元数据范围的中心，不能当作精确测站坐标。','Catalogue coordinates only. A box-center is the midpoint of the metadata extent, not a survey position.')}</small></section>`);
+ const form=$('#geonet-finder'),input=$('#station-number'),info=form.querySelector('[role=status]');
+ form.oninput=()=>info.textContent='';
+ form.onsubmit=e=>{
+    e.preventDefault();const code=input.value.padStart(4,'0'),key=stationMap.get(code);
+    if(!key){info.textContent=t('此资料集无该站号','Station not in this series');input.select();return}
+    input.value=code;info.textContent='';showWork(key)
+ }
+}
+function geonetEntry(e){
+ const g=meta.geonet;
+ if(!g||g.event!==e.id)return '';
+ return `<a class="geonet-entry" href="${eventURL(e.id)}?kind=data&amp;repo=PANGAEA${english?'&amp;lang=en':''}#catalog">${ic('layers',16)}
+ <span>GEONET · 1 Hz PPP<small>${fmt(g.count)} ${t('站 · 查站号或下载整套位移','sites · Station lookup and downloads')}</small></span>${ic('next',14)}</a>`
+}
+function depositDetail(p){
+ if(p.kind!=='data')return '';
+ const set=meta.geonet;
+ const member=set&&p.events.includes(set.event)&&p.journal==='PANGAEA'&&
+             (p.id===set.doi||/GEONET station \d{4} during the 2011 Tohoku/.test(p.title));
+ const raw=p.depositType&&p.depositType!=='Dataset'?`<strong>DataCite · ${esc(p.depositType)}</strong> `:'';
+ return `<p class="caution">${raw}${t('科研资料，未计入期刊论文。使用前请核对版本、数据说明和许可。','Research material, excluded from journal counts. Check the version, documentation and licence.')}</p>${member?geonetEntry({id:set.event}):''}`
 }
 function researchScope(rows,list){
  if(tab!=='library'||!ready||!meta.subjects)return '';
@@ -1349,6 +1417,10 @@ function filterPanel(rows){
    $('#edits').insertAdjacentHTML('beforeend',`<div class="active-journal"><button data-act="journals">${ic('journals',15)}<span>${filters.map(esc).join(' · ')}</span></button>
    ${button('clear-journal','close',t('清除期刊筛选','Clear journal filters'))}</div>`);
  }
+ if(category==='data'){
+   $('#edits').insertAdjacentHTML('beforeend',archiveTools(covered));
+   if(!search&&!year&&!term&&!method&&!shared&&!linkType)geonetTools(rows)
+ }
  if(tab==='library')$('#edits').insertAdjacentHTML('beforeend',researchScope(rows,list));
  if(ranksMissing){
    $('#results').innerHTML=blank(t('期刊指标暂时无法载入','Journal metrics are unavailable'),t('已保留筛选条件。重试或只按刊名查看。','Your filters are saved. Retry or continue by journal name only.'))+
@@ -1366,7 +1438,7 @@ function filterPanel(rows){
     $('#edits').insertAdjacentHTML('beforeend',`<div class="shared-info"><div>${pair?`<a href="${eventURL(pair.i)}">${t('共同收录于','Also indexed under')} ${esc(commonLabel(pair.i))} ${ic('arrow',13)}</a>`:(!['only','any'].includes(shared)?`<strong>${t('未找到震例','Event unavailable')} ${esc(abbr(shared))}</strong>`:'')}<p>${caption}</p></div><button data-act="clearShared" aria-label="${t('清除共同震例筛选','Clear event filter')}">${ic('close',16)}</button></div>`)
  }
  if(search)$('#edits').insertAdjacentHTML('beforeend',searchTokens());
- if((isEv||tab==='library')&&(byJournal||shared||term||method||year||search||sort||linkType||(isEv&&category))){
+ if((isEv||tab==='library')&&(byJournal||shared||term||method||year||search||sort||linkType||category==='data'||(isEv&&category))){
     $('#edits').insertAdjacentHTML('beforeend',`<div class="filtered-actions"><button data-act="filterLink">${ic('copy',13)}${t('复制筛选链接','Copy filtered link')}</button>${n?`<button data-act="risall">${ic('down',14)}${t('导出','Export')} ${fmt(n)} ${t('条 RIS','as RIS')}</button>`:''}</div>`)
  }
  const pairName=$('#shared')?.closest('.select')?.querySelector('span');
@@ -1463,7 +1535,7 @@ function eventHead(e,full,comparison,lookup,figure){
  ${full.wave?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/tsunami/event-more-info/'+full.wave.id,ic('tsunami',16)+' NOAA '+(full.wave.valid===4?t('海啸记录','tsunami record'):t('可能海啸记录','probable tsunami'))+' '+ic('upRight',13),'noaa'):''}
  ${full.ncei&&full.src!=='noaa'?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/earthquake/event-more-info/'+full.ncei,'NOAA '+t('显著地震记录','earthquake data')+' '+ic('upRight',13),'noaa'):''}
  </section>
- ${observations.markup(full,inventoryView.buttons(full,meta))}
+ ${observations.markup(full,geonetEntry(full)+inventoryView.buttons(full,meta))}
  ${sib.length?`<section class="summary-block"><h2>${t('同一序列','Related events')}</h2>${sib.map(v=>`<a class="sibling" href="${eventURL(v.i)}">${esc(label(v))} ${ic('arrow',13)}<small>${v.d} · ${v.mt} ${f1(v.m)}</small></a>${commonN.has(v.i)?`<a class="common-papers" href="${eventURL(e.i)}?shared=${v.i}&amp;kind=research#catalog">${t('两场共同收录','Papers in both')} · ${fmt(commonN.get(v.i))} ${ic('next',12)}</a>`:''}`).join('')}</section>`:''}
  ${focus.length?`<section class="summary-block breakdown"><h2>${t('研究方向','Topics')}</h2>${focus.slice(0,9).map(k=>`<button data-act="method" data-value="${k}" aria-pressed="${method===k}"><span>${esc(topics[k])}</span><i><b style="width:${Math.max(4,100*e.g[k]/e.g[focus[0]])}%"></b></i>${fmt(e.g[k])}</button>`).join('')}<p class="caption">${t('一篇研究可以有多个方法标签。','Methods may overlap.')}</p></section>`:''}
  <div class="action-group">${e.n?`<button class="line" data-act="risall">${ic('down',14)}${t('导出筛选结果 · RIS','Export filtered RIS')}</button>`:''}
@@ -1574,7 +1646,7 @@ function finishDialog(){
  if($('#toast'))document.body.append($('#toast'));$('#modal').replaceChildren();tidyMaps();
 }
 function versionInfo(p){
- const versions=[p,...(p.versions||[])].filter(k=>typeof k==='object');
+ const versions=[p,...(p.versionDetails||p.versions||[])].filter(k=>typeof k==='object');
  if(versions.length<=1)return '';
  return `<section class="note-block"><h3>${t('版本沿革','Publication history')}</h3>${versions.some(v=>v.inferred)?`<p class="version-hint">${t('存在根据题名、作者及摘要相似度推定的版本关系。请用下方 DOI 核对原文。','A version link is inferred from titles, authors and abstracts. Check the source identifiers.')}</p>`:''}${versions.sort((a,b)=>a.date.localeCompare(b.date)).map(v=>`<div class="version"><span>${esc(v.date)}</span><b>${kind(v.kind)}${v.revision?' v'+esc(v.revision):''}</b>${metaLink(v)}</div>`).join('')}</section>`
 }
@@ -1618,6 +1690,7 @@ function noteBody(p){
  ${has?noteText(p):
  `<p>${p.abstractAvailable?t('有摘要线索，双语导读还在整理。请先查阅原文。','A bilingual note is pending. Read the source for details.'):t('当前只有可核验的题录和主题信息，未据标题推断方法或结论。','Only citation and topic information are available. No conclusions have been inferred from the title.')}</p>`}
  ${p.kind==='conference'&&p.journal?.startsWith('EGU General Assembly')?`<p class="caution">${t('EGU 会议摘要。引用时请注明会议，另查是否已有期刊论文。','EGU meeting abstract. Cite the meeting and check for a subsequent journal article.')}</p>`:''}
+ ${depositDetail(p)}
  ${p.kind==='preprint'?`<p class="caution">${t('预印本可能尚未完成同行评议。引用前请核对修订记录。','This preprint may not be peer reviewed. Check for a later version.')}</p>`:''}
  <div class="caption">${p.publisherTitle?t('题名据期刊。','Title supplied by the publisher. '):''}${p.model?.startsWith('Qwen')?p.publisherTitle?t('导读由模型辅助整理，引用时请核对原文。','AI-assisted notes. Check the source before citation.'):t('译名和导读由模型辅助整理。数值、断层参数和结论请以原文为准。','Machine-assisted. Check numbers, source parameters and conclusions against the original.'):t('引用前请核对原始出版记录。','Verify the publication record before citing.')}</div>
  </section>${versionInfo(p)}
@@ -1912,7 +1985,7 @@ function about(){
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),deferred:t('已顺延','Deferred'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
- const names={finite:'USGS · Finite faults',comet:'COMET · LiCSAR',geoscope:'IPGP · GEOSCOPE',ngl:'NGL · GNSS series',runups:'NOAA · tsunami observations',gcmt:'Global CMT · CMTSOLUTION',gfz:'GFZ · GEOFON',isc:'ISC · Event Bibliography',iscdoi:'ISC × Crossref · DOI',isccn:'ISC × DOI · Chinese journals',europe:'Europe PMC · journal abstracts',openaire:'OpenAIRE · journal abstracts',venues:'Crossref · journal tables of contents by ISSN',dzyj:'Journal of Seismological Research',castpg:'Progress in Geophysics · CAST',castch:'Acta Geodaetica et Cartographica Sinica · CAST',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
+ const names={repositories:'DataCite · Research data',finite:'USGS · Finite faults',comet:'COMET · LiCSAR',geoscope:'IPGP · GEOSCOPE',ngl:'NGL · GNSS series',runups:'NOAA · tsunami observations',gcmt:'Global CMT · CMTSOLUTION',gfz:'GFZ · GEOFON',isc:'ISC · Event Bibliography',iscdoi:'ISC × Crossref · DOI',isccn:'ISC × DOI · Chinese journals',europe:'Europe PMC · journal abstracts',openaire:'OpenAIRE · journal abstracts',venues:'Crossref · journal tables of contents by ISSN',dzyj:'Journal of Seismological Research',castpg:'Progress in Geophysics · CAST',castch:'Acta Geodaetica et Cartographica Sinica · CAST',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
  $('#main').innerHTML=`<section class="sublead"><div class="wrap"><div class="eyebrow">${ic('layers',24)}</div><h1>${t('收录说明','Sources & methods')}</h1>
  <p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p></div></section>
  <div class="wrap methods"><div class="facts">${[[meta.events,t('震例','Events')],[meta.covered,t('已关联研究的震例','With records')],[meta.records,t('合并后条目','Unique records')],[meta.notes,t('双语导读','Bilingual notes')]].map(([n,s])=>`<div><strong>${fmt(n)}</strong><span>${s}</span></div>`).join('')}</div>
@@ -1948,7 +2021,7 @@ function refresh(){
  setQuery();
 }
 function reset(){
- search=region=method=term=year=mag=sort=category=linkType=shared=journal=cas=jcr='';pageNo=1;filtersOpen=false;
+ search=region=method=term=year=mag=sort=category=linkType=shared=journal=cas=jcr=repository='';pageNo=1;filtersOpen=false;
  if($('#q'))$('#q').value='';
 }
 function scrollToList(){
@@ -2058,7 +2131,7 @@ document.addEventListener('change',e=>{
    quickMode=s;selectedId=0;quickReturn=null;quickEvents();setQuery();return
  }
  if(k==='import'&&el.files?.[0]){restore(el.files[0]);return}
- if(k==='shared')shared=s;else if(k==='evidence')linkType=s;else if(k==='term')term=s;else if(k==='region')region=s;else if(k==='mag')mag=s;else if(k==='year')year=s;
+ if(k==='repository')repository=s;else if(k==='shared')shared=s;else if(k==='evidence')linkType=s;else if(k==='term')term=s;else if(k==='region')region=s;else if(k==='mag')mag=s;else if(k==='year')year=s;
  else if(k==='method')method=s;else if(k==='sort')sort=s;else return;
  pageNo=1;refresh();$('#'+k)?.focus({preventScroll:true});
 });
@@ -2194,6 +2267,7 @@ document.addEventListener('click',async evt=>{
  else if(act==='method')method=method===value?'':value;
  else if(act==='kind'){
     category=value;
+    if(category!=='data')repository='';
     if(category!=='article')journal=cas=jcr='';
     if((sort==='latest'&&category)||(category&&!['article','research'].includes(category)&&D.journalSorts.has(sort)))sort='';
  }

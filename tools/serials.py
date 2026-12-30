@@ -1,6 +1,6 @@
 """Earthquake literature that does not yet identify a specific catalogue event.
 
-The independent subject index is restricted to individually monitored serials.
+The subject index accepts individually monitored serials and qualified data deposits.
 Its records never witness an event. They can graduate to a confirmed event link
 when a subsequent deposit supplies the missing evidence.
 """
@@ -61,6 +61,9 @@ def _serials():
 
 TRACKED,serial_key=_serials()
 def tracked(p):
+    if p.get('kind')=='data':
+        from deposits import topic
+        return 'repository' if topic(p) else ''
     if p.get('kind')!='article':return ''
     key=p.get('id','')
     name=p.get('journal') or ''
@@ -92,6 +95,9 @@ def tracked(p):
 BROAD={'pnas','0028-0836','0036-8075','2041-1723','2375-2548','2752-6542',
        '2045-2322','2095-9273','2052-4463','2352-3409','0023-074X'}
 EXTRA_NOISE=scope.pattern(r"""
+(?:human centered design|sensing human activity|detection of whale\w*|modern civil engineering|earthquake (?:loss estimation|costs)|acoustic propagation from a large bolide)|
+(?:plate motion (?:history|since)|geomagnetic field at|plate motion change at the time of|plate motion in early paleogene)|
+(?:geological storage site for co2|velocity measured in buildings?|turbidity currents? overspilling|groundwater change within|seismic response analysis of tunnel)|
 revegetation after|seismic interferometry in (?:beam like )?buildings?|
 design and implementation of earthquake early warning dissemination|annualized earthquake loss\w*|
 earthquake vulnerability disaster|tsunami vulnerability and damage models?|seismic hazard estimation on the risk assessment|
@@ -256,6 +262,47 @@ spacecraft|ionosonde|seismic exploration|seismic prospecting|ore deposits?|uncon
 hydrocarbons?|petroleum|oil (?:and gas|exploration|fields?)|(?:geothermal|gas|oil|carbonate|coal|shale) reservoirs?|shale gas|oilfield\w*|
 exploration seismic|coal exploration|reservoir characterization|(?:co2|co 2|carbon) (?:sequestration|storage)|seismic facies|co 2 2|reservoir monitoring|monitoring of (?:buildings?|bridges?)|(?:wind|solar) (?:farms?|turbines?)|building response|high rise buildings?|structural health monitoring|civil structures?|archaeological|structure prediction|crystallographic preferred orientations?|single crystals?|mineral physics|lowermost mantle|planetary core|oil wells?|steel|concrete|metamaterials?|ultrasonic\w*|acoustic wave (?:sensors?|devices?)|piezoelectri\w*|immunosensors?|biosensors?|tumou?rs?|brain|clinical|acoustic emission of|solar (?:corona|atmosphere)|stars?|galax\w*|planets?
 """,r'医疗|临床|肿瘤|石油勘探|油气勘探|地震勘探|煤田勘探|煤矿开采|油藏|油气藏|储层预测|混凝土|超声波|压电传感|月球|火星')
+# Papers about geodetic constraints, fault mechanics and array observations
+# need not use the word "earthquake". Avoid ice, magma and non-Earth analogues.
+CRUST_OBSERVATION=scope.pattern(r"""
+borehole (?:strainmeters?|strain observations?)|(?:geodetic|gps|gnss|insar) (?:imaging|measurements?|time series|observations?|models?|modeling|constraints?|inversion\w*)|
+earthquake (?:location|waveform|phase) datasets?|creepmeters?|(?:crustal|lithospheric) (?:velocities|motion|strain|deformations?)|
+(?:seismic|seismograph|seismological|seismometer|strong motion|accelerometric|seismic monitoring) (?:networks?|arrays?|stations?)|seismometer arrays?|
+subduction (?:zone )?interface\w*|subduction earthquake cycles?|megathrust\w*|(?:thrust|normal|strike slip|active|subduction) faults?|
+(?:aseismic|episodic|triggered|transient|tectonic|creep|shallow|deep) slip|(?:episodic )?slip and tremor|(?:nonvolcanic|non volcanic|tectonic) tremor|
+tremor (?:location|migration|activity|bursts?|sources?|detection)|low frequency events?|seismic (?:tremor|stress|radiation|array|strain|moment|monitoring)|
+fault (?:gouge|weakening|friction|locking|activity|strength|instability|models?|rheology|geometry|geometrical structure)|seismogenic\w*|
+plate (?:boundaries|boundary|motion\w*|coupling)|rupture (?:fronts?|speeds?|velocities|velocity|directivity)|seismic evidence for slab|
+(?:laboratory|slow) quakes?|(?:earthquake|seismic) source\w*
+""",r'应变仪|钻孔应变|断层几何|亚失稳|慢地震|非火山震颤|震源物理|震源机制|地震台站|强震动台网|地震动模拟|发震断层|同震位移|地震活动性|震间形变|断层蠕滑')
+CRUST_TARGET=scope.pattern(r"""
+(?:earthquake|earthquakes|seismicity|faults?|faulting|slip|stick slip|asperit\w*|ruptures?|velocity weakening|friction\w*|tectonic\w*|strain accumulation|
+subduct\w*|shear zones?|plate motion|trench migration|postseismic|interseismic|aseismic|coseismic|seismogenic\w*|fault gouge|
+seismotectonic\w*|preseismic|normal faulting|crustal deformation\w*|seismic (?:events?|observations?|data|networks?|wave\w*|stress|sequences?)|
+laboratory quakes?|tremor|terrestrial deformation|crustal strain|geodetic imaging|borehole strainmeters?|seismic evidence for slab)
+""",r'地震|地壳|断裂|断层|板块|断错|应变观测|地应力|余震|形变|同震|震源|震间|震后')
+NONTECTONIC=scope.pattern(r"""
+ceres|asteroids?|bolide\w*|paleolongitude|pile groups?|nuclear tests?|turbidity currents?|hydrothermal tremor|near seafloor thrust fault|
+whales?|fisheries|erosion|crystal preferred orientations?|olivine|petrology|exhumed|isotop\w*|geochemical|rock dating|
+magmas?|volcano\w*|volcanic|eruption\w*|calderas?|meteorites?|mars|martian|mercury|martian|lunar|moon|enceladus|europa|titan|venus|
+ice sheets?|glacier\w*|meltwater|ice mass|subglacial|glacial|hydrology|geoid\w*|hydrological|snow cover|space weather|
+non tectonic|ionospher\w*|tropospher\w*|atmospheric|electrical|paleomagnetic|magnetic fabric|offshore wind|drilling fluid\w*|
+wellbore|experimental design|seismic design|soil structure|shear walls?|landslide susceptibility|site response of buildings?|truss\w*|
+palaeo\w*|igneous|duplex steels?|brittle metal\w*|x ray|battery|solar|coating\w*|semiconductor\w*|carbon dioxide|gneiss\w*|turbidit\w*|
+evolution of the|tectonic evolution|terrane\w*|palaeozoi\w*|mesozoic|triassic|miocene|cretaceous|jurassic|proterozoic|paleozoic|oligocene|permian
+""",r'火星|月球|冰川|矿产资源|古生代|中生代|新生代|沉积演化|台站管理')
+def geophysical_study(t):
+    if re.search(r'\bmeteotsunamis?\b|气象海啸',t):
+        return not bool(re.search(r'\b(?:injur\w*|economic\w*|casualties|societ\w*|victims?|policies|policy|social)\b',t))
+    if not CRUST_OBSERVATION.search(t) or WAVE_OTHER.search(t) or NONTECTONIC.search(t):return False
+    if re.search(r'\b(?:laboratory quakes?|seismic (?:networks?|arrays?)|borehole strainmeters?|seismic (?:radiation|moment)|(?:non volcanic|tectonic) tremor)\b',t):
+        return True
+    if not CRUST_TARGET.search(t):return False
+    if re.search(r'\bplate motion\w*\b',t) and not re.search(r'\b(?:earthquakes?|reference frames?|gnss|gps|geodetic|crustal|tectonic|slip|faults?|locking|deformation|itrf\w*|geodesy|stress|slab geometry|velocit\w*|strain)\b',t):return False
+    if re.search(r'\b(?:subduction|normal|strike slip|active) faults?\b|\b(?:subduction (?:zone )?interfaces?|plate boundar\w*|fault models?)\b',t):
+        return bool(re.search(r'\b(?:geometry|geometrical structure|crustal (?:motion|deformation|rotation)|stress\w*|fault (?:strength|slip|friction)|geodetic\w*|geodesy|earthquakes?|seismic\w*|gps|gnss|insar|earthquake cycle|stick slip|friction\w*|mechanics?|mechanical|strength|weak|weakening|tremor|velocity|velocity weakening|ruptur\w*|slip (?:along|deficit|rates?|stability)|locking|coupling|shear stress|creep\w*)\b',t))
+    return True
+
 def wave_study(t):
     return bool((WAVE_METHOD.search(t) or (WAVE_AMBIGUOUS.search(t) and EARTH_CONTEXT.search(t)))
                 and not WAVE_OTHER.search(t))
@@ -263,11 +310,13 @@ def wave_study(t):
 def qualifies(p):
     code=tracked(p)
     if not code:return False
+    if code=='repository':
+        return not scope.reason(p)
     if reviewed_subject(p):return True
     t=scope.norm(scope.positive_methods(p.get('title','')))
     if OUTSIDE.search(t) or EXTRA_NOISE.search(t) or scope.reason(p):return False
     if code not in VENUES and secondary_noise(p,t):return False
-    if wave_study(t):return True
+    if wave_study(t) or geophysical_study(t):return True
     if CHINESE_TOPIC.search(t):return True
     if SIGNAL.search(t) and not re.search(r'\b(?:co ?2 storage|carbon storage|oil exploration|hydrocarbon|reservoir characterization|petroleum|coal exploration|geologic co ?2)\b',t):return True
     if re.search(r'\bforeshocks?\b',t) and not re.search(r'\b(?:\w*earthquakes?|seismic\w*|main ?shocks?|after ?shocks?|fault\w*|california|sequences?|foreshock activity|damage zone|spatial density)\b',t):
@@ -308,6 +357,11 @@ def candidate(p):
                 if len(keys)>=2:candidate['scopeSignals']=keys
     if qualifies(candidate):
         if review:=reviewed_subject(candidate):candidate['tags']=list(review['tags'])
+        if candidate['tags']==['other'] and geophysical_study(scope.norm(title)):
+            t=scope.norm(title)
+            candidate['tags']=['tsunami' if 'tsunami' in t or '海啸' in t else
+                    'geodesy' if GEODETIC.search(t) or 'strainmeter' in t else
+                    'waveform' if re.search(r'seismic (?:networks?|stations?|arrays?)|台网|台站',t) else 'tectonics']
         if candidate['tags']==['other'] and wave_study(scope.norm(title)):
             candidate['tags']=['geodesy' if GEODETIC.search(scope.norm(title)) else 'waveform']
         if candidate['tags']==['other'] and 'labrock' in candidate.get('scopeSignals',()):
@@ -357,6 +411,9 @@ def refresh(previous,rows,works,withdrawn,stamp):
     for family in Families({**works,**result}).groups():
         if len(family)==1:continue
         linked=any(p['id'] in works for p in family)
+        # Keep each verified deposit DOI searchable. Group versions at build
+        # time, exactly as in the event library, and count the set only once.
+        if not linked and all(p['kind']=='data' for p in family):continue
         for p in family if linked else family[1:]:result.pop(p['id'],None)
     return result
 

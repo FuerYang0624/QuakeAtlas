@@ -79,7 +79,8 @@ def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**
     title=text(title,850,title=True);date=valid_date(date);abstract=text(abstract,10500)
     if not key or not kind or not date or int(date[:4])<2010 or len(title)<9 or title.endswith('...'):return
     if BAD.search(title) or re.search(r'(?:-(?:rc|ac|cc|ec|ar|ce)\d+|\.s\d+|\.supp\.\d+|/supp(?:lementary)?\w*|\.(?:s|suppl)\.\d+)$',key,re.I):return
-    if any(k in key for k in ['10.64628/','10.62481/','.figshare.','/geol.s.','/gsa.s.','/peerj-presso','10.13140/rg.','/data.s.','/peer-review.']):return
+    if '.figshare.' in key and not (kind=='data' and src=='DataCite' and more.get('depositType')=='Dataset'):return
+    if any(k in key for k in ['10.64628/','10.62481/','/geol.s.','/gsa.s.','/peerj-presso','10.13140/rg.','/data.s.','/peer-review.']):return
     # Crossref and OpenAlex both carry U+FFFD in this Eos news title.
     # https://eos.org/research-spotlights/turkiye-syria-temblors-reveal-missing-piece-in-earthquake-physics
     if key=='10.1029/2025eo250144':
@@ -247,19 +248,34 @@ def openalex(a):
             au=['Sarah Mader','Joachim R. R. Ritter']
     return record('OpenAlex',key,kind,title,au,name or ('Repository' if kind=='data' else ''),dt,'indexed',absstr,**link)
 def datacite(x):
-    a=x.get('attributes')or x
-    kind={'Preprint':'preprint','Dataset':'data','Report':'report','ConferencePaper':'conference'}.get(a.get('types',{}).get('resourceTypeGeneral'))
+    from deposits import additional,unsuitable
+    a=x.get('attributes') or x
+    typ=(a.get('types') or {}).get('resourceTypeGeneral')
+    kind={'Preprint':'preprint','Dataset':'data','Report':'report','ConferencePaper':'conference'}.get(typ)
     key=doi(a.get('doi'))
-    if not kind or not key or a.get('state','findable')!='findable':return
-    links=[doi(r.get('relatedIdentifier'))for r in a.get('relatedIdentifiers',[]) if r.get('relationType')in('IsVersionOf','HasVersion','IsIdenticalTo','IsPreprintOf','HasPreprint') and r.get('relatedIdentifierType')=='DOI']
-    dt=next((v['date']for v in a.get('dates',[])if v.get('dateType')=='Issued' and valid_date(v.get('date'))),None)
+    if not key or a.get('state','findable')!='findable' or x.get('id') and doi(x['id'])!=key:return
+    title=(a.get('titles') or [{}])[0].get('title')
+    if unsuitable(key,title):return
+    publisher=a.get('publisher') or ''
+    if isinstance(publisher,dict):publisher=publisher.get('name','')
+    def clean(s):
+        return re.sub(r'(?i)\b[\w.+%-]+@[\w.-]+\.[a-z]{2,}\b','',text(s)).strip()
+    au=[n for v in a.get('creators') or [] if (n:=clean(v.get('name')))]
+    desc=a.get('descriptions') or []
+    ab=next((clean(v.get('description')) for v in desc if v.get('descriptionType')=='Abstract'),'')
+    if not kind or '.figshare.' in key:
+        if kind and kind!='data':return
+        manifest=' '.join(clean(v.get('description')) for v in desc if v.get('descriptionType') in ('Abstract','Methods','TechnicalInfo','Other'))
+        if not additional(key,publisher,typ,title,au,manifest):return
+        kind='data'
+    links=[doi(r.get('relatedIdentifier'))for r in a.get('relatedIdentifiers') or [] if r.get('relationType')in('IsVersionOf','HasVersion','IsIdenticalTo','IsPreprintOf','HasPreprint','IsNewVersionOf','IsPreviousVersionOf') and r.get('relatedIdentifierType')=='DOI']
+    dt=next((v['date']for v in a.get('dates') or [] if v.get('dateType')=='Issued' and valid_date(v.get('date'))),None)
     pub=str(a.get('publicationYear',''))
     created=valid_date(a.get('created'))
-    dt=dt or (created if created[:4]==pub else pub)
-    basis='issued' if any(v.get('dateType')=='Issued' for v in a.get('dates',[])) else ('registered' if dt==created else 'published')
-    au=[v.get('name')for v in a.get('creators',[])]
-    ab=next((v.get('description') for v in a.get('descriptions',[]) if v.get('descriptionType')=='Abstract'),'')
-    return record('DataCite',key,kind,(a.get('titles')or[{}])[0].get('title'),au,a.get('publisher'),dt,basis,ab,links,registered=created)
+    basis='issued' if dt else ('registered' if created and created[:4]==pub else 'published')
+    dt=dt or (created if basis=='registered' else pub)
+    return record('DataCite',key,kind,title,au,publisher,dt,basis,ab,links,
+                  registered=created,depositType=typ if kind=='data' else None)
 def arxiv(body):
     # Normalize both the search API and official subject announcements.
     root=xml.fromstring(body)
@@ -305,7 +321,7 @@ def merge(a,b):
     # Do not lend it the older title's abstract, instrument tags or geolocation.
     changed=fold(a['title'])!=fold(b['title'])
     if changed:
-        for k in ('_abstract','scopeSignals','abstractAvailable','textKey','terms','translation',
+        for k in ('_abstract','scopeSignals','abstractAvailable','textKey','terms','depositType','translation',
                   'zh','en','model','publisherTitle','tags','events','proof','inferred'):
             if k not in a:r.pop(k,None)
     elif a['title']!=b['title'] and 'scopeSignals' not in a:r.pop('scopeSignals',None)

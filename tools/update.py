@@ -57,6 +57,7 @@ SOURCES={
     'arxiv':('arXiv · API','https://arxiv.org/'),
     'geoatom':('arXiv · physics.geo-ph','https://rss.arxiv.org/atom/physics.geo-ph'),
     'dc':('DataCite','https://commons.datacite.org/'),
+    'repositories':('DataCite · 观测与模型资料','https://commons.datacite.org/'),
     'dzyj':(dzyj.NAME,dzyj.HOME),'pku':(rapid.NAME,rapid.HOME),'iem':(IEM_NAME,IEM_HOME),**ISSUES,**fieldnotes.HOMES,'ief':('中国地震局地震预测研究所',IEF),
     'rotate':('重点震例回查 · Crossref','https://www.crossref.org/')}
 @dataclass
@@ -769,6 +770,15 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     direct=old.get('earthDirect',{}).copy()
     def direct_earth(probe):
         direct.update(earth_archive.monitor(probe,direct,deep))
+    def datacite_feeds():
+        import deposits
+        safely(dc_stream,tasks['dc'])
+        extra=tasks['repositories']
+        if 'HTTP 429' in tasks['dc'].problems:
+            extra.deferred=True
+            return
+        time.sleep(2)
+        safely(deposits.monitor,extra,deep)
     def earthquakes_and_products():
         # One queue for the two ComCat pulls and matching product details.
         safely(seismic,tasks['usgs'])
@@ -783,8 +793,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         futures.append(executor.submit(hep_stream,tasks,known,ix))
         futures.append(executor.submit(hep_stream,tasks,known,ix,CAST))
         futures.append(executor.submit(earthquakes_and_products))
+        futures.append(executor.submit(datacite_feeds))
         for k,p in tasks.items():
-            if k in HEP or k in CAST or k in ('usgs','finite'):continue
+            if k in HEP or k in CAST or k in ('usgs','finite','dc','repositories'):continue
             if k=='comet':
                 futures.append(executor.submit(safely,source_products.update_comet,p,observations))
                 continue
@@ -805,7 +816,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
                   {'gfz':directories.fetch_gfz,'gcmt':directories.fetch_gcmt,'isc':directories.fetch_isc,
-                   'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'warehouse':usgs_works.monitor,'dc':dc_stream,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
+                   'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'warehouse':usgs_works.monitor,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
             params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch,fieldnotes.monitor) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
@@ -842,7 +853,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     if covered:checks['rotate']['covered']=covered
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','castch','castpg','dzyj','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','venues','dc','repositories','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','castch','castpg','dzyj','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl','runups','comet','finite') for p in t.rows]
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)

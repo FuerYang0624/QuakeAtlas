@@ -20,6 +20,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 
 [堪察加海啸观测](https://fueryang0624.github.io/QuakeAtlas/e/3145/#observations)可按验潮站、深海压力计、现场爬高等类型检索。震例页可按震中距和发震日查找 NGL 的 GNSS 位置序列。两类资料都支持筛选后导出 CSV，[数据定义与引用方法](docs/methods.md#观测点与测站时间序列)见说明。
 
+[数据与模型](https://fueryang0624.github.io/QuakeAtlas/?tab=library&kind=data)可按存档平台筛选。查看[缅甸地震动力破裂输入与输出](https://fueryang0624.github.io/QuakeAtlas/e/3086/?paper=10.5281%2Fzenodo.17443089)或[日本东北 GEONET 位移序列](https://fueryang0624.github.io/QuakeAtlas/e/277/?kind=data&repo=PANGAEA#catalog)。后者可按站号查 DOI，下载台站坐标表或访问原始 ZIP。
+
 [逐刊核对表](https://fueryang0624.github.io/QuakeAtlas/?tab=about#coverage)列出各刊实际查到的年份与来源。输入刊名、缩写或 ISSN，再点站内篇数查看相关研究。全学科目录数量和本站收录量分别显示。
 
 按期刊直达 [PNAS](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=PNAS)、[GRL](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=GRL) 和 [EPSL](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=EPSL)。每个入口都可切换「关联震例」与「专题研究」，也可单独订阅该刊地震与海啸研究的 RSS。[核对记录](https://fueryang0624.github.io/QuakeAtlas/?tab=about#checks)区分历史题录清点、最近检索和筛选后收录数。
