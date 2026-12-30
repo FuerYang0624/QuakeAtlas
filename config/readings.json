@@ -3029,5 +3029,71 @@
       "rupture",
       "waveform"
     ]
+  },
+  "10.11947/j.jggs.2022.0106": {
+    "sourceTitle": "Normal Fault Slips of the March 2021 Greece Earthquake Sequence from InSAR Observations",
+    "sourceRevision": 0,
+    "translation": "InSAR 揭示 2021 年 3 月希腊地震序列的正断层滑动",
+    "zh": "希腊色萨利北部三次地震相隔很近，地表形变能否分开？作者利用不同日期的 Sentinel-1 影像分别提取三次同震形变，先用多峰粒子群优化确定断层几何，再以线性最小二乘反演滑动。模型显示，3 月 3 日和 4 日的两次破裂均发生于东北倾断层，12 日的事件则位于西南倾断层。首震模型的最大滑动约 2.2 米。超过七成余震落在计算的库仑应力增加区，这种空间对应支持应力促进的解释，但不能单独证明触发过程。",
+    "en": "Sentinel-1 interferograms separate deformation from three Thessaly earthquakes. The authors first fit fault geometry with a multimodal particle swarm search and then solve for slip by linear least squares. Their preferred normal faults dip northeast on 3 and 4 March and southwest on 12 March. Peak model slip for the first event is about 2.2 m. Most aftershocks cluster in modeled zones of positive Coulomb stress change, consistent with stress transfer.",
+    "tags": [
+      "geodesy",
+      "source",
+      "rupture",
+      "aftershock"
+    ],
+    "roles": {
+      "us7000df40": "3 月 3 日 · 首震，东北倾正断层，最大滑动约 2.2 米",
+      "us7000dfku": "3 月 4 日 · 余震，东北倾断层，倾滑分量约 0.8 米",
+      "us7000dimf": "3 月 12 日 · 余震，西南倾断层，最大滑动约 0.5 米"
+    }
+  },
+  "10.14075/j.jgg.2025.11.403": {
+    "sourceTitle": "融合InSAR与POT观测的定日MW7.1地震震源模型研究",
+    "sourceRevision": 0,
+    "translation": "A source model of the Mw 7.1 Dingri earthquake from InSAR and pixel offset tracking",
+    "zh": "定日地震的地表破裂在局部转向，用一张断层面能否解释？研究从 Sentinel-1A 升降轨雷达数据提取干涉形变及距离向像素偏移，用偏移追踪确定破裂轨迹，再用弹性半空间位错模型、粒子群优化和赤池贝叶斯信息准则比较两种几何。双断层模型能更好地沿着转折拟合，升轨和降轨的拟合度分别由 96.8% 和 95.9% 提至 97.2% 和 96.5%。提升幅度有限，代价是滑动模型更粗糙。模型估计总地震矩为 6.12×10¹⁹ 牛米。",
+    "en": "The authors use Sentinel-1A range offsets to trace a bend in the surface rupture, then compare one- and two-fault fits to the ascending and descending interferograms. Particle swarm optimization and ABIC constrain an elastic half-space model. Two faults better follow the bend but give a rougher slip model. The fits improve from 96.8% and 95.9% to 97.2% and 96.5%. The inferred seismic moment is 6.12 × 10¹⁹ N m.",
+    "tags": [
+      "source",
+      "geodesy",
+      "rupture"
+    ]
+  },
+  "10.14075/j.jgg.2025.10.361": {
+    "sourceTitle": "基于高频GNSS观测的2025年缅甸MS7.9地震同震位移与震级分析",
+    "sourceRevision": 0,
+    "translation": "Coseismic displacements and magnitude of the 2025 Myanmar Ms 7.9 earthquake from high-rate GNSS",
+    "zh": "研究利用云南境内 21 个基准站每秒一次的 GNSS 观测，用精密单点定位模糊度固定技术重建位移波形。读图时要区分震动过程中出现的位移峰值和震动结束后保留下来的永久位移。东西向峰值变化最大为 6.2 厘米，部分站点能识别出永久偏移，最大值超过 2 厘米。作者用峰值地面位移估得面波震级 Ms 7.8，与文中采用的 Ms 7.9 接近。两者与目录显示的矩震级 Mw 采用不同标度。",
+    "en": "The study reconstructs 1 Hz displacement records at 21 stations in Yunnan using ambiguity-resolved precise point positioning. The largest change in eastward displacement reached 6.2 cm during shaking. Several stations retained offsets, with the largest over 2 cm. Peak ground displacement yielded an estimate of Ms 7.8, close to the reported Ms 7.9. These values use a different scale from the catalog moment magnitude.",
+    "tags": [
+      "geodesy",
+      "waveform",
+      "ground"
+    ]
+  },
+  "10.14075/j.jgg.2024.04.148": {
+    "sourceTitle": "利用InSAR技术反演甘肃积石山MS6.2地震同震破裂模型及形变时间序列",
+    "sourceRevision": 0,
+    "translation": "InSAR inversion for coseismic rupture and a deformation time series of the Jishishan Ms 6.2 earthquake, Gansu",
+    "zh": "作者用 Sentinel-1A 升降轨差分干涉测量约束积石山地震的破裂模型，另用小基线集技术跟踪近半年形变。卫星测得的最大视线向位移分别约 6.8 和 7.3 厘米。模型反演的最大断层滑动约 0.55 米，主要破裂位于地下 7 至 15 千米。震后两个月，近场和西北侧的抬升范围扩大。研究提出孔隙压力释放可能参与了震后形变，这一机制仍需进一步验证。",
+    "en": "Ascending and descending Sentinel-1A interferograms show peak line-of-sight displacements of about 6.8 and 7.3 cm. The inversion places most slip at 7–15 km depth, with a peak of about 0.55 m. A small-baseline time series shows an expanding area of uplift during the following two months. The authors propose a possible contribution from pore pressure release.",
+    "tags": [
+      "geodesy",
+      "source",
+      "rupture"
+    ]
+  },
+  "10.14075/j.jgg.2025.03.108": {
+    "sourceTitle": "InSAR观测揭示的杂多MW5.7地震地表形变及发震断层模型",
+    "sourceRevision": 0,
+    "translation": "Surface deformation and fault geometry of the Zaduo Mw 5.7 earthquake revealed by InSAR",
+    "zh": "两种倾向不同的断层都能解释杂多地震的形变，这篇文章展示了如何进一步辨别发震断层。Sentinel-1A 升降轨数据均显示四象限形变，最大视线向位移分别为 3.1 和 3.6 厘米。结合残差空间分布、活动断层和地貌，作者更倾向于北西至南东走向、向东北倾的走滑断层。反演的主要滑动集中在 1.5 至 6 千米深度，峰值约 1 米，位于地下约 3.7 千米处。",
+    "en": "Two different fault dips fit the four-lobed Sentinel-1A displacement pattern. Peak line-of-sight displacements are 3.1 and 3.6 cm. Residuals, mapped faults and landforms favor a northeast-dipping, northwest-striking strike-slip fault. The preferred inversion concentrates most slip at depths of 1.5–6 km, with a peak of about 1 m near 3.7 km depth.",
+    "tags": [
+      "geodesy",
+      "source",
+      "rupture"
+    ]
   }
 }

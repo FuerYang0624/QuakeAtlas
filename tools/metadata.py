@@ -4,7 +4,7 @@ from fetch import *
 import re, html, unicodedata, hashlib
 from xml.etree import ElementTree as xml
 
-BAD=re.compile(r'^(?:erratum|addendum|retraction|correction (to|for)|author correction|publisher correction|retracted[ :]|interactive comment|review of |supplementary (?:material|information|figure)|supporting (?:information|material)|additional file|editorial(?:$|[\s.:：—-])|foreword\b|withdrawn\b|withdrawal\s*[:：–—-]|notice of retraction|retraction notice|correction notice|\[corrected\s*[-–—]\s*claims withdrawn|correction[:：]|preface[ :]|reviewer|referee|response to review|reply to|勘误|更正|撤稿)|\b(?:peer review|supplementary material|corrigendum|erratum|retracted|withdrawn manuscript|interactive comment)\b',re.I)
+BAD=re.compile(r'^(?:erratum|addendum|retraction|correction (to|for)|author correction|publisher correction|retracted[ :]|interactive comment|review of (?:the )?(?:manuscript|paper (?:no\.?|entitled|titled)|book[s]?\b|preprint|submission|article (?:entitled|titled)|[“"‘]|egusphere-|se-\d{4}-|nhess-\d{4}-|https?://)|book reviews?\b|supplementary (?:material|information|figure)|supporting (?:information|material)|additional file|editorial(?:$|[\s.:：—-])|foreword\b|withdrawn\b|withdrawal\s*[:：–—-]|notice of retraction|retraction notice|correction notice|\[corrected\s*[-–—]\s*claims withdrawn|correction[:：]|preface[ :]|reviewer|referee|response to review|reply to|勘误|更正|撤稿)|\b(?:peer review|supplementary material|corrigendum|erratum|retracted|withdrawn manuscript|interactive comment)\b',re.I)
 PREPRINTS={'10.36227/techrxiv.':'TechRxiv','10.33774/coe-':'Cambridge Open Engage','10.31223/':'EarthArXiv','10.22541/essoar.':'ESS Open Archive','10.1002/essoar.':'ESS Open Archive','10.22541/':'Authorea','10.5194/egusphere-':'EGUsphere','10.5194/':'Copernicus Discussions','10.21203/':'Research Square','10.2139/':'SSRN','10.20944/':'Preprints.org','10.31219/':'OSF Preprints','10.31224/':'engrXiv','10.48550/arxiv.':'arXiv','10.26434/':'ChemRxiv','10.1101/':'bioRxiv / medRxiv','10.35542/':'EdArXiv','10.5281/zenodo.':'Zenodo','10.22541/au.':'Authorea'}
 def text(s,limit=16000,*,title=False):
     if not s:return ''
@@ -139,6 +139,7 @@ SERIAL_TITLES={
         'Proceedings of the Bulgarian Academy of Sciences':(),
         'Proceedings of NAS RA. Earth Sciences':(),
         'Proceedings of the IEEE':(),
+        'Journal of Geography (Chigaku Zasshi)':('Chigaku Zasshi (Jounal of Geography)',),
         'Earthquake Science':('地震学报:英文版','地震学报 英文版'),
         'IEEE Transactions on Geoscience and Remote Sensing':('Geoscience and Remote Sensing, IEEE Transactions on',),
         'Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences':(),

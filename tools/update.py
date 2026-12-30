@@ -3,10 +3,10 @@ from __future__ import annotations
 from library import *
 from ocean import hazard
 from fetch import quakes as earthquake_query
-from china import CAST,HEP,ISSUES,IEF,LOCAL_KEYS,issue_translation,whu_details,MissingWHUCitation,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
+from china import cast_archive,cast_issue,soup,CAST,HEP,ISSUES,IEF,LOCAL_KEYS,issue_translation,whu_details,MissingWHUCitation,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
 import concurrent.futures as cf
 import fieldnotes
-import dzyj
+import dzyj,geodesy
 import serials
 import openaire
 import europe_pmc
@@ -60,7 +60,7 @@ SOURCES={
     'geoatom':('arXiv · physics.geo-ph','https://rss.arxiv.org/atom/physics.geo-ph'),
     'dc':('DataCite','https://commons.datacite.org/'),
     'repositories':('DataCite · 观测与模型资料','https://commons.datacite.org/'),
-    'dzyj':(dzyj.NAME,dzyj.HOME),'pku':(rapid.NAME,rapid.HOME),'iem':(IEM_NAME,IEM_HOME),**ISSUES,**fieldnotes.HOMES,'ief':('中国地震局地震预测研究所',IEF),
+    'jggs':(geodesy.NAME,geodesy.ARCHIVE),'dzyj':(dzyj.NAME,dzyj.HOME),'pku':(rapid.NAME,rapid.HOME),'iem':(IEM_NAME,IEM_HOME),**ISSUES,**fieldnotes.HOMES,'ief':('中国地震局地震预测研究所',IEF),
     'rotate':('重点震例回查 · Crossref','https://www.crossref.org/')}
 @dataclass
 class Probe:
@@ -565,13 +565,43 @@ def arxiv_stream(p):
     p.accept(list(arxiv(a)))
     if p.total>=180:p.issue('page limit')
 
-def journal(p,known,index=None):
-    rows=toc(get(ISSUES[p.key][1],text=True,timeout=25,attempts=2),p.key)
+def cast_monitor(p,deep):
+    # "current" can lag allvolumes by several issues. Check both as
+    # independent sources, and rotate older tables on deep passes.
+    key=p.key
+    endpoint=ISSUES[key][1]
+    found={}
+    def check(body,issue=None):
+        rows=cast_issue(soup(body),key,issue)
+        additions=[]
+        for item in rows:
+            prior=found.get(item['id'])
+            if prior:
+                if (prior['title'],prior['url'])!=(item['title'],item['url']):
+                    raise ValueError('Conflicting CAST issue assignments')
+            else:additions.append(item)
+        found.update({v['id']:v for v in additions})
+        p.accept(additions)
+    try:
+        check(get(endpoint,text=True,timeout=23,attempts=2))
+    except RateLimited:raise
+    except Exception as exc:p.issue(exc)
+    if not deep and key!='castdd' and found:return
+    time.sleep(4)
+    links=cast_archive(get(endpoint.rsplit('/',1)[0]+'/allvolumes',text=True,timeout=23,attempts=2),key)
+    selected=links[:1]
+    if deep and len(links)>1:
+        selected+=list(p.batches(links[1:],1,lambda x:x[1]))
+    for issue,href in selected:
+        time.sleep(4)
+        try:check(get(href,text=True,timeout=22,attempts=2),issue)
+        except RateLimited:raise
+        except Exception as exc:p.issue(exc)
+
+def journal(p,known,index=None,deep=False):
     if p.key in CAST:
-        # The tables already include abstracts. Keep titles outside the
-        # event vocabulary for the independent geophysics subject filter.
-        p.accept(rows)
-        return
+        return cast_monitor(p,deep)
+    rows=toc(get(ISSUES[p.key][1],text=True,timeout=25,attempts=2),p.key)
     # Keep the full table available to the independent subject filter.
     # Detailed requests still target the event and waveform vocabulary.
     todo=[r for r in rows if FOCUS.search(r['title']+' '+r.get('_abstract','')[:640]) or serials.SIGNAL.search(scope_filter.norm(r['title']))]
@@ -614,7 +644,7 @@ def journal(p,known,index=None):
         except Exception as e:p.issue(e)
     p.accept([v for v in rows if v.get('date')],len(rows))
 
-def hep_stream(tasks,known,index,group=HEP):
+def hep_stream(tasks,known,index,group=HEP,deep=False):
     """One sequential reader per shared publisher origin."""
     limited=False
     for n,key in enumerate(group):
@@ -622,7 +652,7 @@ def hep_stream(tasks,known,index,group=HEP):
         if limited:
             p.issue('HTTP 429');continue
         if n:time.sleep(4)
-        safely(journal,p,known,index)
+        safely(journal,p,known,index,deep)
         limited='HTTP 429'in p.problems
 
 def reports(p,known):
@@ -841,7 +871,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         oa_run=executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
         futures=[executor.submit(cross_stream,tasks,retros,deep),oa_run]
         futures.append(executor.submit(hep_stream,tasks,journal_records,ix))
-        futures.append(executor.submit(hep_stream,tasks,journal_records,ix,CAST))
+        futures.append(executor.submit(hep_stream,tasks,journal_records,ix,CAST,deep))
         futures.append(executor.submit(earthquakes_and_products))
         futures.append(executor.submit(datacite_feeds))
         if 'significant' in tasks:futures.append(executor.submit(noaa_stream,tasks,observations))
@@ -852,6 +882,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
                 continue
             if k=='comet':
                 futures.append(executor.submit(safely,source_products.update_comet,p,observations))
+                continue
+            if k=='jggs':
+                futures.append(executor.submit(safely,geodesy.monitor,p,deep,journal_records))
                 continue
             if k=='dzyj':
                 futures.append(executor.submit(safely,dzyj.monitor,p,deep,known))
@@ -905,7 +938,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     if covered:checks['rotate']['covered']=covered
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','venues','dc','repositories','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','castch','castpg','dzyj','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','venues','dc','repositories','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','castch','castpg','castdd','jggs','dzyj','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl','runups','comet','finite','dart','pmel') for p in t.rows]
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)

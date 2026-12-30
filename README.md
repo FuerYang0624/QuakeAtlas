@@ -28,6 +28,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 
 按期刊直达 [PNAS](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=PNAS)、[GRL](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=GRL) 和 [EPSL](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=EPSL)。每个入口都可切换「关联震例」与「专题研究」，也可单独订阅该刊地震与海啸研究的 RSS。[核对记录](https://fueryang0624.github.io/QuakeAtlas/?tab=about#checks)区分历史题录清点、最近检索和筛选后收录数。
 
+可在[逐刊核对](https://fueryang0624.github.io/QuakeAtlas/?tab=about#coverage)按刊名或 ISSN 检查来源与站内文章数。[原刊卷期回执](config/publisher-issues.json)另列出 SciOpen 和中国科协期刊平台直接核过的卷期。只有符合研究方向的论文会进入站内，资料库不把抓取日期当作论文出版日期。
+
 [161 种期刊监测表](config/journals.tsv)覆盖地震学、测地、海洋与遥感。再按同一份刊号表从 Europe PMC 补查题名和摘要，实际可查范围取决于其收录情况。没有指向具体地震的研究可在文库的「专题研究」中找到。各组单独记录检查进度，断点留到下一轮复查。
 
 可粘贴 DOI 链接、台网编号、USGS 事件链接或文库编号。已合并的版本也能通过原 DOI 找回。支持期刊全名、ISSN 和维护表中的缩写，例如 `GJI` 或 `2025 堪察加 GRL`。输入《Science》限定期刊，直接输入 Science 可按关键词查找。

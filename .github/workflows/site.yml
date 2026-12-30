@@ -63,6 +63,8 @@ jobs:
           PRIORITY_DOI: ${{ inputs.doi }}
         run: python3 tools/cloud_plan.py
   build:
+    outputs:
+      publish: ${{ steps.ship.outputs.publish }}
     needs: plan
     if: needs.plan.outputs.action != 'skip' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
@@ -119,21 +121,22 @@ jobs:
         run: |
           python tools/build.py
           python tools/validate.py | tee -a "$GITHUB_STEP_SUMMARY"
-      - name: Commit public metadata only
+      - name: Stage public metadata only
         if: env.UPDATE == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- config/watch.json data/events.jsonl data/reserve.jsonl data/leads.jsonl data/subjects.jsonl data/works/*.jsonl data/observations/comet.jsonl data/observations/models.jsonl data/observations/ngl.jsonl data/observations/water.jsonl data/observations/water-checks.json data/observations/pmel.json data/observations/sea-level.json data/status.json site/metrics/journals.json
-          if ! git diff --cached --quiet; then
-            git commit -m "Update public earthquake and literature records $(date -u +'%Y-%m-%d %H:%M UTC')"
-            git push origin HEAD:main
-          fi
+      - id: ship
+        name: Check main and commit verified public metadata
+        run: python tools/ship.py
       - uses: actions/upload-pages-artifact@v5
+        if: steps.ship.outputs.publish == 'true'
         with:
           path: public
   deploy:
     needs: build
+    if: needs.build.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

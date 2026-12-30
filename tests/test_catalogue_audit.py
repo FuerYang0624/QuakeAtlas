@@ -113,6 +113,23 @@ class ChinaIssues(unittest.TestCase):
         self.assertEqual(get.call_count,1)
         self.assertEqual((p.calls,p.total,len(p.rows)),(1,1,1))
 
+    def test_submission_year_and_adjacent_volume(self):
+        body=self.card('castdd','10.14075/j.jgg.2025.12.334')
+        self.assertEqual(china.toc(body,'castdd')[0]['date'],'2026')
+        for mismatch in ['2027','2001']:
+            with self.assertRaises(ValueError):china.toc(body.replace('2025',mismatch),'castdd')
+        with self.assertRaises(ValueError):china.cast_issue(china.soup(body),'castdd',(2026,55,11))
+        prefix=china.CAST_BASE+'ddcl/CN/'
+        def card(vol,site=prefix):
+            return f'<div class="gk_qi" data-year="2026"><a href="{site}2026/55/{vol}">2026 Vol. 55 No. {vol}: 1-2</a></div>'
+        archive=card(9)+card(10)+card(11,'https://wrong.test/')
+        self.assertEqual(china.cast_archive(archive,'castdd')[0],((2026,55,10),prefix+'2026/55/10'))
+        probe=update.Probe('castdd',{})
+        with patch.object(update,'get',side_effect=[body,archive,body])as get,patch.object(update.time,'sleep'):
+            update.journal(probe,{})
+        self.assertEqual(get.call_args.args[0],prefix+'2026/55/10')
+        self.assertEqual((probe.calls,probe.total,len(probe.rows)),(2,1,1))
+
 class RegionalArchive(unittest.TestCase):
     row=dict(IssueID=25,IssueNum='01',PublishYear='2024',ArticleID=300,Title='玛多地震的震源破裂过程与同震形变',
              TitleE='Coseismic deformation of the Maduo earthquake',Publish_Date='2023-12-12',

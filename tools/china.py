@@ -6,6 +6,7 @@ from metadata import *
 HEP={'hep':('地震工程学报','1000-0844',r'10\.20000/j\.1000-0844\.20\d{9}'),
      'wee':('世界地震工程','1007-6069',r'10\.19994/j\.cnki\.wee\.20\d\d\.\d{4}')}
 CAST={'castpg':('地球物理学进展','dqwlxjz',r'10\.6038/pg(20\d\d)[a-z0-9]{4,10}'),
+      'castdd':('大地测量与地球动力学','ddcl',r'10\.14075/j\.jgg\.(20\d\d)\.\d{1,2}\.\d{3}'),
       'castch':('测绘学报','chxb',r'10\.11947/j\.agcs\.(20\d\d)\.\d{6,12}')}
 CAST_BASE='https://castjournals.cast.org.cn/joweb/'
 ISSUES={**{k:(name,CAST_BASE+slug+'/CN/current')for k,(name,slug,_)in CAST.items()},
@@ -64,7 +65,20 @@ def zg_details(p,body):
     if dates:p['date'],p['basis']=min(dates)
     return p
 
-def cast_issue(doc,key):
+def cast_archive(body,key):
+    """Only follow dated tables under the exact publisher journal path."""
+    prefix=CAST_BASE+CAST[key][1]+'/CN/'
+    links={}
+    for a in soup(body).select('.gk_qi[data-year] a[href]'):
+        addr=url.urljoin(prefix,a['href'].strip())
+        parts=re.fullmatch(re.escape(prefix)+r'(20\d\d)/([1-9]\d{0,2})/([1-9]\d?)',addr)
+        if not parts or parts[1]!=a.find_parent(class_='gk_qi')['data-year']:continue
+        if not re.match(rf'\s*{parts[1]}\s+Vol\.\s*{parts[2]}\s+No\.\s*{parts[3]}\b',a.get_text(' ',strip=True),re.I):continue
+        links[tuple(map(int,parts.groups()))]=addr
+    if not links:raise ValueError('Unrecognized CAST archive')
+    return [(k,links[k])for k in sorted(links,reverse=True)]
+
+def cast_issue(doc,key,issue=None):
     """CAST publishes DOI, issue citation and abstract together. Keep each card isolated."""
     journal,slug,pattern=CAST[key]
     prefix=CAST_BASE+slug+'/CN/'
@@ -75,12 +89,14 @@ def cast_issue(doc,key):
         dest=url.urljoin(prefix,a.get('href','').strip())
         if not re.fullmatch(re.escape(prefix)+r'\d{16,20}',dest):continue
         info=val(card,'.j-volumn-doi')
-        citation=re.match(re.escape(journal)+r'\s*\.?\s*(20\d\d)\s*,\s*\d+\s*\(',info)
+        citation=re.match(re.escape(journal)+r'\s*\.?\s*(20\d\d)\s*,\s*(\d+)\s*\(\s*(\d+)\s*\)',info)
         ids=re.findall(r'\bdoi\s*:\s*(10\.\d{4,9}/[a-z0-9._/-]+)',info,re.I)
         if not citation or len(ids)!=1:continue
         k=doi(ids[0].rstrip('.'))
         check=re.fullmatch(pattern,k)
-        if not check or check[1]!=citation[1]:continue
+        if not check or issue and tuple(map(int,citation.groups()))!=issue:continue
+        # JGG encodes the submission year, often one year before the issue.
+        if not 0<=int(citation[1])-int(check[1])<=(3 if key=='castdd' else 0):continue
         title=text(a.get_text('',strip=True),850,title=True)
         authors=[s.strip() for s in re.split('[,，、;；]',val(card,'.j-author')) if s.strip()]
         if not authors or any('@' in s or len(s)>140 for s in authors):continue

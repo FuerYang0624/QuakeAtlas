@@ -970,8 +970,8 @@ async function loadCoverage(box){
    if(missing)issues.add('missing');
    if(!editions.length)issues.add('noStudies');
    const abbr=short(name);
-   const direct=({'地震研究':'dzyj','测绘学报':'castch','地球物理学进展':'castpg','地震工程学报':'hep','世界地震工程':'wee','地震地质':'dd','地震':'dz','内陆地震':'nldz','中国地震':'zg','武汉大学学报（信息科学版）':'whu'})[name];
-   const recent=meta.sources?.[direct];
+   const direct=({'地震研究':'dzyj','大地测量与地球动力学':'castdd','Journal of Geodesy and Geoinformation Science':'jggs','测绘学报':'castch','地球物理学进展':'castpg','地震工程学报':'hep','世界地震工程':'wee','地震地质':'dd','地震':'dz','内陆地震':'nldz','中国地震':'zg','武汉大学学报（信息科学版）':'whu'})[name];
+   const recent=meta.sources?.[direct], receipt=c.publisherIssues?.[direct];
    const terms=[abbr,name,...ids,...editions.map(([v])=>v)];
    const dates=yearIntervals(years)||t('待查','Pending');
    const total=editions.reduce((sum,[,v])=>sum+v,0);
@@ -984,6 +984,7 @@ async function loadCoverage(box){
     <div class="coverage-detail">${source('Crossref',cr,years)}<span>${dates}</span></div>
     ${extra.length?`<div class="coverage-detail">${source('OpenAlex',oa,extra)}<span>${yearIntervals(extra)}</span></div>`:''}
     ${name==='地震研究'&&c.dzyj?`<div class="coverage-detail">${linkOut(repo+'/blob/main/config/dzyj-issues.json',t('原刊目录','Journal archive')+' '+fmt(c.dzyj.records)+ic('upRight',11))}<span>${c.dzyj.issues} ${t('期','issues')} · ${c.dzyj.start}–${c.dzyj.finish}</span></div>`:''}
+    ${receipt?`<div class="coverage-detail">${linkOut(repo+'/blob/main/config/publisher-issues.json',t('已核原刊','Publisher audit')+' '+fmt(receipt.records)+ic('upRight',11))}<span>${yearIntervals(receipt.years)} · ${receipt.issues} ${t('期','issues')}</span></div>`:''}
     ${recent?`<div class="coverage-detail">${linkOut(recent.url,t('期刊直查','Publisher')+ic('upRight',11))}<span>${recent.checked?beijing(recent.checked).slice(0,10)+' · ':''}${recent.status==='ok'?t('已返回','Checked'):recent.status?t('未完成','Incomplete'):t('待查','Pending')}</span></div>`:''}
     ${issues.has('empty')?`<div class="coverage-flag">${t('索引未返回题录，站内另计其他来源。','No index results. Other sources may contribute records.')}</div>`:''}
     ${missing?`<div class="coverage-flag">${missing} ${t('条缺题名','missing titles')}</div>`:''}

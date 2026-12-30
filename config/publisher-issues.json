@@ -1,0 +1,357 @@
+{
+  "asOf": "2026-12-30",
+  "journals": {
+    "jggs": [
+      {
+        "year": 2025,
+        "volume": 8,
+        "issue": 3,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1998188295801556994&issn=2096-5990",
+        "records": 6,
+        "digest": "0a1c3d0b88c85127cd25e4178069fce49855660ec4189748445ca869fec98d84"
+      },
+      {
+        "year": 2025,
+        "volume": 8,
+        "issue": 2,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1965325810495279105&issn=2096-5990",
+        "records": 7,
+        "digest": "5f7ff3812e52341234ac91eaa4e1a0a7847b0056a1484a2e88abdea68e7ac751"
+      },
+      {
+        "year": 2025,
+        "volume": 8,
+        "issue": 1,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1965324565856538625&issn=2096-5990",
+        "records": 7,
+        "digest": "7da488dbc6aea84846c0d17fc788319a1acd0367c4b3d2fad6ed1c35fbd8ec70"
+      },
+      {
+        "year": 2024,
+        "volume": 7,
+        "issue": 4,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1891382888245084162&issn=2096-5990",
+        "records": 7,
+        "digest": "3de3d075878c161b6c6e943d2da5b58c1e9c8e2420b5a65931169ae2afaeb2fa"
+      },
+      {
+        "year": 2024,
+        "volume": 7,
+        "issue": 3,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1891295273869230082&issn=2096-5990",
+        "records": 6,
+        "digest": "0850138b6fe985e8f903bb136eeb342401cb7057c8bae53d21864073015a03d6"
+      },
+      {
+        "year": 2024,
+        "volume": 7,
+        "issue": 2,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1895353495519412226&issn=2096-5990",
+        "records": 7,
+        "digest": "2681b52344c9f777086a968857639bf9565d9cef12a67869e2285b144d8cee48"
+      },
+      {
+        "year": 2024,
+        "volume": 7,
+        "issue": 1,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1819298302522880001&issn=2096-5990",
+        "records": 8,
+        "digest": "31ccb647a158b85702b3bf187235199d15b9fc4db7612f79e664e7b2064817c3"
+      },
+      {
+        "year": 2023,
+        "volume": 6,
+        "issue": 4,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1783289400375459841&issn=2096-5990",
+        "records": 7,
+        "digest": "16189351d9182065dd9a67ce91101f4f8d9572c5c4236da8ec6106cd37cd9cc4"
+      },
+      {
+        "year": 2023,
+        "volume": 6,
+        "issue": 3,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1724724739613323266&issn=2096-5990",
+        "records": 13,
+        "digest": "36fb27b52eb359abb78592e7f8a3e4f2899c0371e1a423580f4d148202940dbe"
+      },
+      {
+        "year": 2023,
+        "volume": 6,
+        "issue": 2,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1724332322124918785&issn=2096-5990",
+        "records": 9,
+        "digest": "a48184b4b28b3de5b5efde49684283ef16def66165de9c63dfeb41a110c9d8d2"
+      },
+      {
+        "year": 2023,
+        "volume": 6,
+        "issue": 1,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1724329727639453698&issn=2096-5990",
+        "records": 8,
+        "digest": "0925ed6360231b1be9cee9f30c50cf7f1c6d06bac7a3791425de06f5b21f4431"
+      },
+      {
+        "year": 2022,
+        "volume": 5,
+        "issue": 4,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1727162507434061826&issn=2096-5990",
+        "records": 8,
+        "digest": "cef7a77d21030d034d4506240d7e5e6810b5696aeee44e65fd067f2a45f5a89a"
+      },
+      {
+        "year": 2022,
+        "volume": 5,
+        "issue": 3,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1725043345811238913&issn=2096-5990",
+        "records": 10,
+        "digest": "a3a0bca45b23163999897be14612cb6b1594f4983d29197bc7852587f2c264d2"
+      },
+      {
+        "year": 2022,
+        "volume": 5,
+        "issue": 2,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1725041778672463873&issn=2096-5990",
+        "records": 13,
+        "digest": "973676d133b22e07d7b1854c8b0c0c497353d736651fcbdcfb1214b87620c051"
+      },
+      {
+        "year": 2022,
+        "volume": 5,
+        "issue": 1,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1724719786270322689&issn=2096-5990",
+        "records": 9,
+        "digest": "9fecc0afdc98569f5c2c009fc00ab1d4bd1fdd1c8fa63a3adfa56594f5a57292"
+      },
+      {
+        "year": 2021,
+        "volume": 4,
+        "issue": 4,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1727220874408030209&issn=2096-5990",
+        "records": 9,
+        "digest": "e4aff6bceb8496509cb8745e5959f6a90e39911c301044b0787bf084f5d23265"
+      },
+      {
+        "year": 2021,
+        "volume": 4,
+        "issue": 3,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1727216735911182337&issn=2096-5990",
+        "records": 8,
+        "digest": "526652e54a9198ba843a042abfc8f06eec3e21bd9b58757d40d23ec7f5a60575"
+      },
+      {
+        "year": 2021,
+        "volume": 4,
+        "issue": 2,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1727210921284632578&issn=2096-5990",
+        "records": 8,
+        "digest": "ba79b16ca05548cc0391f3ffb73652a6fcbdbb20b65e8cde2959c9695b51cb76"
+      },
+      {
+        "year": 2021,
+        "volume": 4,
+        "issue": 1,
+        "url": "https://www.sciopen.com/journal/join_journal/stage_page?stage=5&id=1696361263807488001&issueIndex=1727171968091324418&issn=2096-5990",
+        "records": 16,
+        "digest": "43ee35a3a1d4745965c33b476eda3290d9f36278fa44324adc89761ea5d4efbe"
+      }
+    ],
+    "castpg": [
+      {
+        "year": 2026,
+        "volume": 41,
+        "issue": 5,
+        "url": "https://castjournals.cast.org.cn/joweb/dqwlxjz/CN/2026/41/5",
+        "records": 39,
+        "digest": "2030f78c5f70fb63b1e0aa177bbd3420c9d74718d882d1a7979322d6eea3510d"
+      },
+      {
+        "year": 2026,
+        "volume": 41,
+        "issue": 1,
+        "url": "https://castjournals.cast.org.cn/joweb/dqwlxjz/CN/2026/41/1",
+        "records": 33,
+        "digest": "06ff93d2d557112fe3e00c406c45e47733711938ec276f0653d1ffac999ff0c8"
+      }
+    ],
+    "castdd": [
+      {
+        "year": 2026,
+        "volume": 46,
+        "issue": 9,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2026/46/9",
+        "records": 15,
+        "digest": "72315bcf982866eb0db50ea227022ee267548938b3b84f0cd6f33830d51a144b"
+      },
+      {
+        "year": 2026,
+        "volume": 46,
+        "issue": 8,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2026/46/8",
+        "records": 14,
+        "digest": "ef84c75cca6ac19be1f988039a0ca4ef7dd8c5e6720503018fe0eadef8a2050a"
+      },
+      {
+        "year": 2026,
+        "volume": 46,
+        "issue": 7,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2026/46/7",
+        "records": 14,
+        "digest": "43ea134876b8f3ac4f8bca42aa0287e629bf8aed90d05a60bd255bc72e9ce6cf"
+      },
+      {
+        "year": 2026,
+        "volume": 46,
+        "issue": 6,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2026/46/6",
+        "records": 15,
+        "digest": "ade8a009ea514deae4ed0772f3676b005a54ef79cff929df1941d5a69e9cdba6"
+      },
+      {
+        "year": 2026,
+        "volume": 46,
+        "issue": 5,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2026/46/5",
+        "records": 15,
+        "digest": "0d29837b5d5fcd077fc91a64766bb65557fd2186e889f95e5e05e2a0fcd9ab6e"
+      },
+      {
+        "year": 2026,
+        "volume": 46,
+        "issue": 4,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2026/46/4",
+        "records": 16,
+        "digest": "d68064681323a731d414a09d08c052a30ec4af4f81cba609491fafbac627c3b9"
+      },
+      {
+        "year": 2026,
+        "volume": 46,
+        "issue": 3,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2026/46/3",
+        "records": 16,
+        "digest": "725a7c98e49167a17fda58fb7618b9dd3c58d69216aa0dcbdf12df0c4a87c372"
+      },
+      {
+        "year": 2026,
+        "volume": 46,
+        "issue": 2,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2026/46/2",
+        "records": 17,
+        "digest": "dae7cf587016a97823ea43d1aaa8af7acb0c3140a0f05ff65101aca4a4fcc925"
+      },
+      {
+        "year": 2026,
+        "volume": 46,
+        "issue": 1,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2026/46/1",
+        "records": 17,
+        "digest": "7ea3dd61ae7f6dfa02094d9bf9fde58a0b29373d25a1c2fe19d327947a201b18"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 12,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/12",
+        "records": 16,
+        "digest": "cfc9ff51d3c7739b01ce429129c07fc4ad3db286da3b0a4bd074c81e53b7940f"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 11,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/11",
+        "records": 16,
+        "digest": "76ba85e6377ef126b051b0cbe1ef5210087849595804656e5abbf05fac46bea7"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 10,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/10",
+        "records": 16,
+        "digest": "c63b4f1142c625b98f83f1d2cee27099da887710213423170cf58ab74cb88620"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 9,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/9",
+        "records": 16,
+        "digest": "fbe04fbf8bf7a4f3a1022a9b32b49b24460f468d0cefba2c29ea11dd7e3b6d14"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 8,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/8",
+        "records": 16,
+        "digest": "2efa30ff037062b59d808527e1c41547b72d4341a83b3b4bb2835c041023786a"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 7,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/7",
+        "records": 17,
+        "digest": "3b78fb6251cc86fadcedd2d0d8e331507cff1544b466d4e9282080c1a29d6f2c"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 6,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/6",
+        "records": 17,
+        "digest": "0edbe5ddf5ec293aacd45a1dd31e71d29aca597a1c214e2b60a2c0627bb0f692"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 5,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/5",
+        "records": 16,
+        "digest": "f11cf0b0e8a7ddf5666de947c2073434e875c7557fcbeb403e3335b0e0ef1cfa"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 4,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/4",
+        "records": 17,
+        "digest": "f65895177a84969ecb84142c79efaf9445f16a4184098dfca69721bd0add9d84"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 3,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/3",
+        "records": 17,
+        "digest": "1f4313457ce3ea0160bc4dd7157ba0e4199012ccec3c5fb3ba3c8bb6aaa9004c"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 2,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/2",
+        "records": 19,
+        "digest": "00355d3048869196a3b8feb9c3cbf4239926af0b1ad06d8f8b07ee9d27c879a5"
+      },
+      {
+        "year": 2025,
+        "volume": 45,
+        "issue": 1,
+        "url": "https://castjournals.cast.org.cn/joweb/ddcl/CN/2025/45/1",
+        "records": 17,
+        "digest": "be4f7d80d207adef55bba29f5ab5aff4ba38416619760f58d6174115a7ca22f0"
+      }
+    ],
+    "castch": [
+      {
+        "year": 2026,
+        "volume": 55,
+        "issue": 10,
+        "url": "https://castjournals.cast.org.cn/joweb/chxb/CN/2026/55/10",
+        "records": 23,
+        "digest": "918b148000de842616cb1ffe14a4fdb0a58371a40d489143613f5dfde1971cfb"
+      }
+    ]
+  }
+}

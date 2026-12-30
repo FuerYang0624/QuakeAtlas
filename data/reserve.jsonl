@@ -20361,7 +20361,6 @@
 {"solutions":{"usgs":{"id":"us7000dick","t":"2021-03-12T08:54:13Z","lat":-22.392,"lon":174.3924,"z":16.0,"m":5.9,"type":"mww","place":"southeast of the Loyalty Islands","products":["moment-tensor","shakemap"]},"emsc":{"id":"20210312_0000069","t":"2021-03-12T08:54:12Z","lat":-22.4,"lon":174.41,"z":10.0,"m":5.9,"type":"mw","place":"Southeast Of Loyalty Islands"}}}
 {"solutions":{"usgs":{"id":"us7000dils","t":"2021-03-12T10:29:54Z","lat":-37.648,"lon":179.8116,"z":10.0,"m":5.1,"type":"mb","place":"193 km NE of Gisborne, New Zealand"}}}
 {"solutions":{"usgs":{"id":"us7000dim3","t":"2021-03-12T11:54:58Z","lat":22.0415,"lon":120.4323,"z":10.0,"m":4.5,"type":"mb","place":"32 km W of Hengchun, Taiwan"}}}
-{"solutions":{"usgs":{"id":"us7000dimf","t":"2021-03-12T12:57:50Z","lat":39.8931,"lon":22.0875,"z":7.0,"m":5.6,"type":"mww","place":"8 km W of Elassóna, Greece","products":["moment-tensor","shakemap"]},"emsc":{"id":"20210312_0000107","t":"2021-03-12T12:57:50Z","lat":39.84,"lon":22.01,"z":7.0,"m":5.6,"type":"mw","place":"Greece"}}}
 {"solutions":{"usgs":{"id":"us7000din2","t":"2021-03-12T14:42:59Z","lat":-5.7641,"lon":146.7094,"z":52.97,"m":5.1,"type":"mww","place":"109 km ENE of Kainantu, Papua New Guinea"}}}
 {"solutions":{"usgs":{"id":"us7000dixl","t":"2021-03-12T20:14:04Z","lat":4.9082,"lon":126.4194,"z":67.36,"m":5.1,"type":"mb","place":"119 km ESE of Sarangani, Philippines"}}}
 {"solutions":{"usgs":{"id":"us7000dj00","t":"2021-03-13T01:38:45Z","lat":-50.1737,"lon":-28.5127,"z":10.0,"m":5.1,"type":"mb","place":"South Georgia Rise"}}}

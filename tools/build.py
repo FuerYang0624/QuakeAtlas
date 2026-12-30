@@ -6,7 +6,7 @@ from associate import pinyin
 from update import SOURCES
 import serials
 import audit_serials
-import catalogue_audit, deposits, warehouse_archive
+import catalogue_audit, deposits, warehouse_archive, publisher_issues
 import dzyj
 import observatories,source_products,geonet,myanmar
 from journal_metrics import display_journal
@@ -251,6 +251,7 @@ def build():
     meta['depositAudit']=deposits.summary(read(deposits.REPORT))
     meta['journalAudit']=audit_serials.summary(read(audit_serials.REPORT))
     coverage=catalogue_audit.compact(read(catalogue_audit.REPORT),library)
+    coverage['publisherIssues']=publisher_issues.compact(read(publisher_issues.PATH))
     coverage['dzyj']=dzyj.inventory(read(CONFIG/'dzyj-issues.json'))
     path='coverage-'+hashlib.sha256(pack(coverage).encode()).hexdigest()[:15]+'.json'
     meta['catalogueAudit']=dict(start=coverage['start'],through=coverage['through'],titles=len(coverage['rows']),path=path)
