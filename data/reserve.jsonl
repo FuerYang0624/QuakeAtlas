@@ -25685,7 +25685,6 @@
 {"solutions":{"usgs":{"id":"us7000lza4","t":"2024-02-15T00:10:25Z","lat":55.3292,"lon":164.4456,"z":10.0,"m":5.1,"type":"mww","place":"158 km SE of Ust’-Kamchatsk Staryy, Russia","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us7000lzam","t":"2024-02-15T01:20:17Z","lat":-17.955,"lon":-172.397,"z":10.0,"m":5.1,"type":"mww","place":"184 km ENE of Neiafu, Tonga","products":["moment-tensor","shakemap"]}}}
 {"solutions":{"usgs":{"id":"us7000lzbb","t":"2024-02-15T03:41:35Z","lat":41.1494,"lon":78.5313,"z":10.0,"m":4.5,"type":"mb","place":"136 km W of Aykol, China"},"emsc":{"id":"20240215_0000043","t":"2024-02-15T03:41:34Z","lat":41.0502,"lon":78.6276,"z":7.0,"m":4.5,"type":"mb","place":"Southern Xinjiang, China"}}}
-{"solutions":{"usgs":{"id":"us7000m0dc","t":"2024-02-15T06:02:50Z","lat":24.984,"lon":107.1223,"z":10.0,"m":4.5,"type":"mb","place":"102 km WNW of Hechi, China"},"cenc":{"id":"NE.20240215140249","t":"2024-02-15T06:02:49Z","lat":24.99,"lon":106.99,"z":10.0,"m":4.4,"type":"M","place":"广西河池市天峨县","cn":true}}}
 {"solutions":{"usgs":{"id":"us7000lzcc","t":"2024-02-15T06:38:55Z","lat":26.1836,"lon":-110.6858,"z":10.0,"m":5.1,"type":"mww","place":"68 km ENE of Loreto, Mexico","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us7000lzck","t":"2024-02-15T07:12:23Z","lat":-45.9253,"lon":95.7696,"z":10.0,"m":5.0,"type":"mb","place":"southeast Indian Ridge"}}}
 {"solutions":{"usgs":{"id":"us7000lzhj","t":"2024-02-15T20:53:36Z","lat":-11.4869,"lon":-77.3579,"z":67.25,"m":5.2,"type":"mww","place":"13 km NW of Chancay, Peru"}}}
