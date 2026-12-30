@@ -71,9 +71,22 @@ def retrieve(code,year):
         # Discard an incomplete traversal before the independent sorted pass.
         unique.clear()
         expected=collect(filters,True)
+    if len(unique)<expected and len(VENUES[code][1])>2:
+        # Large OR filters sometimes stall even on a fresh sorted cursor.
+        # Partition by ISSN first (print and e-ISSN may overlap). Keep the
+        # original yearly count as the denominator, never add subgroup counts.
+        def slices(keys):
+            sub=','.join('issn:'+v for v in keys)+',type:'+filters.split(',type:',1)[1]
+            count=collect(sub)
+            if count>800 and len(keys)>1 and len(unique)<expected:
+                pivot=len(keys)//2
+                slices(keys[:pivot]);slices(keys[pivot:])
+        ids=VENUES[code][1]
+        slices(ids[:len(ids)//2]);slices(ids[len(ids)//2:])
     if len(unique)<expected:
         for month in range(1,13):
             collect(query(code,year,month),True)
+            if len(unique)==expected:break
     if not expected or len(unique)!=expected:
         raise ValueError(f'Unreconciled {code} {year}: {len(unique)}/{expected}')
     return list(unique.values()),dict(filter=filters,at=iso(now()),total=expected,

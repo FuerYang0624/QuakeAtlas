@@ -9,6 +9,13 @@ from notes import (audit_public_note, clean_output, consistent_subject, match_ma
 
 
 class BilingualMagnitudes(unittest.TestCase):
+    def test_partial_generated_guide_is_hidden_until_both_languages_exist(self):
+        for lang in ('zh','en'):
+            p={'title':'A test earthquake',lang:'partial','model':'Qwen3-4B'}
+            audit_public_note(p)
+            self.assertNotIn('en',p)
+            self.assertNotIn('zh',p)
+
     def test_calendar_checks_reversed_month_day_and_keeps_ambiguous_dates(self):
         from notes import calendar_title, matches_calendar
         title='The 6 February 2023 earthquake in Türkiye'

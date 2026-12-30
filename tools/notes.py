@@ -341,6 +341,8 @@ def audit_public_note(p):
         t=reviewed_candidate(p['translation'],title)
         if not translated_title(t,title):p.pop('translation',None)
         else:p['translation']=typeset(t,title)
+    if bool(p.get('zh'))!=bool(p.get('en')):
+        for field in ('zh','en'):p.pop(field,None)
     if p.get('zh') and not consistent_subject(title,p.get('zh','')+' '+p.get('en',''),p.get('_abstract')):
         for field in ('zh','en'):p.pop(field,None)
     if p.get('zh'):p['zh']=typeset(p['zh'],title+' '+(p.get('_abstract') or ''))

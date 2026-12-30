@@ -87,7 +87,7 @@ def check():
             assert p['events'] and len(p['events'])==len(p['proof'])
             assert all(i in keys for i in p['events']),p['id']
             assert p['tags'] and set(p['tags'])<=set(RULES.keys())
-            assert bool(p.get('en'))==bool(p.get('zh'))
+            assert bool(p.get('en'))==bool(p.get('zh')),p['id']
             if p.get('model','').startswith('Qwen'):
                 from notes import consistent_subject,translated_title
                 assert consistent_subject(p['title'],p.get('zh','')+' '+p.get('en','')),p['id']

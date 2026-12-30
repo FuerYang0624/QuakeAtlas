@@ -92,6 +92,49 @@ class Metadata(unittest.TestCase):
         ix.context_only={p['id']:'other event'}
         self.assertEqual(isc_links.corroborate(p,ix,[2609]),{})
 
+    def test_cn_citation_needs_matching_venue_and_handle(self):
+        import isc_cn
+        k='10.6038/cjg2021p0228'
+        pair='Shi, Q.-B. and Wei, S.-J., 2021. Multiple point source inversion of the 2016 Kumamoto earthquake, <i>Chinese J. Geophys.,</i> 64, 12, 4378-4393, DOI:'
+        html=BIB.replace('DOI:',pair).replace('10.1029/check',k)
+        bib=d.bibliography(html)
+        row=bib[0]['cn'][0]
+        self.assertEqual(row['authors'],['Shi, Q.-B.','Wei, S.-J.'])
+        self.assertEqual((row['journal'],row['date']),('地球物理学报','2021'))
+        self.assertNotIn('_abstract',row)
+        self.assertNotIn('cn',d.bibliography(html.replace(k+'</a>','other</a>'))[0])
+        self.assertIsNone(isc_cn.citation('10.11939/jass.2022.611',pair))
+        self.assertFalse(isc_cn.accepts(row,['www.geophy.cn.invalid']))
+        self.assertFalse(isc_cn.accepts(row,['www.dzxb.org']))
+        handle={'handle':k.upper(),'responseCode':1,'values':[{'type':'URL','data':{'value':'https://www.geophy.cn/doi/'+k}}]}
+        legacy={'handle':k,'responseCode':1,'values':[{'type':'URL','data':{'value':'<![CDATA[http://www.dizhenxb.org.cn/old]]>\r\n'}}]}
+        self.assertEqual(isc_cn.handle_hosts(k,legacy),['www.dizhenxb.org.cn'])
+        self.assertFalse(isc_cn.handle_hosts('10.1234/different',handle))
+        with patch('isc_cn.get',return_value=handle),patch('time.sleep'):
+            q={k:['625613033']}
+            probe=Probe('isccn')
+            isc_cn.lookup(probe,bib,q)
+            self.assertEqual(probe.rows,[row]);self.assertFalse(q)
+        with patch('isc_cn.get',side_effect=RateLimited),patch('time.sleep'):
+            q={k:['625613033']}
+            probe=Probe('isccn')
+            isc_cn.lookup(probe,bib,q)
+            self.assertIn(k,q);self.assertFalse(probe.rows)
+            self.assertEqual(probe.problems,['HTTP 429'])
+
+    def test_building_damage_is_not_a_source_measurement(self):
+        import scope_filter as sf
+        for title in ['Managed retreat and structural protection following the 2011 Japan tsunami',
+                      'Research engagement after disasters: the 2011 earthquake sequence',
+                      'Seismic response analysis of a six-story building during the 2012 earthquake',
+                      'Building damages detection of the 2023 earthquake using SAR',
+                      'Dynamic emergency assessment of earthquake disaster']:
+            self.assertTrue(sf.reason(dict(title=title,journal='Geophysical Research Letters',kind='article')),title)
+        for title in ['InSAR observations of coseismic deformation and damage during the 2023 earthquake',
+                      'Earthquake catalog building for the 2019 sequence',
+                      'Pulse characterization and evaluation of the response of buildings for near fault ground motions in an earthquake']:
+            self.assertFalse(sf.reason(dict(title=title,journal='Geophysical Research Letters',kind='article')),title)
+
     def test_doi_timeout_and_queue(self):
         e=fixture()
         e['isc']=d.bibliography(BIB)[0]

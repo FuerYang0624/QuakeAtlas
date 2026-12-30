@@ -8,7 +8,7 @@ import concurrent.futures as cf
 import fieldnotes
 import serials
 import openaire
-import directories,isc_links
+import directories,isc_links,isc_cn
 import scope_filter
 import earth_archive
 import usgs_works
@@ -26,6 +26,7 @@ SOURCES={
     'gfz':('GFZ · GEOFON','https://geofon.gfz.de/eqinfo/'),
     'gcmt':('Global CMT · CMTSOLUTION','https://www.globalcmt.org/CMTsearch.html'),
     'isc':('ISC · 震例书目','https://www.isc.ac.uk/event_bibliography/bibsearch.php'),
+    'isccn':('ISC × DOI · 中文期刊','https://www.isc.ac.uk/event_bibliography/bibsearch.php'),
     'iscdoi':('ISC × Crossref · DOI','https://doi.org/10.31905/EJ3B5LV6'),
     'usgs':('USGS · ComCat','https://earthquake.usgs.gov/earthquakes/search/'),
     'emsc':('EMSC · Seismic Portal','https://www.seismicportal.eu/'),
@@ -637,7 +638,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         futures.append(executor.submit(hep_stream,tasks,known,ix))
         for k,p in tasks.items():
             if k in HEP:continue
-            if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic','openaire','iscdoi'):continue
+            if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic','openaire','iscdoi','isccn'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
                   {'gfz':directories.fetch_gfz,'gcmt':directories.fetch_gcmt,'isc':directories.fetch_isc,
@@ -665,6 +666,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
             print('Matched',src,directories.attach(pool,src,tasks[src].rows),flush=True)
     refs=isc_links.references(updated,tasks['isc'].rows)
     pending=isc_links.queue(refs,old.get('iscQueue',{}),updated,{**known,**previous_subjects},old.get('withdrawn',{}))
+    safely(isc_cn.lookup,tasks['isccn'],tasks['isc'].rows,pending)
     blocked=any('HTTP 429' in tasks[k].problems for k in ('cr','earth','rotate','venues'))
     try:
         _,extra_refs=isc_links.request(tasks['iscdoi'],pending,updated,CR,FIELDS,blocked)

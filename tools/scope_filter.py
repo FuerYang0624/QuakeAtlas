@@ -376,6 +376,13 @@ land suitability (?:of|for) agricultur\w*|agricultur\w* land suitability|urban s
 # A hazard used as a load case is not necessarily the measured response.
 # These phrases describe the outcome itself, not a venue or a technique.
 BUILT_TARGET=pattern(r"""
+(?:research engagement|research coordination) after disasters?|managed retreat and structural protection|
+dynamic emergency assessment of earthquake disaster|failure of engineering structures|
+(?:measured |kinematic |seismic |structur\w* )?response (?:analysis )?of (?:a |the )?(?:instrumented |gravity retaining |six story |multi story |high rise )?(?:buildings?|walls?)|
+(?:dynamic characteristics of|seismic resistance of) (?:tall |residential )?(?:houses?|buildings?)|
+(?:seismic )?response of quay walls?|effects of ground failure on bridges?|buried pipeline damage|
+(?:building (?:seismic )?damages? (?:detection|based on)|structural height amplification and damages?)|
+damage assessment (?:for rapid response|by numerical modeling of .{0,48}sanctuary)|
 resilience assessment of .{0,86}\b(?:tunnels?|bridges?)|
 (?:damage|failure) mechanisms? (?:of|on) (?:the )?seawalls?|
 loading experiments? on .{0,50}\bbreakwaters?|performance of hydraulic structures|
@@ -396,11 +403,12 @@ damage mechanism of (?:the )?(?:[a-z]+ ){0,2}bridge|bridge girder action force|
 (?:piso blando|soft stor(?:e)?y failure|empirical vulnerability function development based on (?:the )?damage)|
 hydropower infrastructure performance|urban damage level mapping|castle behavior under|
 failover infrastructure control
-""",r'建筑垃圾再生|供水管道脆弱性|桥梁加固方案|建筑物易损性曲线|道路震损分级')
+""",r'建筑垃圾再生|供水管道脆弱性|桥梁加固方案|建筑物震害识别|房屋抗震能力评估|地震应急救援调度|建筑物易损性曲线|道路震损分级')
 DIRECT_SIGNAL=pattern(r"""
 source inversion|(?:tsunami|earthquake) (?:source|waveforms?|inversion|propagation)|fault slip|rupture process|
 (?:recorded|measured|inverted) (?:ground motion|ground deformation|run up|inundation depth|landslide volume)|
-co ?seismic (?:surface )?(?:displacement|deformation)|site response measurements
+co ?seismic (?:surface )?(?:displacement|deformation)|site response measurements|
+pulse characterization|(?:near fault|long period|observed) ground motions?
 """,r'震源反演|海啸反演|实测海啸波形|同震形变|场地反应实测')
 STRUCTURE_ONLY=pattern(r"""
 building archetypes? risks?|(?:risk|fragility) of (?:residential )?building archetypes?|

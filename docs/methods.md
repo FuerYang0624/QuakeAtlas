@@ -20,6 +20,7 @@
 - [GFZ GEOFON](https://geofon.gfz.de/citation/) 用 FDSN 目录查询 M ≥ 4.5，并对 M ≥ 5.25 读取 QuakeML 中的首选震源机制引用。有该引用才显示机制入口。资料来自 GEOFON 及 GEVN 合作台网，参见 [Quinteros 等，2021](https://doi.org/10.1785/0220200415)。
 - [Global CMT Project](https://www.globalcmt.org/CMTsearch.html) 查询 Mw ≥ 6 的 CMTSOLUTION，按官方分页继续到末页。用首行的参考震源核对发震时刻和位置，另列反演矩心深度。每日的深度检查回查最近 125 天。参见 [Ekström 等，2012](https://doi.org/10.1016/j.pepi.2012.04.002)。
 - International Seismological Centre (2026), [On-line Event Bibliography](https://doi.org/10.31905/EJ3B5LV6)，参见 [Di Giacomo 等，2014](https://doi.org/10.1785/0220130143)。先按事件编号合并分散的书目，再按 DOI 去重。每轮查近 184 天，另轮查 2010 年以来的一个历史季度，超过 500 个震例时拆分。书目中的 DOI 用于查漏，仍要通过学科筛查，并有独立的日期、年份加地点或震级、特定震名等证据才可关联。失败的 DOI 请求保留待查队列。网页原始书目链接按发震分钟查询，须核对显示的 ISC 编号。
+- 对《地球物理学报》《地震学报》《地震地质》《地质力学学报》和《武汉大学学报（信息科学版）》，另用 [DOI Handle 服务](https://www.doi.org/the-identifier/resources/factsheets/doi-resolution-documentation) 核对 ISC 英文题录。要求书目链接与所列 DOI 一致，刊名与 DOI 规则匹配，登记指向相符的期刊或登记平台。每轮最多核对 12 个，网络故障不取消其他来源。若只掌握年度，出版日期仅列年份。登记核对不能证明文章结论，也不能保证下载权限。
 - 点击查询才向 [EarthScope](https://service.earthscope.org/fdsnws/) 或 [Copernicus Data Space](https://documentation.dataspace.copernicus.eu/APIs/OData.html) 发送当前震例的公开时间与位置。前者检索震中 5° 内有效的公开 BHZ、HHZ 通道，可按震前 1 分钟至震后 30 分钟请求 miniSEED。只读取台站信息无法保证波形可用，下载时请按台网要求引用。后者查询震前后各 24 天覆盖震中点的 Sentinel-1 SLC 产品，时间为 UTC，最多展示返回的 100 景。按相对轨道、升降轨、模式与极化分组。震中点与有限断层范围并不等同，使用前还需检查子波束、共同突发覆盖、时空基线及相干性。
 
 ## 学科范围

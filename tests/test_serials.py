@@ -85,6 +85,18 @@ class Collection(unittest.TestCase):
         self.assertEqual(p.priority['changes']['venues'],{'pnas':1,'epsl':0,'grl':0})
         self.assertEqual(p.priority['status'],'partial')
 
+    def test_partition_by_issn_deduplicates_print_and_online(self):
+        def result(url,params,**kwargs):
+            own=params['filter'].count('issn:')==2
+            row='b' if own and 'issn:0003-0000' in params['filter'] else 'a'
+            return {'message':{'total-results':1 if own else 2,'items':[{'DOI':'10.0000/'+row,'type':'journal-article'}]}}
+        sample=('Group',('0001-0000','0002-0000','0003-0000','0004-0000'))
+        with patch.dict(audit.VENUES,group=sample),patch('audit_serials.get',side_effect=result),patch('time.sleep'):
+            rows,stamp=audit.retrieve('group',2017)
+        self.assertEqual({r['DOI']for r in rows},{'10.0000/a','10.0000/b'})
+        self.assertEqual(stamp['got'],stamp['total'])
+        self.assertEqual(stamp['pages'],4)
+
     def test_audit_rejects_repeated_doi(self):
         with tempfile.TemporaryDirectory() as name:
             path=Path(name)

@@ -7,6 +7,7 @@ import math,re,urllib.parse
 from catalogue import Pool,seconds,distance
 from fetch import asdate,iso,get,now,RateLimited,timedelta
 from metadata import doi
+from isc_cn import citation
 
 ISC='https://www.isc.ac.uk/cgi-bin/bibsearch.pl'
 GFZ='https://geofon.gfz.de/fdsnws/event/1/query'
@@ -144,9 +145,14 @@ def bibliography(page):
         v=groups.setdefault(rec['id'],dict(rec,total=int(n),count=0,dois=set()))
         if any(rec[k]!=v[k] for k in rec) or v['total']!=int(n):raise ValueError('Inconsistent ISC ID')
         v['count']+=body.count('<br></br>')
-        for href,label in re.findall(r'<a href="https?://(?:dx\.)?doi\.org/([^"]+)"[^>]*>([^<]+)</a>',body,re.I):
+        for m in re.finditer(r'<a href="https?://(?:dx\.)?doi\.org/([^"]+)"[^>]*>([^<]+)</a>',body,re.I):
+            href,label=m.groups()
             key=doi(unescape(href))
-            if key and doi(unescape(label))==key:v['dois'].add(key)
+            if not key or doi(unescape(label))!=key:continue
+            v['dois'].add(key)
+            if key.startswith(('10.6038/','10.11939/','10.13203/','10.3969/','10.12090/')):
+                line=body[max(0,m.start()-4801):m.start()].rsplit('<br></br>',1)[-1]
+                if row:=citation(key,line):v.setdefault('cn',[]).append(row)
     if any(v['count']<v['total'] for v in groups.values()):raise ValueError('Incomplete ISC bibliography')
     return [dict(v,dois=sorted(v['dois'])) for v in groups.values()]
 
