@@ -139,6 +139,15 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
     assert.equal(new URL(p.url()).searchParams.get('kind'),type);
     assert.equal(Number((await p.locator('#edits .paper-tools>strong').innerText()).replace(/\D/g,'')),total);
    }
+   for(const [id,part,site] of [[3145,'us6000qw60_24hr','SKUR'],[3309,'MapOffsets_us6000t7zp','3310'],[2609,'us6000jllz_final5min','MLY1'],[2612,'us6000jlqa_final5min','EKZ1'],[3086,'ResourcePlot_us7000pn9s','']]){
+    await p.goto(base+'e/'+id+'/#observations');
+    const deck=p.locator('details.ngl-offsets');
+    await deck.locator(':scope > summary').click({timeout:11000});
+    assert.equal(await deck.locator('a[href^="https://geodesy.unr.edu/news_items/"][href*="'+part+'"]').count(),1);
+    if(site)assert.ok((await deck.innerText()).includes(site),site);
+    if([3309,3086].includes(id))assert.equal(await deck.locator('a[href$=".txt"]').count(),0);
+    assert.ok(await deck.evaluate(el=>el.scrollWidth<=el.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+   }
    for(const [id,kind,selector]of [[3145,'gsi','.gsi-files'],[3309,'nisar','.response-files'],[1895,'aria','.response-files']]){
     await p.goto(base+'e/'+id+'/#observations');
     const deck=p.locator('#observations '+selector);

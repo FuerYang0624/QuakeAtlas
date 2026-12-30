@@ -10,7 +10,7 @@ import dzyj,geodesy
 import serials
 import openaire
 import europe_pmc
-import observatories,source_products,sea_level,regional_models,strongmotion,coseis,geodata
+import observatories,source_products,sea_level,regional_models,strongmotion,coseis,geodata,gnss_offsets
 import directories,isc_links,isc_cn
 import scope_filter
 import earth_archive
@@ -43,6 +43,7 @@ SOURCES={
     'emsc':('EMSC · Seismic Portal','https://www.seismicportal.eu/'),
     'cenc':('中国地震台网','https://www.ceic.ac.cn/'),
     'nedc':('国家地震科学数据中心 · 境内速报',bulletin.PAGE+'?PAGEID=earthquake_subao'),
+    gnss_offsets.SOURCE:('NGL · 地震 GNSS 位移产品',gnss_offsets.ROOT),
     'ngl':('NGL · GNSS 时间序列','https://geodesy.unr.edu/'),
     'pmel':('NOAA PMEL · 海啸专题',sea_level.PMEL),
     'dart':('NOAA NCEI · 海平面序列',sea_level.DART),
@@ -876,6 +877,15 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
             return
         time.sleep(1.8)
         safely(source_products.update_finite,tasks['finite'],observations,deep)
+    def ngl_stream():
+        # The holdings and earthquake products share a single public host.
+        p=tasks[gnss_offsets.SOURCE]
+        safely(gnss_offsets.refresh,p,observations,deep)
+        if 'ngl' in tasks:
+            if 'HTTP 429'in p.problems:tasks['ngl'].issue('HTTP 429')
+            else:
+                time.sleep(4)
+                safely(observatories.update_stations,tasks['ngl'],observations)
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
         oa_run=executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
         futures=[executor.submit(cross_stream,tasks,retros,deep),oa_run]
@@ -913,8 +923,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
             if k=='dzyj':
                 futures.append(executor.submit(safely,dzyj.monitor,p,deep,known))
                 continue
-            if k=='ngl':
-                futures.append(executor.submit(safely,observatories.update_stations,p,observations))
+            if k=='ngl':continue
+            if k==gnss_offsets.SOURCE:
+                futures.append(executor.submit(ngl_stream))
                 continue
             if k=='geoscope':
                 futures.append(executor.submit(safely,directories.fetch_geoscope,p,deep,pool))
@@ -966,7 +977,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         print('Check',k,checks[k]['status'],p.total,flush=True)
     if not any(tasks[k].calls for k in ('cr','venues','dc','repositories','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','castch','castpg','castdd','jggs','dzyj','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
-    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl','runups','comet','finite','dart','pmel') for p in t.rows]
+    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl',gnss_offsets.SOURCE,'runups','comet','finite','dart','pmel') for p in t.rows]
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)
     waiting=discover.candidates(pool)
     promoted=discover.promote(updated,waiting,rows,known)

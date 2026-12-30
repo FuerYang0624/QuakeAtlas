@@ -1,0 +1,33 @@
+{
+  "aliases": {
+    "us70006vll": "pr2020007007"
+  },
+  "special": {
+    "20260713/MapOffsets_us6000t7zp_close.png": {
+      "events": {
+        "us6000t7zc": "2026-06-24",
+        "us6000t7zp": "2026-06-24"
+      },
+      "role": "combined"
+    },
+    "20250331/ResourcePlot_us7000pn9s.png": {
+      "events": {
+        "us7000pn9s": "2025-03-28"
+      },
+      "role": "network"
+    },
+    "20230213/Turkey2023Earthquakes_final5min_20230226.png": {
+      "events": {
+        "us6000jllz": "2023-02-06",
+        "us6000jlqa": "2023-02-06"
+      },
+      "role": "pair"
+    },
+    "20210722/MapOffsets_rapid24hr_20210722.png": {
+      "events": {
+        "nc73584926": "2021-07-08"
+      },
+      "role": "map"
+    }
+  }
+}

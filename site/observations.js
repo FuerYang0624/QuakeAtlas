@@ -186,6 +186,39 @@ function create({t,ic,esc,linkOut,eventURL}){
   const links=others.map(i=>`<a href="${esc(eventURL(i))}#observations">QA-${String(i).padStart(5,'0')}</a>`);
   return `<small class="units-caution">${t('与 ','Shared with ')}${links.join(' · ')}${t(' 共用一套资料。请按成像时段判断各次地震的贡献。','. Check acquisition windows before separating the events.')}</small>`;
  }
+ function earthquakeOffsets(e){
+  if(!e.nglOffsets?.length)return '';
+  const root='https://geodesy.unr.edu/',versions=new Map(),rows=e.nglOffsets;
+  for(const item of rows){
+   if(!versions.has(item.date))versions.set(item.date,[]);
+   versions.get(item.date).push(item)
+  }
+  const tableCount=rows.filter(v=>v.role==='table').length;
+  const button=(v,title)=>linkOut(root+'news_items/'+v.file,`<span>${title}</span>${arrow()}`,'model-file');
+  const cards=Array.from(versions,([day,batch])=>{
+   const tab=batch.find(v=>v.role==='table'),fig=batch.find(v=>v.role!=='table');
+   const combined=fig?.role==='combined',pair=fig?.role==='pair',network=fig?.role==='network';
+   const heading=network?t('台站分布','Station coverage'):combined?t('两次地震合计位移','Combined displacement'):tab?t('同震位移表','Coseismic offsets'):t('水平位移图','Horizontal offsets');
+   const peer=fig?.shared.filter(i=>i!==e.id).map(i=>`<a href="${esc(eventURL(i))}#observations">QA-${String(i).padStart(5,'0')}</a>`).join(' · ');
+   const note=combined?t('与以下震例共用一张位移图，图上无法拆分两次破裂的贡献。','This figure combines both ruptures. It cannot resolve the individual contributions.'):
+    pair?t('图上有两次地震。下面的表仅对应当前震例。','The map covers the doublet. The table belongs to this event alone.'):
+    network?t('本图展示台站位置和数据可用情况，未给出同震位移。','This figure shows station availability. It provides no displacement measurements.'):
+    day==='2025-09-07'&&tab?.file.includes('us6000qw60')?t('表格文件名标为 24hr，图件标为 5min。引用前请核对所用时间窗。','The file names specify 24hr for the table and 5min for the figure. Check the estimation windows.'):'';
+   return `<article class="one-model">
+    <b>${heading}</b> <small>${t('发布目录','Release folder')} · ${esc(day)}</small>
+    ${tab?`<dl><div><dt>${t('台站','Stations')}</dt><dd>${tab.rows.toLocaleString()}</dd></div><div><dt>${t('表内最大水平位移','Largest horizontal offset')}</dt><dd>${tab.horizontalMM} mm · ${esc(tab.site)}</dd></div></dl>`:''}
+    ${note?`<small class="units-caution">${note} ${peer||''}</small>`:''}
+    <div class="model-downloads">${batch.map(v=>button(v,v.role==='table'?t('位移表 · TXT','Offsets · TXT'):v.role==='network'?t('台网图 · PNG','Network · PNG'):t('位移图 · PNG','Offsets · PNG'))).join('')}</div>
+    </article>`
+  });
+  const detail=tableCount?t('同震位移','Coseismic offsets'):rows.every(v=>v.role==='network')?t('台网分布','Station coverage'):t('同震位移图','Coseismic maps');
+  return `<details class="model-files national-model geo-desk ngl-offsets">
+    <summary><span>NGL · GNSS ${detail}<small>${tableCount?tableCount+t(' 张表 · ',tableCount===1?' table · ':' tables · '):''}${rows.length-tableCount} ${t('幅图',rows.length-tableCount===1?'figure':'figures')}</small></span>${ic('next',14)}</summary>
+    ${cards.join('')}
+    ${tableCount?`<small>${t('表中东、北、上位移及各分量误差单位为米。这里由东、北分量计算每站的水平位移，取表内最大值。地表位移和断层滑动量是不同的物理量。','East, north, up and component errors are in metres. The displayed peak is the largest horizontal station offset, calculated from east and north. Fault slip is a separate quantity.')}</small>`:''}
+    <small>${linkOut(root,'Nevada Geodetic Laboratory')} · ${linkOut('https://doi.org/10.1029/2018EO104623','Blewitt et al. (2018)')} · ${t('请同时引用原台站资料。','Also cite the original station data.')}</small>
+  </details>`
+ }
  function gsi(e){
   if(!e.gsi?.length)return '';
   const cards=e.gsi.map(a=>{
@@ -346,6 +379,7 @@ function create({t,ic,esc,linkOut,eventURL}){
   const geo=h&&'https://geoscope.ipgp.fr/'+(legacy?'seismes/events/'+h.t.slice(0,4)+'/'+enc(h.id)+'/event.html':'index.php/en/catalog/earthquake-description?seis='+enc(h.id));
   const ref=g?'https://geofon.gfz.de/eqinfo/event.php?id='+enc(g.id):'';
   return `<section class="summary-block resources" id="observations"><h2>${t('观测与震源资料','Observations & sources')}</h2>
+  ${earthquakeOffsets(e)}
   ${gsi(e)}
   ${response(e)}
   ${coseis(e)}

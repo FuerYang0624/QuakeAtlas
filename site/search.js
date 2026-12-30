@@ -182,6 +182,7 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
      const date=word.replace(/\//g,'-');
      return {label,date,eventIds:new Set(events.filter(e=>e.d.startsWith(date)||e.u.startsWith(date)).map(e=>e.i))}
    }
+   if(['ngl','ngloffsets','nglgnss','gnss位移表','同震位移表'].includes(key))return {label,model:true,eventIds:new Set(events.filter(e=>key.endsWith('位移表')?e.offsetTables:e.nglOffsets).map(e=>e.i)),hard:true};
    if(['aria','jplaria','nasajplaria','gsi','日本国土地理院','jpl'].includes(key)){
     const test=e=>key==='gsi'||key==='日本国土地理院'?e.gsi:key==='jpl'?e.aria||e.coseis:e.aria;
     return {label,model:true,eventIds:new Set(events.filter(test).map(e=>e.i)),hard:true};

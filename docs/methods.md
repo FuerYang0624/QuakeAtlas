@@ -44,6 +44,7 @@
 
 ### 观测点与测站时间序列
 
+- [NGL 地震专题](https://geodesy.unr.edu/)单独跟踪位移表、位移图和台站分布图。以文件内的 USGS 事件标识匹配震例，发布日只作时间校验。波多黎各 2020 年地震经 [ComCat 多标识](https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid=us70006vll)确认。土耳其双震分别关联两份表，委内瑞拉双震的位移图只表示合计结果。表中横向位移取每站东、北分量的平方和开根号后换算为毫米，展示表内最大值。无论观测窗长度和台站分布如何，都不能直接将该值当作断层面峰值滑动量。不同发布版本的记录数不可相加作独立台站数。引用时请同时注明 [Blewitt 等（2018）](https://doi.org/10.1029/2018EO104623) 和原始台站来源。
 - [Nevada Geodetic Laboratory](https://geodesy.unr.edu/) 的[最终日解](https://geodesy.unr.edu/NGLStationPages/DataHoldings.txt)、[快速日解](https://geodesy.unr.edu/NGLStationPages/DataHoldingsRapid24hr.txt)和 [5 分钟快速解](https://geodesy.unr.edu/NGLStationPages/DataHoldingsRapid5min.txt)按站码独立核对日期范围。经度转换为 −180° 至 180°，距离为球面震中距。起止日之间可能缺测。位置序列使用 IGS20，不能直接当同震位移。请同时注明原始网络、NGL 和 [Blewitt 等，2018](https://doi.org/10.1029/2018EO104623)。
 - [NOAA NCEI 全球历史海啸数据库](https://doi.org/10.7289/V5PN93H7)按起震年取观测记录，要求公开、无疑义标记、海啸有效性 3 或 4、成因代码 1 至 3。将海啸 ID、地震 ID、有效性及 UTC 起震日期与震例交叉核对。记录条数不等于独立台站数。缺失字段留空，零值原样保留，走时按来源小时及分钟字段换算，距离按源站公里值保留三位小数。
 - CSV 中 `water_value_m` 需按 `method_code` 和 `method` 解读。验潮记录、深海传感器、现场水位高度、爬高和淹没水深等[分别定义](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.hazards%3AG02151)，不可混为一种高度。横向距离来自 `runupHoriz`。观测表不含波形样本，可凭原始记录号回源核对。识别出浮标号码的深海站还提供 [DART 资料入口](https://www.ngdc.noaa.gov/hazard/dart/)，时间和可用性以 NOAA 档案为准。

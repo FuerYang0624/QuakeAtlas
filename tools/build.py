@@ -277,6 +277,11 @@ def build():
             if key in assets:
                 atlas[i][key]=len(assets[key])
                 atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{a['code'].rstrip('/') for a in assets[key]})
+        if 'nglOffsets'in assets:
+            atlas[i]['nglOffsets']=len(assets['nglOffsets'])
+            if tables:=sum(v['role']=='table' for v in assets['nglOffsets']):atlas[i]['offsetTables']=tables
+            names={v['file'].split('/')[-1]for v in assets['nglOffsets']}
+            atlas[i]['ids']=sorted(set(atlas[i]['ids'])|names)
         if 'aria'in assets and any('nisar'in name.lower() and kind!='docs'
                                     for issue in assets['aria']for name,_,kind in issue['files']):
             atlas[i]['nisar']=1
