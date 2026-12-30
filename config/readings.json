@@ -2709,5 +2709,236 @@
       "us6000k49j": "子震源参数表 · 第 39 组 · 3 个子源",
       "us7000krjx": "子震源参数表 · 第 40 组 · 3 个子源"
     }
+  },
+  "10.1029/2020gl087376": {
+    "sourceTitle": "High‐Resolution Surface Velocities and Strain for Anatolia From Sentinel‐1 InSAR and GNSS Data",
+    "sourceRevision": 0,
+    "translation": "利用 Sentinel-1 InSAR 与 GNSS 数据获取安纳托利亚高分辨率地表速度场与应变场",
+    "zh": "安纳托利亚块体向西运动，变形是分散在整个区域，还是集中在主要断层附近？作者处理了约 5 年的 Sentinel-1 雷达影像，将干涉测量与 GNSS 观测结合，估计约 80 万平方公里范围内的三维地表速度场，再根据速度随位置的变化计算应变率。相对欧亚板块，安纳托利亚整体向西运动，北安纳托利亚断层和东安纳托利亚断层附近的应变积累尤其集中。部分显著垂直运动与人类活动有关。这里的应变率反映多年变形背景，不能直接当作某次地震的同震滑移量。",
+    "en": "The authors combined roughly five years of Sentinel-1 observations with GNSS to recover 3-D velocities and strain rates over Anatolia. Westward motion relative to Eurasia is accompanied by localized strain along the North and East Anatolian faults. Some vertical signals reflect human activity. These multiyear estimates constrain background loading, not coseismic slip in an individual rupture.",
+    "tags": [
+      "geodesy",
+      "cycle"
+    ]
+  },
+  "10.1002/2017gl074341": {
+    "sourceTitle": "New methodology for computing tsunami generation by subaerial landslides: Application to the 2015 Tyndall Glacier landslide, Alaska",
+    "sourceRevision": 0,
+    "translation": "计算陆上滑坡入水激发海啸的新方法及其在 2015 年阿拉斯加廷德尔冰川滑坡中的应用",
+    "zh": "滑体冲进峡湾后，多少动量会转移给水体？作者用深度平均的两相模型 D-Claw，让固体颗粒与水的体积分数随运动变化，在同一个模型里计算滑坡加速、入水造波、海啸传播和岸上淹没。模型应用于 2015 年 10 月 17 日阿拉斯加塔恩峡湾的滑坡，计算所得岸线淹没范围与卫星影像识别出的格局相近。影像检验的是最终淹没分布，无法单独确定滑体的完整运动历史。该海啸由滑坡入水激发。",
+    "en": "A depth-averaged two-phase D-Claw simulation transfers momentum from a landslide into water as the solid fraction evolves, linking slide motion, wave generation, propagation and inundation. For the October 2015 Taan Fjord landslide, predicted shoreline flooding broadly matched satellite observations. That comparison constrains the inundation footprint more directly than the history of slide motion.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.1029/2019gl086115": {
+    "sourceTitle": "Urban Near‐Surface Seismic Monitoring Using Distributed Acoustic Sensing",
+    "sourceRevision": 0,
+    "translation": "利用分布式声学传感监测城市近地表波速变化",
+    "zh": "在交通噪声很强的城市里，地下开挖造成的波速变化能否被连续识别？作者利用斯坦福的光纤阵列，选取采石场重复爆破作为方向较稳定的震源。先压制噪声、归一化震源信号，再对比不同时段的地震波记录，从中辨认与基坑开挖相关的近地表速度变化。对震源研究有用的环节是如何把震源波形差异与传播介质变化分开。这里检验的是近地表监测方法。",
+    "en": "Repeated quarry blasts served as directional sources for a Stanford fiber-optic array. After denoising and source-signature normalization, the authors resolved near-surface velocity changes associated with excavation. The experiment illustrates how to separate changing source signatures from propagation effects in urban seismic monitoring.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.1029/2024gl109758": {
+    "sourceTitle": "Seismic Azimuthal Anisotropy Beneath the Alaska Subduction Zone",
+    "sourceRevision": 0,
+    "translation": "阿拉斯加俯冲带下方的地震波方位各向异性",
+    "zh": "不同方向传播的瑞利波速度略有差异，可用来判断不同深度的岩石是否具有优势取向。作者反演周期为 8 至 85 秒的瑞利波频散数据，同时估计剪切波速度和随深度变化的方位各向异性。弧前地壳中，塞米迪与科迪亚克段的快轴大致平行海沟，舒马金段则斜交海沟，和当地断层走向相符。俯冲板片内部的快轴差异可能继承自洋中脊附近形成的岩石组构。板片下方近海沟处的快轴方向为推断地幔流动提供线索。",
+    "en": "Inverting Rayleigh-wave dispersion at 8–85 s, the authors mapped depth-dependent shear velocity and azimuthal anisotropy. Forearc fast directions are trench-parallel in the Semidi and Kodiak segments and oblique in the Shumagins. The inferred slab fabric may be inherited from oceanic spreading, whereas subslab anisotropy may reflect mantle flow.",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ]
+  },
+  "10.1029/2026gl125399": {
+    "sourceTitle": "Listening to Tsunami Waves Induced by Glacier Calving",
+    "sourceRevision": 0,
+    "translation": "用空气声信号追踪冰川崩解激发的海啸波",
+    "zh": "冰体脱落入海和之后的波浪冲岸都会产生可听声，两类信号能否分开？作者用麦克风阵列测量声音的来向，定位冰体崩解的位置并追踪海啸波与岸线的相互作用。研究还利用不同频率水波传播速度不同这一性质，从单只麦克风的记录中估计崩解位置。这里实际记录的是空气声，源位置来自方向和频散分析。要进一步约束海面位移及其振幅，仍需独立的水位或压力观测。",
+    "en": "Calving and the interaction of the resulting waves with the shore generate distinct airborne sounds. Acoustic-array directions constrain the calving location and track shoreline interactions. Wave dispersion also allowed the authors to estimate source location from a single microphone. The acoustic record alone is not a direct measurement of water level.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.1073/pnas.1004856107": {
+    "sourceTitle": "Hemispherical anisotropic patterns of the Earth’s inner core",
+    "sourceRevision": 0,
+    "translation": "地球内核东西半球的各向异性格局",
+    "zh": "沿不同方向穿过地球内核的地震波，传播速度存在系统差异。作者比较穿越不同区域与方向的震相走时，分析内核东西半球的各向异性。观测到的走时异常可由两半球近似镜像的各向异性格局解释。进一步结合铁晶体的弹性模型，作者提出内核顶部可能存在具有特定择优取向的体心立方铁。走时差是观测约束，晶体结构和取向属于物理解释。",
+    "en": "The authors compared seismic travel times along paths through different parts of the inner core. The anomalies support contrasting, roughly mirror-symmetric anisotropy in the two hemispheres. Preferred orientation of body-centered cubic iron is a proposed mineral-physics explanation for the travel-time pattern.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.1073/pnas.1809962115": {
+    "sourceTitle": "Shear heating reconciles thermal models with the metamorphic rock record of subduction",
+    "sourceRevision": 0,
+    "translation": "剪切生热有助于解释俯冲带热模型与变质岩记录的温度差异",
+    "zh": "俯冲界面在长期滑动中会产生多少热？作者汇编全球俯冲带地表热流数据，与不同摩擦条件下的温度模型及出露变质岩记录的温压条件比较。忽略界面摩擦时，模型往往低估弧前热流。加入剪切生热后，模型与岩石记录的差距缩小。作者建议以 0.05 ± 0.015 作为热模型中有效摩擦系数的初步取值。该参数受长期热收支约束，应用于动态破裂模拟时仍需独立约束高速滑动阶段的摩擦。",
+    "en": "Global forearc heat flow exceeds predictions from many frictionless subduction models. Adding interface shear heating brings modeled temperatures closer to exhumed-rock constraints. The proposed effective friction coefficient of 0.05 ± 0.015 is a provisional thermal-model parameter. Inferring dynamic rupture friction requires additional constraints.",
+    "tags": [
+      "cycle",
+      "tectonics"
+    ]
+  },
+  "10.1073/pnas.2209399119": {
+    "sourceTitle": "Basaltic reservoirs in the Earth’s mantle transition zone",
+    "sourceRevision": 0,
+    "translation": "地幔过渡带中的富玄武岩区",
+    "zh": "古老洋壳随板片俯冲后，在哪里聚集？作者测量与地下约 400 至 700 千米矿物相变界面相互作用的地震波，利用走时和振幅联合反演温度与成分的全球概率分布。结果显示，环太平洋部分区域可能富集玄武岩成分，局部估计可达约 60%。作者据此提出，部分洋壳可能从俯冲板片中分离并滞留于地幔过渡带。玄武岩占比依赖反演采用的温度、成分与波速关系。",
+    "en": "The study inverts travel times and amplitudes of seismic waves sampling phase transitions at 400–700 km depth. Joint probabilistic estimates of temperature and composition suggest basalt-rich regions around the Pacific, with inferred fractions reaching about 60% locally. Separation of oceanic crust from subducted slabs is a proposed explanation.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.1073/pnas.2506548122": {
+    "sourceTitle": "Invisible water in subducted crust: Lawsonite velocity anomalies under mantle conditions",
+    "sourceRevision": 0,
+    "translation": "俯冲洋壳中难以用地震波识别的水及地幔条件下硬柱石的波速异常",
+    "zh": "如果含水矿物的波速接近周围岩石，仅凭层析成像就可能漏判板片中的水。作者在最高约 7.4 GPa、600 °C 的实验条件下测量硬柱石声速，发现高压下纵波和横波速度随温度升高而增加。根据这些实验结果推算，在约 150 至 250 千米深度，含水洋壳可能表现为高速异常。含水与干燥洋壳的波速差可能小于 2%，因此缺少明显低速异常仍无法排除水的存在。",
+    "en": "Laboratory measurements on lawsonite up to about 7.4 GPa and 600 °C show increasing P- and S-wave speeds with temperature at high pressure. Extrapolation to 150–250 km depth suggests that hydrated oceanic crust can appear fast. A modeled velocity contrast below 2% between wet and dry crust would limit seismic detection of water.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.1007/s10291-018-0785-z": {
+    "sourceTitle": "Very high-rate GPS for measuring dynamic seismic displacements without aliasing: performance evaluation of the variometric approach",
+    "sourceRevision": 0,
+    "translation": "用超高采样率 GPS 测量动态地震位移并抑制混叠：历元间差分测速法的性能评估",
+    "zh": "地震波变化快，1 Hz 采样能否恢复真实的近场位移波形？作者使用 2013 年芦山地震和 2011 年日本东北地震的 50 Hz GPS 记录。每个台站仅用广播星历和单台接收机，将相邻历元的载波相位作差求速度，再积分得到位移，并与事后精密单点定位（PPP）结果比较。对照 1 Hz 和 50 Hz 解可见，中等震级地震的近场高频运动容易发生混叠。作者建议在震源或破裂断层附近使用 10 至 50 Hz 采样。对使用动态位移反演破裂过程的研究，采样率会限制可解释的频带。",
+    "en": "The study uses 50 Hz GPS data from the 2013 Lushan and 2011 Tohoku earthquakes. Time-differenced carrier phases and broadcast ephemerides yield single-station velocity estimates, which are integrated to recover displacement and compared with post-processed PPP. The 1 Hz solutions can alias high-frequency motion near moderate earthquakes. The authors recommend 10–50 Hz sampling near the source in that setting.",
+    "tags": [
+      "geodesy",
+      "waveform"
+    ]
+  },
+  "10.1007/s10950-013-9408-x": {
+    "roles": {
+      "ci14607652": "摘要 · 实测同址 GPS 与强震记录验证"
+    },
+    "translation": "实时 GPS 与强震记录紧组合算法及其模拟、实验和实际地震数据检验",
+    "zh": "强震仪的加速度记录只要有很小的基线偏移，两次积分后也会积累明显的位移漂移。作者把基线改正后的加速度引入状态方程，按短时间窗更新改正量，同时估计测站位移、速度和加速度。除模拟与实验外，论文用 2010 年埃尔马约尔—库卡帕地震附近的同址 GPS 和强震台数据验证了校正效果。研究重点是实时恢复地表运动。",
+    "en": "Short-interval updates to the accelerometer baseline feed a joint GPS and strong-motion estimator. The authors tested the approach with simulations, experiments and colocated recordings of the 2010 El Mayor–Cucapah earthquake. Correcting offsets before they accumulate improves real-time displacement recovery.",
+    "tags": [
+      "geodesy",
+      "waveform"
+    ],
+    "sourceRevision": 0,
+    "sourceTitle": "A new algorithm for tight integration of real-time GPS and strong-motion records, demonstrated on simulated, experimental, and real seismic data"
+  },
+  "10.1093/gji/ggy357": {
+    "roles": {
+      "us1000731j": "摘要 · 2016 年意大利 Mw 6.6 同址观测",
+      "ci14607652": "摘要 · 同址测站数据检验"
+    },
+    "translation": "考虑有色噪声的高采样率 GPS 与强震动数据松组合方法",
+    "zh": "如何避免 GPS 的低频噪声与强震仪的基线偏移一起进入位移波形？作者从震前记录估计 GPS 噪声参数，分别用两个卡尔曼滤波器跟踪有色噪声和强震动基线变化。利用 2016 年意大利地震以及 2010 年埃尔马约尔—库卡帕地震的同址记录检验后，作者发现低频干扰减弱，组合位移较稳定。额外的滑动平均可抑制高频锯齿，使用波形反演前还应核对平滑对目标频段的影响。",
+    "en": "Noise parameters from pre-event GPS data feed two Kalman filters that separately track colored noise and accelerometer baseline shifts. Colocated observations in Italy and at El Mayor–Cucapah show less low-frequency contamination. Moving-average smoothing also suppresses high-frequency artifacts, so the retained bandwidth matters for waveform inversion.",
+    "tags": [
+      "geodesy",
+      "waveform"
+    ],
+    "sourceRevision": 0,
+    "sourceTitle": "Loose integration of high-rate GPS and strong motion data considering coloured noise"
+  },
+  "10.1029/2019jb018104": {
+    "roles": {
+      "official20110311054624120_30": "摘要 · GEONET 实测序列检验"
+    },
+    "translation": "结合多种算法分析 GNSS 坐标时间序列以识别地质灾害与异常",
+    "zh": "作者从两个角度识别 GNSS 坐标异常。空间自回归模型利用邻站间的共同变化，神经网络用单个测站的时间序列学习正常变化。研究先后检验英国 BIGF 台网和日本 GEONET 台网，并使用 2011 年日本东北地震资料。两种分析对不同幅度、频率的变化具有互补性。这里检验的是已有记录中异常信号的识别能力，不能据此推断可以预测发震时刻。",
+    "en": "Spatial autoregression captures correlations between GNSS stations, while a neural network models temporal dependence at individual sites. Tests on the British BIGF network and Japanese GEONET records of the 2011 Tohoku event show complementary sensitivity to anomalies of different amplitudes and frequencies. This is a retrospective signal-detection test.",
+    "tags": [
+      "geodesy"
+    ],
+    "sourceRevision": 0,
+    "sourceTitle": "A Multiple Algorithm Approach to the Analysis of GNSS Coordinate Time Series for Detecting Geohazards and Anomalies"
+  },
+  "10.1186/s40623-021-01474-5": {
+    "roles": {
+      "official20110311054624120_30": "摘要 · 与震后沉降区作空间对照"
+    },
+    "translation": "用基函数展开和 ABIC 从 GNSS 速度一致估计应变率场",
+    "zh": "从离散的台站速度求空间导数时，过度平滑会掩盖局部应变，平滑不足又会放大噪声。作者用同一组基函数描述位移速度及其空间导数，通过赤池贝叶斯信息准则（ABIC）选择平滑强度。日本的结果显示，从东北地区南部延伸到中部的弧前存在低应变率带。奥羽山脉部分收缩区与 2011 年日本东北地震后 InSAR 识别的沉降区在空间上相符。这场地震在文中用于对照。",
+    "en": "A shared basis expansion links station velocities to the spatial derivatives used for strain, with ABIC guiding regularization. GNSS data reveal a low-strain forearc zone and localized contraction near volcanoes in the Ou Backbone Range. The 2011 Tohoku event enters as a comparison with independently mapped subsidence.",
+    "tags": [
+      "geodesy",
+      "cycle"
+    ],
+    "sourceRevision": 0,
+    "sourceTitle": "Consistent estimation of strain-rate fields from GNSS velocity data using basis function expansion with ABIC"
+  },
+  "10.3390/rs15225399": {
+    "roles": {
+      "us70008cld": "摘要 · 2020 年定结同震与震后形变"
+    },
+    "translation": "公共影像叠加大气改正对非线性 InSAR 形变恢复的影响",
+    "zh": "InSAR 时间序列中的缓慢变化既可能来自震后变形，也可能来自大气延迟。作者评估公共影像叠加法（CSS）在非线性形变情形下分离大气项的能力，先用含不同弹性形变分量的模拟数据检验，再用迭代方法改善序列边缘约束。以 2020 年定结地震为例，研究同时恢复了同震位移和随时间呈对数变化的震后形变。该结果约束形变随时间的变化，进一步解释成余滑或其他过程还需力学模型。",
+    "en": "The authors tested common-scene stacking for atmospheric correction in nonlinear InSAR time series, using synthetic deformation and an iterative treatment of weak edge constraints. Applied to the 2020 Dingjie earthquake, it recovered a coseismic displacement step and a logarithmic postseismic trend. Isolating the deformation does not uniquely determine its underlying mechanism.",
+    "tags": [
+      "geodesy"
+    ],
+    "sourceRevision": 0,
+    "sourceTitle": "Performance of Common Scene Stacking Atmospheric Correction on Nonlinear InSAR Deformation Retrieval"
+  },
+  "10.3390/rs16112000": {
+    "roles": {
+      "us6000jllz": "摘要 · 土耳其双震同址观测",
+      "us6000jlqa": "摘要 · 土耳其双震同址观测"
+    },
+    "translation": "用 Sage–Husa 卡尔曼滤波自适应融合高采样率 GNSS 和强震动记录",
+    "zh": "强震仪能记录快速变化的加速度，但倾斜、旋转或基线漂移会污染积分得到的长周期位移。作者把 GNSS 的位移约束与加速度记录结合，用 Sage–Husa 滤波随数据变化估计加速度噪声的不确定性，减少固定噪声设定的影响。振动台实验和 2023 年土耳其双震同址记录表明，这一处理改善了波形恢复。对震源反演而言，关键是保留永久位移和短周期动态位移两部分信息。",
+    "en": "An adaptive Sage–Husa Kalman filter estimates uncertainty in strong-motion acceleration while incorporating GNSS displacements. Shake-table tests and colocated recordings of the 2023 Türkiye doublet support improved waveform recovery compared with fixed noise assumptions. The approach combines information on long-period displacement and rapid ground motion.",
+    "tags": [
+      "geodesy",
+      "waveform"
+    ],
+    "sourceRevision": 0,
+    "sourceTitle": "Integration of High-Rate GNSS and Strong Motion Record Based on Sage–Husa Kalman Filter with Adaptive Estimation of Strong Motion Acceleration Noise Uncertainty"
+  },
+  "10.1093/gji/ggaa236": {
+    "roles": {
+      "us2000bmcg": "摘要 · 震源位置与 Pg 速度结构对照"
+    },
+    "translation": "区域三维 Pg 波速度层析成像揭示伊朗西北部上地壳结构",
+    "zh": "作者使用区域地震的 Pg 波走时反演伊朗西北部的上地壳三维速度结构，比较地震位置与速度变化的空间关系。在洛雷斯坦弧约 10 至 20 千米深处，速度模型显示出低倾角基底斜坡。2017 年伊朗与伊拉克边境大震的位置接近该斜坡的底部，部分中等地震位于上倾方向。该结果提供断层几何的独立结构约束，未直接反演这场地震的滑动分布。",
+    "en": "Regional Pg travel times constrain a 3-D model of upper-crustal velocity in northwestern Iran. The authors interpret a low-angle basement ramp at about 10–20 km depth and compare it with the 2017 earthquake near its base and smaller events updip. The comparison supplies structural context for rupture studies.",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ],
+    "sourceRevision": 0,
+    "sourceTitle": "Upper crustal structure of NW Iran revealed by regional 3-D Pg velocity tomography"
+  },
+  "10.3390/geosciences7010015": {
+    "roles": {
+      "nc72282711": "摘要 · 南纳帕破裂为五个案例之一"
+    },
+    "translation": "用大地测量成像刻画加利福尼亚板块边界断层的时空变化",
+    "zh": "作者结合 InSAR、GNSS 和高分辨率地形资料，讨论板块相对运动如何分配到多条断层，以及断层几何怎样影响破裂传播。2014 年南纳帕地震破裂是五个比较案例之一，其他案例涉及蠕滑、闭锁以及不同成熟程度的断层。研究强调把短期地表运动与长期地形特征放在一起分析，辨别断层分段与分布式变形。",
+    "en": "InSAR, GNSS and high-resolution topography are used to compare how California faults accommodate motion across the plate boundary. The 2014 South Napa rupture is one of five examples spanning different stages of fault evolution and the earthquake cycle. The study links deformation patterns to fault geometry and possible rupture segmentation.",
+    "tags": [
+      "geodesy",
+      "rupture"
+    ],
+    "sourceRevision": 0,
+    "sourceTitle": "Spatio-temporal mapping of plate boundary faults in California using geodetic imaging"
+  },
+  "10.1016/j.quascirev.2017.08.023": {
+    "roles": {
+      "official20100227063411530_30": "摘要 · 2010 与 1960 年破裂范围和海啸沉积对照"
+    },
+    "translation": "智利中南部俯冲带近千年的滑动差异",
+    "zh": "阿劳科半岛是否能阻止沿海沟方向传播的大震破裂？作者在 1960 年与 2010 年两次地震的破裂重叠区选取两个地点，分析四个沿海沉积剖面，重建约 600 年的同震地面高度变化和海啸淹没历史。结果支持多次大震破裂进入半岛后终止的解释，提示该区域长期限制滑动传播。沉积记录提供的是古地震和海啸证据，解释单次破裂细节还需与现代观测结合。",
+    "en": "Four coastal sections from two sites in the overlap of the 1960 and 2010 Chile ruptures preserve about six centuries of land-level changes and tsunami inundation. The authors infer repeated rupture into the Arauco Peninsula with limited propagation through it, consistent with a persistent barrier to slip. The sediment record constrains long-term segmentation.",
+    "tags": [
+      "tsunami",
+      "cycle",
+      "rupture"
+    ],
+    "sourceRevision": 0,
+    "sourceTitle": "Subduction zone slip variability during the last millennium, south-central Chile"
   }
 }

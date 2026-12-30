@@ -52,6 +52,9 @@
 - 目录核对只回答对应索引的返回页是否完整。零条也可能源于未登记、数据库覆盖不足或无 DOI。刊名未能明确落到具体分刊时保留未分配数。缺失题名可在其他索引用同一 DOI 或出版商永久页面补核，[查证链接](../config/catalogue-recoveries.json)与待核 DOI 分开列出。
 - [《地震地质》](https://www.dzdz.ac.cn/CN/0253-4967/current.shtml)和[《地震》](https://dizhen.ief.ac.cn/CN/1000-3274/current.shtml)以同一文章标识、年份、期号和起页配对中英文原题。缺 DOI 时可用原刊编号。[2014 年第 1 期](https://www.dzdz.ac.cn/CN/volumn/volumn_1284.shtml)与[第 2 期](https://www.dzdz.ac.cn/CN/volumn/volumn_1285.shtml)重复使用 DOI，另在[2016 年第 4 期](https://www.dzdz.ac.cn/CN/volumn/volumn_1295.shtml)、[2021 年第 1 期](https://www.dzdz.ac.cn/CN/volumn/volumn_1320.shtml)发现不同题名同号。这些记录改用各自的原文页。旧收藏依[更正表](../config/work-redirects.json)跳转。英文题名去重仅使用原刊提供的对照题名、刊名和年份，模型译题不参与。
 - [《地震研究》](https://dzyj.paperopen.com/)使用原刊当期及过刊目录。以原刊显示的出版日期为准，卷期年份可晚于实际出版日期。每次查最新一期，深查再轮换一期历史目录。原刊同一 DOI 指向多篇文章时保留各自的文章编号。2022 年第 2、4 期出现两组此类冲突。另查中国科协平台的[《地球物理学进展》](https://castjournals.cast.org.cn/joweb/dqwlxjz/CN/current)和[《测绘学报》](https://castjournals.cast.org.cn/joweb/chxb/CN/current)最新目录。校验刊名、链接路径、DOI 和期号，仅将标题与公开摘要用于学科和震例判断。
+- [观测与方法筛选](../tools/observables.py)也检查 GNSS 与 InSAR 速度场和应变率、断层加载、DAS 与台阵波形。含冰川名称的论文可凭海啸的产生、传播或观测入库，保留实际成因。若讨论海啸导致冰架崩解，不能反过来将冰架判为海啸源。
+- 对题名只标研究区域或介质的论文，另检查原始摘要中的方法证据。例如[地幔过渡带成分反演](https://pubmed.ncbi.nlm.nih.gov/36409910/)须同时命中震相与走时观测，[俯冲带剪切生热](https://pmc.ncbi.nlm.nih.gov/articles/PMC6243260/)核对热流与摩擦，[高压波速实验](https://pubmed.ncbi.nlm.nih.gov/41348731/)区分实验室测量和对板片的推断。只保留线索类型，没有独立事件依据时不用于震例计数。
+- 多震例的实测数据和背景对照分开标明。例如[高频 GPS](https://link.springer.com/article/10.1007/s10291-018-0785-z)同时使用芦山和日本东北地震记录，[应变率场](https://link.springer.com/article/10.1186/s40623-021-01474-5)将应变分布与日本东北地震后的沉降区作空间对照。关联包括此类有明确证据的对照，不表示每篇都做过该地震的震源反演。
 - 震相拾取、接收函数、剪切波分裂、高频 GNSS、地壳形变等方法可独立命中专题。少数跨学科论文有[逐篇证据](../config/subject-evidence.json)。原题、刊名、年份或版本改变即失效，绝不由这条证据单独生成震例关联。文献中的数值试验和假设情景不能当作观测量。
 
 [原刊分期表](../config/dzyj-issues.json)可用 `python tools/dzyj.py` 重建。[年度分刊表](../config/catalogue-audit.json)是历史核对快照，与云端持续运行的增量检索独立。全量复查按下列方式分批运行，避免并发向同一服务发起大规模请求。空白、超时和不完整年份不记作已核对。

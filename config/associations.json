@@ -312,5 +312,14 @@
   "10.1029/2025av001701": ["usp000hgmd","usp000hgmh","usp000hgmq","usp000hsdc","usp000j83e","usp000jq9h","usb000h4jh","usc000ttkd","us20002ki3","us100040ww","us100040x6","us10007s9c","us1000gcii","us1000ggj4","us2000h9e2","us6000fr0b","us7000ip8h","us6000k49j","us7000krjx"],
   "10.5281/zenodo.15263620": ["usp000hgmd","usp000hgmh","usp000hgmq","usp000hsdc","usp000j83e","usp000jq9h","usb000h4jh","usc000ttkd","us20002ki3","us100040ww","us100040x6","us10007s9c","us1000gcii","us1000ggj4","us2000h9e2","us6000fr0b","us7000ip8h","us6000k49j","us7000krjx"],
   "10.5281/zenodo.15263621": ["usp000hgmd","usp000hgmh","usp000hgmq","usp000hsdc","usp000j83e","usp000jq9h","usb000h4jh","usc000ttkd","us20002ki3","us100040ww","us100040x6","us10007s9c","us1000gcii","us1000ggj4","us2000h9e2","us6000fr0b","us7000ip8h","us6000k49j","us7000krjx"],
-  "10.1038/s44304-026-00252-1": ["us7000pn9s","us6000qw60"]
+  "10.1038/s44304-026-00252-1": ["us7000pn9s","us6000qw60"],
+  "10.1007/s10950-013-9408-x": ["ci14607652"],
+  "10.1093/gji/ggy357": ["us1000731j","ci14607652"],
+  "10.1029/2019jb018104": ["official20110311054624120_30"],
+  "10.1186/s40623-021-01474-5": ["official20110311054624120_30"],
+  "10.3390/rs15225399": ["us70008cld"],
+  "10.3390/rs16112000": ["us6000jllz","us6000jlqa"],
+  "10.1093/gji/ggaa236": ["us2000bmcg"],
+  "10.3390/geosciences7010015": ["nc72282711"],
+  "10.1016/j.quascirev.2017.08.023": ["official20100227063411530_30"]
 }

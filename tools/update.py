@@ -380,7 +380,9 @@ def cross_stream(probes,retros,deep,streams=('primary','earth','cr','rotate'),bu
         if key=='rotate':
             # Slow general index responses must not consume the entire
             # allowance for the event-specific queries. No parallel API traffic.
-            stop=max(stop,time.monotonic()+90)
+            # Eight medium responses can exceed 90 s when the API is busy.
+            # Keep the same page count; the checkpoint preserves partial work.
+            stop=max(stop,time.monotonic()+min(165,max(90,17*len(retros))))
             qs=[dict(term=q,filters='from-pub-date:'+y,depth=1,rows=120,cursor=False)for q,y in retros]
         for params in qs:
             if time.monotonic()>stop:

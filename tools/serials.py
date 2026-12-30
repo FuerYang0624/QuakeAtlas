@@ -9,6 +9,7 @@ from library import (DATA,CONFIG,PNAS,public,read,save,jsonlines,terms,topics,
                      merge,Families,doi,serial_title,asdate,BJ,apply_title,reading_matches,apply_reading)
 from notes import audit_public_note
 import scope_filter as scope
+import observables
 import re
 
 FILE=DATA/'subjects.jsonl'
@@ -142,6 +143,7 @@ elastodynamic\w*|foreshock\w*|aftershock\w*|waveform\w*|seismolog\w*|seismometer
 geodynam\w*|san andreas|casca[dn]ia|hayward|tohoku|gorkha|sagaing|nankai|insar|gnss|gps|strong motion
 """)
 OUTSIDE=scope.pattern(r"""
+seismic observations? of .{0,30}thunderstorms?|storm induced seismic noise|(?:insar|ground displacements?|deformation) .{0,54}peatlands?|
 astroseism\w*|asteroseism\w*|extrasolar|venus|venusian|mars|martian|marsquakes?|moonquakes?|lunar|helioseism\w*|
 (?:ion|electron|terrestrial|bow shock|midtail|upstream|magnetosonic) foreshock|foreshock (?:bubbles?|transients?|turbulence|structures?|waves?)|
 ulf waves?|magnetosheath\w*|magnetopause|interplanetary|solar flare\w*|solar wind|coronal mass ejection\w*|magnetotail|magnetospher\w*|plasma sheet|chromosphere|
@@ -334,9 +336,18 @@ def qualifies(p):
         return not scope.reason(p)
     if reviewed_subject(p):return True
     t=scope.norm(scope.positive_methods(p.get('title','')))
-    if OUTSIDE.search(t) or EXTRA_NOISE.search(t) or scope.reason(p):return False
+    # A calving-generated tsunami is a physical source study. Remove only
+    # the ice token when checking the non-terrestrial and editorial vetoes.
+    ice=observables.ice_source(t)
+    if OUTSIDE.search(observables.ICE.sub(' ',t) if ice else t) or EXTRA_NOISE.search(t):return False
+    reason=scope.reason(p)
+    interior=observables.interior_method(t,set(p.get('scopeSignals',()))) if p.get('abstractAvailable') else ''
+    if reason and not (reason=='unconfirmed' and interior):return False
     if code not in VENUES and secondary_noise(p,t):return False
     if STRUCTURAL_SEQUENCE.search(t) and (scope.OBSERVABLE.search(t) or re.search(r'\b(?:main|after|fore) ?shocks?\b',t)):return False
+    if ice or interior:return True
+    if not (WAVE_OTHER.search(t) or NONTECTONIC.search(t) or STRUCTURAL_SEQUENCE.search(t)) and observables.measure(t):
+        if not observables.off_target(t,scope.norm(p.get('_abstract','')[:3500])):return True
     if scope.OBSERVABLE.search(t) and not WAVE_OTHER.search(t.replace('lowermost mantle','mantle')) and not re.search(
         r'\b(?:mars|marsquakes?|martian|moon|lunar|mercury|venus|planetary|meteorites?|single crystals?|ab initio|'
         r'coal mining|oil exploration|petroleum|solar wind|bow shock)\b',t):return True
@@ -381,12 +392,19 @@ def candidate(p):
             # Two different physical observations may supply missing context
             # in a title like “Imaging a locked patch on the San Andreas”.
             text=scope.norm(scope.positive_methods(ab[:7500]))
-            if not any(rule.search(text) for rule in (scope.NON_PHYSICAL,scope.ENDPOINT,scope.LAND_USE,
-                    scope.EXPOSURE,scope.BUILT_TARGET,scope.STRUCTURE_ONLY)) and (PHYSICAL.search(text) or re.search(r'\b(?:fault friction|microseismic monitoring|seismic anisotropy|megathrusts?)\b',text)):
+            allowed=not any(rule.search(text) for rule in (scope.NON_PHYSICAL,scope.ENDPOINT,scope.LAND_USE,
+                    scope.EXPOSURE,scope.BUILT_TARGET,scope.STRUCTURE_ONLY))
+            if allowed and (evidence:=observables.interior_signals(scope.norm(title),text)):
+                candidate['scopeSignals']=list(evidence)
+            elif allowed and (PHYSICAL.search(text) or re.search(r'\b(?:fault friction|microseismic monitoring|seismic anisotropy|megathrusts?)\b',text)):
                 keys=[k for k,rule in scope.ABSTRACT_SIGNALS.items() if rule.search(text)]
                 if len(keys)>=2:candidate['scopeSignals']=keys
     if qualifies(candidate):
         if review:=reviewed_subject(candidate):candidate['tags']=list(review['tags'])
+        if method:=observables.interior_method(scope.norm(title),set(candidate.get('scopeSignals',()))):
+            candidate['tags']=[method]
+        if candidate['tags']==['other'] and (method:=observables.measure(scope.norm(title))):
+            candidate['tags']=[method]
         if candidate['tags']==['other'] and geophysical_study(scope.norm(title)):
             t=scope.norm(title)
             candidate['tags']=['tsunami' if 'tsunami' in t or '海啸' in t else
