@@ -1,0 +1,81 @@
+{
+  "10.1073/pnas.1108138108": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2011",
+    "tags": [
+      "cycle"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/21700886/",
+    "basis": "将自然时间统计量应用于地震电信号和地震活动序列。",
+    "sourceTitle": "Natural time analysis of critical phenomena",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1717258115": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2018",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/30061398/",
+    "basis": "P、S 波层析成像直接对照中深源地震分布。",
+    "sourceTitle": "Tearing of Indian mantle lithosphere from high-resolution seismic images and its implications for lithosphere coupling in southern Tibet",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1902241116": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2019",
+    "tags": [
+      "tsunami"
+    ],
+    "source": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6587673/",
+    "basis": "利用沿岸分布和地质记录重建古海啸影响范围。",
+    "sourceTitle": "Archaeological evidence that a late 14th-century tsunami devastated the coast of northern Sumatra and redirected history",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1911857117": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2020",
+    "tags": [
+      "tsunami"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/32366652/",
+    "basis": "数值求解海啸波与地形相互作用，估算反射、流速与动能。",
+    "sourceTitle": "The protective benefits of tsunami mitigation parks and ramifications for their strategic design",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2114213118": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2021",
+    "tags": [
+      "tsunami"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/34969845/",
+    "basis": "分析古海啸沉积和放射性碳年代。原题中的 victims 指沉积层内的考古发现。",
+    "sourceTitle": "Volcanic ash, victims, and tsunami debris from the Late Bronze Age Thera eruption discovered at Çeşme-Bağlararası (Turkey)",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2424659122": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2025",
+    "tags": [
+      "geodesy",
+      "tectonics"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/40294262/",
+    "basis": "以同震垂向位移为情景边界，定量计算岸线洪泛范围，不作为实测反演。",
+    "sourceTitle": "Increased flood exposure in the Pacific Northwest following earthquake-driven subsidence and sea-level rise",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2625506123": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2026",
+    "tags": [
+      "tsunami"
+    ],
+    "source": "https://pubmed.ncbi.nlm.nih.gov/43191622/",
+    "basis": "以海啸到达为独立测试任务，报告观测序列检验的提前量。",
+    "sourceTitle": "Extreme event precursor detection in dynamical systems using a recurrence-based deep learning framework",
+    "sourceRevision": 0
+  }
+}

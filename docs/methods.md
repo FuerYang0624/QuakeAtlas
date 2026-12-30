@@ -36,6 +36,28 @@
 
 重点期刊按印刷与电子 ISSN 检索。对 GRL、EPSL、PNAS 可在仓库根目录执行 `python tools/audit_serials.py --through 2026 --publish` 重建[年度核对表](../config/journal-audit.json)。逐年比对 Crossref 返回总数和不同 DOI 数。游标重复时再按登记时间或分月取记录，年度不一致就保留先前的核对表。该表统计全学科原始题录，不能代表地震论文召回率。新登记与后续修订分开记录时间，上次失败的时间段会回查。OpenAIRE 只为 DOI 唯一且原题匹配的版本补充摘要，原始摘要不进入公开库。
 
+### 怎样读逐刊核对表
+
+打开[逐刊核对](https://fueryang0624.github.io/QuakeAtlas/?tab=about#coverage)，可以按刊名、常用缩写和 ISSN 查单刊，也能筛出仍有年份待核、索引没有返回记录或存在缺题名的期刊。点「站内」的篇数可查看通过学科筛选的论文，包括只研究方法、尚未对应单次地震的成果。
+
+- Crossref 一栏只列出按该刊全部监测 ISSN 查过、各组总数与去重 DOI 数相符的年份。OpenAlex 以独立来源编号、ISSN、发表年份及作品编号核对，两列可能指向相同论文，请勿相加。期号、上线日、登记日可能跨年，年间差额需要核对原件。
+- 目录核对只回答对应索引的返回页是否完整。零条也可能源于未登记、数据库覆盖不足或无 DOI。刊名未能明确落到具体分刊时保留未分配数。缺失题名可在其他索引用同一 DOI 或出版商永久页面补核，[查证链接](../config/catalogue-recoveries.json)与待核 DOI 分开列出。
+- [《地震研究》](https://dzyj.paperopen.com/)使用原刊当期及过刊目录。以原刊显示的出版日期为准，卷期年份可晚于实际出版日期。每次查最新一期，深查再轮换一期历史目录。原刊同一 DOI 指向多篇文章时保留各自的文章编号。2022 年第 2、4 期出现两组此类冲突。另查中国科协平台的[《地球物理学进展》](https://castjournals.cast.org.cn/joweb/dqwlxjz/CN/current)和[《测绘学报》](https://castjournals.cast.org.cn/joweb/chxb/CN/current)最新目录。校验刊名、链接路径、DOI 和期号，仅将标题与公开摘要用于学科和震例判断。
+- 震相拾取、接收函数、剪切波分裂、高频 GNSS、地壳形变等方法可独立命中专题。少数跨学科论文有[逐篇证据](../config/subject-evidence.json)。原题、刊名、年份或版本改变即失效，绝不由这条证据单独生成震例关联。文献中的数值试验和假设情景不能当作观测量。
+
+[原刊分期表](../config/dzyj-issues.json)可用 `python tools/dzyj.py` 重建。[年度分刊表](../config/catalogue-audit.json)是历史核对快照，与云端持续运行的增量检索独立。全量复查按下列方式分批运行，避免并发向同一服务发起大规模请求。空白、超时和不完整年份不记作已核对。
+
+```bash
+# 每次选一个组，组名见 config/catalogue-groups.json，另有 grl、epsl、pnas
+python tools/catalogue_audit.py --fetch seis --through 2026
+# OpenAlex 各组分别核对。其他组为 pnas、regional
+python tools/catalogue_audit.py --oa-fetch core --secondary .cache/oa-core --through 2026
+# 只在准备好需要的历史回执后重建快照。另行存放的三刊 Crossref 回执可用 --core 指定
+python tools/catalogue_audit.py --through 2026 --secondary .cache/oa-core --pnas .cache/oa-pnas --regional .cache/oa-regional --publish
+```
+
+### 学科范围与证据
+
 先依据原题、来源期刊及从题名和公开摘要提取的专业术语[筛查研究对象](../tools/scope_filter.py)，再核对震例。自动生成的译名与导读不参与判断。综合期刊、预印本和数据集也可进入文库。仅写有地名、震级或 “earthquake” 不能单独作为学科依据。
 
 - 优先保留震源、破裂与滑动、波形、地震定位、强震动、大地测量、地质构造、海啸传播及反演，以及滑坡、液化、场地响应等物理过程。以医院为台站的地震动记录和以宏观烈度为目标的问卷调查可以收录。

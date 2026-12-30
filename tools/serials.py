@@ -66,6 +66,14 @@ def tracked(p):
     name=p.get('journal') or ''
     label=name.partition(' · ')[0]
     if not doi(key):
+        # Stable publisher IDs are valid only on their own journal's exact
+        # article page. Do not treat arbitrary URLs as scholarly identifiers.
+        if '期刊官网' in p.get('sources',()):
+            if name=='地震研究' and re.fullmatch(r'dzyj-[1-9]\d{0,8}',key):
+                from dzyj import LINK
+                if p.get('url')==LINK+key[5:]:return TRACKED[serial_key(name)]
+            if name=='测绘学报' and re.fullmatch(r'chxb-[\da-z-]{6,24}',key):
+                if p.get('url')=='https://html.rhhz.net/CHXB/html/'+key[5:]+'.htm':return TRACKED[serial_key(name)]
         # An OpenAlex-only regional article must have an exact stable public ID
         # and the source selected in metadata.openalex. Prefer a DOI on dedup.
         from metadata import OA_REGIONAL
@@ -177,6 +185,7 @@ def secondary_noise(p,t):
     if re.search(r'^responses? to (?:the )?comments? of| (?:reply|comment)$',t):return True
     if p['journal'] in ('Nature','Science') and not p.get('abstractAvailable') and not p.get('_abstract'):return True
     if PRACTICE.search(t) and not PHYSICS.search(t):return True
+    if re.search(r'\b(?:shielding piles?|vibration isolation|structural damping systems?|tunnel linings?|blast loading|model piles?|pile foundation|elastic metamaterials?)\b',t) and not PHYSICS.search(t):return True
     if re.search(r'\b(buildings?|bridges?|tunnels?|dams?|pipeline\w*|infrastructure|offshore structures?|basins? of attraction)\b',t):
         if not (PHYSICS.search(t) or re.search(r'\b(?:catalog\w* building|building (?:a|an|the|earthquake|seism\w*|fault|data)|building blocks?|natural dams?|landslide dams?|reservoir induced|dam induced|research infrastructure|seismic stations?|seismic network\w*)\b',t)):
             return True
@@ -184,13 +193,42 @@ def secondary_noise(p,t):
         return not bool(re.search(r'\b(?:tide gauge\w*|coastal tsunami|seafloor|tsunami deposits?|paleo\w*|ocean bottom|seismic inversion|tsunami forecast\w*|tsunami simulation\w*|offshore tsunami|tsunami modelling|sea level|tsunami hazard|tsunami records?|tsunami measurements?)\b',t))
     return False
 
+# The allow-list is a review of a specific publication and edition. Never
+# allow a translated title, a different journal, or a subject-only review
+# to serve as evidence of a link to an earthquake.
+REVIEWED=read(CONFIG/'subject-evidence.json',{})
+def reviewed_subject(p):
+    key=p.get('id','')
+    r=REVIEWED.get(key)
+    if not r or p.get('kind')!='article' or not p.get('abstractAvailable'):return None
+    if (p.get('events') or p.get('proof') or p.get('journal')!=r['journal'] or
+            p.get('date','')[:4]!=r['year'] or not reading_matches(p,r)):return None
+    why=scope.reason(p)
+    # “Victims” in this original title refers to archaeological evidence
+    # within a dated tsunami layer. It is not a health outcome study.
+    if why=='social' and key=='10.1073/pnas.2114213118':return r
+    return r if why in ('','unconfirmed') else None
+
+# Specific observations and methods whose names often replace "earthquake"
+# in a title. Keep the negative discipline and application tests above them.
+SIGNAL=scope.pattern(r"""
+(?:seismic|teleseismic|seismological) (?:phase|arrival|p wave|s wave)s? (?:detec\w*|picking|picker\w*|associa\w*|classification|identification|picks?)|
+(?:seismic|teleseismic) (?:wave (?:propagat\w*|attenuation|polarization|splitting|dispersion|tomography|velocit\w*|scattering)|(?:wavet?rain|coda) waves?)|
+(?:shear wave|sks|skks|s wave) splitting|(?:teleseismic|seismic) receiver functions?|
+(?:geodetic|seismogeodetic) (?:strain rates?|deformation|strain fields?|displacements?|inversions?)|
+(?:crustal|lithospheric) (?:deformation|motion|strain|velocity) (?:fields?|rates?|from|inferred|constrained|observed|measured|across)|
+high rate (?:gnss|gps) (?:displacement\w*|waveforms?|seismology|seismogeodesy)|
+geodetic (?:locking|coupling)|(?:insar|gnss|gps) (?:coseismic|ground displacement|surface displacement)|seismogeodes\w*
+""",r'震相(?:拾取|识别|检测|关联)|震群(?:重定位|精定位)|断层(?:闭锁|滑动|滑移|错动)|剪切波分裂|地壳(?:形变|运动速度场)|同震形变|震后余滑|大地测量反演|断层带围陷波')
 def qualifies(p):
     code=tracked(p)
     if not code:return False
+    if reviewed_subject(p):return True
     t=scope.norm(scope.positive_methods(p.get('title','')))
     if OUTSIDE.search(t) or EXTRA_NOISE.search(t) or scope.reason(p):return False
     if code not in VENUES and secondary_noise(p,t):return False
     if CHINESE_TOPIC.search(t):return True
+    if SIGNAL.search(t) and not re.search(r'\b(?:co ?2 storage|carbon storage|oil exploration|hydrocarbon|reservoir characterization|petroleum|coal exploration|geologic co ?2)\b',t):return True
     if re.search(r'\bforeshocks?\b',t) and not re.search(r'\b(?:\w*earthquakes?|seismic\w*|main ?shocks?|after ?shocks?|fault\w*|california|sequences?|foreshock activity|damage zone|spatial density)\b',t):
         return False
     if PHYSICAL.search(t):
@@ -228,6 +266,7 @@ def candidate(p):
                 keys=[k for k,rule in scope.ABSTRACT_SIGNALS.items() if rule.search(text)]
                 if len(keys)>=2:candidate['scopeSignals']=keys
     if qualifies(candidate):
+        if review:=reviewed_subject(candidate):candidate['tags']=list(review['tags'])
         if candidate['tags']==['other'] and 'labrock' in candidate.get('scopeSignals',()):
             candidate['tags']=['rupture']
         return candidate

@@ -6,6 +6,8 @@ from associate import pinyin
 from update import SOURCES
 import serials
 import audit_serials
+import catalogue_audit
+import dzyj
 import observatories
 from journal_metrics import display_journal
 from sweeps import label_list
@@ -237,6 +239,11 @@ def build():
     meta['priority']={code:{'papers':len(rows),'linked':sum(bool(p['events']) for p in rows),
                   'journal':serials.VENUES[code][0]} for code,rows in priority.items()}
     meta['journalAudit']=audit_serials.summary(read(audit_serials.REPORT))
+    coverage=catalogue_audit.compact(read(catalogue_audit.REPORT),library)
+    coverage['dzyj']=dzyj.inventory(read(CONFIG/'dzyj-issues.json'))
+    path='coverage-'+hashlib.sha256(pack(coverage).encode()).hexdigest()[:15]+'.json'
+    meta['catalogueAudit']=dict(start=coverage['start'],through=coverage['through'],titles=len(coverage['rows']),path=path)
+    write_site(path,coverage)
     meta['catalogues']={name:sum(name in e for e in events)for name in ('gfz','gcmt','isc','geoscope')}
     meta['catalogues']['gfzMT']=sum(bool(e.get('gfz',{}).get('mt'))for e in events)
     meta['catalogues']['iscQueue']=len(state.get('iscQueue',{}))
@@ -249,6 +256,7 @@ def build():
     meta['journalKey']=read(indicators)['catalogue']
     stamp=hashlib.sha256()
     stamp.update(indicators.read_bytes())
+    stamp.update(pack(meta['catalogueAudit']).encode())
     stamp.update(pack(meta['observations']).encode())
     if serials.FILE.is_file():stamp.update(serials.FILE.read_bytes())
     for f in [DATA/'events.jsonl',*([leads.PATH] if leads.PATH.is_file() else []),*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())

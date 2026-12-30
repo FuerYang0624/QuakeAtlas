@@ -302,7 +302,7 @@ class Families:
     """Union only identified versions or unambiguous identical title / author."""
     def __init__(self,works):
         self.parents={};self.works=works;self.titles={};self.keys={}
-        editions={}
+        editions={};publisher_copies={}
         for k,p in works.items():
             self.union(k,family(k))
             inferred=p.get('inferred')
@@ -313,6 +313,10 @@ class Families:
                 self.union(k,d)
             if p['kind'] not in ('article','preprint','data'):continue
             title=''.join(fold(p['title']).split())
+            # An old publisher landing page can later carry a DOI. Use the
+            # exact URL, title and venue. Never merge competing DOIs.
+            if p['kind']=='article' and p.get('url','').startswith(('https://dzyj.paperopen.com/#/digest?ArticleID=','https://html.rhhz.net/CHXB/html/')):
+                publisher_copies.setdefault((p['url'],p['journal'],title),[]).append(k)
             # For a long literal title, title + journal + year identify
             # OpenAlex duplicates even when it romanizes Chinese bylines.
             # Never merge two different publisher IDs on that rule.
@@ -341,6 +345,11 @@ class Families:
             primary=[key for key in matches if not key.startswith('oa-')]
             if len(primary)==1:
                 for alias in matches:self.union(primary[0],alias)
+        for copies in publisher_copies.values():
+            primary=[k for k in copies if doi(k)]
+            if len(primary)==1:
+                for alias in copies:
+                    if alias.startswith(('dzyj-','chxb-')):self.union(primary[0],alias)
     def find(self,k):
         p=self.parents.setdefault(k,k)
         if p!=k:self.parents[k]=self.find(p)
@@ -352,5 +361,5 @@ class Families:
         groups={}
         for k,p in self.works.items():groups.setdefault(self.find(k),[]).append(p)
         for vv in groups.values():
-            vv.sort(key=lambda p:({'article':5,'preprint':4,'conference':3,'data':2,'report':1}[p['kind']],not p['id'].startswith('oa-'),p.get('updated',p['date']),p.get('registered',''),p['id']),reverse=True)
+            vv.sort(key=lambda p:({'article':5,'preprint':4,'conference':3,'data':2,'report':1}[p['kind']],not p['id'].startswith(('oa-','dzyj-','chxb-')),p.get('updated',p['date']),p.get('registered',''),p['id']),reverse=True)
             yield vv

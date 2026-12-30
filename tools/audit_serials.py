@@ -14,10 +14,14 @@ from update import CR, FIELDS
 
 REPORT = CONFIG / 'journal-audit.json'
 
+def identifiers(code):
+    if code in VENUES:return tuple(VENUES[code][1])
+    return tuple(read(CONFIG/'catalogue-groups.json')[code].split())
+
 def query(code, year, month=None):
     first = f'{year}-01-01' if not month else f'{year}-{month:02d}-01'
     last = f'{year}-12-31' if not month else f'{year}-{month:02d}-{calendar.monthrange(year,month)[1]}'
-    ids = ','.join('issn:'+key for key in VENUES[code][1])
+    ids = ','.join('issn:'+key for key in identifiers(code))
     return f'{ids},type:journal-article,from-pub-date:{first},until-pub-date:{last}'
 
 def paths(folder,code,year):
@@ -47,7 +51,7 @@ def retrieve(code,year):
     unique={}
     def collect(filters,ordered=False):
         nonlocal received,requests
-        params={'filter':filters,'cursor':'*','rows':750 if ordered else 800,'select':FIELDS}
+        params={'filter':filters,'cursor':'*','rows':750 if ordered else 800,'select':FIELDS+',ISSN'}
         if ordered:params.update(sort='created',order='asc')
         page_ids=set()
         for _ in range(32):
@@ -55,6 +59,9 @@ def retrieve(code,year):
             m=get(CR,dict(params),timeout=75,attempts=2)['message']
             requests+=1
             size=int(m['total-results'])
+            # Avoid walking two full 32-page cursors for a journal year
+            # that cannot fit in either pass. The annual total remains the check.
+            if filters==annual and size>24000:return size
             before=len(page_ids)
             received+=len(m['items'])
             for item in m['items']:
@@ -66,12 +73,13 @@ def retrieve(code,year):
             params['cursor']=m['next-cursor']
         return size
     filters=query(code,year)
+    annual=filters
     expected=collect(filters)
-    if len(unique)!=expected:
+    if len(unique)!=expected and expected<=24000:
         # Discard an incomplete traversal before the independent sorted pass.
         unique.clear()
         expected=collect(filters,True)
-    if len(unique)<expected and len(VENUES[code][1])>2:
+    if len(unique)<expected and len(identifiers(code))>2 and expected<=24000:
         # Large OR filters sometimes stall even on a fresh sorted cursor.
         # Partition by ISSN first (print and e-ISSN may overlap). Keep the
         # original yearly count as the denominator, never add subgroup counts.
@@ -81,7 +89,7 @@ def retrieve(code,year):
             if count>800 and len(keys)>1 and len(unique)<expected:
                 pivot=len(keys)//2
                 slices(keys[:pivot]);slices(keys[pivot:])
-        ids=VENUES[code][1]
+        ids=identifiers(code)
         slices(ids[:len(ids)//2]);slices(ids[len(ids)//2:])
     if len(unique)<expected:
         for month in range(1,13):

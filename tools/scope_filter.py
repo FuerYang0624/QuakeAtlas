@@ -510,7 +510,28 @@ guest editorials?|responses? to (?:the )?(?:discussion|comments?) of|reply of au
 (?:mini |a )?special issue on|introduction to (?:historical and recent catastrophic tsunamis|global tsunami science|tsunami science|tsunamis in the (?:world|pacific)|(?:sixty|twenty five) years of modern tsunami science)
 """,r'发刊词|発刊にあたって|刊行にあたって|号を記念して|特集号.{0,42}発刊')
 
+# Several regional journals publish engineering design, emergency logistics
+# and earthquake physics in the same issue. Match the study outcome. Ground
+# motion, intensity from field data, and a physical runup or rupture remain in scope.
+CN_INFRA=re.compile(r'(?:电力|供水|通信|交通|燃气|给排水|供电)系统(?:震害|抗震|恢复|脆弱性)|'
+    r'建筑物.{0,8}(?:损伤|损毁|震害|信息提取|识别|抗震|破坏)|(?:倒塌|受损|损毁|破坏)建筑物|'
+    r'民居.{0,15}(?:震害|点云|抗震)|建筑群震害|建筑震害|输电塔|隔震层|抗震加固|抗震设计|'
+    r'韧性城市|房屋人口|(?:道路中断|承灾体)风险|震后应急避险|避险安置点|应急物资|乡村聚落|'
+    r'地震灾情数据|群灾耦合关系及对策|交通系统震害|抗震韧性评估|灾害特征$|地震震害特征$|典型震害调查|地震预警信息发布|端口级业务|'
+    r'预警数据处理系统现状|预警信息传播|预警信息接收|地震灾区建筑|数据处理系统的(?:设计|开发)|'
+    r'基础设施|恢复重建|应急安置|伤亡人数|交通可达性|救援路径|应急指挥|应急演练|灾情评估|经济损失|民房震害')
+CN_OTHER=re.compile(r'人员震害|人口公里|压埋人员|灾情|应急快速评估|应急处置|建筑物受灾|房屋建筑|'
+    r'房屋震害|房屋抗震|震害差异|震后房屋|灾害区域等级|灾害中学到|深层搅拌法|供电系统|'
+    r'斜拉桥|隧道结构|框剪结构|桥梁|桥墩|砌体|通信塔|通信模式|隔震结构|混凝土构件|'
+    r'巷道结构|车站结构|减震性能|结构延性|地铁车站|煤矿采动建筑|结构消能|消能减震|控制策略|'
+    r'设计地震动参数|基于抗震分析|水坝|拱坝|结构抗震|框架柱|隔震支座|塔线体系|'
+    r'抗震能力|震后恢复|后台服务|预警信息发布平台|信息对象级分类|救援|地震谣言|应急救助|灾后救助')
+CN_OBS=re.compile(r'同震位移|同震形变|震源(?:参数|机制|反演)|破裂过程|地震波传播|地震动记录|'
+                  r'地震烈度|烈度(?:评定|调查|与震害|分布|反演)|地表破裂|加速度记录|断层滑动|海啸波形')
 def discipline(text,venue,kind,terms,sources):
+    if kind=='article' and not CN_OBS.search(text):
+        if venue in ('地震研究','地球物理学进展','测绘学报') and (CN_INFRA.search(text) or CN_OTHER.search(text.replace(' ',''))):return 'application'
+        if re.search(r'房屋人口|震后应急避险|避险安置点|乡村聚落|道路中断风险|救援路径|应急物资',text):return 'social'
     journal=venue_class(venue)
     tested=AMBIGUOUS.sub(' ',text)
     # Earthquake modelling vocabulary and school names at instrument sites.

@@ -55,6 +55,26 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
    const url=await dialog.locator('.inv-series a').first().getAttribute('href');
    assert.equal(url,'https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/ANTP.tenv3');
    await dialog.locator('.dismiss').click();
+   await p.goto(base+'?tab=about#coverage');
+   const scope=p.locator('#coverage'),find=scope.locator('input'),rows=scope.locator('li');
+   await find.waitFor();
+   assert.ok(await rows.count()>=140);
+   assert.ok(await scope.evaluate(d=>d.scrollWidth<=d.clientWidth+1&&document.documentElement.scrollWidth<=innerWidth+1));
+   for(const [q,serial]of [['PNAS','0027-8424'],['E-ISSN 1944-8007','0094-8276'],['EPSL','0012-821X'],['地震学报','0253-3782']]){
+    await find.fill(q);
+    assert.equal(await rows.count(),1);
+    assert.ok((await rows.innerText()).includes(serial),q+' did not resolve to '+serial)
+   }
+   await find.fill('PNAS');
+   await scope.locator('select').selectOption('empty');
+   assert.equal(await rows.count(),0);
+   await scope.locator('select').selectOption('');
+   const amount=Number((await rows.locator('.coverage-count a').innerText()).replace(/\D/g,''));
+   await rows.locator('.coverage-count a').click();
+   await p.locator('.paper').first().waitFor();
+   assert.equal(new URL(p.url()).searchParams.get('journal'),'Proceedings of the National Academy of Sciences');
+   assert.ok(amount>=73);
+   assert.equal(Number((await p.locator('#edits .paper-tools>strong').innerText()).replace(/\D/g,'')),amount);
    assert.deepEqual(errors,[]);
    console.log('Passed scoped GNSS and tsunami search, lazy files and CSV',engine,view.width);
    await p.close()

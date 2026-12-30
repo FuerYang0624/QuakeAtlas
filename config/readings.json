@@ -2128,5 +2128,54 @@
       "us10006jxs": "摘要 · 波尼附近场地",
       "us100075y8": "摘要 · 库欣附近场地"
     }
+  },
+  "10.1073/pnas.1108138108": {
+    "translation": "临界现象的自然时间分析",
+    "zh": "作者按事件的先后次序定义自然时间，用每次释放的相对能量加权，比较不同系统接近临界状态时的方差。论文把地震电信号和相应主震前的地震活动也纳入检验，报告了约 0.070 的特征值。该结果描述所选序列的统计规律，不能单独给出未来地震的时间和地点。",
+    "en": "Natural time indexes the order of events and weights each by its share of released energy. The authors report a variance near 0.070 at criticality in several models and compare it with seismic electric signals and seismicity preceding mainshocks. It does not locate or time an impending earthquake.",
+    "sourceTitle": "Natural time analysis of critical phenomena",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1717258115": {
+    "translation": "高分辨率地震成像揭示印度岩石圈地幔撕裂及其对藏南岩石圈耦合的启示",
+    "zh": "研究用 P 波和 S 波层析成像追踪印度岩石圈地幔在青藏高原之下的延伸。速度图像支持至少四个倾角和北向延伸距离不同的区段。中深源地震主要落在高速区。作者据此提出，地幔岩石圈撕裂可能与上方地壳变形及裂谷发育有关。高速体边界的力学解释仍依赖模型。",
+    "en": "P- and S-wave tomography images several segments of the Indian mantle lithosphere beneath Tibet. Intermediate-depth seismicity is concentrated in the high-velocity material. The geometry supports a proposed link between mantle tearing, rifting and deformation of the overlying crust.",
+    "sourceTitle": "Tearing of Indian mantle lithosphere from high-resolution seismic images and its implications for lithosphere coupling in southern Tibet",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1902241116": {
+    "translation": "考古证据揭示 14 世纪末海啸对苏门答腊北部海岸及其历史进程的影响",
+    "zh": "研究沿苏门答腊北岸约 40 公里调查古代聚落，用三万多件贸易陶瓷残片的年代和空间分布判断哪些地点发生了占用中断。研究团队结合地质记录，把多个低地聚落的同时衰退与 14 世纪末的海啸联系起来。这为重建历史海啸影响范围提供了间接证据，不能由此反演断层滑动量。",
+    "en": "Ceramics from coastal settlements in northern Sumatra record a marked interruption of occupation in low-lying areas. The authors compare the archaeological pattern with geological evidence for a late fourteenth-century tsunami. It constrains past coastal impact indirectly, without defining a rupture model.",
+    "sourceTitle": "Archaeological evidence that a late 14th-century tsunami devastated the coast of northern Sumatra and redirected history",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1911857117": {
+    "translation": "海啸防护公园的减灾作用及其布局设计启示",
+    "zh": "作者用数值模型向岸边一排土丘入射 N 形海啸波，比较海浪越过不同地形后向陆地传递的动能。模拟显示，部分波能被反射回海上，向陆传播的动能随之减少，但土丘附近的局部流速可能增大。效应取决于波幅和丘高等条件，不能直接套用到任意海岸。",
+    "en": "Numerical experiments send an N-wave toward a row of coastal hills. Partial reflection reduces the kinetic energy carried inland, while local flow speeds can increase near the hills. These are results for the tested wave amplitudes and topographic arrangements.",
+    "sourceTitle": "The protective benefits of tsunami mitigation parks and ramifications for their strategic design",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2114213118": {
+    "translation": "土耳其切什梅遗址发现青铜时代晚期锡拉火山喷发相关的火山灰、遇难者和海啸碎屑",
+    "zh": "研究团队在土耳其爱琴海岸的切什梅遗址辨认火山灰和混杂碎屑层，用沉积物的物理、生物及化学特征判断多次海啸冲刷与堆积的过程。对海啸层内短寿命有机物的放射性碳测年给出年代约束，事件不早于公元前 1612 年。该界限与确切喷发年份有别。",
+    "en": "Stratigraphy and sediment properties at Çeşme-Bağlararası point to several destructive tsunami incursions associated with the Thera eruption. Radiocarbon dating of short-lived material in the deposit limits the event to 1612 BCE or later, without fixing an exact eruption year.",
+    "sourceTitle": "Volcanic ash, victims, and tsunami debris from the Late Bronze Age Thera eruption discovered at Çeşme-Bağlararası (Turkey)",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2424659122": {
+    "translation": "地震引起的地面沉降与海平面上升如何增加北美太平洋西北岸的洪水暴露",
+    "zh": "研究对卡斯卡迪亚沿岸 24 个河口设定约 0.5、1 和 2 米的同震沉降情景，重新计算年淹没概率为 1% 的洪泛区。即使没有额外海平面上升，海岸突然下沉也会使洪泛区向陆地扩展。文中的沉降值是情景输入，不能当成下一次地震的实测形变或确定预测。",
+    "en": "For 24 Cascadia estuaries, the authors model the floodplain with 1% annual exceedance probability after several levels of sudden subsidence. Downward land motion enlarges the floodplain even before longer-term sea-level rise is added. The subsidence amounts are scenario inputs.",
+    "sourceTitle": "Increased flood exposure in the Pacific Northwest following earthquake-driven subsidence and sea-level rise",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2625506123": {
+    "translation": "基于递归分析和深度学习的动力系统极端事件前兆检测",
+    "zh": "作者将单变量时间序列重构到相空间，用递归矩阵描述相似状态的重复出现，再用替代数据训练卷积神经网络。研究在多类系统上检验这一方法，其中海啸到达样本的平均提前量为 7.2 分钟。这个数值来自论文的测试样本，不能视作所有近场海啸都能获得的预警时间。",
+    "en": "A convolutional model learns patterns in recurrence matrices derived from reconstructed time series. The authors report 7.2 minutes of mean lead time in the tsunami-arrival evaluation. The value is test-specific and is not a guaranteed warning interval for a future coastal event.",
+    "sourceTitle": "Extreme event precursor detection in dynamical systems using a recurrence-based deep learning framework",
+    "sourceRevision": 0
   }
 }

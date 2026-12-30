@@ -5,7 +5,11 @@ from metadata import *
 
 HEP={'hep':('地震工程学报','1000-0844',r'10\.20000/j\.1000-0844\.20\d{9}'),
      'wee':('世界地震工程','1007-6069',r'10\.19994/j\.cnki\.wee\.20\d\d\.\d{4}')}
-ISSUES={**{k:(name,f'https://cjournal.hep.com.cn/{issn}/CN/current')for k,(name,issn,_)in HEP.items()},
+CAST={'castpg':('地球物理学进展','dqwlxjz',r'10\.6038/pg(20\d\d)[a-z0-9]{4,10}'),
+      'castch':('测绘学报','chxb',r'10\.11947/j\.agcs\.(20\d\d)\.\d{6,12}')}
+CAST_BASE='https://castjournals.cast.org.cn/joweb/'
+ISSUES={**{k:(name,CAST_BASE+slug+'/CN/current')for k,(name,slug,_)in CAST.items()},
+        **{k:(name,f'https://cjournal.hep.com.cn/{issn}/CN/current')for k,(name,issn,_)in HEP.items()},
         'zg':('中国地震','https://zgdz.ijournals.cn/'),
         'nldz':('内陆地震','https://nldz.magtechjournal.com/CN/current'),
         'whu':('武汉大学学报（信息科学版）','https://ch.whu.edu.cn/cn/article/latest'),
@@ -60,8 +64,39 @@ def zg_details(p,body):
     if dates:p['date'],p['basis']=min(dates)
     return p
 
+def cast_issue(doc,key):
+    """CAST publishes DOI, issue citation and abstract together. Keep each card isolated."""
+    journal,slug,pattern=CAST[key]
+    prefix=CAST_BASE+slug+'/CN/'
+    articles={}
+    for card in doc.select('.article-list li .article-l'):
+        a=card.select_one('.j-title-1 a[href]')
+        if not a:continue
+        dest=url.urljoin(prefix,a.get('href','').strip())
+        if not re.fullmatch(re.escape(prefix)+r'\d{16,20}',dest):continue
+        info=val(card,'.j-volumn-doi')
+        citation=re.match(re.escape(journal)+r'\s*\.?\s*(20\d\d)\s*,\s*\d+\s*\(',info)
+        ids=re.findall(r'\bdoi\s*:\s*(10\.\d{4,9}/[a-z0-9._/-]+)',info,re.I)
+        if not citation or len(ids)!=1:continue
+        k=doi(ids[0].rstrip('.'))
+        check=re.fullmatch(pattern,k)
+        if not check or check[1]!=citation[1]:continue
+        title=text(a.get_text('',strip=True),850,title=True)
+        authors=[s.strip() for s in re.split('[,，、;；]',val(card,'.j-author')) if s.strip()]
+        if not authors or any('@' in s or len(s)>140 for s in authors):continue
+        ab=val(card,'.j-abstract')
+        if len(ab)<100 or not chinese(ab) or re.search(r'@|https?://|关键词[:：]|参考文献',ab):ab=''
+        p=record('期刊官网',k,'article',title,authors,journal,citation[1],'published',ab,url=dest)
+        if p:
+            if k in articles and (articles[k]['title']!=p['title'] or articles[k]['url']!=dest):
+                raise ValueError('Ambiguous CAST journal DOI')
+            articles[k]=p
+    if not articles:raise ValueError('Unrecognized CAST issue')
+    return list(articles.values())
+
 def toc(body,key):
     b=soup(body)
+    if key in CAST:return cast_issue(b,key)
     if key=='zg':return china_earthquakes(b)
     rows=b.select('.article-list' if key=='whu' else '.noselectrow')
     if not rows:raise ValueError('No entries in journal response')

@@ -1985,6 +1985,30 @@ a.bar-cell:hover b{text-decoration:underline;text-underline-offset:3px}
 .serial-jump a{padding-block:4px;display:flex;gap:6px;align-items:center}
 .serial-jump b{font-size:12px;font-variant-numeric:tabular-nums}
 .serial-jump a:hover,.serial-jump a[aria-current],.serial-audit-row a:hover{text-decoration:underline;text-underline-offset:3px}
+/* Independent historical journal receipts. Keep the long list out of the initial page. */
+.coverage{border-bottom:1px solid var(--line);padding-bottom:15px;margin:0 0 18px;scroll-margin-top:96px;min-width:0}
+.coverage summary{cursor:pointer;color:var(--ink);font-size:15px;font-weight:650;padding:3px 0}
+.coverage summary span{margin-left:6px;font-size:12px;font-weight:500;color:var(--muted)}
+.coverage-body{font-size:13px;line-height:1.65;overflow-wrap:anywhere}
+.coverage-body p{font-size:12px;line-height:1.7;margin:9px 0;color:var(--muted)}
+.coverage-body a{color:var(--brand);font-weight:610}
+.coverage-body a:hover{text-decoration:underline;text-underline-offset:3px}
+.coverage-tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.coverage-tools :is(input,select){min-width:0;flex:1 1 140px;max-width:100%;height:38px;border:1px solid var(--line);border-radius:5px;padding-inline:8px;font:inherit}
+.coverage-tools input{flex-grow:2}
+.coverage-results,.coverage-id,.coverage-detail,.coverage-label small{font-size:12px;color:var(--muted)}
+.coverage-results{margin:8px 0 4px}
+.coverage-list{list-style:none;padding:0;margin:0;max-height:min(440px,52vh);overflow:auto;border-block:1px solid var(--line);overscroll-behavior:contain}
+.coverage-list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 6px 12px 0;border-bottom:1px solid var(--thin)}
+.coverage-list li:last-child{border:0}
+.coverage-list li>:nth-child(n+3){grid-column:1/-1}
+.coverage-label strong,.coverage-detail b{font-weight:650;color:var(--ink)}
+.coverage-label small{margin-left:6px}
+.coverage-count{white-space:nowrap;text-align:right}
+.coverage-detail,.coverage-editions{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2px 14px}
+.coverage-flag{font-size:12px;color:#88490f}
+.coverage-editions{justify-content:flex-start;font-size:12px}
+@media(max-width:520px){.coverage-tools input{font-size:16px;flex-basis:100%}.coverage-list li{column-gap:6px}}
 .serial-audit{border-block:1px solid var(--line);padding:14px 0;margin-bottom:17px}
 .serial-caption{display:flex;align-items:baseline;gap:12px;justify-content:space-between}
 .serial-caption h3{font-size:17px;margin:0}

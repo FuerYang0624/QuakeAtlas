@@ -5,6 +5,8 @@ from xml.etree.ElementTree import parse as xmlparse
 from urllib.parse import urlsplit,parse_qs
 import collections
 import serials
+import catalogue_audit
+import dzyj
 import audit_serials
 import observatories
 import directories
@@ -135,6 +137,11 @@ def check():
             assert hashlib.sha256(p['id'].encode()).digest()[2]%32==i
             assert all(lookup['versions'].get(v)==i for v in p.get('versions',[]))
             search.append(p)
+    coverage=catalogue_audit.compact(read(catalogue_audit.REPORT),search)
+    coverage['dzyj']=dzyj.inventory(read(CONFIG/'dzyj-issues.json'))
+    audit=meta['catalogueAudit']
+    assert audit['path']=='coverage-'+hashlib.sha256(pack(coverage).encode()).hexdigest()[:15]+'.json'
+    assert audit['titles']==len(coverage['rows']) and read(OUT/audit['path'])==coverage
     expected_titles=title_parts(indexed)
     assert expected_titles.keys()==lookup['titles'].keys()
     for key,part in expected_titles.items():

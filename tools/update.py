@@ -3,9 +3,10 @@ from __future__ import annotations
 from library import *
 from ocean import hazard
 from fetch import quakes as earthquake_query
-from china import HEP,ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
+from china import CAST,HEP,ISSUES,IEF,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
 import concurrent.futures as cf
 import fieldnotes
+import dzyj
 import serials
 import openaire
 import europe_pmc
@@ -54,7 +55,7 @@ SOURCES={
     'arxiv':('arXiv · API','https://arxiv.org/'),
     'geoatom':('arXiv · physics.geo-ph','https://rss.arxiv.org/atom/physics.geo-ph'),
     'dc':('DataCite','https://commons.datacite.org/'),
-    'pku':(rapid.NAME,rapid.HOME),'iem':(IEM_NAME,IEM_HOME),**ISSUES,**fieldnotes.HOMES,'ief':('中国地震局地震预测研究所',IEF),
+    'dzyj':(dzyj.NAME,dzyj.HOME),'pku':(rapid.NAME,rapid.HOME),'iem':(IEM_NAME,IEM_HOME),**ISSUES,**fieldnotes.HOMES,'ief':('中国地震局地震预测研究所',IEF),
     'rotate':('重点震例回查 · Crossref','https://www.crossref.org/')}
 @dataclass
 class Probe:
@@ -511,6 +512,11 @@ def arxiv_stream(p):
 
 def journal(p,known,index=None):
     rows=toc(get(ISSUES[p.key][1],text=True,timeout=25,attempts=2),p.key)
+    if p.key in CAST:
+        # The tables already include abstracts. Keep titles outside the
+        # event vocabulary for the independent geophysics subject filter.
+        p.accept(rows)
+        return
     todo=[r for r in rows if FOCUS.search(r['title']+' '+r.get('_abstract','')[:640])]
     def relevant(row):
         title=row['title']
@@ -536,10 +542,10 @@ def journal(p,known,index=None):
         if not r['date'] or r['basis']=='seen':r.update(date=known.get(r['id'],{}).get('date') or now().date().isoformat(),basis=known.get(r['id'],{}).get('basis','seen'))
     p.accept(todo,len(rows))
 
-def hep_stream(tasks,known,index):
-    """Two HEP journals share one origin. Keep requests sequential."""
+def hep_stream(tasks,known,index,group=HEP):
+    """One sequential reader per shared publisher origin."""
     limited=False
-    for n,key in enumerate(HEP):
+    for n,key in enumerate(group):
         p=tasks[key]
         if limited:
             p.issue('HTTP 429');continue
@@ -734,8 +740,12 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         oa_run=executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
         futures=[executor.submit(cross_stream,tasks,retros,deep),oa_run]
         futures.append(executor.submit(hep_stream,tasks,known,ix))
+        futures.append(executor.submit(hep_stream,tasks,known,ix,CAST))
         for k,p in tasks.items():
-            if k in HEP:continue
+            if k in HEP or k in CAST:continue
+            if k=='dzyj':
+                futures.append(executor.submit(safely,dzyj.monitor,p,deep,known))
+                continue
             if k in ('ngl','runups'):
                 fn=observatories.update_stations if k=='ngl' else observatories.update_water
                 futures.append(executor.submit(safely,fn,p,observations))
@@ -787,7 +797,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     if covered:checks['rotate']['covered']=covered
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','castch','castpg','dzyj','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl','runups') for p in t.rows]
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)

@@ -1,0 +1,575 @@
+{
+  "journal": "地震研究",
+  "source": "https://dzyj.paperopen.com/",
+  "issues": [
+    {
+      "year": "2027",
+      "issue": "01",
+      "issueId": 83,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2026",
+      "issue": "04",
+      "issueId": 82,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2026",
+      "issue": "03",
+      "issueId": 81,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2026",
+      "issue": "02",
+      "issueId": 80,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2026",
+      "issue": "01",
+      "issueId": 79,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2025",
+      "issue": "04",
+      "issueId": 78,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2025",
+      "issue": "03",
+      "issueId": 77,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2025",
+      "issue": "02",
+      "issueId": 76,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2025",
+      "issue": "01",
+      "issueId": 75,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2024",
+      "issue": "04",
+      "issueId": 74,
+      "rows": 15,
+      "metadata": 15,
+      "doi": 15
+    },
+    {
+      "year": "2024",
+      "issue": "03",
+      "issueId": 73,
+      "rows": 14,
+      "metadata": 14,
+      "doi": 14
+    },
+    {
+      "year": "2024",
+      "issue": "02",
+      "issueId": 72,
+      "rows": 15,
+      "metadata": 15,
+      "doi": 15
+    },
+    {
+      "year": "2024",
+      "issue": "01",
+      "issueId": 71,
+      "rows": 16,
+      "metadata": 16,
+      "doi": 16
+    },
+    {
+      "year": "2023",
+      "issue": "04",
+      "issueId": 70,
+      "rows": 16,
+      "metadata": 16,
+      "doi": 16
+    },
+    {
+      "year": "2023",
+      "issue": "03",
+      "issueId": 69,
+      "rows": 16,
+      "metadata": 16,
+      "doi": 16
+    },
+    {
+      "year": "2023",
+      "issue": "02",
+      "issueId": 68,
+      "rows": 14,
+      "metadata": 14,
+      "doi": 14
+    },
+    {
+      "year": "2023",
+      "issue": "01",
+      "issueId": 67,
+      "rows": 16,
+      "metadata": 16,
+      "doi": 16
+    },
+    {
+      "year": "2022",
+      "issue": "04",
+      "issueId": 66,
+      "rows": 17,
+      "metadata": 17,
+      "doi": 15
+    },
+    {
+      "year": "2022",
+      "issue": "03",
+      "issueId": 65,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 18
+    },
+    {
+      "year": "2022",
+      "issue": "02",
+      "issueId": 64,
+      "rows": 19,
+      "metadata": 18,
+      "doi": 16
+    },
+    {
+      "year": "2022",
+      "issue": "01",
+      "issueId": 63,
+      "rows": 16,
+      "metadata": 16,
+      "doi": 16
+    },
+    {
+      "year": "2021",
+      "issue": "04",
+      "issueId": 62,
+      "rows": 21,
+      "metadata": 21,
+      "doi": 0
+    },
+    {
+      "year": "2021",
+      "issue": "03",
+      "issueId": 61,
+      "rows": 24,
+      "metadata": 24,
+      "doi": 0
+    },
+    {
+      "year": "2021",
+      "issue": "02",
+      "issueId": 60,
+      "rows": 17,
+      "metadata": 17,
+      "doi": 0
+    },
+    {
+      "year": "2021",
+      "issue": "01",
+      "issueId": 59,
+      "rows": 17,
+      "metadata": 17,
+      "doi": 0
+    },
+    {
+      "year": "2020",
+      "issue": "04",
+      "issueId": 58,
+      "rows": 19,
+      "metadata": 19,
+      "doi": 0
+    },
+    {
+      "year": "2020",
+      "issue": "03",
+      "issueId": 57,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2020",
+      "issue": "02",
+      "issueId": 56,
+      "rows": 24,
+      "metadata": 24,
+      "doi": 0
+    },
+    {
+      "year": "2020",
+      "issue": "01",
+      "issueId": 55,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2019",
+      "issue": "04",
+      "issueId": 54,
+      "rows": 24,
+      "metadata": 24,
+      "doi": 0
+    },
+    {
+      "year": "2019",
+      "issue": "03",
+      "issueId": 53,
+      "rows": 19,
+      "metadata": 19,
+      "doi": 0
+    },
+    {
+      "year": "2019",
+      "issue": "02",
+      "issueId": 52,
+      "rows": 19,
+      "metadata": 19,
+      "doi": 0
+    },
+    {
+      "year": "2019",
+      "issue": "01",
+      "issueId": 51,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 0
+    },
+    {
+      "year": "2018",
+      "issue": "04",
+      "issueId": 50,
+      "rows": 20,
+      "metadata": 20,
+      "doi": 0
+    },
+    {
+      "year": "2018",
+      "issue": "03",
+      "issueId": 49,
+      "rows": 20,
+      "metadata": 19,
+      "doi": 0
+    },
+    {
+      "year": "2018",
+      "issue": "02",
+      "issueId": 48,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2018",
+      "issue": "01",
+      "issueId": 47,
+      "rows": 19,
+      "metadata": 19,
+      "doi": 0
+    },
+    {
+      "year": "2017",
+      "issue": "04",
+      "issueId": 46,
+      "rows": 19,
+      "metadata": 19,
+      "doi": 0
+    },
+    {
+      "year": "2017",
+      "issue": "03",
+      "issueId": 45,
+      "rows": 27,
+      "metadata": 27,
+      "doi": 0
+    },
+    {
+      "year": "2017",
+      "issue": "02",
+      "issueId": 44,
+      "rows": 21,
+      "metadata": 21,
+      "doi": 0
+    },
+    {
+      "year": "2017",
+      "issue": "01",
+      "issueId": 43,
+      "rows": 22,
+      "metadata": 22,
+      "doi": 0
+    },
+    {
+      "year": "2016",
+      "issue": "S1",
+      "issueId": 42,
+      "rows": 21,
+      "metadata": 21,
+      "doi": 0
+    },
+    {
+      "year": "2016",
+      "issue": "04",
+      "issueId": 41,
+      "rows": 22,
+      "metadata": 22,
+      "doi": 0
+    },
+    {
+      "year": "2016",
+      "issue": "03",
+      "issueId": 40,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2016",
+      "issue": "02",
+      "issueId": 39,
+      "rows": 22,
+      "metadata": 22,
+      "doi": 0
+    },
+    {
+      "year": "2016",
+      "issue": "01",
+      "issueId": 38,
+      "rows": 28,
+      "metadata": 28,
+      "doi": 0
+    },
+    {
+      "year": "2015",
+      "issue": "04",
+      "issueId": 37,
+      "rows": 22,
+      "metadata": 22,
+      "doi": 0
+    },
+    {
+      "year": "2015",
+      "issue": "03",
+      "issueId": 36,
+      "rows": 24,
+      "metadata": 24,
+      "doi": 0
+    },
+    {
+      "year": "2015",
+      "issue": "02",
+      "issueId": 35,
+      "rows": 21,
+      "metadata": 21,
+      "doi": 0
+    },
+    {
+      "year": "2015",
+      "issue": "01",
+      "issueId": 34,
+      "rows": 24,
+      "metadata": 24,
+      "doi": 0
+    },
+    {
+      "year": "2014",
+      "issue": "S1",
+      "issueId": 33,
+      "rows": 25,
+      "metadata": 25,
+      "doi": 0
+    },
+    {
+      "year": "2014",
+      "issue": "04",
+      "issueId": 32,
+      "rows": 25,
+      "metadata": 25,
+      "doi": 0
+    },
+    {
+      "year": "2014",
+      "issue": "03",
+      "issueId": 31,
+      "rows": 24,
+      "metadata": 24,
+      "doi": 0
+    },
+    {
+      "year": "2014",
+      "issue": "02",
+      "issueId": 30,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2014",
+      "issue": "01",
+      "issueId": 29,
+      "rows": 26,
+      "metadata": 26,
+      "doi": 0
+    },
+    {
+      "year": "2013",
+      "issue": "04",
+      "issueId": 28,
+      "rows": 21,
+      "metadata": 21,
+      "doi": 0
+    },
+    {
+      "year": "2013",
+      "issue": "03",
+      "issueId": 27,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2013",
+      "issue": "02",
+      "issueId": 26,
+      "rows": 21,
+      "metadata": 21,
+      "doi": 0
+    },
+    {
+      "year": "2013",
+      "issue": "01",
+      "issueId": 25,
+      "rows": 20,
+      "metadata": 20,
+      "doi": 0
+    },
+    {
+      "year": "2012",
+      "issue": "04",
+      "issueId": 24,
+      "rows": 21,
+      "metadata": 21,
+      "doi": 0
+    },
+    {
+      "year": "2012",
+      "issue": "03",
+      "issueId": 23,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2012",
+      "issue": "02",
+      "issueId": 22,
+      "rows": 19,
+      "metadata": 19,
+      "doi": 0
+    },
+    {
+      "year": "2012",
+      "issue": "01",
+      "issueId": 21,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2011",
+      "issue": "04",
+      "issueId": 20,
+      "rows": 24,
+      "metadata": 24,
+      "doi": 0
+    },
+    {
+      "year": "2011",
+      "issue": "03",
+      "issueId": 19,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2011",
+      "issue": "02",
+      "issueId": 18,
+      "rows": 23,
+      "metadata": 23,
+      "doi": 0
+    },
+    {
+      "year": "2011",
+      "issue": "01",
+      "issueId": 17,
+      "rows": 17,
+      "metadata": 17,
+      "doi": 0
+    },
+    {
+      "year": "2010",
+      "issue": "04",
+      "issueId": 16,
+      "rows": 19,
+      "metadata": 19,
+      "doi": 0
+    },
+    {
+      "year": "2010",
+      "issue": "03",
+      "issueId": 15,
+      "rows": 17,
+      "metadata": 17,
+      "doi": 0
+    },
+    {
+      "year": "2010",
+      "issue": "02",
+      "issueId": 14,
+      "rows": 18,
+      "metadata": 18,
+      "doi": 0
+    },
+    {
+      "year": "2010",
+      "issue": "01",
+      "issueId": 13,
+      "rows": 19,
+      "metadata": 19,
+      "doi": 0
+    }
+  ],
+  "rows": 1434
+}

@@ -930,6 +930,85 @@ function journalChecks(){
  ${linkOut(repo+'/blob/main/config/journal-audit.json',t('逐年核对表','Annual counts')+ic('upRight',12),'more')}
  </details></section>`
 }
+function journalCoverage(){
+ const c=meta.catalogueAudit;
+ if(!c)return '';
+ return `<details id="coverage" class="coverage"${location.hash==='#coverage'?' open':''}>
+ <summary>${t('逐刊核对','Journal coverage')} <span>${c.titles} ${t('本期刊','journals')} · ${c.start}–${c.through}</span></summary>
+ <div class="coverage-body"><p role="status">${t('正在加载核对表…','Loading inventory…')}</p></div></details>`
+}
+function yearIntervals(numbers){
+ const spans=[];
+ for(const n of numbers){const last=spans.at(-1);if(last&&last[1]+1===n)last[1]=n;else spans.push([n,n])}
+ return spans.map(([a,b])=>a===b?a:a+'–'+b).join(' · ')
+}
+async function loadCoverage(box){
+ const node=$('.coverage-body',box);
+ if(!node||node.dataset.state)return;
+ node.dataset.state='fetching';
+ try{
+  const c=await read(meta.catalogueAudit.path);
+  if(!node.isConnected)return;
+  const size=c.through-c.start+1;
+  const filters=[['',t('全部期刊','All journals')],['pending',t('有年份待查','Years pending')],['empty',t('目录未返回','No directory records')],['missing',t('有题名待补','Missing titles')],['noStudies',t('站内未收录','No studies indexed')]];
+  const short=name=>D.acronyms.get(D.titleKey(name))||'';
+  const url=name=>base('?tab=library&kind=article&journal='+enc(name)+(english?'&lang=en':''));
+  const rows=c.rows.map(([name,ids,years,cr,oa,missing,editions,extra])=>{
+   const issues=new Set();
+   if(years.length<size)issues.add('pending');
+   if(!cr&&!oa&&(years.length||extra.length))issues.add('empty');
+   if(missing)issues.add('missing');
+   if(!editions.length)issues.add('noStudies');
+   const abbr=short(name);
+   const direct=({'地震研究':'dzyj','测绘学报':'castch','地球物理学进展':'castpg','地震工程学报':'hep','世界地震工程':'wee','地震地质':'dd','地震':'dz','内陆地震':'nldz','中国地震':'zg','武汉大学学报（信息科学版）':'whu'})[name];
+   const recent=meta.sources?.[direct];
+   const terms=[abbr,name,...ids,...editions.map(([v])=>v)];
+   const dates=yearIntervals(years)||t('待查','Pending');
+   const total=editions.reduce((sum,[,v])=>sum+v,0);
+   const source=(sourceName,n,windows)=>`<span>${sourceName} <b>${windows.length?fmt(n):'—'}</b></span>`;
+   const anchor=(label,n,compact)=>`<a href="${url(label)}" aria-label="${esc(label)} · ${n}">${compact?'':esc(label)+' · '}${fmt(n)} ${ic('upRight',12)}</a>`;
+   return {issues,abbr,terms,html:`<li>
+    <div class="coverage-label"><strong>${esc(name)}</strong>${abbr?`<small>${esc(abbr)}</small>`:''}</div>
+    <span class="coverage-count">${t('站内','Indexed')} ${editions.length===1?anchor(editions[0][0],total,true):fmt(total)}</span>
+    <div class="coverage-id">ISSN ${ids.map(esc).join(' / ')}</div>
+    <div class="coverage-detail">${source('Crossref',cr,years)}<span>${dates}</span></div>
+    ${extra.length?`<div class="coverage-detail">${source('OpenAlex',oa,extra)}<span>${yearIntervals(extra)}</span></div>`:''}
+    ${name==='地震研究'&&c.dzyj?`<div class="coverage-detail">${linkOut(repo+'/blob/main/config/dzyj-issues.json',t('原刊目录','Journal archive')+' '+fmt(c.dzyj.records)+ic('upRight',11))}<span>${c.dzyj.issues} ${t('期','issues')} · ${c.dzyj.start}–${c.dzyj.finish}</span></div>`:''}
+    ${recent?`<div class="coverage-detail">${linkOut(recent.url,t('期刊直查','Publisher')+ic('upRight',11))}<span>${recent.checked?beijing(recent.checked).slice(0,10)+' · ':''}${recent.status==='ok'?t('已返回','Checked'):recent.status?t('未完成','Incomplete'):t('待查','Pending')}</span></div>`:''}
+    ${issues.has('empty')?`<div class="coverage-flag">${t('索引未返回题录，站内另计其他来源。','No index results. Other sources may contribute records.')}</div>`:''}
+    ${missing?`<div class="coverage-flag">${missing} ${t('条缺题名','missing titles')}</div>`:''}
+    ${editions.length>1?`<div class="coverage-editions">${editions.map(([k,n])=>anchor(k,n,false)).join(' ')}</div>`:''}
+    </li>`}
+  });
+  node.innerHTML=`<p>${t('按 ISSN 逐年查 Crossref，部分期刊另查 OpenAlex。列出的年份有完整分页回执。目录含所有学科，两库有重叠，请勿相加。','Crossref is checked by ISSN and year, with a second check in OpenAlex for selected journals. Only years with reconciled page counts are shown. Counts include other fields and overlap across sources.')}</p>
+  <p>${t('站内仅计通过研究范围筛选的期刊论文，包含其他来源。点数量查看原文列表。','Indexed counts link to selected research articles from all sources.')} ${t('核对截至','Inventory as of')} ${beijing(c.asOf).slice(0,10)} · ${linkOut(repo+'/blob/main/config/catalogue-audit.json',t('逐年底表','Annual data')+ic('upRight',12))}</p>
+  <div class="coverage-tools"><input type="search" placeholder="${t('刊名、缩写或 ISSN','Journal, acronym or ISSN')}" aria-label="${t('搜索核对表','Search journal coverage')}">
+  <select aria-label="${t('核对范围','Coverage filter')}">${filters.map(([k,s])=>`<option value="${k}">${s} (${rows.filter(r=>!k||r.issues.has(k)).length})</option>`).join('')}</select></div>
+  <div class="coverage-results" role="status"></div><ul class="coverage-list" tabindex="0" aria-label="${t('期刊核对结果','Journal inventory')}"></ul>
+  <p>${t('所有期刊合计 · 原缺题名','All journals · Missing titles at source')} ${fmt(c.missing)} · ${t('已补核','Resolved')} ${fmt(c.recovered)} · ${t('待核','Pending')} ${c.unresolved.length}</p>${c.unresolved.length?`<details><summary>${t('待核的 DOI','Unresolved DOIs')}</summary>${c.unresolved.map(k=>linkOut('https://doi.org/'+k,esc(k))).join(' · ')}</details>`:''}
+  <p>${t('另有','A further')} ${fmt(c.unassigned)} ${t('条记录的刊名或分刊归属不确定，暂不计入分刊数。','records with ambiguous journal names or series were left unassigned.')}</p>`;
+  const input=$('input',node),select=$('select',node),list=$('ul',node);
+  const norm=value=>value.toLowerCase().replace(/[\s‐‑–:-]+/g,'');
+  function draw(){
+   const q=norm(input.value.replace(/^(?:(?:e|p|print|online)[ -]*)?issn[\s:：-]*/i,''));
+   const exact=rows.filter(r=>q&&r.terms.some(s=>norm(s)===q));
+   const found=(exact.length?exact:rows.filter(r=>r.terms.some(s=>norm(s).includes(q)))).filter(r=>!select.value||r.issues.has(select.value));
+   $('.coverage-results',node).textContent=found.length?found.length+' '+t('本期刊','journals'):t('未找到期刊，请更换关键词或筛选条件。','No matching journals. Change the search or filter.');
+   list.innerHTML=found.map(r=>r.html).join('');
+   list.hidden=!found.length;list.scrollTop=0
+  }
+  input.addEventListener('input',draw);select.addEventListener('change',draw);draw();
+  node.dataset.state='ready'
+ }catch{
+  delete node.dataset.state;
+  node.textContent=t('核对表加载失败。收起再打开可重试。','Unable to load the inventory. Close and reopen it to try again.')
+ }
+}
+document.addEventListener('toggle',e=>{if(e.target.id==='coverage'&&e.target.open)loadCoverage(e.target)},true);
+function jumpCoverage(){
+ const box=$('#coverage');
+ if(box){box.open=true;loadCoverage(box);box.scrollIntoView()}
+}
 function libHeader(shelf){
  return `<section class="sublead"><div class="wrap"><div class="libtop ${shelf?'shelf-intro':''}"><div><div class="eyebrow">${ic(shelf?'bookmark':'book',24)}</div>
  <h1>${shelf?t('我的关注','Following'):t('文献检索','Search research')}</h1>
@@ -1019,7 +1098,7 @@ function renderShelf(){
 }
 function metaLink(p){
  const doi=p.id.startsWith('10.');
- return linkOut(ext(p),`${doi?'<strong>DOI</strong> '+esc(p.id):p.id.startsWith('oa-')?t('OpenAlex 题录','OpenAlex record'):p.id.startsWith('zgdz-')?t('期刊原文','Journal record'):t('机构原文','Institutional source')} ${ic('upRight',13)}`,'doi')
+ return linkOut(ext(p),`${doi?'<strong>DOI</strong> '+esc(p.id):p.id.startsWith('oa-')?t('OpenAlex 题录','OpenAlex record'):/^(?:zgdz|dzyj|chxb)-/.test(p.id)?t('期刊原文','Journal record'):t('机构原文','Institutional source')} ${ic('upRight',13)}`,'doi')
 }
 const observations=window.QuakeObservations.create({t,ic,esc,linkOut});
 const inventoryView=window.QuakeInventory.create({t,ic,esc,fmt,linkOut,read,showDialog,download,abbr,distance:window.QuakeObservations.distance});
@@ -1828,7 +1907,7 @@ function about(){
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),deferred:t('已顺延','Deferred'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
- const names={geoscope:'IPGP · GEOSCOPE',ngl:'NGL · GNSS series',runups:'NOAA · tsunami observations',gcmt:'Global CMT · CMTSOLUTION',gfz:'GFZ · GEOFON',isc:'ISC · Event Bibliography',iscdoi:'ISC × Crossref · DOI',isccn:'ISC × DOI · Chinese journals',europe:'Europe PMC · journal abstracts',openaire:'OpenAIRE · journal abstracts',venues:'Crossref · journal tables of contents by ISSN',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
+ const names={geoscope:'IPGP · GEOSCOPE',ngl:'NGL · GNSS series',runups:'NOAA · tsunami observations',gcmt:'Global CMT · CMTSOLUTION',gfz:'GFZ · GEOFON',isc:'ISC · Event Bibliography',iscdoi:'ISC × Crossref · DOI',isccn:'ISC × DOI · Chinese journals',europe:'Europe PMC · journal abstracts',openaire:'OpenAIRE · journal abstracts',venues:'Crossref · journal tables of contents by ISSN',dzyj:'Journal of Seismological Research',castpg:'Progress in Geophysics · CAST',castch:'Acta Geodaetica et Cartographica Sinica · CAST',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
  $('#main').innerHTML=`<section class="sublead"><div class="wrap"><div class="eyebrow">${ic('layers',24)}</div><h1>${t('收录说明','Sources & methods')}</h1>
  <p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p></div></section>
  <div class="wrap methods"><div class="facts">${[[meta.events,t('震例','Events')],[meta.covered,t('已关联研究的震例','With records')],[meta.records,t('合并后条目','Unique records')],[meta.notes,t('双语导读','Bilingual notes')]].map(([n,s])=>`<div><strong>${fmt(n)}</strong><span>${s}</span></div>`).join('')}</div>
@@ -1837,7 +1916,7 @@ function about(){
  <div class="actions"><button class="primary-button" data-act="rss">${ic('rss')} RSS</button> ${linkOut(repo+'/issues/new/choose',t('补充文献与纠错','Suggest a correction')+ic('upRight'),'line')}</div></div>
  <section class="checks" id="checks"><div class="ttl"><h2>${t('数据源状态','Source status')}</h2>${linkOut(repo+'/actions/workflows/site.yml',t('运行记录','Runs')+ic('upRight',14),'more')}</div>
  <div class="caption">${t('时间为北京时间。检查成功仅表示本轮接口可用。','All times UTC+8. Success describes this retrieval only.')} ${lastSync()}</div>
- ${journalChecks()}${archiveNote()}${runHistory()}${readingChecks()}${checkSummary(names)}
+ ${journalChecks()}${journalCoverage()}${archiveNote()}${runHistory()}${readingChecks()}${checkSummary(names)}
  <div class="check-row check-label"><span>${t('来源','Source')}</span><span>${t('状态','Status')}</span><span>${t('最近尝试','Attempted')}</span><span>${t('最近成功','Successful')}</span></div>
  ${Object.entries(meta.sources).map(([k,a])=>`<div class="check-row">${linkOut(a.url,esc(english&&names[k]||a.name)+ic('upRight',12))}<span class="s-${a.status==='ok'?'ok':'warn'}">${statuses[a.status]||t('待检查','Pending')}</span><time>${beijing(a.checked).slice(5)||'—'}</time><time>${beijing(a.success).slice(5)||'—'}</time></div>`).join('')}
  <p class="hint">${t('地形数据','Topography')} · ${linkOut('https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html','GMT Earth Relief / SRTM15+ 6′ · 1′')} · ${linkOut('https://github.com/DOI-USGS/neic-finitefault/blob/main/pb2002_boundaries.gmt','PB2002')} · ${linkOut('https://doi.org/10.1029/2001GC000252','P. Bird (2003)')} / C. Heine · ${linkOut('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} · ${t('板块边界为全球尺度模型，不能用来定位具体发震断层。圆点仅表示目录震中位置。本站用于文献研究，不提供地震预警。','The global plate model does not resolve individual faults. Symbols show catalogue epicentres. For research use. No early warning service.')}</p></section></div>`
@@ -2242,7 +2321,7 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
  if(!initial&&!pop&&!replace&&url.href===location.href&&!modal.open){
    transition(false);
    const node=url.hash&&document.getElementById(url.hash.slice(1));
-   if(node)node.scrollIntoView();else scrollTo(0,0);
+   if(url.hash==='#coverage'&&node)jumpCoverage();else if(node)node.scrollIntoView();else scrollTo(0,0);
    return
  }
  transition(true);
@@ -2313,6 +2392,7 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
     scrollTo(0,back.y);
     if(tab==='home'&&back.map)worldMap(back.map);
  }else if(tab==='home'&&pageNo>1||location.hash==='#catalog')$('#catalog')?.scrollIntoView();
+ else if(tab==='about'&&location.hash==='#coverage')jumpCoverage();
  else if(tab==='about'&&['#checks','#journal-metrics'].includes(location.hash))$(location.hash)?.scrollIntoView();
  else if(!initial&&url.hash&&!document.getElementById(url.hash.slice(1)))scrollTo(0,0);
  const key=query.get('paper');
@@ -2344,6 +2424,7 @@ window.addEventListener('popstate',e=>{
 });
 window.addEventListener('hashchange',()=>{
  if(!samePlace(location.href))return;
+ if(tab==='about'&&location.hash==='#coverage'){jumpCoverage();return}
  if(tab==='library'&&ready&&location.hash==='#journals'&&!modal.open){openJournals();return}
  if(!active||!current||new URL(location.href).searchParams.has('paper'))return;
  if(location.hash==='#overview'&&!modal.open&&paperCount(current))overview();
