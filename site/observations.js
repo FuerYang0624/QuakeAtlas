@@ -179,12 +179,61 @@ function create({t,ic,esc,linkOut}){
    <small>${data?t('文件由 IPGP 托管。使用前请核对实际台站、分量与缺测。理论到时和合成波形来自模型。','IPGP hosts these files. Verify channel coverage and data gaps. Predicted times and synthetics are model outputs.'):t('本页仅核到 IPGP 的震源资料，未核到可下载的台网波形包。图中的断层节面来自模型反演。','Source products only. No station waveform archive verified here. The nodal planes come from an inversion.')}</small>
    ${jump(geo,t('查看 IPGP 原始页面','IPGP event page'),h.t.slice(0,19).replace('T',' ')+' UTC')}</details>`
  }
+ function regional(e){
+  const link=(url,type,label)=>linkOut(url,`<span><b>${esc(type)}</b>${esc(label)}</span>${arrow()}`,'model-file');
+  if(e.nied?.length){
+   const count=e.nied.filter(v=>v.file).length;
+   const card=v=>{
+    const curved=v.path==='Kumamoto_20160416/inversion/';
+    const heading=v.path.endsWith('inversion_rp/')?t('矩形断层模型','Rectangular fault'):curved?t('曲面断层模型','Curved fault'):t('震源过程','Source process');
+    return `<article class="one-model">
+     <b>${heading}</b><small>${new Date(Date.parse(v.t)+32400000).toISOString().slice(0,16).replace('T',' ')} JST · Mj ${v.m.toFixed(1)}</small>
+     <div class="model-downloads">
+      ${link('https://www.kyoshin.bosai.go.jp/ja/inversion/'+v.path,'NIED',t('反演说明与图件（日文）','Analysis and figures (JA)'))}
+      ${v.file?link('https://www.kyoshin.bosai.go.jp/ja/inversion/','TXT',t('原站下载 · 需注册','Registered access')):''}
+     </div>
+     <small>${v.file?esc(v.file):t('原站本条未列出数字模型文件。','No digital file listed for this solution.')}</small>
+    </article>`
+   };
+   return `<details class="model-files national-model nied-model"><summary><span>NIED · ${t('强震波形反演','Strong-motion inversion')}<small>${e.nied.length} ${t('份说明','reports')} · ${count?count+' '+t('个模型文件','model files'):t('图文资料','Report only')}</small></span>${ic('next',14)}</summary>
+    <small>${t('基于日本 K-NET、KiK-net 等强震记录。Mj 为日本气象厅震级。','Based on Japanese strong-motion networks including K-NET and KiK-net. Mj is JMA magnitude.')}</small>
+    ${e.nied.map(card).join('')}
+    ${count?`<small>${t('引用模型数据','Cite digital models')} · ${linkOut('https://doi.org/10.17598/NIED.0031','10.17598/NIED.0031')}</small>`:''}
+   </details>`
+  }
+  if(!e.nzSlip?.length)return '';
+  const card=m=>{
+   const src='https://raw.githubusercontent.com/GeoNet/data/'+m.rev+'/'+m.folder;
+   const labels={csv:t('子断层表','Subfaults'),fsp:t('断层参数','Finite source'),mat:'MATLAB',png:t('模型图','Figure'),meta:t('来源与参考文献','References')};
+   const files=Object.entries(labels).filter(([k])=>m.files[k]&&
+     (k!=='png'||m.files[k][0].toLowerCase().includes(m.origins[0].id.toLowerCase())))
+     .map(([k,label])=>link(src+m.files[k][0],k.toUpperCase(),label));
+   const branch=/\/Model([A-Z])\/$/.exec(m.folder);
+   const heading=m.title.replace(/\.\(/g,'. (').replace('unpublished',t('未发表','unpublished'));
+   return `<article class="one-model">
+    <b>${esc(heading)}${branch?' · '+t('模型 ','Model ')+esc(branch[1]):''}</b>
+    <small>${t('GeoNet 事件','GeoNet event')} · ${m.origins.map(o=>linkOut('https://www.geonet.org.nz/earthquake/'+o.id,esc(o.id))).join(' / ')}</small>
+    ${m.origins.length>1?`<small>${t('这套模型对应多场地震。不能把全部滑动归给其中一场。','One joint model for multiple earthquakes. Slip cannot be attributed to any one event.')}</small>`:''}
+    <dl><div><dt>${t('模型震级','Model')}</dt><dd>Mw ${m.mw}</dd></div>
+     <div><dt>${t('子断层','Patches')}</dt><dd>${m.patches.toLocaleString('en-US')}</dd></div>
+     ${m.peak?`<div><dt>${t('最大滑动','Peak slip')}</dt><dd>${Number(m.peak.toFixed(2))} m</dd></div>`:''}</dl>
+    ${m.unitsPending?`<small class="units-caution">${t('原表深度量级或列单位有疑点。使用前请对照 FSP 和论文，暂不显示滑动峰值。','The CSV depth scale or column units need checking. Compare the FSP and paper before use. Peak slip withheld.')}</small>`:''}
+    <div class="model-downloads">${files.join('')}${link('https://github.com/GeoNet/data/tree/'+m.rev+'/'+m.folder,'GitHub',t('该版目录','Model folder'))}</div>
+   </article>`
+  };
+  return `<details class="model-files national-model nz-model"><summary><span>GeoNet · ${t('断层滑动模型','Fault slip models')}<small>${e.nzSlip.length} ${t('套反演结果 · 查看文件','solutions · View files')}</small></span>${ic('next',14)}</summary>
+   <small>${t('峰值按模型各子断层的滑动量统计。实测地表位移请另查 GNSS。','Peak slip is calculated across modeled subfaults. See GNSS for observed surface displacement.')}</small>
+   ${e.nzSlip.map(card).join('')}
+   <small>${linkOut('https://www.geonet.org.nz/policy',t('引用与使用条款','Citation and terms'))} · New Zealand GeoNet, NHC, Earth Sciences NZ, LINZ, NEMA, MBIE</small>
+  </details>`
+ }
  function markup(e,local=''){
   const g=e.gfz,c=e.gcmt,i=e.isc,h=e.geoscope;
   const legacy=h&&h.t.slice(0,4)<'2014';
   const geo=h&&'https://geoscope.ipgp.fr/'+(legacy?'seismes/events/'+h.t.slice(0,4)+'/'+enc(h.id)+'/event.html':'index.php/en/catalog/earthquake-description?seis='+enc(h.id));
   const ref=g?'https://geofon.gfz.de/eqinfo/event.php?id='+enc(g.id):'';
   return `<section class="summary-block resources" id="observations"><h2>${t('观测与震源资料','Observations & sources')}</h2>
+  ${regional(e)}
   ${modelFiles(e)}
   ${e.comet?jump('https://comet.nerc.ac.uk/earthquakes/'+enc(e.comet)+'.html','COMET · LiCSAR',t('雷达响应页面，需核对同震干涉图是否可用','InSAR response page. Verify interferogram dates and availability.')):''}
   ${g?jump(ref+(g.mt?'#mt':''),'GFZ · '+(g.mt?t('震源机制','Focal mechanism'):t('目录解','Bulletin')),g.id+' · '+g.type+' '+g.m+' · '+g.z+' km'):''}

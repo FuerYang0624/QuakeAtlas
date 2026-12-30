@@ -3095,5 +3095,41 @@
       "source",
       "rupture"
     ]
+  },
+  "10.1080/00288306.2012.697472": {
+    "sourceTitle": "Fault slip models of the 2010–2011 Canterbury, New Zealand, earthquakes from geodetic data and observations of postseismic ground deformation",
+    "sourceRevision": 0,
+    "translation": "用大地测量资料反演 2010–2011 年新西兰坎特伯雷地震序列的断层滑动并观测震后地表形变",
+    "zh": "研究把坎特伯雷序列拆成四个时段，利用地表形变约束断层几何与滑动。模型显示，2010 年 9 月达菲尔德地震以右旋走滑为主，2011 年 2 月基督城地震兼有右旋走滑与逆冲。6 月的破裂含左旋分量，12 月的地震则以近海逆冲为主。12 月 23 日的模型把两场地震合在一起，不能将整套滑动分配给其中一场。GPS 台站还记录到震后缓慢形变，测得的是地表位移，断层深处的滑动由反演估计。",
+    "en": "The study uses geodetic displacements to constrain four intervals of faulting in Canterbury. The preferred models change from mainly right-lateral slip in September 2010 to oblique reverse slip in February 2011, left-lateral slip on one fault in June and offshore reverse faulting in December. The December model spans two shocks. GPS measurements also resolve small postseismic displacements.",
+    "tags": [
+      "geodesy",
+      "source",
+      "rupture",
+      "aftershock"
+    ],
+    "roles": {
+      "usp000hk46": "2010 年 9 月 · 达菲尔德多段断层滑动",
+      "usp000huvq": "2011 年 2 月 · 基督城右旋与逆冲",
+      "usp000j33b": "2011 年 6 月 · 含左旋滑动的断层模型",
+      "usp000jch0": "12 月 23 日早一场 · GeoNet 3631359，与后一场共用形变模型",
+      "usp000jch9": "12 月 23 日晚一场 · GeoNet 3631380，与前一场共用形变模型"
+    }
+  },
+  "10.1186/s40623-016-0536-8": {
+    "sourceTitle": "Source rupture processes of the 2016 Kumamoto, Japan, earthquakes estimated from strong-motion waveforms",
+    "sourceRevision": 0,
+    "translation": "从强震波形反演 2016 年日本熊本两场地震的震源破裂过程",
+    "zh": "作者用多时间窗线性反演比较 4 月 14 日前震和 16 日主震，日期按日本当地时间。主震采用受地表破裂、余震分布和大地测量结果约束的曲面断层，模型给出的最大滑动约 3.8 米，地震矩约 5.5×10¹⁹ 牛米。主震破裂开始约 4 秒后，显著滑动向东北浅部扩展，持续至约第 16 秒。前震的地震矩约 1.7×10¹⁸ 牛米。震源过程由波形拟合反演得到，改变断层几何会影响滑动分布。",
+    "en": "A multiple-time-window inversion of strong-motion waveforms resolves two Kumamoto events. For the 16 April mainshock, surface breaks, aftershocks and geodetic observations constrain a curved fault. Peak modeled slip is about 3.8 m and the inferred moment is 5.5 × 10¹⁹ N m. Large slip spread northeast at shallow depth about 4–16 s after onset. The 14 April foreshock had a smaller moment of about 1.7 × 10¹⁸ N m.",
+    "tags": [
+      "source",
+      "waveform",
+      "rupture"
+    ],
+    "roles": {
+      "us20005hzn": "日本时间 4 月 14 日 · Mj 6.5 前震",
+      "us20005iis": "日本时间 4 月 16 日 · Mj 7.3 主震，曲面断层"
+    }
   }
 }

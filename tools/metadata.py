@@ -86,6 +86,8 @@ def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,**
     if key=='10.1029/2025eo250144':
         title=title.replace('T\ufffdrkiye-Syria','Türkiye-Syria')
         kind='report'
+    if key=='10.1080/00288306.2012.697472':
+        title=title.replace('geodetic dataand observations','geodetic data and observations')
     # Copernicus assigns DOIs to both EGU meeting contributions and
     # discussion papers. A DOI by itself does not establish peer review.
     meeting=re.fullmatch(r'10\.5194/egusphere-egu((?:20)?[1-3]\d)-[0-9]+',key)

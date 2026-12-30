@@ -116,6 +116,32 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
    assert.equal(new URL(p.url()).searchParams.get('journal'),'Proceedings of the National Academy of Sciences');
    assert.ok(amount>=73);
    assert.equal(Number((await p.locator('#edits .paper-tools>strong').innerText()).replace(/\D/g,'')),amount);
+   for(const [id,cls,count] of [[1350,'nz-model',2],[751,'nz-model',1],[1248,'nied-model',2],[2767,'nied-model',1]]){
+    await p.goto(base+'e/'+id+'/#observations');
+    const deck=p.locator('#observations .'+cls);
+    await deck.locator('summary').click({timeout:11000});
+    assert.equal(await deck.locator('.one-model').count(),count);
+    assert.ok(await deck.evaluate(n=>n.scrollWidth<=n.clientWidth+1));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+    if(id===1350){
+     assert.equal(await deck.locator('a[href$=".fsp"]').count(),2);
+     assert.equal(await deck.locator('a[href$=".csv"]').count(),2);
+     assert.match(await deck.innerText(),/21\.93 m/);
+     assert.match(await deck.innerText(),/24\.8 m/);
+     assert.equal(await deck.locator('.units-caution').count(),0)
+    }
+    if(id===751){
+     assert.equal(await deck.locator('.units-caution').count(),1);
+     assert.doesNotMatch(await deck.innerText(),/0\.97 m/)
+    }
+    if(id===1248){
+     assert.equal(await deck.locator('a[href*="/inversion_rp/"]').count(),1);
+     assert.match(await deck.innerText(),/160416Kumamoto_v3c\.txt/);
+     assert.match(await deck.innerText(),/160416Kumamoto_v3rp\.txt/);
+     assert.equal(await deck.locator('a[href$=".txt"]').count(),0)
+    }
+    if(id===2767)assert.match(await deck.innerText(),/未列出数字模型/)
+   }
    assert.deepEqual(errors,[]);
    console.log('Passed scoped GNSS and tsunami search, lazy files and CSV',engine,view.width);
    await p.close()

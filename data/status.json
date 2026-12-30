@@ -893,7 +893,7 @@
   "withdrawn": {},
   "addedSubjects": 16,
   "leadReview": {
-    "pending": 102,
+    "pending": 99,
     "queried": 20,
     "included": 0
   },
@@ -2398,9 +2398,6 @@
     "10.5194/nhess-13-1779-2013": [
       "16461282"
     ],
-    "10.5194/nhess-20-2823-2020": [
-      "16461282"
-    ],
     "10.5194/nhess-20-451-2020": [
       "16461282"
     ],
@@ -3704,7 +3701,7 @@
       "601505943"
     ]
   },
-  "candidateEvents": 31394,
+  "candidateEvents": 31393,
   "lookups": {
     "2609": {
       "checked": "2026-12-30T02:20:30Z",

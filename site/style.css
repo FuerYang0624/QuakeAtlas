@@ -2056,6 +2056,12 @@ a.bar-cell:hover b{text-decoration:underline;text-underline-offset:3px}
 .model-file:last-child{border:0}
 .model-file b{display:inline-block;font:600 11px ui-monospace,monospace;margin-right:7px;color:var(--body)}
 .model-file span{min-width:0}
+.national-model .one-model>b{font:600 13px/1.55 var(--sans,system-ui)}
+.national-model small{overflow-wrap:anywhere}
+.national-model .one-model+.one-model{border-top:1px solid var(--thin);padding-top:12px}
+.national-model .model-downloads{margin:6px 0}
+.national-model .units-caution{display:block;border-left:3px solid #b47c30;padding:2px 0 2px 9px;color:var(--text,inherit)}
+.national-model small a{color:var(--brand);text-underline-offset:3px}
 .geoscope-files .archive-row{border:0;font-size:13px}
 .geoscope-files[open] .model-downloads{margin-bottom:8px}
 .geoscope-files .model-file b{color:var(--muted);font-variant-numeric:tabular-nums}

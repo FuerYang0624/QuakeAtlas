@@ -10,7 +10,7 @@ import dzyj,geodesy
 import serials
 import openaire
 import europe_pmc
-import observatories,source_products,sea_level
+import observatories,source_products,sea_level,regional_models
 import directories,isc_links,isc_cn
 import scope_filter
 import earth_archive
@@ -26,6 +26,8 @@ OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstr
 CR='https://api.crossref.org/works'
 JOURNAL_ROWS=tuple(row for row in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines() if row and not row.startswith('#'))
 SOURCES={
+    'nied':('NIED · 强震波形反演',regional_models.JAPAN),
+    'nzslip':('GeoNet · 有限断层模型',regional_models.NZ+'/tree/main/rupture-models'),
     'comet':('COMET · LiCSAR 地震响应',source_products.EIDP),
     'finite':('USGS · 有限断层模型',source_products.DOCS),
     'geoscope':('IPGP · GEOSCOPE',directories.GEOSCOPE),
@@ -877,6 +879,12 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         if 'significant' in tasks:futures.append(executor.submit(noaa_stream,tasks,observations))
         for k,p in tasks.items():
             if k in HEP or k in CAST or k in ('usgs','finite','dc','repositories','significant','waves','runups','dart'):continue
+            if k=='nied':
+                futures.append(executor.submit(safely,regional_models.load_japan,p,observations))
+                continue
+            if k=='nzslip':
+                futures.append(executor.submit(safely,regional_models.load_nz,p,observations,deep))
+                continue
             if k=='pmel':
                 futures.append(executor.submit(safely,sea_level.update_pages,p,observations))
                 continue

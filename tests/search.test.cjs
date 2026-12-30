@@ -10,6 +10,17 @@ const baqing={i:3387,z:'西藏巴青',e:'Baqing',d:'2026-01-02',u:'2026-01-01',a
 const all=[main,old,twin,baqing];
 const search=create(all,meta,()=>['GRL','0094-8276']);
 const paper={kind:"article",id:'10.1029/2025gl123456',date:'2026-07-01',title:'Observations of a tsunami',translation:'海啸观测',authors:['N. García','F. Yang'],terms:['SWOT'],tags:['tsunami','swot'],journal:'Geophysical Research Letters',events:[3145],versions:[{id:'10.31223/x1(v2)'},'10.5194/egusphere-2025-1']};
+test('national fault slip collections, earthquake URLs and NIED file references',()=>{
+ const nz={...main,nzSlip:1,ids:['2016p858000']};
+ const jp={...old,nied:1,ids:['src_nied_160416Kumamoto_v3c.txt']};
+ const ids=create([nz,jp],meta);
+ for(const q of ['GeoNet','2016p858000','GeoNet: 2016p858000','https://www.geonet.org.nz/earthquake/2016p858000']){
+    assert.ok(ids(q).event(nz),q);assert.ok(!ids(q).event(jp),q)
+ }
+ for(const q of ['NIED','src_nied_160416Kumamoto_v3c.txt']){
+    assert.ok(ids(q).event(jp),q);assert.ok(!ids(q).event(nz),q)
+ }
+});
 test('Venezuela aliases resolve to both members of a doublet across views',()=>{
  const twin1={...twin,i:3309,d:'2026-06-25',u:'2026-06-24',z:'委内瑞拉双震Ⅰ',e:'Yumare, Venezuela',a:['委瑞内拉']};
  const twin2={...twin1,i:3310,z:'委内瑞拉双震Ⅱ',e:'Catia La Mar, Venezuela',a:[]};

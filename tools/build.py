@@ -273,6 +273,12 @@ def build():
     for i,assets in sourced.items():
         if 'comet' in assets:atlas[i]['comet']=1
         if 'finiteModels'in assets:atlas[i]['finite']=1
+        if 'nied'in assets:
+            atlas[i]['nied']=1
+            atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{v['file'] for v in assets['nied'] if v.get('file')})
+        if 'nzSlip'in assets:
+            atlas[i]['nzSlip']=1
+            atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{v['linked'] for v in assets['nzSlip']})
     meta['lastDeep']=state.get('deep')
     meta['runs']=state.get('runs',[])[:14]
     meta['byPaper']=sum(1 for e in events if e.get('discovered'))

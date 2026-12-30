@@ -31,6 +31,13 @@
 - [COMET 地震响应目录](https://comet.nerc.ac.uk/earthquakes/COMET_EIDP.html)通过 USGS 事件编号对接。列名、链接、日期和编号必须一致。两类产品均要求起震时差不超过 18 秒、震中相距不超过 65 千米、震级差不超过 1。进入 [LiCSAR](https://doi.org/10.3390/rs12152430) 响应页后，还应核对影像日期是否跨越地震、轨道和相干性。使用产品时请按原站要求注明 COMET、Copernicus 和数据年份。
 - [更新程序](../tools/source_products.py)每轮检索 USGS 的变动，优先新事件和修订产品，深查时再轮检旧产品、复查 COMET 目录。单项失败保留可用记录，不合格的曲线不展示。模型、附件与响应网页不计入论文数。
 
+### 日本与新西兰的区域反演资料
+
+- [日本防灾科研 NIED 强震反演目录](https://www.kyoshin.bosai.go.jp/ja/inversion/)列出发布方的图文说明、事件时刻、Mj 震级和部分数字模型。JST 比 UTC 快 9 小时。目录只有分钟精度，在日本周边用发震时刻和震级复核。若同一时间窗的候选超过一场，先不挂接。2016 年熊本主震的曲面断层与矩形断层计算保留为两个解。公开说明可以直接看，[数字资料集](https://doi.org/10.17598/NIED.0031)需在原站注册后按相应文件名下载。没有数字文件的报告不算作数据下载。
+- [GeoNet 震源模型库](https://github.com/GeoNet/data/tree/main/rupture-models)按具体版本和文件名引用。读取 model.meta 的事件编号，用 [GeoNet FDSN](https://service.geonet.org.nz/fdsnws/event/1/) 的首选震源时间、位置和震级核对目录。采用 Pacific/Auckland 当地日期以处理跨日和夏令时，UTC 时差不超过 14 秒，震中距不超过 55 千米，震级差不超过 0.65。多个候选均符合时不自动匹配。2011 年 12 月基督城两场地震共享同一套形变反演，2016 年凯库拉则有两套独立版本。
+- 子断层数取 CSV 的非空数据行数。滑动峰值取以米为单位的滑动列最大值，同时检查 FSP 事件编号。深度取值或单位有疑点时不展示滑动峰值，保留原表并加提示。2021 年东角的插图名与事件编号不一致，图件只在原目录保留。模型参数不可当作实测地表位移。请遵守 [GeoNet 使用条件](https://www.geonet.org.nz/policy)，并引用相应模型的原始论文。感谢新西兰 GeoNet 计划及 NHC、Earth Sciences NZ、LINZ、NEMA 和 MBIE 提供资料。
+- 日本目录每轮核对，GeoNet 文件树在深查时核对。文件有更新才重新读取元数据、CSV、FSP 及台网解。响应不完整、核对失败或网络受限时沿用之前已验证的文件。站内仅存目录标识、原站链接与少量摘要字段，原始模型留在发布机构。日本 DOI 题录通过 [JaLC](https://api.japanlinkcenter.org/api-docs/index.html) 核验。只有明确的出版月份时，日期保留至月。
+
 ### 观测点与测站时间序列
 
 - [Nevada Geodetic Laboratory](https://geodesy.unr.edu/) 的[最终日解](https://geodesy.unr.edu/NGLStationPages/DataHoldings.txt)、[快速日解](https://geodesy.unr.edu/NGLStationPages/DataHoldingsRapid24hr.txt)和 [5 分钟快速解](https://geodesy.unr.edu/NGLStationPages/DataHoldingsRapid5min.txt)按站码独立核对日期范围。经度转换为 −180° 至 180°，距离为球面震中距。起止日之间可能缺测。位置序列使用 IGS20，不能直接当同震位移。请同时注明原始网络、NGL 和 [Blewitt 等，2018](https://doi.org/10.1029/2018EO104623)。

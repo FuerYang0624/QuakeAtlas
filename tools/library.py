@@ -70,10 +70,24 @@ def apply_title(p,entry):
 
 def pinned(items,ix):
     import ruptures
+    # A missing space in the deposited Canterbury title also corrupts
+    # searches for “geodetic data” and translated article headings.
+    canterbury=items.get('10.1080/00288306.2012.697472')
+    if canterbury and 'geodetic dataand observations' in canterbury['title']:
+        canterbury['title']=canterbury['title'].replace('geodetic dataand observations','geodetic data and observations')
     samples=list(jsonlines(ruptures.FILE))
     for x in [*read(CONFIG/'selected.json',[]),*ruptures.publications(samples)]:
         x=x.copy();x['events']=[ix.bykey[k]for k in x.pop('attach')]
-        if x['id'] in (ruptures.ARTICLE,ruptures.DATASET):
+        if x['id']=='10.17598/nied.0031':
+            import regional_models
+            # A report without a digital model is only an event-page link.
+            # Refresh the DOI's event list after the agency adds a file.
+            for entry in read(regional_models.ROOT/'nied.json',[]):
+                if not entry.get('file'):continue
+                match=regional_models.unique(ix.e.values(),entry,regional_models.matches_japan)
+                if match and match not in x['events']:x['events'].append(match)
+            x['proof']=['NIED · 数字模型目录']*len(x['events'])
+        elif x['id'] in (ruptures.ARTICLE,ruptures.DATASET):
             x['proof']=['补充表 S2 · 样本 '+str(v['sample']) for v in samples]
         elif table:=x.pop('sampleTable',None):x['proof']=table_proof(table,x['events'])
         else:x['proof']=['震例核对']*len(x['events'])

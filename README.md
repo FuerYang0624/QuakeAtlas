@@ -16,6 +16,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 
 在[土耳其地震资料页](https://fueryang0624.github.io/QuakeAtlas/e/2609/#observations)可核对 GFZ、Global CMT、ISC 编号，按震中查询 EarthScope 台站波形与震前震后 Sentinel-1 雷达影像。台站、影像与震源解独立列示，研究论文单独统计。
 
+[日本 NIED 震源反演](https://fueryang0624.github.io/QuakeAtlas/?method=nied)和[新西兰 GeoNet 滑动模型](https://fueryang0624.github.io/QuakeAtlas/?method=nz-slip)可以直接按震例查找。试试[熊本两种断层几何](https://fueryang0624.github.io/QuakeAtlas/e/1248/#observations)和[凯库拉两套滑动模型](https://fueryang0624.github.io/QuakeAtlas/e/1350/#observations)。GeoNet 文件链接指向核过的版本。NIED 数字模型需在原站注册下载。
+
 [USGS 有限断层模型](https://fueryang0624.github.io/QuakeAtlas/?method=usgs-model)和 [COMET 雷达响应](https://fueryang0624.github.io/QuakeAtlas/?method=comet)可直接筛选。在「观测与震源资料」里展开模型，查看矩率曲线、5%–95% 累计矩时段，下载原始滑移模型、预测形变和可用的降采样干涉图。资料来源与核对方法见[说明](docs/methods.md)。
 
 [堪察加海啸观测](https://fueryang0624.github.io/QuakeAtlas/e/3145/#observations)可按验潮站、深海压力计、现场爬高等类型检索。震例页可按震中距和发震日查找 NGL 的 GNSS 位置序列。两类资料都支持筛选后导出 CSV，[数据定义与引用方法](docs/methods.md#观测点与测站时间序列)见说明。
@@ -64,6 +66,7 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 - 按编号核对[缅甸地震的 86 份 gCAP 反演图和 77 组波形](https://fueryang0624.github.io/QuakeAtlas/?tab=library&paper=10.1785%2F0120220195)，可[下载原始资料链接表](https://fueryang0624.github.io/QuakeAtlas/collections/myanmar-gcap.csv)。
 - 查看[青藏高原浅部滑移亏损剖面](https://fueryang0624.github.io/QuakeAtlas/?tab=library&paper=10.5281%2Fzenodo.18501186)和[日本东北、玛多地震的反投影代码](https://fueryang0624.github.io/QuakeAtlas/?tab=library&paper=10.5281%2Fzenodo.12801968)。
 - 查找[GEOSCOPE 波形包](https://fueryang0624.github.io/QuakeAtlas/?method=geoscope)，从震例下载 IPGP 台网波形、查看记录时段和分量图。理论到时与 SCARDEC 合成波形分别列出，详情见[勘察加示例](https://fueryang0624.github.io/QuakeAtlas/e/3145/#observations)。
+- [日本 NIED](https://fueryang0624.github.io/QuakeAtlas/?method=nied)和[新西兰 GeoNet](https://fueryang0624.github.io/QuakeAtlas/?method=nz-slip)支持按机构找震源模型，也可以在搜索框粘贴 GeoNet 事件编号或 NIED 数字文件名。
 - 查看[USGS 有限断层模型](https://fueryang0624.github.io/QuakeAtlas/?method=usgs-model)和 [COMET 雷达响应](https://fueryang0624.github.io/QuakeAtlas/?method=comet)可直接筛选。在「观测与震源资料」里展开模型，查看矩率曲线、5%–95% 累计矩时段，下载原始滑移模型、预测形变和可用的降采样干涉图。资料来源与核对方法见[说明](docs/methods.md)。
 
 [堪察加海啸观测](https://fueryang0624.github.io/QuakeAtlas/e/3145/#compare)、[巴青地表破裂](https://fueryang0624.github.io/QuakeAtlas/e/3387/#compare)和[会宁候选断层面](https://fueryang0624.github.io/QuakeAtlas/e/3417/#compare)的对照阅读，点击任一条进入该研究的双语说明。

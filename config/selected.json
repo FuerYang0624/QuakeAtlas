@@ -1192,5 +1192,74 @@
     "model": "整理",
     "zh": "如果地球结构水平分层，面波应当沿震中与台站之间的大圆路径传播。作者用 20 场远震检验实际到达方向，结合台站对的相位相关和子阵列波束形成，在阿尔卑斯地区估计相速度矢量，并比较不同周期下入射方位的空间变化。高斯波束正演表明，波经过局部异常体后产生的干涉可以解释相当一部分偏转。对使用台阵成像的人，这提示要先评估传播路径对波前的影响，不能把接收端的方向差直接解释为震源破裂方向。",
     "en": "Using 20 earthquakes as sources, the authors combine interstation phase correlations with beamforming to estimate phase-velocity vectors over the Alps. Deviations from great-circle arrival vary with period and source location. A Gaussian-beam experiment suggests that interference behind an anomaly can produce much of the observed complexity. The mapped angles describe propagation at the receiver array and do not directly measure rupture direction."
+  },
+  {
+    "id": "10.17598/nied.0031",
+    "kind": "data",
+    "title": "Digital data of source process for large earthquakes based on strong motion records",
+    "authors": [
+      "Wataru SUZUKI",
+      "Hisahiko KUBO",
+      "Ritsuya SHIBATA",
+      "Shin AOI",
+      "Haruko SEKIGUCHI"
+    ],
+    "journal": "NIED",
+    "date": "2025",
+    "basis": "published",
+    "sources": [
+      "JaLC",
+      "NIED"
+    ],
+    "attach": [
+      "official20110311054624120_30",
+      "us20002et4",
+      "us10004ebx",
+      "us20005hzn",
+      "us20005iis",
+      "us20007fta",
+      "us2000h8ty",
+      "us600042fx",
+      "us6000nith"
+    ],
+    "model": "整理",
+    "tags": [
+      "source",
+      "waveform",
+      "rupture"
+    ],
+    "translation": "利用强震记录反演日本大地震震源过程的数字资料",
+    "zh": "日本防灾科研整理的震源过程反演资料集，可用于比较不同地震的断层几何、滑动分布与破裂演化。同一场地震可能有多种断层几何。请先对照 NIED 的图文说明和文件版本，再比较滑动量。数字文件需在原站注册下载。仅有说明、尚未列出数字模型的震例未计入这个数据集的关联数。",
+    "en": "NIED distributes source models derived from strong-motion observations. A single earthquake may have solutions for more than one fault geometry. Compare the reported parameterization and file revision before interpreting slip. Digital files require registration with NIED. Only events with listed digital files are linked to this dataset."
+  },
+  {
+    "id": "10.24732/nied.00001567",
+    "kind": "article",
+    "title": "2011年東北地方太平洋沖地震の震源破壊過程",
+    "authors": [
+      "鈴木 亘",
+      "青井 真",
+      "関口 春子",
+      "功刀 卓"
+    ],
+    "journal": "主要災害調査",
+    "date": "2012-02",
+    "basis": "published",
+    "sources": [
+      "JaLC",
+      "NIED"
+    ],
+    "attach": [
+      "official20110311054624120_30"
+    ],
+    "model": "整理",
+    "tags": [
+      "source",
+      "waveform",
+      "rupture"
+    ],
+    "translation": "2011 年日本东北地方太平洋近海地震的震源破裂过程",
+    "zh": "日本防灾科研《主要災害調査》第 48 卷第 53 至 62 页，属于东日本大震灾调查报告。文章针对 2011 年 3 月 11 日的主震，研究断层从开始破裂到滑动扩展的过程。NIED 将这篇文章列在该震的强震波形反演条目下。可从震例页的 NIED 入口对照原始图件和模型说明。",
+    "en": "Part of the Japanese disaster investigation report on the 2011 Tohoku earthquake, volume 48, pages 53–62. NIED lists this contribution with its strong-motion source inversion. The event page links to the agency’s model description and figures."
   }
 ]
