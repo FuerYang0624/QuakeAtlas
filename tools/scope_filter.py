@@ -352,6 +352,14 @@ def reason(p):
     why=classify(p.get('title',''),p.get('journal',''),p.get('kind',''),
                  tuple(sorted(TECH.intersection(p.get('terms',())))),
                  tuple(p.get('sources',())) if p.get('kind')=='report' else ())
+    if why=='unconfirmed' and p.get('kind')=='article' and 'J-STAGE' in p.get('sources',()):
+        # An editor checked the article's figures. A bare disaster title,
+        # or a generated gloss, is never sufficient evidence by itself.
+        from metadata import FIELD_REPORTS
+        audit=FIELD_REPORTS.get(p.get('id'))
+        if (audit and p.get('title')==audit['title'] and p.get('journal')==audit['journal']
+                and p.get('date')==audit['published'] and audit.get('reference') and audit.get('observation')):
+            return ''
     if why=='unconfirmed' and p.get('abstractAvailable'):
         evidence=set(p.get('scopeSignals',()))
         if len(evidence)>=2 and evidence<=ABSTRACT_SIGNALS.keys():return ''
@@ -554,7 +562,51 @@ CN_OTHER=re.compile(r'人员震害|人口公里|压埋人员|灾情|应急快速
     r'抗震能力|震后恢复|后台服务|预警信息发布平台|信息对象级分类|救援|地震谣言|应急救助|灾后救助')
 CN_OBS=re.compile(r'同震位移|同震形变|震源(?:参数|机制|反演)|破裂过程|地震波传播|地震动记录|'
                   r'地震烈度|烈度(?:评定|调查|与震害|分布|反演)|地表破裂|加速度记录|断层滑动|海啸波形')
+# These titles report an impact metric or the proceedings of a meeting.
+# An earthquake date in them identifies the trigger, not a physical analysis.
+IMPACT_ONLY=pattern(r"""
+    (?:liquefaction induced |differential )?building settlements?|
+    (?:shallow )?founded buildings?|settlement of (?:shallow |residential )?buildings?|
+    (?:suspended sediment concentrations?|river sediment transport|river water turbidity)|
+    spatial development of .{1,50} cit(?:y|ies)|
+    earthquake (?:safety education|emergency communications?|relief distribution)
+""")
+MEETING_ONLY=pattern(r"""
+    (?:speech|remarks|welcome address) (?:from|by|at|of)|
+    (?:report on|summary of|highlights of) (?:the |a )?(?:\d{4} |annual |inaugural |international |national |second |first |third )*
+    (?:academic (?:meeting|conference|forum)|convention|symposium|congress|annual meeting|establishment meeting)|
+    opening (?:address|speech)|annual meeting of .{0,70} held on|(?:presidential|acceptance) speech
+""",r'^(?:訂正[: ]|正誤表|会議報告|会议纪要|会议报道)')
+
+# A radar image-formation kernel and stacking teleseismic waveforms can
+# both be called back-projection. Require evidence of the physical target.
+PROJECTION=pattern(r'back ?project(?:ions?|ing|ed)?',r'反投影|反向投影')
+PROJECTION_SEISMIC=pattern(r"""
+    \w*seism\w*|\w*quakes?|aftershocks?|foreshocks?|mainshocks?|tsunamis?|tremors?|
+    ground motion\w*|fault\w*|(?:dynamic |surface |fast )?rupture\w*|(?:slow |fault )?slip|
+    infrasound|infrasonic|mantle|lithosphere|p waves?|s waves?|ambient noise|epicent\w*|hypocent\w*|source time functions?
+""",r'断层|地震|波形|震源|破裂|同震|余震|海啸|津波|断層')
+PROJECTION_IMAGING=pattern(r"""
+    \w*sar|gpr|synthetic aperture|radars?|sonars?|lidar|electromagnetic imaging|em inverse scattering|
+    hyperspectral|multispectral|camera\w*|autofocus\w*|squint\w*|remote sensing images?|
+    ionospheric radio tomography|pan ?sharpen\w*|orthorectification|satellite images?|ray tracing radar
+""")
+PROJECTION_SERIALS=frozenset((
+    'IEEE Transactions on Geoscience and Remote Sensing','IEEE Geoscience and Remote Sensing Letters',
+    'IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing',
+    'International Journal of Remote Sensing','Remote Sensing','GIScience & Remote Sensing',
+))
+
+def unrelated_projection(t,venue):
+    if not PROJECTION.search(t) or PROJECTION_SEISMIC.search(t):return False
+    return bool(PROJECTION_IMAGING.search(t) or venue in PROJECTION_SERIALS)
+
 def discipline(text,venue,kind,terms,sources):
+    if kind=='article' and unrelated_projection(text,venue):return 'application'
+    if kind=='article' and MEETING_ONLY.search(text):return 'editorial'
+    if kind=='article' and IMPACT_ONLY.search(text) and not re.search(
+            r'\b(?:fault rupture|coseismic displacement|ground deformation|residual strength|seismic source|paleoseismic|tsunami source)\w*\b',text):
+        return 'application'
     if kind=='article' and not CN_OBS.search(text):
         if venue in ('地震研究','地球物理学进展','测绘学报') and (CN_INFRA.search(text) or CN_OTHER.search(text.replace(' ',''))):return 'application'
         if re.search(r'房屋人口|震后应急避险|避险安置点|乡村聚落|道路中断风险|救援路径|应急物资',text):return 'social'

@@ -1,6 +1,6 @@
 # Agency ID	中文震例名	English name	Publication aliases separated by |	optional sequence
 usp000h60h	海地太子港	Haiti · Port-au-Prince	Haiti|Port-au-Prince|Léogâne|海地|太子港
-official20100227063411530_30	智利马乌莱	Maule, Chile	Maule|Concepción|Chile|马乌莱|智利
+official20100227063411530_30	智利马乌莱	Maule, Chile	Maule|Concepción|Chile|Chilean tsunami|马乌莱|智利
 usp000h8nd	台湾甲仙	Jiasian, Taiwan	Jiashian|Jiasian|Chiahsien|甲仙
 ci14607652	美墨边境埃尔马约尔–库卡帕	El Mayor–Cucapah	El Mayor-Cucapah|El Mayor Cucapah|Baja California|墨西卡利|库卡帕
 usp000hat0	印尼苏门答腊北部	Northern Sumatra, Indonesia	Banyak Islands|Banyaks|Northern Sumatra|苏门答腊北部
@@ -11,9 +11,9 @@ usp000hnj4	印尼明打威	Mentawai, Indonesia	Mentawai|Pagai|明打威|孟打�
 usp000hr97	日本小笠原群岛	Bonin Islands, Japan	Bonin|Ogasawara|小笠原
 usp000huvq	新西兰基督城	Christchurch, New Zealand	Christchurch|Canterbury|基督城|克赖斯特彻奇	canterbury
 usp000hvhj	日本三陆近海前震	Sanriku foreshock, Japan	Tohoku foreshock|Sanriku foreshock|三陆前震	tohoku
-official20110311054624120_30	日本东北近海	Tohoku-oki, Japan	Tohoku|Tohoku-Oki|Tohoku earthquake|Tohokuoki|Great East Japan|East Japan|Japan Trench|Sanriku|大东日本|东日本|日本东北|日本海啸|东北地方太平洋沖|福岛海啸|东北日本	tohoku
+official20110311054624120_30	日本东北近海	Tohoku-oki, Japan	Tohoku|Tohoku-Oki|Tohoku earthquake|Tohokuoki|Great East Japan|East Japan|2011 Japan tsunami|Japan Trench|Sanriku|大东日本|东日本|日本东北|日本海啸|东北地方太平洋沖|福岛海啸|东北日本	tohoku
 usp000hyfx	缅甸大其力	Tarlay, Myanmar	Tarlay|Tachileik|大其力|缅甸东部
-usp000hzq8	日本福岛滨通	Fukushima Hamadori, Japan	Iwaki|Fukushima Hamadori|滨通|磐城	tohoku
+usp000hzq8	日本福岛滨通	Fukushima Hamadori, Japan	Iwaki|Fukushima Hamadori|Hama-dori earthquake|Hamadaori earthquake|Hamadoori earthquake|滨通|磐城	tohoku
 se609212	美国弗吉尼亚州米纳勒尔	Mineral, Virginia	Mineral Virginia|Virginia earthquake|Mineral earthquake|弗吉尼亚
 usp000j88b	印度锡金	Sikkim, India	Sikkim|锡金
 usp000j9rr	土耳其凡城	Van, Türkiye	Van earthquake|Van Turkey|Lake Van|Erciş|Van Erciş|凡城|凡湖	van2011
@@ -66,7 +66,7 @@ us2000bmcg	伊朗–伊拉克边境	Sarpol-e Zahab, Iran	Sarpol|Sar-e Pol|Sarpol
 us2000bnrs	韩国浦项	Pohang, Korea	Pohang|浦项
 us2000bqsn	西藏米林	Mainling, Tibet	Mainling|Milin|米林|林芝
 us2000cmy3	美国阿拉斯加湾科迪亚克	Kodiak, Alaska	Kodiak|Gulf of Alaska|科迪亚克|阿拉斯加湾
-us1000chhc	台湾花莲	Hualien, Taiwan	Hualien|Hua-Lien|花莲
+us1000chhc	台湾花莲	Hualien, Taiwan	Hualien|Hualian|Hua-Lien|花莲
 us2000d7q6	巴布亚新几内亚高地	Papua New Guinea Highlands	Papua New Guinea|Highlands earthquake|Hela earthquake|巴布亚新几内亚
 hv70116556	夏威夷基拉韦厄	Kīlauea, Hawaii	Kilauea|Hawaii|基拉韦厄
 us1000eu1c	日本大阪北部	Northern Osaka, Japan	Osaka|大阪
@@ -346,3 +346,26 @@ usp000jq9h	鄂霍次克海南部深震	Southern Sea of Okhotsk deep earthquake	S
 usp000jejw	菲律宾内格罗斯–宿务	Negros–Cebu, Philippines	Negros-Cebu|Negros Oriental|Negros earthquake|内格罗斯|宿务
 usp000jcq2	俄罗斯图瓦Ⅰ	Tuva I, Russia	Tuva|Tyva|图瓦	tuva
 usp000jfdj	俄罗斯图瓦Ⅱ	Tuva II, Russia	Tuva|Tyva|图瓦	tuva
+usp000ju5b	埃及北部大陆边缘	Northern Egyptian margin	Egyptian continental margin|Northern Egyptian margin|埃及北部大陆边缘
+usb000qz78	阿尔及利亚莫斯塔加奈姆	Mostaganem, Algeria	Mostaganem|莫斯塔加奈姆
+us70006bm1	科威特北部震群·首震	Northern Kuwait, first M4.1	Kuwait earthquake sequence|Kuwait sequence|科威特北部震群	kuwait2019
+us700068m6	科威特北部震群·第二次 M4.1	Northern Kuwait, second M4.1	Kuwait earthquake sequence|Kuwait sequence|科威特北部震群	kuwait2019
+us70006937	摩洛哥米德勒特	Midelt, Morocco	Midelt|米德勒特
+us7000be7y	巴基斯坦法塔赫詹格	Fateh Jang, Pakistan	Fatehjang|Fateh Jang|法塔赫詹格
+us7000h8ii	尼泊尔达尔楚拉附近	Dharchula area, Himalaya	Dharchula|Darchula|达尔楚拉
+us20004hfq	墨西哥瓜达拉哈拉·2015	Guadalajara, Mexico · 2015	Guadalajara|瓜达拉哈拉	guadalajara
+us10005gn4	墨西哥瓜达拉哈拉·2016	Guadalajara, Mexico · 2016	Guadalajara|瓜达拉哈拉	guadalajara
+us6000f24z	墨西哥韦拉克鲁斯	Veracruz, Mexico	Veracruz earthquake|韦拉克鲁斯
+us6000kb13	墨西哥城	Mexico City, Mexico	Mexico City earthquake|墨西哥城地震
+20200503_0000102	韩国海南郡震群	Haenam swarm, Korea	Haenam|海南郡
+us7000mrub	韩国扶安	Buan, Korea	Buan earthquake|Buan sequence|Puan earthquake|韩国扶安
+us20004wx2	贝加尔湖中部	Central Lake Baikal	Middle Baikal|Central Lake Baikal|贝加尔湖中部
+us7000nvs3	印度穆卢古	Mulugu, India	Mulugu|穆卢古
+us20004uhd	埃塞俄比亚阿瓦萨	Hawassa, Ethiopia	Hawassa|Awassa|阿瓦萨
+usp000htpz	伊朗里甘·2011	Rigan, Iran · 2011	Rigan|Rigan county|南里甘|里甘
+us10006rrf	莫桑比克马尼卡–济纳韦	Manica–Zinave, Mozambique	Manica Zinave|Zinave|马尼卡–济纳韦
+us1000bz45	阿尔及利亚韦德杰尔	Oued Djer, Algeria	Oued Djer|韦德杰尔
+usb000jdvj	中国西藏南部·2013	Southern Tibet, China · 2013	South Tibet earthquake|Southern Tibetan earthquake|西藏南部地震
+us10001sx7	印度查莫利·2015	Chamoli, India · 2015	Chamoli earthquake|查莫利地震
+us7000il49	韩国槐山	Goesan, Korea	Goesan|槐山郡
+20230729_0000091	韩国长水郡	Jangsu, Korea	Jangsu earthquake|Jangsu sequence|长水郡

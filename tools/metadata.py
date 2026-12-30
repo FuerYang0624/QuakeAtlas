@@ -143,6 +143,10 @@ SERIAL_TITLES={
         'Proceedings of the IEEE':(),
         'Journal of Geography (Chigaku Zasshi)':('Chigaku Zasshi (Jounal of Geography)',),
         'Earthquake Science':('地震学报:英文版','地震学报 英文版'),
+        'Japanese Geotechnical Journal':('Jiban Kogaku Janaru (Japanese Geotechnical Journal)',),
+        'IEEE Geoscience and Remote Sensing Letters':('Geoscience and Remote Sensing Letters, IEEE',),
+        'Journal of Japan Society of Civil Engineers, Ser. A1 (Structural Engineering & Earthquake Engineering (SE/EE))':(
+            'Journal of Japan Society of Civil Engineers, Ser. A1 (Structural Engineering ^|^ Earthquake Engineering (SE/EE))',),
         'IEEE Transactions on Geoscience and Remote Sensing':('Geoscience and Remote Sensing, IEEE Transactions on',),
         'Proceedings of the Royal Society A: Mathematical, Physical and Engineering Sciences':(),
         'Proceedings of the Royal Society B: Biological Sciences':(),
@@ -151,6 +155,10 @@ SERIAL_TITLES={
 }
 def serial_title(name):
     return SERIAL_TITLES.get(re.sub(r'[\W_]+',' ',text(name).casefold()).strip())
+
+# Publisher-verified field reports with blank titles in the DOI registry.
+# A new title or a correction is always evaluated on its own metadata.
+FIELD_REPORTS=read(CONFIG/'field-reports.json',{})
 
 def crossref(a):
     kind={'journal-article':'article','posted-content':'preprint','proceedings-article':'conference','report':'report'}.get(a.get('type'))
@@ -169,6 +177,11 @@ def crossref(a):
     registered=crdate(a,'created')
     if date>now().date().isoformat() and registered and name=='published':date=registered;name='registered'
     auth=[(p.get('name') or (p.get('given','')+' '+p.get('family',''))).strip()for p in (a.get('author')or[])]
+    report=FIELD_REPORTS.get(key)
+    if (kind=='article' and report and not text(a.get('title'),title=True)
+            and text(journal)==report['journal'] and date[:4]==report['published'][:4]):
+        return record('Crossref',key,kind,report['title'],auth,journal,report['published'],'published',
+                      a.get('abstract'),links,registered=registered,sources=['Crossref','J-STAGE'])
     return record('Crossref',key,kind,a.get('title'),auth,journal,date,name,a.get('abstract'),links,registered=registered)
 # OpenAlex source IDs checked against ISSNs. Catch Mandarin titles absent from English keyword searches.
 CN_JOURNALS={

@@ -92,7 +92,7 @@ def tracked(p):
                 and re.fullmatch('oa-w[0-9]{5,14}',key)
                 and p.get('url')=='https://openalex.org/'+key[3:].upper()):return ''
     if ' · ' in name and re.search('[\u3400-\u9fff]',label):name=label
-    return venue(p) or TRACKED.get(serial_key(name),'')
+    return venue(p) or TRACKED.get(serial_key(serial_title(name) or name),'')
 
 # Broader source families include news, engineering and lab biology. Require
 # geophysical evidence and never assume "rupture" means a tectonic fault.
@@ -206,7 +206,37 @@ workshop on|call for papers|editorial|obituary|tribute to|memorial lecture|bylaw
 # A time series or test record may be input to a study of structural damage.
 # Only use the broadened shock/sequence vocabulary for Earth-system targets.
 STRUCTURAL_SEQUENCE=scope.pattern(r"""(?:steel|ordinary rc) moment frames?|(?:fragility (?:of|curves|analysis of)|collapse capacity|damage spectra|damage potential|cumulative damage|structural straightening|inelastic sdof|inelastic displacement|constant damage|distortion and damage|collapse resistance|seismic collapse|seismic performance (?:investigation|assessment|evaluation)|cantilevered retaining walls?|seismic response of subway stations?|seismic responses? of a diaphragm|tension braces?|performance based plastic design|smrf structures?|reliability of damage|soil foundation embankment|near fault structures?|post mainshock damaged|aftershock risk|velocity pulse .{0,80}subway stations?|through earth dams|deformation of foundation pit|batter pile groups?|casing damage|cement sheath|dynamic response of offshore|railway bridges?|induced damage .{0,20}(?:buildings?|bridges?))|preface$|seismic performance of|residual displacement demand|cyclic shear behaviors of soft clay|response characteristics of soil slope|estimating damage of buildings""")
+# Applied geophysics, civil engineering and atmospheric journals supply
+# useful ground-motion, GNSS and tsunami papers alongside unrelated targets.
+# Filter by the quantity under study, not the name of the journal.
+EXPLORATION_VENUES=frozenset((
+    'Geophysics','Applied Geophysics','Journal of Applied Geophysics','BUTSURI-TANSA(Geophysical Exploration)',
+    'Arabian Journal of Geosciences','Journal of African Earth Sciences','Geosciences Journal',
+    'Environmental Earth Sciences','Journal of the Geological Society of India','Geological Journal',
+    'Geofísica Internacional','Geoscience Data Journal','Advances in Geosciences',
+    'Journal of the Geological Society of Korea','Exploration Geophysics','Near Surface Geophysics',
+    'Geological Society, London, Special Publications','IEEE Geoscience and Remote Sensing Letters',
+    'IEEE Journal of Selected Topics in Applied Earth Observations and Remote Sensing',
+))
+INDUSTRIAL_TARGET=scope.pattern(r"""
+    hydrocarbon\w*|petroleum (?:systems?|prospect\w*|exploration|reservoirs?)|
+    (?:gas|oil|shale|coalbed|tight sand|carbonate) (?:and (?:gas|oil) )?(?:exploration|accumulations?|plays?|prospect\w*|reservoirs?|fields?|sweet spots?)|
+    oilfields?|reservoir (?:characterization|quality|porosity|facies|properties|heterogeneity|lithology)|
+    (?:water|gas|hydrocarbon|fluid) saturation|gas hydrates?|mineral exploration|ore (?:deposits?|prospect\w*)|
+    well (?:logging|logs? interpretation)|coal (?:mines?|mining|seams?)|salt domes?|
+    urban (?:surface |land |ground )?subsidence|(?:groundwater|aquifer) (?:extraction|overexploitation|withdrawal|recharge)|
+    groundwater induced subsidence|landfill\w*|road settlements?|embankment settlements?
+""")
+SOURCE_PROCESS=scope.pattern(r"""
+    (?:earth|microearth|lab)quakes?|tsunamis?|seismicity|seismogenic\w*|fault (?:slip|reactivation|rupture|locking|stress|friction|nucleation)|
+    (?:(?:micro )?seismic|earthquake) (?:wave\w*|attenuation|source\w*|anisotropy)|ground motions?|tectonic stress|
+    (?:induced|triggered) (?:seismic|microseismic)|(?:co|post|inter)seismic|(?:moment tensor|source mechanism|seismic moment)s?|
+    focal mechanisms?|rupture processes|(?:main|after|fore)shocks?|slow slip|crustal deformation|stress drops?|microseismic (?:events?|sources?)
+""",r'震源|同震|余震|誘発地震|诱发地震|海啸|津波')
+
 def secondary_noise(p,t):
+    if (p.get('journal') in EXPLORATION_VENUES and INDUSTRIAL_TARGET.search(t)
+            and not SOURCE_PROCESS.search(t)):return True
     if OPINION.search(t) or NEWS_KEY.search(p['id']):return True
     if re.search(r'^responses? to (?:the )?comments? of| (?:reply|comment)$',t):return True
     if p['journal'] in ('Nature','Science') and not p.get('abstractAvailable') and not p.get('_abstract'):return True

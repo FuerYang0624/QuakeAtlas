@@ -3371,5 +3371,71 @@
       "rupture",
       "tectonics"
     ]
+  },
+  "10.4116/jaqua.50.149": {
+    "sourceTitle": "2011年東北地方太平洋沖地震に伴う津波の痕跡とその被害",
+    "sourceRevision": 0,
+    "translation": "2011 年日本东北地方太平洋近海地震的海啸痕迹与影响",
+    "zh": "调查人员先从震后航片判读海水到达的范围，随后于 4 月 2 至 6 日沿三陆海岸实地复核。岩手县田老港附近，坡面杂物和折断树枝所在的高度约 21～22 米。宫古市的一处谷地向内陆收窄，谷壁痕迹约在海面以上 25 米，挂在树上的漂浮物可达约 30 米。图 III 和图 IV 给出了判读线索。这些高度受海岸地形影响，不能直接当作深海波高或震源滑动量。",
+    "en": "The team checked inundation limits interpreted from aerial photographs during an April field survey. Debris and damaged vegetation indicated trace heights of about 21–22 m near Taro and up to about 30 m in a narrowing valley near Miyako. These local heights constrain inundation models. They cannot be read directly as offshore wave heights or fault slip.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.4116/jaqua.50.153": {
+    "sourceTitle": "2011年東北地方太平洋沖地震による宮城県亘理町と福島県相馬市・南相馬市の津波被害",
+    "sourceRevision": 0,
+    "translation": "2011 年日本东北海啸在宫城县亘理町及福岛县相马市、南相马市的现场记录",
+    "zh": "这份现场调查把海水到达的界线、沉积物和地震引起的地面变化分开记录。在相马市柏木，图 VI 至 X 显示海水到达距海岸直线约 4.5 千米处，原町一带图 XI 的砂层痕迹约在 2.3 千米处。公里数表示两个调查点距海岸的水平距离，并非水深。做淹没模拟时可按照片和地名核对局部范围，不能直接把某一处的距离套到整段海岸。",
+    "en": "Field photographs document inland tsunami limits and sand deposits separately from earthquake-related ground changes. At the sites in figures VI–XI the reported straight-line distances from shore are about 4.5 km in Soma and 2.3 km in Haramachi. These horizontal distances constrain local inundation extent, not water depth.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.4116/jaqua.50.157": {
+    "sourceTitle": "ニュージーランド南島クライストチャーチにおける2010年9月の本震と2011年2月の最大余震",
+    "sourceRevision": 0,
+    "translation": "新西兰南岛基督城附近 2010 年 9 月主震与 2011 年 2 月强余震",
+    "zh": "作者对照了达菲尔德地震的地表破裂和次年基督城近郊浅源地震的现场现象。前者在格林代尔断层留下约 30 千米长的地表破裂，右旋位移最大约 5 米。后一次震中距市中心约 10 千米，震源较浅，未见同样的地表断层迹线。作者用浅地下水位、松散沉积物和现场喷砂解释城区液化，提醒读者把地表破裂、近源震动和场地效应分别比较。",
+    "en": "The report contrasts the roughly 30 km Greendale surface rupture in September 2010, with right-lateral offsets up to about 5 m, with a shallower February 2011 shock roughly 10 km from central Christchurch. The author documents sand ejection and relates liquefaction to shallow groundwater and unconsolidated sediment. Surface offset and near-source shaking constrain different aspects of the sequence.",
+    "tags": [
+      "rupture",
+      "ground"
+    ]
+  },
+  "10.1007/s12517-020-05632-z": {
+    "sourceTitle": "Study of the 24 September 2013 Oman Sea tsunami using linear shallow water inversion",
+    "sourceRevision": 0,
+    "translation": "利用线性浅水波反演研究 2013 年 9 月 24 日阿曼海海啸",
+    "zh": "内陆的巴基斯坦地震为何伴随海啸？作者先用小波和傅里叶分析辨认验潮记录的频率特征以及港湾放大效应，再用经验格林函数和线性浅水波方程反演初始水面位移。结果与东经 61.5°、北纬 24° 附近向南或南南东运动的滑坡相容。反演约束的是水面初始扰动，滑坡位置和方向属于对波源的解释，不能当作潜水器实测的滑坡轨迹。",
+    "en": "Wavelet and Fourier analyses distinguish harbor effects in tide-gauge records. A linear shallow-water inversion using empirical Green functions recovers an initial sea-surface displacement compatible with a southward or south-southeastward slide near 61.5° E, 24° N. The inferred slide is one physical interpretation of the wave source.",
+    "tags": [
+      "tsunami",
+      "landslide"
+    ]
+  },
+  "10.1007/s10950-024-10201-y": {
+    "sourceTitle": "The 2022 Goesan earthquake of the moment magnitude 3.8 along the buried fault in the central Korean Peninsula",
+    "sourceRevision": 0,
+    "translation": "韩国中部隐伏断层上的 2022 年槐山 Mw 3.8 地震",
+    "zh": "作者用常设地震台和震后约 8 小时布设的临时台网研究了 42 次地震。重定位显示，3 次前震沿西北西至东南东方向排列，主震位于这一排列的东南端，余震从较深处向两端扩展。主震破裂方向和波形相似性也支持这条隐伏断层的几何解释。文中最大前震比主震早约 17 秒，比较波形时需分别对齐这两次事件。",
+    "en": "Using permanent stations and a temporary network, the authors studied 42 earthquakes. Relocation places the mainshock at the southeastern end of a WNW–ESE foreshock lineament. Directivity and waveform similarity support this geometry. The largest foreshock preceded the mainshock by about 17 seconds.",
+    "tags": [
+      "aftershock",
+      "rupture",
+      "waveform"
+    ]
+  },
+  "10.1007/s12303-025-00048-x": {
+    "sourceTitle": "The 2024 ML 4.8 Buan earthquake sequence and aligned multiple clusters in the southwestern Korean Peninsula",
+    "sourceRevision": 0,
+    "translation": "2024 年韩国扶安 ML 4.8 地震序列及朝鲜半岛西南部成带分布的震群",
+    "zh": "作者将扶安地震序列与周围震群的空间排列和震源机制进行比较，认为主震发生在北北东至南南西走向的陡倾右旋断层上。接着用速率与状态相关摩擦模型检验不同走向的断层在给定应力条件下能否破裂。地震分布和机制解为断层几何提供约束，破裂倾向则依赖所设定的摩擦和应力参数。",
+    "en": "The authors infer a steep NNE–SSW right-lateral source fault from seismicity and fault orientations near Buan. Rate-and-state simulations compare fault stability under assumed stress conditions. The model constrains relative susceptibility to rupture, without providing an event forecast.",
+    "tags": [
+      "aftershock",
+      "tectonics",
+      "rupture"
+    ]
   }
 }

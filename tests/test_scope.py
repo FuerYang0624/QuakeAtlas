@@ -18,6 +18,48 @@ def work(title, journal='Example', key='10.1234/unit'):
                 date='2023-06-03',basis='online',sources=['Crossref'])
 
 class EarthScope(unittest.TestCase):
+    def test_blank_registry_title_needs_the_exact_publisher_record(self):
+        from metadata import crossref, FIELD_REPORTS
+        key='10.4116/jaqua.50.153'
+        journal=FIELD_REPORTS[key]['journal']
+        blank={'type':'journal-article','DOI':key,'title':[''],'container-title':[journal],
+               'published':{'date-parts':[[2011]]},'author':[{'given':'Y','family':'Nagahashi'}]}
+        p=crossref(blank)
+        self.assertEqual(p['title'],FIELD_REPORTS[key]['title'])
+        self.assertIn('J-STAGE',p['sources'])
+        self.assertEqual(p['date'],'2011-06-01')
+        self.assertEqual(reason(p),'')
+        self.assertEqual(reason({**p,'id':'10.1234/unreviewed'}),'unconfirmed')
+        self.assertEqual(reason({**p,'title':p['title']+'追補'}),'unconfirmed')
+        self.assertIsNone(crossref({**blank,'container-title':['Different journal']}))
+        self.assertIsNone(crossref({**blank,'published':{'date-parts':[[2012]]}}))
+        self.assertIsNone(crossref({**blank,'update-to':[{'type':'correction'}]}))
+        changed=crossref({**blank,'title':['Tsunami evacuation behaviour after the Tohoku earthquake']})
+        self.assertNotIn('J-STAGE',changed['sources'])
+        self.assertTrue(reason(changed))
+
+    def test_remote_sensing_back_projection_is_not_earthquake_stacking(self):
+        for title in ('A fast back-projection algorithm for strip-map SAR imaging',
+                      'Recursive sidelobe minimization for synthetic aperture sonar backprojection',
+                      'Fast back projection for GPR data','基于反投影的合成孔径雷达成像'):
+            self.assertEqual(reason(work(title,'Remote Sensing')),'application',title)
+        for title in ('Seismic back-projection imaging of earthquake rupture using regional waveforms',
+                      'Joint analysis of teleseismic backprojection and SAR coseismic displacements',
+                      '结合雷达同震形变和反投影的地震震源破裂过程'):
+            self.assertFalse(reason(work(title,'Remote Sensing')),title)
+
+    def test_new_journal_impact_and_meeting_filters(self):
+        for title in (
+            'Prediction formula for liquefaction-induced building settlements during the 2018 Hualien earthquake',
+            'Effect of river sediment deposited after the 2016 Kumamoto earthquake on the suspended sediment concentration'):
+            self.assertEqual(reason(work(title)), 'application', title)
+        for title in (
+            'Speech from Professor Zhang at the 2023 Annual Academic Meeting on Earthquake Hazard',
+            'A report on the national symposium on Advances in Earthquake Science',
+            '訂正: 大規模地震時の地表面地震動'):
+            self.assertEqual(reason(work(title)), 'editorial', title)
+        self.assertFalse(reason(work('Coseismic displacement and residual ground deformation in the 2023 Turkey earthquake')))
+
     def test_social_endpoints_and_seismology_terminology(self):
         for title in ('Disaster subcultures and the 2007 Solomon Islands earthquake and tsunami',
                       'Measuring tsunami resilience using the theory of springs',

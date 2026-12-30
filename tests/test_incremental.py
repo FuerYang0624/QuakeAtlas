@@ -293,9 +293,13 @@ class Recovery(unittest.TestCase):
         p=update.Probe('venues')
         live=list(update.journal_queries(p))
         queries=list(update.journal_queries(p,True))
-        self.assertEqual((len(live),len(queries)),(10,20))
+        ordinary=len(update.JOURNAL_ROWS)-1  # Scientific Reports has its own batch.
+        self.assertGreaterEqual(ordinary,214)
+        labels=['GRL · EPSL · PNAS',*(f'ISSN {s+1}–{min(s+20,ordinary)}' for s in range(0,ordinary,20)),
+                'Scientific Reports']
+        self.assertEqual((len(live),len(queries)),(len(labels),2*len(labels)))
         self.assertTrue(all('type:journal-article' in r['filters'] for r in queries))
-        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),10)
+        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),len(labels))
         self.assertIn('issn:1001-8956',live[3]['filters'])
         self.assertIn('issn:0037-1106',live[1]['filters'])
         self.assertIn('issn:0949-7714',live[3]['filters'])
@@ -312,10 +316,14 @@ class Recovery(unittest.TestCase):
             for spec in live:update.cross(p,**spec)
             for call in net.call_args_list:
                 self.assertNotIn('query.title',call.args[1])
-        self.assertEqual(p.status()['queries'],['GRL · EPSL · PNAS','ISSN 1–20','ISSN 21–40','ISSN 41–60','ISSN 61–80','ISSN 81–100','ISSN 101–120','ISSN 121–140','ISSN 141–160','Scientific Reports'])
+        self.assertEqual(p.status()['queries'],labels)
         issued=[v[5:]for q in live for v in q['filters'].split(',') if v.startswith('issn:')]
         self.assertEqual(sorted(issued),sorted(k for row in update.JOURNAL_ROWS for k in row.split('\t')[1].split()))
-        self.assertEqual(len(issued),277)
+        self.assertGreaterEqual(len(issued),370)
+        self.assertEqual(len(issued),len(set(issued)))
+        for attr in ('from-update-date:', 'from-created-date:'):
+            self.assertEqual(sorted(issued),sorted(v[5:] for q in queries if attr in q['filters']
+                                                   for v in q['filters'].split(',') if v.startswith('issn:')))
         for serial in ('2576-604X','2948-2100','2959-8753','2096-5990','2169-8996','0098-3004'):
             self.assertIn(serial,issued)
         self.assertIn('issn:2045-2322,type:',live[-1]['filters'])

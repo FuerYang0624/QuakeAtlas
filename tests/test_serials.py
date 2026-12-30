@@ -13,6 +13,27 @@ def entry(title='Geodetic constraints on megathrust earthquake rupture',**fields
          basis='online',date='2024-10-19'),**fields)
 
 class Literature(unittest.TestCase):
+    def test_applied_sciences_keep_physical_earthquake_mechanisms(self):
+        for title in ('Seismic inversion of hydrocarbon reservoirs with multichannel records',
+                      'Seismic tomography to evaluate reservoir porosity in gas fields',
+                      'Seismic characterization of salt domes for mineral exploration'):
+            self.assertIsNone(s.candidate(entry(title,journal='Geophysics',id='10.1190/test')),title)
+        for title in ('Earthquake focal mechanisms and induced seismicity in a gas field',
+                      'Microseismic source location and fault slip around a coal mine'):
+            self.assertIsNotNone(s.candidate(entry(title,journal='Geophysics',id='10.1190/test')),title)
+        for title,actual in [
+                ('Jiban Kogaku Janaru (Japanese Geotechnical Journal)','Japanese Geotechnical Journal'),
+                ('Geoscience and Remote Sensing Letters, IEEE','IEEE Geoscience and Remote Sensing Letters'),
+                ('Journal of Japan Society of Civil Engineers, Ser. A1 (Structural Engineering ^|^ Earthquake Engineering (SE/EE))',
+                'Journal of Japan Society of Civil Engineers, Ser. A1 (Structural Engineering & Earthquake Engineering (SE/EE))')]:
+            self.assertEqual(s.serial_title(title),actual)
+            self.assertTrue(s.tracked(entry(journal=title,id='10.1000/alias')),title)
+        batches=list(up.journal_queries(up.Probe('venues',{}),True))
+        priority=','.join('issn:'+i for i in sorted({v for _,keys in s.VENUES.values()for v in keys}))
+        self.assertTrue(batches[0]['filters'].startswith(priority+','))
+        for code in ('1942-2156','2081-9919','0385-1621','1545-598X','0912-7984'):
+            self.assertEqual(2,sum('issn:'+code+',' in v['filters'] for v in batches),code)
+
     def test_intrusions_differ_from_embankments_and_recovery_studies(self):
         for title,ab in [
                 ('Dike intrusion with triggered seismicity in a continental rift',
