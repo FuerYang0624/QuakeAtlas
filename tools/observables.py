@@ -84,7 +84,9 @@ ICE_OBSERVATION=pattern(r"""
 (?:forcing|force|source) (?:mechanisms?|history|inversions?|time functions?)|precursory seismicity|(?:micro ?earthquakes?|icequakes?) and tremor
 """)
 def ice_waveform(t):
-    return bool(ICE_EVENT.search(t) and ICE_OBSERVATION.search(t))
+    return bool(ICE_EVENT.search(t) and ICE_OBSERVATION.search(t) or
+                ICE.search(t) and re.search(r'\b(?:(?:tidal|thermal|shear) stress\w* .{0,40}(?:micro)?seismicity|'
+                                            r'icequakes? .{0,54}(?:relocations?|seismographs?))\b',t))
 
 def solid_waveform(t):
     if BAD.search(re.sub(r'\b(?:velocity|earth|tomography|seismic) model building\b',' ',t)):return False
@@ -98,7 +100,7 @@ def solid_waveform(t):
 SOURCE_SETTING=pattern(r"""
 rock\w*|gouge\w*|fault\w*|subduct\w*|seism\w*|labquakes?|frictional slip|slow slip|pseudotachy\w*|
 plate (?:boundary|interface|kinematics)|viscoelastic (?:stress|relaxation|deformation)|tectonic\w*|tremors?|
-intraplate|slip partitioning|thrust belt|shear zone|creep along|megathrust\w*|san andreas|volcanic (?:unrest|swarms?)|
+intraplate|slip partitioning|thrust belt|shear zone|creep along|megathrust\w*|san andreas|volcanic (?:unrest|swarms?|crisis)|
 stress (?:regimes?|fields?|changes?|evolution)|crust\w*|mantle|upper plate|lithospher\w*|stick slip|diking
 """)
 SOURCE_PHYSICS=pattern(r"""
@@ -178,6 +180,45 @@ def direct_source(t):
     if CROSS_FIELD.search(t) or BAD.search(t):return False
     return bool(SOURCE_PHYSICS.search(t))
 
+# Some subject papers call the target a dike, a slab tear, or an unfaulted
+# ridge. A process and a measurement must still agree in the same edition.
+REGION=pattern(r"""
+(?:subduct\w*|slab|slabs|tearing|mantle|lithospher\w*|crustal|oceanic|rift\w*|ridge|plate|seismic|volcan\w*|magmatic|magma) .{0,52}(?:tear\w*|slab\w*|ridge|diking|dyking|dikes?|dykes?|strike slip|rifting|seism\w*|crisis|intrusions?|unfaulting|low velocity layer)|
+(?:slab|plate boundary|low velocity layer|seismic sequences?|earthquake sequences?|magmatic intrusions?|dike|dyke|diking|dyking|viscoelastic relaxation|scattering attenuation|seismic waves?|rift seismicity)|
+(?:laboratory|high frequency|source) earthquake magnitude\w*
+""")
+IMAGING=pattern(r"""
+(?:receiver functions?|distributed acoustic sensing|fiber optic\w*|fibre optic\w*|(?:body|p|s|surface) wave\w*|seismic (?:wavefields?|waveforms?|tomography|arrays?|stations?|attenuation|scattering)|scattering attenuation|attenuation tomography)
+""")
+RESULT=pattern(r"""
+slab\w*|mantle|subduct\w*|lithospher\w*|(?:slab|plate) interface\w*|crustal structure|shear velocities|wave velocities|shear velocity|velocity discontinuities|thrusts?|rupture zone\w*
+""")
+MAGMATIC=pattern(r"""
+(?:dyke|dike) (?:opening|propagation|model\w*|intrusion\w*|inflation|width|geometry|migration|injection)|geodetic moment|faulting|aseismic slip|surface deformation|seafloor displacement\w*|fault slip|magma migration
+""")
+QUAKE_CLUSTER=pattern(r"""
+earthquake\w*|seismicity|seismogeodetic\w*|seismic swarms?|hypocent\w*|focal mechanism\w*|fault slip|aseismic slip|normal faulting
+""")
+
+def regional_signals(t,a):
+    if not REGION.search(t) or CROSS_FIELD.search(t+' '+a) or BAD.search(t):return ()
+    if METHOD_DISTRACTION.search(t+' '+a) or DISTRACTION.search(a):return ()
+    if IMAGING.search(a) and RESULT.search(a) and WAVE_TARGET.search(t+' '+a):
+        return ('regionalImaging','waveTarget')
+    if QUAKE_CLUSTER.search(a) and MAGMATIC.search(a):
+        if KINEMATIC.search(a):return ('intrusionMotion','earthquakeSequence')
+        if re.search(r'\b(?:diking|dyking|dikes?|dykes?|magmatic intrusions?)\b',t) and re.search(
+                r'\b(?:hypocent\w*|relocat\w*|seismicity|focal mechanism\w*|earthquake swarms?)\b',a):
+            return ('intrusionSeismicity','earthquakeSequence')
+    return ()
+
+def regional_method(t,signals):
+    if not REGION.search(t) or CROSS_FIELD.search(t) or BAD.search(t) or METHOD_DISTRACTION.search(t):return ''
+    if {'regionalImaging','waveTarget'}<=signals:return 'waveform'
+    if {'intrusionMotion','earthquakeSequence'}<=signals:return 'geodesy'
+    if {'intrusionSeismicity','earthquakeSequence'}<=signals:return 'aftershock'
+    return ''
+
 def process_signals(t,a):
     if not SOURCE_SETTING.search(t) or BAD.search(t) or CROSS_FIELD.search(t+' '+a):return ()
     if METHOD_DISTRACTION.search(t) or (METHOD_DISTRACTION.search(a) and not re.search(r'\b(?:faults?|earthquakes?|rupture|tsunamis?)\b',t)):return ()
@@ -243,11 +284,11 @@ def interior_signals(t,a):
     if INTERFACE.search(t) and re.search(r'\b(?:shear heating|frictional heating|effective friction)\b',t):
         if 'heat flow' in a and 'friction' in a and INTERFACE.search(a):
             return ('heatFlow','interfaceFriction')
-    return process_signals(t,a)
+    return regional_signals(t,a) or process_signals(t,a)
 
 def interior_method(t,signals):
     if INTERIOR.search(t):
         if {'phaseTime','bodyWave'}<=signals:return 'waveform'
         if {'measuredVelocity','slab'}<=signals and ('subduct' in t or 'oceanic crust' in t):return 'waveform'
     if {'heatFlow','interfaceFriction'}<=signals and INTERFACE.search(t):return 'cycle'
-    return process_method(t,signals)
+    return regional_method(t,signals) or process_method(t,signals)

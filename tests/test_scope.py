@@ -18,6 +18,16 @@ def work(title, journal='Example', key='10.1234/unit'):
                 date='2023-06-03',basis='online',sources=['Crossref'])
 
 class EarthScope(unittest.TestCase):
+    def test_social_endpoints_and_seismology_terminology(self):
+        for title in ('Disaster subcultures and the 2007 Solomon Islands earthquake and tsunami',
+                      'Measuring tsunami resilience using the theory of springs',
+                      'Influence of earthquake source location on individual seismic risk'):
+            self.assertEqual(reason(work(title,'Geosciences')),'social',title)
+        for title in ('Epidemic type aftershock sequence exponential productivity',
+                      'Reconstructing fault slip from GNSS and leveling after the 2016 central Italy earthquakes',
+                      'Surface rupture and co-seismic slip along the Philippine Fault in Leyte'):
+            self.assertFalse(reason(work(title,'Geosciences')),title)
+
     def test_remote_sensing_product_and_earth_observation_are_different(self):
         for title in ('Multiclass post-earthquake building assessment integrating optical and SAR satellite imagery',
                       'Block-based damage assessment of the 2012 Ahar-Varzaghan earthquake through SAR remote sensing',

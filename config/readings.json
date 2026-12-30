@@ -3225,5 +3225,151 @@
       "waveform",
       "cycle"
     ]
+  },
+  "10.1029/2024gl113214": {
+    "sourceTitle": "The 2024 Fentale Diking Episode in a Slow Extending Continental Rift",
+    "sourceRevision": 0,
+    "translation": "缓慢伸展的大陆裂谷中，2024 年埃塞俄比亚芬塔莱的岩脉侵入过程",
+    "zh": "作者把雷达干涉测量得到的地表形变与地震活动的时空迁移放在一起，区分岩脉张开和断层错动。模型显示，9 月下旬至 11 月上旬岩脉向北传播约 14 千米，张开量增至约 2 米。约九成测地矩来自岩脉张开。这个比例针对整个侵入过程，不能当作某一次地震的矩释放。",
+    "en": "InSAR and seismicity constrain how opening and faulting partitioned deformation. The modeled dike propagated about 14 km north and opened by about 2 m. About 90% of the episode’s geodetic moment was assigned to opening. This partition applies to the whole intrusion.",
+    "tags": [
+      "geodesy",
+      "tectonics"
+    ]
+  },
+  "10.1029/2023gl103813": {
+    "sourceTitle": "Slab Tearing Underneath the Bransfield Strait, Antarctica",
+    "sourceRevision": 0,
+    "translation": "南极布兰斯菲尔德海峡下方的俯冲板片撕裂",
+    "zh": "研究者用 31 个流动和固定台站的 P 波接收函数，追踪不同深度界面的转换波。他们在凤凰板片中识别出约 15 千米的撕裂带，位置与 2020 至 2021 年奥尔卡海山震群重合。地幔物质经撕裂带上涌并在地壳底部底侵，是作者提出的一种可能触发方式，空间重合本身不能证明因果关系。",
+    "en": "P-wave receiver functions from 31 stations resolve a roughly 15 km tear in the Phoenix slab beneath the Orca swarm. The authors propose mantle flow and active underplating as a possible trigger. Spatial coincidence alone does not establish causation.",
+    "tags": [
+      "waveform",
+      "tectonics",
+      "aftershock"
+    ]
+  },
+  "10.1029/2023gl103132": {
+    "sourceTitle": "Scattering Attenuation Images of the Control of Thrusts and Fluid Overpressure on the 2016–2017 Central Italy Seismic Sequence",
+    "sourceRevision": 0,
+    "translation": "散射衰减成像揭示逆冲构造与流体超压如何影响意大利中部地震序列",
+    "zh": "用波形峰值延迟表征散射，把 2016 至 2017 年震序前后的变化投影到三维空间。主震后两条逆冲断层上盘的散射显著增强。作者据此讨论既有逆冲构造怎样控制流体聚集和释放。波形测到的是延迟，孔隙压力变化来自对这些信号的解释。",
+    "en": "Three-dimensional peak-delay maps show stronger scattering in the hanging walls of two thrusts after the central Italy mainshocks. The authors interpret the changes in terms of pressure and fluid redistribution. Peak delay is the measured proxy.",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ]
+  },
+  "10.1038/s41586-025-09525-7": {
+    "sourceTitle": "Volcanic crisis reveals coupled magma system at Santorini and Kolumbo",
+    "sourceRevision": 0,
+    "translation": "火山震群揭示圣托里尼与科伦博两地岩浆系统之间的联系",
+    "zh": "把陆地、海底地震记录与大地测量数据联合起来，重建岩浆迁移的时间顺序。圣托里尼破火山口从 2024 年中开始逐渐膨胀，随后在 2025 年初发生岩脉侵入。作者推断岩脉在海底下方约 3 至 5 千米停止扩展。这里的深度是岩脉模型约束，不能直接读成某次地震的震源深度。",
+    "en": "Land and marine seismic data combined with geodesy constrain magma migration. Inflation preceded the 2025 dike intrusion. A modeled arrest depth of 3–5 km below the seafloor describes the intrusion, distinct from the depth of any single shock.",
+    "tags": [
+      "geodesy",
+      "aftershock",
+      "tectonics"
+    ]
+  },
+  "10.1126/science.adz8538": {
+    "sourceTitle": "The 2025 Santorini unrest unveiled: Rebounding magmatic dike intrusion with triggered seismicity",
+    "sourceRevision": 0,
+    "translation": "2025 年圣托里尼火山活动的成因，岩脉往返传播与触发地震",
+    "zh": "两个月内约 2.5 万次重新定位的地震为追踪岩脉提供了空间标记。作者根据震源迁移方向、聚集区和大地测量约束，提出岩脉在传播中反复改变方向，张开、压力变化与障碍破裂相互影响。研究针对整个震群，页面列出的两次有感地震是序列中的定位参照。",
+    "en": "About 25,000 relocated earthquakes over two months track the moving intrusion. Together with geodetic evidence, the pattern suggests repeated reversals and interaction between opening, pressure and barriers. The linked shocks serve as reference events within the swarm.",
+    "tags": [
+      "aftershock",
+      "geodesy",
+      "tectonics"
+    ]
+  },
+  "10.1038/s41467-026-76002-8": {
+    "sourceTitle": "Sharp structural variability of the Gorda slab imaged by a fiber array",
+    "sourceRevision": 0,
+    "translation": "光纤阵列揭示戈尔达俯冲板片结构的急剧变化",
+    "zh": "板片内部地震产生的波穿过俯冲界面时，一部分能量转换为其他波型。作者从分布式光纤声波传感记录中增强这些转换相，拾取相对到时来比较相邻路径。结果提示锁固区上方界面有千米尺度的起伏，板片地壳厚度与深度也不均匀。流体分布变化是进一步的解释。",
+    "en": "Converted phases recorded by distributed acoustic sensing are enhanced and timed relative to other arrivals. The differential measurements suggest kilometer-scale relief of the Gorda interface and variations in crustal thickness. Fluid distribution is inferred from the wavefields.",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ]
+  },
+  "10.1016/j.epsl.2012.07.010": {
+    "sourceTitle": "Thermal and tectonic consequences of India underthrusting Tibet",
+    "sourceRevision": 0,
+    "translation": "印度板块向西藏下方俯冲的热效应与构造影响",
+    "zh": "作者将青藏高原及邻区的地震深度观测与热模型比较，再用实验得到的岩石流变关系讨论下地壳强度。若印度下地壳保持干燥，它在高原南半部之下仍可能具有较高强度。结论依赖含水状态等假设，地震深度本身不能唯一确定流变参数。",
+    "en": "Earthquake depths are compared with thermal models and experimental flow laws. The authors infer that a dry Indian lower crust could remain strong beneath southern Tibet. That inference depends on assumptions about hydration and rheology.",
+    "tags": [
+      "tectonics"
+    ]
+  },
+  "10.1016/j.epsl.2021.117287": {
+    "sourceTitle": "A low-velocity layer atop the mantle transition zone beneath the western Central Asian Orogenic Belt: Upper mantle melting induced by ancient slab subduction",
+    "sourceRevision": 0,
+    "translation": "中亚造山带西段地幔过渡带顶部的低速层与古俯冲板片的影响",
+    "zh": "研究用四次地震的记录，同时拟合 P 和 sP 三重震相的波形。两组近乎正交的射线路径提供独立的几何约束，模型给出的低速层厚约 21 至 23 千米，P 波速度降低约 5.7% 至 5.8%。古板片俯冲诱发的部分熔融是作者对低速异常的解释。",
+    "en": "Joint waveform fits to P and sP triplications from four earthquakes resolve a 21–23 km thick low-velocity layer with a roughly 5.7–5.8% P-wave speed reduction. The authors attribute the anomaly to mantle melting associated with ancient subduction.",
+    "tags": [
+      "waveform",
+      "tectonics"
+    ]
+  },
+  "10.2205/2024es000949": {
+    "sourceTitle": "Numerical Simulation of Tsunami During the Earthquake in the Philippines 02.12.2023",
+    "sourceRevision": 0,
+    "translation": "菲律宾棉兰老岛 2023 年 12 月 2 日地震海啸的数值模拟",
+    "zh": "作者根据余震分布设置两套分块震源，模拟海啸传播，再把虚拟验潮点的波高与到时同验潮站资料比较。若干站点的最大波高吻合较好，两套情景仍不能唯一确定海底位移。题名、图 3 和参考文献所列 USGS 事件 us7000lff4 对应 12 月 2 日。原文摘要和部分正文写成了 23 日，本站采用台网发震时刻。",
+    "en": "Two block-source scenarios are compared with tide-gauge observations. Several modeled maximum heights agree with measurements, but the source remains nonunique. The title, Figure 3 and cited USGS event us7000lff4 identify 2 December 2023. The abstract and parts of the text instead report 23 December.",
+    "tags": [
+      "tsunami",
+      "source"
+    ]
+  },
+  "10.2205/2020es000742": {
+    "sourceTitle": "Registration and spectral analysis of waveforms of 10.24.2019 earthquake in the Caucasus using the new IGES-006 seismic sensor",
+    "sourceRevision": 0,
+    "translation": "用 IGES-006 地震传感器记录并分析 2019 年 10 月 24 日高加索地震波形",
+    "zh": "以北奥塞梯一次小震为共同输入，对照两种传感器记录的波形与频谱。两套记录在主要周期上相符，可用来检查新传感器能否保留同一段地面运动的频率特征。正文的发震时刻、坐标与 EMSC 目录吻合。单场比较不能代表仪器所有频带和振幅下的性能。",
+    "en": "Records of the same North Ossetia earthquake are compared across two instruments. Similar dominant periods support consistency for this motion. One event provides limited evidence about the full instrument response. The origin time and coordinates agree with EMSC.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.3390/geosciences14030061": {
+    "sourceTitle": "Impacts of a Moderate-Sized Earthquake: The 2023 Magnitude (Mw) 4.7 Leyte, Leyte Earthquake, Philippines",
+    "sourceRevision": 0,
+    "translation": "菲律宾莱特岛 2023 年 Mw 4.7 地震的地表破裂与影响",
+    "zh": "研究者沿菲律宾断层莱特北段开展震后地质调查，记录到约 8 千米长的不连续地表破裂带，最大左旋位移约 2 厘米。需区分地表破裂分布的总范围和深部断层的连续滑动长度。题名沿用论文的 Mw 4.7，震例页另列 USGS 和 EMSC 的 4.8 级解。",
+    "en": "Field mapping along the northern Leyte segment documented discontinuous surface rupture over roughly 8 km, with up to about 2 cm of left-lateral offset. The mapped extent does not directly measure slip length at depth. The paper reports Mw 4.7 and the agency catalogues list 4.8.",
+    "tags": [
+      "rupture",
+      "tectonics"
+    ]
+  },
+  "10.3390/geosciences16050202": {
+    "sourceTitle": "Discovery of a Hidden Strike-Slip Fault from High-Resolution Analysis of the 2019 Wang Nua Earthquake Sequence, Lampang, Northern Thailand",
+    "sourceRevision": 0,
+    "translation": "从泰国南邦府旺讷地震序列的精细定位识别隐伏走滑断层",
+    "zh": "先用已知地震波形作模板搜索弱信号，再用双差法重定位相邻地震。补全的小震目录显示，主震约四小时前已有前震活动。重定位震源排列成近南北向、近直立、长约 8 千米的带状结构。作者据此推断存在此前未识别的断层，震源带宽度还受定位误差影响。",
+    "en": "Waveform matched filtering recovers small events, followed by double-difference relocation. The authors identify foreshocks beginning about four hours before the mainshock and an approximately 8 km long, near-vertical, north–south hypocentral zone consistent with a concealed fault.",
+    "tags": [
+      "aftershock",
+      "waveform",
+      "tectonics"
+    ]
+  },
+  "10.3390/geosciences12040167": {
+    "sourceTitle": "Ground Displacements Estimation through GNSS and Geometric Leveling: A Geological Interpretation of the 2016–2017 Seismic Sequence in Central Italy",
+    "sourceRevision": 0,
+    "translation": "用 GNSS 和几何水准测量解释意大利中部 2016 至 2017 年地震序列的地表位移",
+    "zh": "研究者将震后复测点与原有大地测量网坐标比较，联合 GNSS 和水准测量恢复水平、垂直位移。位移分布支持正断层系统活动，也提示区域逆冲构造可能影响破裂传播。复测跨越多场地震，不能把整个位移场当作单次地震的同震形变。",
+    "en": "GNSS reoccupation and geometric leveling recover horizontal and vertical changes across the sequence. The maps support normal faulting with possible structural control by a regional thrust. The survey interval spans several shocks and cannot isolate each shock’s displacement.",
+    "tags": [
+      "geodesy",
+      "rupture",
+      "tectonics"
+    ]
   }
 }

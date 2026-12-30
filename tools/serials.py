@@ -185,6 +185,9 @@ air pollution|plant growth|habitats?|vegetation growth|protection of critical|bu
 building exposure|road networks?|flood (?:risk|loss)|sports|tourism|healthcare|mortality|population displacement|waste management
 """,r'震后应急|震害统计|破坏率|灾害损失|震后安置|受灾人口|医疗|就诊|脆弱性|避难|人口疏散|灾情评估|应急管理|学校安全|抗震设计|易损性|防潮堤|防波堤|避難|被災者')
 PHYSICS=scope.pattern(r"""
+(?:magmatic )?(?:dike|dyke) (?:intrusions?|opening|propagation|emplacement) .{0,72}(?:earthquakes?|seismicity|seismic swarms?|faulting|deformation|geodetic\w*)|
+(?:triggered seismicity|earthquake swarms?|seismicity|surface deformation|insar|geodetic\w*) .{0,68}(?:dike|dyke) (?:intrusions?|opening|propagation|emplacement)|
+(?:high frequency|spectral) earthquake magnitude\w*|
 (?:seismic|earthquake|tsunami) (?:source\w*|waveform\w*|moment tensors?|propagation|inversion|initiation|rupture\w*|nucleation|spectra)|finite faults?|
 waveform inversion|teleseismic|coseismic deformation|surface ruptures?|site amplification|ground motion prediction (?:equation\w*|model\w*)|
 (?:field|coastal) surveys? of (?:the )?(?:\d+ )?tsunami|(?:estimat\w*|inversion|recover\w*|determin\w*) of ground motions?|aftershock relocation|
@@ -241,6 +244,9 @@ def reviewed_subject(p):
 # Specific observations and methods whose names often replace "earthquake"
 # in a title. Keep the negative discipline and application tests above them.
 SIGNAL=scope.pattern(r"""
+(?:low|high) velocity layers? .{0,40}mantle transition zone|mantle transition zone .{0,46}(?:low|high) velocity layers?|
+seismically induced (?:ground effects?|tension cracks?)|scattering attenuation .{0,78}seismic sequences?|
+seismic waves? .{0,42}(?:permeability|crustal strain)|(?:high frequency|spectral) earthquake magnitude\w*|
 (?:seismic|teleseismic|seismological) (?:phase|arrival|p wave|s wave)s? (?:detec\w*|picking|picker\w*|associa\w*|classification|identification|picks?)|
 (?:seismic|teleseismic) (?:wave (?:propagat\w*|attenuation|polarization|splitting|dispersion|tomography|velocit\w*|scattering)|(?:wavet?rain|coda) waves?)|
 (?:shear wave|sks|skks|s wave) splitting|(?:teleseismic|seismic) receiver functions?|

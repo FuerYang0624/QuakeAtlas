@@ -7576,7 +7576,6 @@
 {"solutions":{"usgs":{"id":"usb000iigv","t":"2013-07-20T12:01:17Z","lat":-2.253,"lon":138.469,"z":8.1,"m":5.2,"type":"mb","place":"243 km W of Abepura, Indonesia"}}}
 {"solutions":{"usgs":{"id":"usb000iij9","t":"2013-07-20T16:48:40Z","lat":-3.507,"lon":135.421,"z":46.2,"m":5.0,"type":"mb","place":"18 km SSW of Nabire, Indonesia"}}}
 {"solutions":{"usgs":{"id":"usb000iim7","t":"2013-07-20T19:17:10Z","lat":-41.638,"lon":174.386,"z":14.0,"m":5.9,"type":"mww","place":"38 km ESE of Blenheim, New Zealand","products":["moment-tensor","shakemap"]},"emsc":{"id":"20130720_0000068","t":"2013-07-20T19:17:09Z","lat":-41.67,"lon":174.42,"z":10.0,"m":5.8,"type":"mw","place":"Cook Strait, New Zealand"}}}
-{"solutions":{"usgs":{"id":"usb000iiu5","t":"2013-07-21T01:32:24Z","lat":43.501,"lon":13.668,"z":8.4,"m":5.4,"type":"mb","place":"3 km ENE of Marcelli, Italy"}}}
 {"solutions":{"usgs":{"id":"usp000k27k","t":"2013-07-21T05:13:50Z","lat":-41.535,"lon":174.366,"z":12.7,"m":5.3,"type":"mb","place":"34 km E of Blenheim, New Zealand"}}}
 {"solutions":{"usgs":{"id":"usb000ij0f","t":"2013-07-21T09:51:11Z","lat":-5.51,"lon":145.96,"z":63.3,"m":5.2,"type":"mb","place":"37 km SSE of Madang, Papua New Guinea"}}}
 {"solutions":{"usgs":{"id":"usb000ij2v","t":"2013-07-21T13:00:22Z","lat":-3.494,"lon":135.385,"z":28.9,"m":5.2,"type":"mwb","place":"19 km SW of Nabire, Indonesia","products":["moment-tensor","shakemap"]}}}
@@ -8242,7 +8241,6 @@
 {"solutions":{"usgs":{"id":"usc000ltpx","t":"2013-12-29T14:29:52Z","lat":0.0094,"lon":123.3694,"z":155.67,"m":5.0,"type":"mb","place":"67 km SSE of Gorontalo, Indonesia"}}}
 {"solutions":{"usgs":{"id":"usc000ltq6","t":"2013-12-29T14:53:24Z","lat":1.338,"lon":126.2746,"z":35.0,"m":5.1,"type":"mb","place":"137 km WNW of Ternate, Indonesia"}}}
 {"solutions":{"usgs":{"id":"usc000ltqk","t":"2013-12-29T15:37:38Z","lat":1.2996,"lon":126.2455,"z":42.94,"m":5.7,"type":"mww","place":"138 km WNW of Ternate, Indonesia","products":["moment-tensor","shakemap"]},"emsc":{"id":"20131229_0000070","t":"2013-12-29T15:37:39Z","lat":1.37,"lon":126.29,"z":48.0,"m":5.7,"type":"mw","place":"Molucca Sea"}}}
-{"solutions":{"usgs":{"id":"usc000ltr4","t":"2013-12-29T17:08:43Z","lat":41.369,"lon":14.445,"z":10.5,"m":5.1,"type":"mwr","place":"5 km E of Castello del Matese, Italy","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"usc000ltrz","t":"2013-12-29T17:49:55Z","lat":10.4842,"lon":126.9708,"z":36.93,"m":5.0,"type":"mb","place":"114 km ENE of Santa Monica, Philippines"}}}
 {"solutions":{"usgs":{"id":"usc000lubf","t":"2013-12-30T20:17:59Z","lat":19.1308,"lon":120.3026,"z":16.49,"m":5.1,"type":"mb","place":"78 km NNW of Davila, Philippines"}}}
 {"solutions":{"usgs":{"id":"usc000lubv","t":"2013-12-30T20:31:02Z","lat":19.1552,"lon":120.1599,"z":10.0,"m":5.0,"type":"mb","place":"87 km NNW of Davila, Philippines"}}}
@@ -8351,7 +8349,6 @@
 {"solutions":{"usgs":{"id":"usb000m8ca","t":"2014-01-26T12:38:37Z","lat":23.0007,"lon":95.9078,"z":12.43,"m":5.2,"type":"mb","place":"52 km NNE of Shwebo, Myanmar"}}}
 {"solutions":{"usgs":{"id":"usc000mn0r","t":"2014-01-26T13:57:19Z","lat":38.2889,"lon":20.5649,"z":10.0,"m":5.6,"type":"mb","place":"8 km WNW of Sámi, Greece","products":["shakemap"]}}}
 {"solutions":{"usgs":{"id":"usb000m8fx","t":"2014-01-26T17:57:47Z","lat":13.5132,"lon":121.8534,"z":45.48,"m":5.1,"type":"mb","place":"2 km SW of Balanacan, Philippines"}}}
-{"solutions":{"usgs":{"id":"usb000m8gr","t":"2014-01-26T18:45:07Z","lat":38.2385,"lon":20.4178,"z":21.7,"m":5.4,"type":"mwr","place":"4 km NNW of Lixoúri, Greece","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"usb000m8hj","t":"2014-01-26T19:54:58Z","lat":-4.7178,"lon":134.0333,"z":12.77,"m":5.0,"type":"mb","place":"174 km NE of Tual, Indonesia"}}}
 {"solutions":{"usgs":{"id":"usb000m8mu","t":"2014-01-27T02:28:56Z","lat":-41.1834,"lon":-89.791,"z":10.0,"m":5.1,"type":"mb","place":"southeast of Easter Island"}}}
 {"solutions":{"usgs":{"id":"usb000m8mw","t":"2014-01-27T02:36:35Z","lat":-4.3923,"lon":153.0963,"z":39.93,"m":5.1,"type":"mb","place":"92 km E of Kokopo, Papua New Guinea"}}}
@@ -19286,7 +19283,6 @@
 {"solutions":{"usgs":{"id":"us6000c3td","t":"2020-10-01T10:34:45Z","lat":-5.9961,"lon":148.6656,"z":74.0,"m":6.1,"type":"mww","place":"100 km WNW of Kandrian, Papua New Guinea","products":["moment-tensor","shakemap"]},"emsc":{"id":"20201001_0000218","t":"2020-10-01T10:34:45Z","lat":-6.0,"lon":148.63,"z":80.0,"m":6.0,"type":"mw","place":"New Britain Region, PNG"}}}
 {"solutions":{"usgs":{"id":"us6000c3tv","t":"2020-10-01T11:05:38Z","lat":36.7385,"lon":26.7488,"z":154.43,"m":5.0,"type":"mb","place":"Dodecanese Islands, Greece"}}}
 {"solutions":{"usgs":{"id":"us6000c43n","t":"2020-10-01T18:15:36Z","lat":-6.3612,"lon":130.738,"z":101.97,"m":5.0,"type":"mb","place":"237 km WSW of Tual, Indonesia"}}}
-{"solutions":{"usgs":{"id":"us6000c4p5","t":"2020-10-02T10:17:33Z","lat":-62.3622,"lon":-58.2612,"z":10.0,"m":5.7,"type":"mww","place":"South Shetland Islands","products":["moment-tensor","shakemap"]},"emsc":{"id":"20201002_0000104","t":"2020-10-02T10:17:34Z","lat":-62.25,"lon":-58.32,"z":10.0,"m":5.8,"type":"mw","place":"South Shetland Islands"}}}
 {"solutions":{"usgs":{"id":"us6000c4rx","t":"2020-10-02T13:16:26Z","lat":-17.1154,"lon":167.602,"z":10.06,"m":5.1,"type":"mb","place":"102 km NW of Port-Vila, Vanuatu"}}}
 {"solutions":{"usgs":{"id":"us6000c521","t":"2020-10-02T23:31:16Z","lat":18.7253,"lon":145.916,"z":109.96,"m":5.2,"type":"mww","place":"Pagan region, Northern Mariana Islands"}}}
 {"solutions":{"usgs":{"id":"us6000c54x","t":"2020-10-03T09:31:31Z","lat":33.4766,"lon":140.9412,"z":28.85,"m":5.8,"type":"mww","place":"193 km SSE of Katsuura, Japan","products":["moment-tensor","shakemap"]},"emsc":{"id":"20201003_0000067","t":"2020-10-03T09:31:34Z","lat":33.49,"lon":140.96,"z":52.0,"m":5.9,"type":"mw","place":"Izu Islands, Japan Region"}}}
@@ -19441,7 +19437,6 @@
 {"solutions":{"usgs":{"id":"us7000cb99","t":"2020-11-06T08:56:38Z","lat":40.9903,"lon":143.255,"z":12.0,"m":5.5,"type":"mww","place":"157 km ENE of Hachinohe, Japan","products":["moment-tensor","shakemap"]},"emsc":{"id":"20201106_0000072","t":"2020-11-06T08:56:37Z","lat":40.95,"lon":143.21,"z":10.0,"m":5.6,"type":"mw","place":"Off East Coast Of Honshu, Japan"}}}
 {"solutions":{"usgs":{"id":"us7000cb9j","t":"2020-11-06T09:17:04Z","lat":40.915,"lon":143.2374,"z":10.0,"m":5.0,"type":"mb","place":"153 km ENE of Hachinohe, Japan"}}}
 {"solutions":{"usgs":{"id":"us7000cbfp","t":"2020-11-06T17:16:54Z","lat":40.9265,"lon":143.3621,"z":21.0,"m":5.2,"type":"mww","place":"164 km ENE of Hachinohe, Japan","products":["moment-tensor"]}}}
-{"solutions":{"usgs":{"id":"us7000cbmx","t":"2020-11-06T23:49:19Z","lat":-62.2342,"lon":-58.1924,"z":12.33,"m":5.9,"type":"mww","place":"South Shetland Islands","products":["moment-tensor","shakemap"]},"emsc":{"id":"20201106_0000222","t":"2020-11-06T23:49:19Z","lat":-62.26,"lon":-58.07,"z":15.0,"m":6.0,"type":"mw","place":"South Shetland Islands"}}}
 {"solutions":{"emsc":{"id":"20201107_0000004","t":"2020-11-07T00:23:28Z","lat":28.26,"lon":104.92,"z":10.0,"m":4.6,"type":"mb","place":"Eastern Sichuan, China"}}}
 {"solutions":{"usgs":{"id":"us7000cbni","t":"2020-11-07T01:10:32Z","lat":25.71,"lon":143.6051,"z":16.0,"m":5.8,"type":"mww","place":"Volcano Islands, Japan region","products":["moment-tensor","shakemap"]},"emsc":{"id":"20201107_0000008","t":"2020-11-07T01:10:30Z","lat":25.65,"lon":143.66,"z":10.0,"m":6.0,"type":"mw","place":"Volcano Islands, Japan Region"}}}
 {"solutions":{"usgs":{"id":"us7000cbr2","t":"2020-11-07T09:27:05Z","lat":-15.2458,"lon":-173.5276,"z":34.0,"m":6.2,"type":"mww","place":"83 km NNE of Hihifo, Tonga","products":["moment-tensor","shakemap"]},"emsc":{"id":"20201107_0000071","t":"2020-11-07T09:27:08Z","lat":-15.26,"lon":-173.71,"z":64.0,"m":6.2,"type":"mw","place":"Tonga"}}}
@@ -23597,7 +23592,6 @@
 {"solutions":{"usgs":{"id":"us7000j1fq","t":"2023-01-01T16:24:27Z","lat":-25.2057,"lon":178.5092,"z":595.72,"m":5.1,"type":"mb","place":"south of the Fiji Islands"}}}
 {"solutions":{"usgs":{"id":"us7000j1g5","t":"2023-01-01T18:24:32Z","lat":-2.5533,"lon":140.8007,"z":30.83,"m":5.5,"type":"mww","place":"9 km ESE of Jayapura, Indonesia","products":["moment-tensor","shakemap"]}}}
 {"solutions":{"usgs":{"id":"us7000j1u6","t":"2023-01-01T18:26:42Z","lat":-56.2415,"lon":-123.5343,"z":10.0,"m":5.8,"type":"mww","place":"southern East Pacific Rise","products":["moment-tensor","shakemap"]},"emsc":{"id":"20230101_0000234","t":"2023-01-01T18:26:43Z","lat":-55.84,"lon":-123.81,"z":10.0,"m":5.8,"type":"mw","place":"Southern East Pacific Rise"}}}
-{"solutions":{"usgs":{"id":"nc73827571","t":"2023-01-01T18:35:04Z","lat":40.409,"lon":-123.971,"z":30.63,"m":5.35,"type":"mw","place":"15km SE of Rio Dell, CA","sig":1190,"products":["moment-tensor","shakemap"]}}}
 {"solutions":{"usgs":{"id":"us7000j43w","t":"2023-01-02T06:29:12Z","lat":24.0154,"lon":121.7126,"z":29.84,"m":4.5,"type":"mb","place":"11 km ENE of Hualien City, Taiwan"}}}
 {"solutions":{"usgs":{"id":"us7000j1jv","t":"2023-01-02T07:20:26Z","lat":40.4756,"lon":-29.3491,"z":10.0,"m":5.3,"type":"mww","place":"Azores Islands region","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us7000j1l9","t":"2023-01-02T10:39:59Z","lat":5.4686,"lon":97.1178,"z":10.0,"m":5.0,"type":"mb","place":"32 km N of Lhokseumawe, Indonesia"}}}
@@ -26673,7 +26667,6 @@
 {"solutions":{"usgs":{"id":"us6000nwsc","t":"2024-10-05T23:02:01Z","lat":-28.6102,"lon":-176.3793,"z":10.0,"m":5.2,"type":"mb","place":"Kermadec Islands region"}}}
 {"solutions":{"usgs":{"id":"us7000nn4q","t":"2024-10-06T12:03:58Z","lat":-31.5621,"lon":76.8881,"z":10.0,"m":5.2,"type":"mww","place":"Mid-Indian Ridge"}}}
 {"solutions":{"usgs":{"id":"us6000nwwa","t":"2024-10-06T13:00:58Z","lat":-17.2032,"lon":171.6309,"z":10.0,"m":5.2,"type":"mww","place":"Vanuatu region","products":["moment-tensor"]}}}
-{"solutions":{"usgs":{"id":"us6000nwx4","t":"2024-10-06T17:10:04Z","lat":9.2414,"lon":40.1774,"z":10.0,"m":5.2,"type":"mww","place":"28 km N of Āwash, Ethiopia","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us6000nwxc","t":"2024-10-06T17:56:26Z","lat":64.6359,"lon":-17.8257,"z":10.0,"m":5.1,"type":"mww","place":"117 km S of Akureyri, Iceland","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us6000nwyi","t":"2024-10-06T21:50:51Z","lat":-20.9469,"lon":-174.153,"z":10.0,"m":5.1,"type":"mb","place":"94 km ENE of ‘Ohonua, Tonga"}}}
 {"solutions":{"usgs":{"id":"us6000nwyj","t":"2024-10-06T21:52:58Z","lat":-13.5989,"lon":-111.3046,"z":10.0,"m":5.6,"type":"mww","place":"central East Pacific Rise","products":["moment-tensor","shakemap"]},"emsc":{"id":"20241006_0000189","t":"2024-10-06T21:52:59Z","lat":-13.5164,"lon":-111.257,"z":10.0,"m":5.6,"type":"mw","place":"Central East Pacific Rise"}}}
@@ -27251,7 +27244,6 @@
 {"solutions":{"usgs":{"id":"us7000pb5h","t":"2025-02-04T02:46:06Z","lat":36.6511,"lon":25.6623,"z":10.0,"m":5.0,"type":"mww","place":"29 km SW of Amorgós, Greece","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us7000pb5n","t":"2025-02-04T03:20:21Z","lat":-22.8087,"lon":-12.8878,"z":10.0,"m":5.0,"type":"mb","place":"southern Mid-Atlantic Ridge"}}}
 {"solutions":{"usgs":{"id":"us7000pb7j","t":"2025-02-04T09:36:45Z","lat":-5.5735,"lon":151.8696,"z":57.4,"m":5.1,"type":"mb","place":"143 km SSW of Kokopo, Papua New Guinea"}}}
-{"solutions":{"usgs":{"id":"us7000pb82","t":"2025-02-04T13:04:14Z","lat":36.5558,"lon":25.6022,"z":13.55,"m":5.3,"type":"mww","place":"21 km NE of Firá, Greece","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us7000pba9","t":"2025-02-04T17:37:58Z","lat":30.9609,"lon":-41.4001,"z":10.0,"m":5.0,"type":"mb","place":"northern Mid-Atlantic Ridge"}}}
 {"solutions":{"usgs":{"id":"us7000pbag","t":"2025-02-04T18:21:57Z","lat":30.9335,"lon":-41.2503,"z":10.0,"m":5.1,"type":"mww","place":"northern Mid-Atlantic Ridge"}}}
 {"solutions":{"usgs":{"id":"us7000pbau","t":"2025-02-04T19:27:46Z","lat":53.316,"lon":-163.9373,"z":10.0,"m":5.0,"type":"mww","place":"151 km SE of Akutan, Alaska","products":["moment-tensor","shakemap"]}}}
@@ -27285,7 +27277,6 @@
 {"solutions":{"usgs":{"id":"us7000pcmb","t":"2025-02-10T10:18:46Z","lat":-17.4753,"lon":167.9269,"z":10.0,"m":5.0,"type":"mb","place":"50 km NW of Port-Vila, Vanuatu"}}}
 {"solutions":{"usgs":{"id":"us7000pcn4","t":"2025-02-10T14:16:55Z","lat":41.6821,"lon":141.3324,"z":89.55,"m":5.0,"type":"mww","place":"39 km ENE of Ōma, Japan","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us7000pcn8","t":"2025-02-10T15:15:06Z","lat":-9.6398,"lon":119.6374,"z":83.83,"m":5.1,"type":"mb","place":"49 km ESE of Tambolaka, Indonesia"}}}
-{"solutions":{"usgs":{"id":"us7000pcr3","t":"2025-02-10T20:16:28Z","lat":36.6898,"lon":25.6536,"z":10.0,"m":5.3,"type":"mww","place":"26 km SW of Amorgós, Greece","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us7000pcs7","t":"2025-02-10T22:37:24Z","lat":36.6244,"lon":25.6258,"z":10.0,"m":5.1,"type":"mww","place":"28 km NE of Firá, Greece","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"us7000pcsb","t":"2025-02-10T22:48:41Z","lat":35.0177,"lon":-5.5251,"z":29.52,"m":5.1,"type":"mb","place":"25 km N of Ouezzane, Morocco","sig":639,"products":["shakemap"]}}}
 {"solutions":{"usgs":{"id":"us7000pcsz","t":"2025-02-11T02:24:06Z","lat":-37.2309,"lon":-75.0333,"z":13.66,"m":5.2,"type":"mww","place":"129 km WNW of Lebu, Chile","products":["moment-tensor"]}}}

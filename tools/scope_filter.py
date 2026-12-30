@@ -77,6 +77,8 @@ diagnos(?:is|es|tic)|psycho\w*|lancet|j ?med|bmj|pediatrics|psychiatry|orthotics
 patholog\w*|hygiene|immunolog\w*|anaesth\w*|anesth\w*|physiotherap\w*|dermatolog\w*|drug\w*|gynecol\w*|gynaecol\w*
 """,r'人死亡|人员死亡|震亡|死亡人数|死亡率|致死性|溺亡|疫情防控|死傷者|死者数|医护|医务|临床|心身健康|睡眠质量|心理学|医学|医療|医疗|医药|卫生|衛生|医院|病院|救治|患者|生理健康|心理|疾病|流行病|疫苗|创伤|骨科|护理|伤员|幸存者|看護|精神保健|精神健康|精神障碍|学生|児童|小児|儿童|青少年|患儿|診療|手術|受伤|伤病|妊娠|高齢者|抑郁|焦虑|康复治疗|传染病|慢性病|公共健康')
 SOCIETY=pattern(r"""
+disaster subcultures?|disaster (?:volunteering|governance|education)|(?:societal|community|household) (?:recovery|resilience)|
+(?:measuring|assessing|evaluating) (?:community |urban )?tsunami resilience|individual seismic risk|risk perception among|
 catastrophe bond\w*|bond pricing|fire occurrence|poetic responses?|literary|living among the rubble|
 embass(?:y|ies)|disablement|institutional (?:change|responses?)|post conflict|planificacion territorial|
 centros urbanos|depression symptoms?|natural disasters vulnerability|crisis analysis of an ineffective|
@@ -325,6 +327,10 @@ def venue_class(name):
 # A named measurement can be the only cue in a multidisciplinary title.
 # Keep early exits for health, society and engineering; never infer an event.
 OBSERVABLE=pattern(r"""
+(?:stress buil[dt] ?up and drop|stress (?:transfer|redistribution)) .{0,82}earthquakes?|
+(?:low|high) velocity layers? .{0,40}mantle transition zone|mantle transition zone .{0,46}(?:low|high) velocity layers?|
+seismically induced ground effects?|(?:p|s|seismic) wave\w* .{0,42}(?:permeability|crustal strain)|
+scattering attenuation .{0,78}seismic sequences?|(?:high frequency|spectral) earthquake magnitude\w*|
 (?:main ?shock|after ?shock|fore ?shock) (?:nucleation|migration|density|triggering|rupture|sequences?|distributions?|decay|productivity|clustering|rates?)|
 (?:earthquake|megathrust) (?:nucleation|growth|source process\w*|rupture|stress drops?)|
 (?:multi ?fault (?:network|rupture)|seismological evidence) .{0,60}subduction interface|
@@ -609,7 +615,7 @@ def discipline(text,venue,kind,terms,sources):
         if not (observed or explicit):return 'social'
     if ECOLOGY.search(tested) and not re.search(r'seafloor sediment|sediment transport|tsunami deposits?',text):return 'application'
     if APPLIED.search(tested) and not (CORE.search(text) or MEASURED.search(text) or
-            re.search(r'research on tsunami hazards|aftershock occurrence model',text)):return 'application'
+            re.search(r'research on tsunami hazards|aftershock occurrence model|high frequency earthquake magnitude',text)):return 'application'
     if BACKGROUND.search(tested) and not (CORE.search(text) or MEASURED.search(text) or 'aftershock occurrence model' in text):return 'social'
     # A generic tsunami mention is also common in unrelated disaster literature.
     # Look for a study of the wave, source, deposits or other Earth processes.

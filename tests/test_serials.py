@@ -13,6 +13,33 @@ def entry(title='Geodetic constraints on megathrust earthquake rupture',**fields
          basis='online',date='2024-10-19'),**fields)
 
 class Literature(unittest.TestCase):
+    def test_intrusions_differ_from_embankments_and_recovery_studies(self):
+        for title,ab in [
+                ('Dike intrusion with triggered seismicity in a continental rift',
+                 'We used InSAR and relocated earthquakes to infer dike opening and aseismic slip.'),
+                ('Slab tearing beneath an island arc',
+                 'Receiver functions from an array of seismic stations resolve an offset within the subducting slab.'),
+                ('The 2024 Fentale diking episode in a slow extending continental rift',
+                 'We use InSAR and seismicity to recover dike opening and normal faulting.')]:
+            p=entry(title,journal='Science',**{'_abstract':ab})
+            x=s.candidate(p)
+            self.assertIsNotNone(x,title)
+            self.assertEqual(x['events'],[])
+            self.assertTrue(s.qualifies({k:v for k,v in x.items()if k!='_abstract'}))
+        for title in ['Performance of earthen dikes under earthquake loads',
+                      'Assessing coastal dike damage during an earthquake',
+                      'Human health impacts of dike intrusion with triggered seismicity']:
+            self.assertFalse(s.candidate(entry(title,journal='Science',
+                _abstract='InSAR and seismicity observations show dike opening.')),title)
+
+    def test_residual_observables_keep_source_physics(self):
+        for title in ('High-frequency earthquake magnitude for rapid damage assessment',
+                'A low-velocity layer atop the mantle transition zone beneath central Asia',
+                'Tidal stresses drive seismicity along a major ice shelf rift',
+                'Seismic waves could decrease crustal permeability',
+                'Do moderate magnitude earthquakes generate seismically induced ground effects?'):
+            self.assertTrue(s.candidate(entry(title,journal='Seismological Research Letters')),title)
+
     def test_checked_translation_no_longer_reenters_the_catalogue(self):
         import metadata
         p={'id':'https://openalex.org/W2368998191','type':'article',

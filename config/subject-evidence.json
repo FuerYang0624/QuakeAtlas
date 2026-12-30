@@ -405,5 +405,16 @@
     "basis": "比较冰层黏滑与实验室黏滑中，破裂速度和初始应力分布的关系。",
     "sourceTitle": "Rupture speed dependence on initial stress profiles: Insights from glacier and laboratory stick-slip",
     "sourceRevision": 0
+  },
+  "10.1016/j.epsl.2012.07.010": {
+    "journal": "Earth and Planetary Science Letters",
+    "year": "2012",
+    "tags": [
+      "tectonics"
+    ],
+    "source": "https://www.sciencedirect.com/science/article/pii/S0012821X1200369X",
+    "basis": "结合藏南及邻区地震深度观测与热模型，讨论印度板块向青藏高原之下俯冲时的发震深度与温度。",
+    "sourceTitle": "Thermal and tectonic consequences of India underthrusting Tibet",
+    "sourceRevision": 0
   }
 }

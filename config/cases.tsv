@@ -54,7 +54,7 @@ us20005hzn	日本熊本前震	Kumamoto foreshock, Japan	Kumamoto foreshock|熊�
 us20005iis	日本熊本	Kumamoto, Japan	Kumamoto|Futagawa|Hinagu|熊本|布田川	kumamoto
 us20005j32	厄瓜多尔佩德纳莱斯	Pedernales, Ecuador	Pedernales|Ecuador|Muisne|佩德纳莱斯|厄瓜多尔
 us10006g7d	意大利阿马特里切	Amatrice, Italy	Amatrice|Central Italy|central Apennines|意大利中部|阿马特里切	centralitaly
-us1000731j	意大利诺尔恰	Norcia, Italy	Norcia|Visso|诺尔恰	centralitaly
+us1000731j	意大利诺尔恰	Norcia, Italy	Norcia|诺尔恰	centralitaly
 us1000778i	新西兰凯库拉	Kaikōura, New Zealand	Kaikoura|Kaikōura|New Zealand|凯库拉|新西兰
 us10007mn3	智利奇洛埃	Chiloé, Chile	Chiloé|Quellón|奇洛埃
 us20009x42	科曼多尔群岛	Komandorsky Islands	Komandorsky|Komandorski|Komandorskiye|科曼多尔
@@ -326,3 +326,23 @@ us10005h1j	巴基斯坦恰曼断层震群	Chaman fault, Pakistan	Chaman triplet|
 usb000sp80	厄瓜多尔与哥伦比亚边境奇莱斯火山区	Chiles–Cerro Negro, Ecuador–Colombia	Chiles-Cerro Negro earthquake|奇莱斯火山区地震
 20160625_0000027	土耳其马尔马拉海东部亚洛瓦近海	Yalova, eastern Sea of Marmara	Yalova offshore earthquake|亚洛瓦近海地震
 20130921_0000057	美国怀俄明州温德河山脉	Wind River Range, Wyoming	Wind River earthquake|温德河山脉地震
+usc000ltr4	意大利马泰塞	Matese, Italy	Matese|Beneventano|马泰塞
+usb000iiu5	意大利马尔凯近海	Marche offshore, Italy	Marche offshore|offshore Marche|Ancona offshore|马尔凯近海
+usb000m8gr	希腊凯法利尼亚岛·1 月 26 日余震	Cephalonia aftershock, Greece	Cephalonia aftershock|Kefalonia aftershock|凯法利尼亚余震
+us1000725y	意大利维索	Visso, Italy	Visso|Castelsantangelo|维索	centralitaly
+us100073f9	意大利菲亚斯特拉	Fiastra, Italy	Fiastra|Acquacanina|菲亚斯特拉	centralitaly
+us10007twj	意大利卡皮蒂尼亚诺	Capitignano, Italy	Capitignano|Campotosto|卡皮蒂尼亚诺	centralitaly
+20191024_0000093	高加索北奥塞梯	North Ossetia, Caucasus	North Ossetia|Ossetia|北奥塞梯
+us7000j4it	菲律宾莱特岛北部	Northern Leyte, Philippines	Leyte|Northern Leyte|莱特岛
+us2000jkje	泰国南邦旺讷	Wang Nua, Lampang, Thailand	Wang Nua|Wang Nuea|Lampang|旺讷|南邦
+us7000pb82	希腊圣托里尼震群·2 月 4 日	Santorini swarm, 4 February, Greece	Santorini|Amorgos|Anydros|圣托里尼|阿莫尔戈斯	santorini2025
+us7000pcr3	希腊圣托里尼震群·2 月 10 日	Santorini swarm, 10 February, Greece	Santorini|Amorgos|Anydros|圣托里尼|阿莫尔戈斯	santorini2025
+us6000nwx4	埃塞俄比亚芬塔莱	Fentale, Ethiopia	Fentale|Fentale-Dofen|Fantale|芬塔莱
+us6000c4p5	南设得兰群岛奥尔卡震群·10 月	Orca swarm, October, South Shetland Islands	Orca seamount|Orca volcano|Bransfield Strait|布兰斯菲尔德海峡|奥尔卡海山	orca2020
+us7000cbmx	南设得兰群岛奥尔卡震群·11 月	Orca swarm, November, South Shetland Islands	Orca seamount|Orca volcano|Bransfield Strait|布兰斯菲尔德海峡|奥尔卡海山	orca2020
+nc73827571	美国加州里奥德尔	Rio Dell, California	Rio Dell|里奥德尔
+usp000hxc7	日本静冈县东部	Eastern Shizuoka, Japan	Eastern Shizuoka|Fujinomiya|静冈县东部|静岡県東部
+usp000jq9h	鄂霍次克海南部深震	Southern Sea of Okhotsk deep earthquake	Southern Sea of Okhotsk|Okhotsk deep earthquake|鄂霍次克海南部
+usp000jejw	菲律宾内格罗斯–宿务	Negros–Cebu, Philippines	Negros-Cebu|Negros Oriental|Negros earthquake|内格罗斯|宿务
+usp000jcq2	俄罗斯图瓦Ⅰ	Tuva I, Russia	Tuva|Tyva|图瓦	tuva
+usp000jfdj	俄罗斯图瓦Ⅱ	Tuva II, Russia	Tuva|Tyva|图瓦	tuva
