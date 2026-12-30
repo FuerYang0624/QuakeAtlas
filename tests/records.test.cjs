@@ -1,6 +1,18 @@
 'use strict';
 const test=require('node:test'),assert=require('node:assert/strict');
 const I=require('../site/records.js'),O=require('../site/observations.js');
+test('Keep multiple file windows but validate directory, origin and station',()=>{
+ const ref={directory:'20250729_kamchatka',count:1,date:'2025-07-29',earthquake:5};
+ const r=['dart21413_20250727to20250803_meter.txt','21413','2025-07-27T00:00:00Z','2025-08-03T00:00:00Z',20,1,2];
+ const a=I.seriesRows(event,ref,[r]);
+ assert.equal(I.seriesTable(event,a)[1].at(-1),'https://www.ngdc.noaa.gov/hazard/data/DART/20250729_kamchatka/dart21413_20250727to20250803_meter.txt');
+ assert.equal(I.reportURL('../../OtherSite'),'');
+ assert.throws(()=>I.seriesRows(event,{...ref,earthquake:4},[r]));
+ assert.throws(()=>I.seriesRows(event,{...ref,directory:'../other'},[r]));
+ assert.throws(()=>I.seriesRows(event,ref,[['../'+r[0],...r.slice(1)]]));
+ assert.throws(()=>I.seriesRows(event,ref,[[r[0],'33333',...r.slice(2)]]));
+ assert.throws(()=>I.seriesRows(event,{...ref,count:2},[r,r]));
+});
 const event={id:3145,t:'2025-07-29T23:24:52Z',lat:0,lon:179.8,wave:{id:6044,valid:4},ncei:5};
 test('Use the UTC origin day, inclusive time windows and dateline-aware distance',()=>{
  const span=['2025-07-29','2025-08-01',2],late=['2025-07-30','2025-08-01',2];

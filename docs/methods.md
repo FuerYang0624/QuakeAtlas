@@ -38,6 +38,13 @@
 - CSV 中 `water_value_m` 需按 `method_code` 和 `method` 解读。验潮记录、深海传感器、现场水位高度、爬高和淹没水深等[分别定义](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.hazards%3AG02151)，不可混为一种高度。横向距离来自 `runupHoriz`。观测表不含波形样本，可凭原始记录号回源核对。识别出浮标号码的深海站还提供 [DART 资料入口](https://www.ngdc.noaa.gov/hazard/dart/)，时间和可用性以 NOAA 档案为准。
 - [核对程序](../tools/observatories.py)在每日深度更新时复查三个站表、本年和上一年的海啸记录，并轮查一个最早核对的年份。遇到限流、重复记录、日期越界、数量异常或分页不全，受影响的快照沿用上次结果。站表和观测表按需读取，独立于题录与论文数。
 
+### 按站找海啸观测
+
+- [NOAA PMEL 专题](https://nctr.pmel.noaa.gov/database_devel.html)提供震例说明，部分含海啸传播模拟和实测波形对比。程序核对机构专题正文的 UTC 时间、地图位置和震级。要求时间差不超过 90 秒、震中距离不超过 55 km、震级差不超过 0.35，并且候选唯一、震例有 NCEI 地震与海啸编号。2012 年[海达瓜伊](https://nctr.pmel.noaa.gov/queencharlotte20121027/)的当地日期与 UTC 相差一天，2014 年[格雷罗](https://nctr.pmel.noaa.gov/guerrero20140418/)的地图年份与报告正文不一致，分别以正文的 UTC 时刻核对。
+- [DART 与沿岸验潮资料](https://www.ngdc.noaa.gov/hazard/data/DART/)按 USGS 事件 ID、NOAA 两个编号及 UTC 发震日匹配。现有八次地震允许直接查看测站文件，未核实或非地震成因的目录留待核对。2012 年[苏门答腊](https://nctr.pmel.noaa.gov/sumatra20120411/)文件时间段覆盖两次大震，关联到报告采用的第一场主震，归因时须分窗。
+- 清单使用每份数据文件的第 2 至 7 列日历时间。比较时请使用原始秒级时间，勿将第一列当作跨文件统一的起算点。按[资料说明](https://www.ncei.noaa.gov/products/natural-hazards/tsunamis-earthquakes-volcanoes/tsunamis/recent-significant-events/kamchatka-jul-2025-tsunami-dart-summary)，第 8 至 10 列是观测、拟合潮汐与残差，单位为米。残差中还可能包含漂移、气象及仪器信号。本站只统计数据行、含缺测标记的行和重复时刻，不从序列推算海啸振幅或到时。
+- 不同时间窗即使重叠也保留原始文件。同一站在一场地震中只计一次。下载的 CSV 包含站号、起止时刻、缺测和重复标记数及 NOAA 原始链接。站点、文件和专题都不计为论文。深度更新核对 PMEL 目录及新增专题页，并轮查 NCEI 已确认的目录。来源异常时保留上次成功记录。复核程序见 [sea_level.py](../tools/sea_level.py)。
+
 ## 学科范围
 
 震例页只收录研究对象符合地学范围且能关联到具体地震的论文。文献库另设「专题研究」，用于检索尚无确定震例的实验、方法和区域研究。只在补充材料、题名、公开摘要或其他可复核证据能确定震例后才计入该震例，按 DOI 和版本组去重。

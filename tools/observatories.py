@@ -11,6 +11,7 @@ import hashlib,math,re,time
 
 from catalogue import DATA,get,now,iso,pack,write,read,jsonlines,save,RateLimited
 from ocean import BASE
+import sea_level
 
 FOLDER=DATA/'observations'
 NGL='https://geodesy.unr.edu/NGLStationPages/'
@@ -186,7 +187,7 @@ def generate(events,put):
     summary={'events':len(indexed),'count':sum(map(len,indexed.values())),
              'raw':sum(d['raw']for d in checks.values()),'eligible':len(water),
              'types':dict(Counter(str(v[6])for rows in indexed.values()for v in rows))}
-    return {'ngl':gnss,'water':summary,'byTsunami':ts}
+    return {'ngl':gnss,'water':summary,'byTsunami':ts,**sea_level.generate(events,store)}
 
 
 def validate(events,meta,root):

@@ -10,7 +10,7 @@ import dzyj
 import serials
 import openaire
 import europe_pmc
-import observatories,source_products
+import observatories,source_products,sea_level
 import directories,isc_links,isc_cn
 import scope_filter
 import earth_archive
@@ -39,6 +39,8 @@ SOURCES={
     'cenc':('中国地震台网','https://www.ceic.ac.cn/'),
     'nedc':('国家地震科学数据中心 · 境内速报',bulletin.PAGE+'?PAGEID=earthquake_subao'),
     'ngl':('NGL · GNSS 时间序列','https://geodesy.unr.edu/'),
+    'pmel':('NOAA PMEL · 海啸专题',sea_level.PMEL),
+    'dart':('NOAA NCEI · 海平面序列',sea_level.DART),
     'runups':('NOAA · 海啸观测点','https://doi.org/10.7289/V5PN93H7'),
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
@@ -170,9 +172,9 @@ def bulletin_cn(p):
 def ncei(p):
     p.accept(hazard(p.key,now().year-1))
 def noaa_stream(tasks,observations):
-    """One HTTP stream for the three products on the same NCEI server."""
+    """Share one request stream across NCEI products."""
     limited=False;first=True
-    for key in ('significant','waves','runups'):
+    for key in ('significant','waves','runups','dart'):
         if key not in tasks:continue
         p=tasks[key]
         if limited:
@@ -181,6 +183,7 @@ def noaa_stream(tasks,observations):
         if not first:time.sleep(2)
         first=False
         if key=='runups':safely(observatories.update_water,p,observations)
+        elif key=='dart':safely(sea_level.update_files,p,observations)
         else:safely(ncei,p)
         limited='HTTP 429' in p.problems
 def journal_queries(p,deep=False):
@@ -799,7 +802,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     tasks={k:Probe(k,old.get('checks',{}).get(k,{}),rotation=old.get('rotations',{}).get(k,[])) for k in SOURCES}
     observations={}
     if not deep:
-        for k in ['waves','significant','gcmt','ngl','runups','comet']:tasks.pop(k)
+        for k in ['waves','significant','gcmt','ngl','runups','comet','dart','pmel']:tasks.pop(k)
     targets={}
     retros=retrospective(events,ix,int(old.get('offset',0)),targets)
     watch=None
@@ -843,7 +846,10 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         futures.append(executor.submit(datacite_feeds))
         if 'significant' in tasks:futures.append(executor.submit(noaa_stream,tasks,observations))
         for k,p in tasks.items():
-            if k in HEP or k in CAST or k in ('usgs','finite','dc','repositories','significant','waves','runups'):continue
+            if k in HEP or k in CAST or k in ('usgs','finite','dc','repositories','significant','waves','runups','dart'):continue
+            if k=='pmel':
+                futures.append(executor.submit(safely,sea_level.update_pages,p,observations))
+                continue
             if k=='comet':
                 futures.append(executor.submit(safely,source_products.update_comet,p,observations))
                 continue
@@ -901,7 +907,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         print('Check',k,checks[k]['status'],p.total,flush=True)
     if not any(tasks[k].calls for k in ('cr','venues','dc','repositories','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','castch','castpg','dzyj','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
-    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl','runups','comet','finite') for p in t.rows]
+    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','geoscope','ngl','runups','comet','finite','dart','pmel') for p in t.rows]
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)
     waiting=discover.candidates(pool)
     promoted=discover.promote(updated,waiting,rows,known)
@@ -1049,6 +1055,7 @@ def update(args):
         commit_works(works)
         serials.commit(subjects)
         observatories.commit(observations)
+        sea_level.commit(observations)
         source_products.commit(observations)
         write(DATA/'status.json',json.dumps(state,ensure_ascii=False,indent=2))
     else:

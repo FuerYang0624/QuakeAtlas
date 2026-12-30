@@ -2099,6 +2099,11 @@ a.bar-cell:hover b{text-decoration:underline;text-underline-offset:3px}
 .inv-station strong,.inv-water strong{font-size:15px;overflow-wrap:anywhere}
 .inv-station span,.inv-series small,.inv-pages span,.inv-place,.inv-values,.inv-empty{font-size:12px;color:var(--muted)}
 .inv-station b,.inv-water>b{font-size:15px;margin-left:auto}
+.sea-file .inv-water a{font-size:13px;font-weight:620}
+.sea-file .inv-place{font-variant-numeric:tabular-nums;line-height:1.6}
+.sea-span{position:relative;height:5px;margin:10px 1px;background:var(--thin);border-radius:4px}
+.sea-span i,.sea-span b{position:absolute;inset-block:0;border-radius:4px;background:var(--brand)}
+.sea-span b{inset-block:-4px;width:2px;background:var(--body);box-shadow:0 0 0 1px var(--cloud)}
 .inv-entry{margin:0;padding:15px 0;border-bottom:1px solid var(--thin);line-height:1.55}
 .inv-series{font-size:13px;color:var(--body);margin-top:8px}
 .inv-series a{min-width:110px;font-weight:620}

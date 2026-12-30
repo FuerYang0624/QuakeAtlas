@@ -260,6 +260,11 @@ def build():
     meta['catalogues']['gfzMT']=sum(bool(e.get('gfz',{}).get('mt'))for e in events)
     meta['catalogues']['iscQueue']=len(state.get('iscQueue',{}))
     meta['observations']=observatories.generate(events,write_site)
+    for event in events:
+        tid=str(event.get('wave',{}).get('id'))
+        row=atlas[event['id']]
+        if tid in meta['observations']['reports']:row['pmel']=1
+        if tid in meta['observations']['bySeries']:row['seaSeries']=1
     collection=geonet.generate(works,write_site)
     if collection:meta['geonet']=collection
     if series:=myanmar.generate({**works,**subjects},write_site):meta['gcap']=series
