@@ -5,7 +5,7 @@ from xml.etree.ElementTree import parse as xmlparse
 from urllib.parse import urlsplit,parse_qs
 import collections
 import serials
-import catalogue_audit
+import catalogue_audit, deposits
 import dzyj
 import audit_serials
 import observatories,source_products
@@ -136,6 +136,7 @@ def check():
     assert geonet.generate(works,compare_collection)==meta.get('geonet',{})
     assert myanmar.generate({**works,**subjects},compare_collection)==meta.get('gcap',{})
     source_products.validate(events,meta['products'],OUT)
+    assert meta['depositAudit']==deposits.summary(read(deposits.REPORT))
     assert meta['journalAudit']==audit_serials.summary(read(audit_serials.REPORT))
     assert meta['events']==len(keys) and meta['identifiers']==len(works)+len(subjects)
     assert meta['subjects']==sum(1 for g in Families(subjects).groups()) and meta['linked']+meta['subjects']==meta['records']

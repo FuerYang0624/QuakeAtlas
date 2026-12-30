@@ -1,0 +1,127 @@
+{
+  "cutoff": "2026-12-30T06:00:00Z",
+  "pageSize": 500,
+  "query": "types.resourceTypeGeneral:(Dataset OR Model OR Collection OR Text OR Software OR Other OR Workflow OR ComputationalNotebook OR Report OR Preprint) AND (titles.title:(earthquake OR earthquakes OR aftershock OR aftershocks OR foreshocks OR coseismic OR postseismic OR interseismic OR tsunami OR tsunamis OR megathrust OR tsunamigenic OR seismogeodesy OR seismogeodetic OR seismograms OR \"seismic waveforms\" OR \"fault slip\" OR \"slow slip\" OR \"slip distribution\" OR \"slip deficit\" OR \"fault rupture\" OR \"rupture process\" OR \"dynamic rupture\" OR \"finite fault\" OR \"source time function\" OR \"moment tensor\" OR \"focal mechanism\" OR \"back projection\" OR \"source inversion\" OR \"seismic source\" OR \"rupture models\" OR \"rupture propagation\" OR \"strong motion\" OR \"ground motion\" OR \"地震\" OR \"震源\" OR \"海啸\" OR \"同震\") OR subjects.subject:(earthquake OR earthquakes OR aftershock OR aftershocks OR foreshocks OR coseismic OR postseismic OR interseismic OR tsunami OR tsunamis OR megathrust OR tsunamigenic OR seismogeodesy OR seismogeodetic OR seismograms OR \"seismic waveforms\" OR \"fault slip\" OR \"slow slip\" OR \"slip distribution\" OR \"slip deficit\" OR \"fault rupture\" OR \"rupture process\" OR \"dynamic rupture\" OR \"finite fault\" OR \"source time function\" OR \"moment tensor\" OR \"focal mechanism\" OR \"back projection\" OR \"source inversion\" OR \"seismic source\" OR \"rupture models\" OR \"rupture propagation\" OR \"strong motion\" OR \"ground motion\" OR \"地震\" OR \"震源\" OR \"海啸\" OR \"同震\") OR descriptions.description:(coseismic OR postseismic OR aftershocks OR megathrust OR seismogeodesy OR \"earthquake rupture\" OR \"tsunami source\" OR \"tsunami waveform\" OR \"tsunami simulation\" OR \"tsunami observations\" OR \"fault slip\" OR \"fault rupture\" OR \"dynamic rupture\" OR \"finite fault\" OR \"earthquake source\" OR \"earthquake catalogue\" OR \"earthquake catalog\" OR \"moment tensor\" OR \"source time function\" OR \"focal mechanisms\"))",
+  "years": [
+    {
+      "year": 2010,
+      "records": 404,
+      "pages": 1,
+      "query": "504ff9b74c098349",
+      "doiSha256": "87e90381a9f8d4cbc139f0b4eccdb1c163b76a8aa94f783cf118837b3ae3f543"
+    },
+    {
+      "year": 2011,
+      "records": 367,
+      "pages": 1,
+      "query": "d3688dc2b1f92eab",
+      "doiSha256": "562a17df42f6225b07b1908933baeffa37486cd1ff0b729ff52667f660743d81"
+    },
+    {
+      "year": 2012,
+      "records": 966,
+      "pages": 2,
+      "query": "3c0d4cdfbc1743fc",
+      "doiSha256": "f70dd26d5bf714d9c55ecdbc944c0edb847433b40d2e999789c63269029a955b"
+    },
+    {
+      "year": 2013,
+      "records": 384,
+      "pages": 1,
+      "query": "3a23a4e298283e54",
+      "doiSha256": "8bb2583983de9168568a8c7f9b1a3722b38edbb26665a448d8622761fba4a4a5"
+    },
+    {
+      "year": 2014,
+      "records": 1037,
+      "pages": 3,
+      "query": "efa94f854bb749c1",
+      "doiSha256": "eca43b73c84614d4b8e9f1b46517c2dbe21261a2ca3fb2d0f71b6939e7494880"
+    },
+    {
+      "year": 2015,
+      "records": 839,
+      "pages": 2,
+      "query": "64dfa6c66fdd13b8",
+      "doiSha256": "3a13922d8cc15fe6e013f45383f4547445cad64046bee371532ad05fb406aa0f"
+    },
+    {
+      "year": 2016,
+      "records": 1092,
+      "pages": 3,
+      "query": "5387eb7dbec04106",
+      "doiSha256": "6a81ef903ccca118db0c4d8f5e4490013c0c1cb08a55c416c646a3ee9f8f0187"
+    },
+    {
+      "year": 2017,
+      "records": 4186,
+      "pages": 9,
+      "query": "616345dbc7ad0df8",
+      "doiSha256": "703da8152a2b9d0186490d13a72e909fb0d3b1e64516d92b2f21b603077cfad3"
+    },
+    {
+      "year": 2018,
+      "records": 4357,
+      "pages": 9,
+      "query": "90e73b8e99b26844",
+      "doiSha256": "1ec6009e2afec25847ec329a23b47ee6de55341fdea1a77b1067725abe2f22cb"
+    },
+    {
+      "year": 2019,
+      "records": 4690,
+      "pages": 10,
+      "query": "070cec81f008f8e3",
+      "doiSha256": "4524c10301195f720377c89d44175add4a613339563ba1d8ddbf04f1f1d54c11"
+    },
+    {
+      "year": 2020,
+      "records": 6227,
+      "pages": 13,
+      "query": "473542da5907f210",
+      "doiSha256": "5fb1fd11e8dde6cecec3e21c8b772257e255ce014370b7b2f0ffaf28f6b91799"
+    },
+    {
+      "year": 2021,
+      "records": 6809,
+      "pages": 14,
+      "query": "698e8b2cf8faa230",
+      "doiSha256": "b1b7959e3899dbd627cdbf8749bc840653281954dadf3718efa514c9b6dcc714"
+    },
+    {
+      "year": 2022,
+      "records": 5585,
+      "pages": 12,
+      "query": "d31d63aa1e902550",
+      "doiSha256": "d4f6d920baf8d967b349383fa279537a4f3839bcf8b895fe7d7efe10bc4f7509"
+    },
+    {
+      "year": 2023,
+      "records": 5496,
+      "pages": 11,
+      "query": "92f641fbb4c9226f",
+      "doiSha256": "bbdfc2775da301ce42902579e7ba3a2af0e2eeef11f133e82654bbab3b2f6791"
+    },
+    {
+      "year": 2024,
+      "records": 6057,
+      "pages": 13,
+      "query": "65491d36fc9c2c9f",
+      "doiSha256": "29a45ed7f128c5acfb4cfc9219552f072fe5ee124ccda24882a5ecba0f54b08f"
+    },
+    {
+      "year": 2025,
+      "records": 4491,
+      "pages": 9,
+      "query": "33e89dc2e8386645",
+      "doiSha256": "c16f894fa32f4581b7e35cc5e108695cb26d4015c5c4928f06bc2d079fb6f464"
+    },
+    {
+      "year": 2026,
+      "records": 9145,
+      "pages": 19,
+      "query": "d99c7a387e3dccfb",
+      "doiSha256": "3817fe6be1ce1d6b8706e8dec59249ce142add5c5cd62eab42e64f0bd3d8ef2c"
+    }
+  ],
+  "total": 62132
+}

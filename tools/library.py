@@ -44,6 +44,17 @@ def reading_matches(p,note):
     return (note.get('sourceTitle',p['title'])==p['title'] and
             note.get('sourceRevision',p.get('revision',0))==p.get('revision',0))
 
+def apply_reading(p,note):
+    """A curated caption and its methods stay with the reviewed edition."""
+    if not note or not reading_matches(p,note):return False
+    if 'tags' in note:
+        tags=note['tags']
+        if not tags or len(set(tags))!=len(tags) or not set(tags)<=set(RULES):
+            raise ValueError('Invalid reviewed methods: '+p['id'])
+        p['tags']=list(tags)
+    p.update({k:note[k] for k in ('translation','en','zh')},model='整理')
+    return True
+
 def approved_title(p,entry):
     """The translation belongs only to the inspected title and version."""
     return (isinstance(entry,dict) and not p.get('publisherTitle') and
@@ -79,8 +90,7 @@ def pinned(items,ix):
     for key,note in read(CONFIG/'readings.json',{}).items():
         if key not in items:continue
         p=items[key]
-        if not reading_matches(p,note):continue
-        p.update({k:note[k]for k in ('translation','en','zh')},model='整理')
+        if not apply_reading(p,note):continue
         if detail:=note.get('roles'):
             positions={ix.bykey[ident]:why for ident,why in detail.items()}
             if len(positions)!=len(detail) or set(positions)!=set(p['events']):

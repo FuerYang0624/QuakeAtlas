@@ -6,7 +6,7 @@ snapshot advances only on unique DOI reconciliation, never on guessed page count
 from __future__ import annotations
 from pathlib import Path
 import argparse,gzip,hashlib,json,re,time
-from fetch import CACHE,get,read,write,pack,asdate,iso,now
+from fetch import CACHE,CONFIG,get,read,write,pack,asdate,iso,now
 from metadata import doi
 API='https://api.datacite.org/dois'
 FIELDS='doi,titles,creators,publisher,publicationYear,types,descriptions,dates,relatedIdentifiers,container,created,state,url,subjects,version'
@@ -224,12 +224,51 @@ def identity(row):
         raise ValueError('DataCite identity mismatch')
     return key
 
+REPORT=CONFIG/'deposit-audit.json'
+
+def request(year,until,page_size):
+    q=QUERY+f' AND publicationYear:{year} AND created:[* TO {until}]'
+    return {'query':q,'page[size]':page_size,'sort':'created','fields[dois]':FIELDS}
+
+def label_of(args):
+    return hashlib.sha256(pack(args).encode()).hexdigest()[:16]
+
+def reconcile(grouped,until,size):
+    """Use only complete years. Do not expose raw author metadata or text."""
+    years=[]
+    seen=set()
+    for year,ids in sorted(grouped.items()):
+        if seen.intersection(ids):raise ValueError('Duplicate DOI across archive years')
+        seen.update(ids)
+        years.append(dict(year=year,records=len(ids),pages=max(1,(len(ids)+size-1)//size),
+                          query=label_of(request(year,until,size)),
+                          doiSha256=hashlib.sha256(('\n'.join(sorted(ids))+'\n').encode()).hexdigest()))
+    report=dict(cutoff=until,pageSize=size,query=QUERY,years=years,total=len(seen))
+    summary(report)
+    return report
+
+def summary(report):
+    """Check a fixed DataCite snapshot without depending on live API availability."""
+    until=report['cutoff'];size=report['pageSize'];years=report['years']
+    if (not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ',until) or asdate(until)>now()
+            or type(size)!=int or not 1<=size<=1000 or report['query']!=QUERY or not years):
+        raise ValueError('Invalid deposit audit')
+    for y,row in enumerate(years,2010):
+        n=row['records']
+        if (row['year']!=y or y>asdate(until).year or type(n)!=int or n<0 or
+            type(row['pages'])!=int or row['pages']!=max(1,(n+size-1)//size) or
+            row['query']!=label_of(request(y,until,size)) or
+            not re.fullmatch('[a-f0-9]{64}',row['doiSha256'])):
+            raise ValueError(f'Invalid deposit receipt for {y}')
+    if sum(r['records']for r in years)!=report['total']:raise ValueError('Invalid deposit total')
+    return dict(start=2010,through=years[-1]['year'],cutoff=until,records=report['total'],
+                pages=sum(r['pages'] for r in years))
+
 def archive(folder,year,until,page_size=500,retries=3):
     if not 2010<=year<=now().year or asdate(until)>now() or not 1<=page_size<=1000 or not 1<=retries<=8:
         raise ValueError('Invalid snapshot window')
-    q=QUERY+f' AND publicationYear:{year} AND created:[* TO {until}]'
-    base={'query':q,'page[size]':page_size,'sort':'created','fields[dois]':FIELDS}
-    label=hashlib.sha256(pack(base).encode()).hexdigest()[:16]
+    base=request(year,until,page_size)
+    label=label_of(base)
     root=folder/f'{year}-{label}'
     root.mkdir(exist_ok=True,parents=True)
     mark=root/'verified.json'
@@ -303,12 +342,26 @@ if __name__=='__main__':
     parser.add_argument('--attempts',type=int,choices=range(1,9),default=3,
                         help='maximum attempts per short page, never retry HTTP 429')
     parser.add_argument('--keep-going',action='store_true',help='continue other years after an incomplete window')
-    o=parser.parse_args();failed=[]
+    parser.add_argument('--publish',action='store_true',help='record a complete 2010-to-cutoff audit after all checks')
+    o=parser.parse_args();failed=[];grouped={}
+    if not 2010<=o.start<=o.through<=asdate(o.cutoff).year:
+        parser.error('Years must be within 2010 and the cutoff year')
+    if o.publish and (o.start!=2010 or o.through!=asdate(o.cutoff).year):
+        parser.error('Only complete annual runs from 2010 to the cutoff can be published')
     for y in range(o.through,o.start-1,-1):
         try:
             rows=archive(o.cache,y,o.cutoff,o.rows,o.attempts)
+            grouped[y]=set(rows)
             print(iso(now()),'verified',y,len(rows),flush=True)
         except (ValueError,OSError) as ex:
             if not o.keep_going:raise
             print(iso(now()),'incomplete',y,str(ex)[:96],flush=True);failed.append(y)
     if failed:raise SystemExit('Incomplete years: '+str(failed))
+    if o.publish:
+        audit=reconcile(grouped,o.cutoff,o.rows)
+        prior=read(REPORT)
+        if prior and (asdate(prior['cutoff'])>asdate(o.cutoff) or
+                      prior['cutoff']==o.cutoff and prior!=audit):
+            raise ValueError('Refusing to replace a newer or conflicting snapshot')
+        write(REPORT,json.dumps(audit,ensure_ascii=False,indent=2))
+        print(summary(audit))

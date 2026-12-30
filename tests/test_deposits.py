@@ -151,6 +151,21 @@ class Objects(unittest.TestCase):
         self.assertIsNone(geonet.member(obj))
 
 class Harvest(unittest.TestCase):
+    def test_snapshot_counts_only_distinct_dois_in_consecutive_windows(self):
+        first={'10.5281/zenodo.12345678',KEY}
+        published=dep.reconcile({2011:set(),2010:first},STAMP,1)
+        self.assertEqual(dep.summary(published),dict(start=2010,through=2011,records=2,pages=3,cutoff=STAMP))
+        self.assertNotIn('zenodo.',json.dumps(published))
+        self.assertEqual(dep.reconcile({2010:list(sorted(first)),2011:set()},STAMP,1),published)
+        with self.assertRaises(ValueError):dep.reconcile({2010:first,2011:{KEY}},STAMP,1)
+        with self.assertRaises(ValueError):dep.reconcile({2010:first,2012:set()},STAMP,1)
+        old=published['years'][0]
+        for k,v in (('pages',1),('doiSha256','a'),('records',9),('query',''),('year',2009)):
+            with self.subTest(k=k),self.assertRaises(ValueError):
+                dep.summary(dict(published,years=[{**old,k:v}]))
+        with self.assertRaises(ValueError):dep.summary(dict(published,total=6))
+        with self.assertRaises(ValueError):dep.summary(dict(published,query='*'))
+
     def test_archive_resumes_verified_pages_and_rejects_repeated_cursor(self):
         with tempfile.TemporaryDirectory() as tmp,patch.object(dep.time,'sleep'),patch.object(dep,'get') as get:
             first=page(deposit(),total=2,cursor='abc')

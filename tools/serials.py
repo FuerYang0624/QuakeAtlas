@@ -6,7 +6,7 @@ when a subsequent deposit supplies the missing evidence.
 """
 from __future__ import annotations
 from library import (DATA,CONFIG,PNAS,public,read,save,jsonlines,terms,topics,
-                     merge,Families,doi,serial_title,asdate,BJ,apply_title,reading_matches)
+                     merge,Families,doi,serial_title,asdate,BJ,apply_title,reading_matches,apply_reading)
 from notes import audit_public_note
 import scope_filter as scope
 import re
@@ -93,7 +93,7 @@ def tracked(p):
 # Broader source families include news, engineering and lab biology. Require
 # geophysical evidence and never assume "rupture" means a tectonic fault.
 BROAD={'pnas','0028-0836','0036-8075','2041-1723','2375-2548','2752-6542',
-       '2045-2322','2095-9273','2052-4463','2352-3409','0023-074X'}
+       '2045-2322','2095-9273','2052-4463','2352-3409','0023-074X','2666-6758','2169-897X','1865-0473'}
 EXTRA_NOISE=scope.pattern(r"""
 (?:human centered design|sensing human activity|detection of whale\w*|modern civil engineering|earthquake (?:loss estimation|costs)|acoustic propagation from a large bolide)|
 (?:plate motion (?:history|since)|geomagnetic field at|plate motion change at the time of|plate motion in early paleogene)|
@@ -203,6 +203,9 @@ def secondary_noise(p,t):
     if re.search(r'^responses? to (?:the )?comments? of| (?:reply|comment)$',t):return True
     if p['journal'] in ('Nature','Science') and not p.get('abstractAvailable') and not p.get('_abstract'):return True
     if PRACTICE.search(t) and not PHYSICS.search(t):return True
+    if re.search(r'\b(?:foundation pit|retaining (?:piles?|walls?)|pile[- ]?raft|tunnel linings?)\b',t):return True
+    if re.search(r'\b(?:monitoring storm|hurricane tracking|storm evolution|cyclone evolution)\b',t) and not re.search(
+            r'\b(?:tsunami|meteotsunami|earthquake|microseisms?)s?\b',t):return True
     if re.search(r'\b(?:shielding piles?|vibration isolation|structural damping systems?|tunnel linings?|blast loading|model piles?|pile foundation|elastic metamaterials?)\b',t) and not PHYSICS.search(t):return True
     if re.search(r'\b(buildings?|bridges?|tunnels?|dams?|pipeline\w*|infrastructure|offshore structures?|basins? of attraction)\b',t):
         if not (PHYSICS.search(t) or re.search(r'\b(?:catalog\w* building|building (?:a|an|the|earthquake|seism\w*|fault|data)|building blocks?|natural dams?|landslide dams?|reservoir induced|dam induced|research infrastructure|seismic stations?|seismic network\w*)\b',t)):
@@ -225,6 +228,9 @@ def reviewed_subject(p):
     # “Victims” in this original title refers to archaeological evidence
     # within a dated tsunami layer. It is not a health outcome study.
     if why=='social' and key=='10.1073/pnas.2114213118':return r
+    # This review discusses coastal preparedness but explicitly surveys
+    # tsunami observations, propagation, inundation and hybrid forecasting.
+    if why=='application' and key=='10.1038/s44304-026-00195-7':return r
     return r if why in ('','unconfirmed') else None
 
 # Specific observations and methods whose names often replace "earthquake"
@@ -452,8 +458,7 @@ def commit(rows,path=FILE):
     for k in sorted(rows):
         p=rows[k]
         note=notes.get(k)
-        if note and not note.get('roles') and reading_matches(p,note):
-            p.update({field:note[field] for field in ('translation','zh','en')},model='整理')
+        if note and not note.get('roles'):apply_reading(p,note)
         audit_public_note(p)
         if k in titles:apply_title(p,titles[k])
         if p.get('events') or p.get('proof') or not qualifies(p):raise ValueError('Invalid subject '+k)

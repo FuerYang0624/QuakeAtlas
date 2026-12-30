@@ -92,7 +92,9 @@ python tools/catalogue_audit.py --through 2026 --secondary .cache/oa-core --pnas
 
 元数据来源包括 [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/)、[OpenAlex](https://developers.openalex.org/)、[DataCite](https://support.datacite.org/docs/api)、[EarthArXiv](https://eartharxiv.org/) 的[原站新稿](https://eartharxiv.org/rss/preprints/)与 DOI 登记、[arXiv](https://info.arxiv.org/help/api/index.html) 检索与 [physics.geo-ph 逐日公告](https://rss.arxiv.org/atom/physics.geo-ph)、[内陆地震](https://nldz.magtechjournal.com/CN/current)、[地震地质](https://www.dzdz.ac.cn/)、[地震](https://dizhen.ief.ac.cn/)、[武汉大学学报（信息科学版）](https://ch.whu.edu.cn/)和[中国地震局地震预测研究所](https://www.ief.ac.cn/kydts/index.html)公开目录与简报。每条文献保留上游标识和可用的公开入口。部分 Crossref 条目将机构地址写在作者列表中。存在个人署名且机构地址特征明确时，单独展示疑似机构行，作者检索和引文导出使用其余署名。集体作者和单独机构署名按原表保留。
 
-[DataCite](https://support.datacite.org/docs/queries) 分两轮核对。每轮固定时间上界，记录数和去重后的 DOI 数不符时复查缺页，仍不一致则保留上次成功时间，下一轮回查。收到限流信号时停止该通道。先按登记日期查数据集、预印本、会议论文和报告，随后按题名、主题词和说明补查观测、模型、代码与工作流。后者每轮复查最近三天的登记，深查另核对修订。按 DOI 去重，单独检查返回总数、时间边界与页面完整性。一轮失败时保留其他来源已经核实的结果，缺页不计为成功。
+[DataCite 历年核对表](../config/deposit-audit.json)按发表年份逐页检索，用同一个 UTC 登记截止时间锁定范围。每页同时检查请求、数量、游标、DOI 和年份，跨年份再次查重。结果可用 `python tools/deposits.py --through 2026 --cutoff 2026-12-30T06:00:00Z` 复查。加 `--publish` 后，只有连续年份均完成才写入核对表。DOI 指纹按每年小写 DOI 升序、一行一个并保留末尾换行计算 SHA-256。上游会更正和撤回记录，晚些复查时同一个截止时间的结果也可能发生变化。候选数包含多个版本和范围外的结果，筛选与合并后的站内资料另计。
+
+[DataCite](https://support.datacite.org/docs/queries) 日常更新分两轮核对。每轮固定时间上界，记录数和去重后的 DOI 数不符时复查缺页，仍不一致则保留上次成功时间，下一轮回查。收到限流信号时停止该通道。先按登记日期查数据集、预印本、会议论文和报告，随后按题名、主题词和说明补查观测、模型、代码与工作流。后者每轮复查最近三天的登记，深查另核对修订。按 DOI 去重，单独检查返回总数、时间边界与页面完整性。一轮失败时保留其他来源已经核实的结果，缺页不计为成功。
 
 专题资料先核对 DOI 前缀与资料库署名，再检查研究对象、资料类型与作者。对普通文本、代码和工作流还要从源说明确认存在可复用的文件或输入输出。例如[缅甸地震的动力破裂模型](https://doi.org/10.5281/zenodo.17443089)登记为 Text，但同时提供模型配置、初始应力和计算结果。详情保留原始登记类型。资料入口覆盖 Zenodo、PANGAEA、GFZ Data Services、USGS、EarthScope、OpenTopography、NOAA、figshare 等。开放存档不代表经过同行评议，代码、反演结果和观测资料均不计入期刊论文。单台站、系列总集和独立模型可以各有 DOI，同一份资料的不同版本合并展示。暂时不能核到具体震例的资料保留为专题。REGNOM 坐标时间序列提及 2010 年地震是为了说明建站背景，不以此确认单震归属。
 
@@ -148,6 +150,8 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 
 [法国 IPGP 的 GEOSCOPE 地震目录](https://geoscope.ipgp.fr/index.php/en/earthquake-data/catalogs-of-earthquakes)按年列出地震。2010–2013 年保留机构档案地址，2014 年起链接到事件页。按时间、位置和震级双向核对，遇到两条候选放弃自动匹配。2014 年起如果两边都有台网事件标识，还要求编号相同。机构页面可能含宽频带波形、震相到时及 SCARDEC 反演结果。目录入选不代表反演成功，也不修改震例主参数。日常更新检查本年，深查再核实上年和一个轮换的历史年份。
 
+[Jia 等的 40 场深源地震研究](https://doi.org/10.1029/2025AV001701)与[子震源参数表](https://doi.org/10.5281/zenodo.15263621)按 `SubeventModels/subevent_source_parameters.txt` 中的 Event 块编号对应。第 22–40 组为 2010 年以来的 19 场，共 68 个子震源。用日期、首个子源的位置和深度以及该组矩震级，与目录交叉核对。2010 年 7 月 23 日的三场地震按三组分别归属。2015 年 11 月 24 日的两场地震矩震级相同，另核对位置和深度。模型参数来自反演，不能替代目录的发震时刻或定位。模型与论文分开计数。
+
 台网附件从 GEOSCOPE 的震例页读取。自动震源参数图和两节面示意图作为 SCARDEC 模型资料列出。仅有反演图时不计为可下载的台网波形。只记录原页实际列出的 IPGP 文件，核对机构发震时刻、年、事件代码及路径。没有通过校验时保留目录入口，不按命名习惯拼接下载地址。常规更新优先检查新震例，同时轮换旧记录，每次至多 2 页，深查至多 6 页。上游连接失败时保留已经核实的清单。
 
 - 旧版 SEED 压缩包和新版 miniSEED ZIP 含台网记录。台站清单可用于检查记录时段。历史 VHZ 与现代 LHZ 图是垂直分量记录图，不能与区域位置图混用。
@@ -163,9 +167,9 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 
 [年度核验工具](../tools/audit_serials.py)把超过 12,400 条的期刊年分成 12 个月。每月按 DOI 唯一性检查，缺页时换排序方向，全年取并集再对照原始年计数。缺失的月份可续传，缓存与查询不一致时停止。只对已知创刊前的年份接受两次独立的零计数，例如 [Scientific Reports 于 2011 年 6 月创刊](https://www.nature.com/articles/s41598-021-92477-5)。目录核验是有时间边界的快照，增量检查独立运行。
 
-[逐刊核对的 ISSN 清单](../config/journals.tsv)包括地震学、震源物理、大地测量、遥感、海洋、海啸及部分中英文区域期刊。PNAS、GRL 和 EPSL 分别使用纸本和电子刊号检索。PNAS 全名中的 Proceedings 不表示会议，PNAS Nexus 作为独立期刊。每轮向 Crossref 按 ISSN 分组请求最近登记的论文，不要求题名出现地震名称。深度检索也复查最近更新的元数据，补充上线日期、摘要与版本关系。新增专刊覆盖《Journal of Earthquake and Tsunami》、PEPI、JGR Earth Surface、海洋动力学、InSAR 与遥感观测等方向。刊名和印刷、电子 ISSN 按 OpenAlex 期刊记录和 Crossref 公开题录核对，自动检查号码重复和校验位。当前监测 140 种期刊。普通期刊各组分别保存新登记与修订的进度，某一组被限流、漏页或超时就留在该时间段，下轮继续补查。期刊可能没有为个别文章注册 Crossref DOI，或尚未交付完整元数据。
+[逐刊核对的 ISSN 清单](../config/journals.tsv)包括地震学、震源物理、大地测量、遥感、海洋、海啸及部分中英文区域期刊。PNAS、GRL 和 EPSL 分别使用纸本和电子刊号检索。PNAS 全名中的 Proceedings 不表示会议，PNAS Nexus 作为独立期刊。每轮向 Crossref 按 ISSN 分组请求最近登记的论文，不要求题名出现地震名称。深度检索也复查最近更新的元数据，补充上线日期、摘要与版本关系。新增专刊覆盖《Journal of Earthquake and Tsunami》、PEPI、JGR Earth Surface、海洋动力学、InSAR 与遥感观测等方向。刊名和印刷、电子 ISSN 按 OpenAlex 期刊记录和 Crossref 公开题录核对，自动检查号码重复和校验位。当前监测 161 种期刊。新增重点包括 AGU Advances、npj Natural Hazards、The Innovation Geoscience、Computers & Geosciences、地质学和近岸沉积学期刊。普通期刊各组分别保存新登记与修订的进度，某一组被限流、漏页或超时就留在该时间段，下轮继续补查。期刊可能没有为个别文章注册 Crossref DOI，或尚未交付完整元数据。
 
-另用 [Europe PMC](https://europepmc.org/RestfulWebService) 按刊号和题名、摘要在 20 种期刊中补查。核对正式刊号、DOI、出版类型及撤稿标记，剔除新闻、社论和更正。双刊号指向不同期刊时不采用。对仅能从摘要判断方向的研究，如实验断层摩擦、微震触发、板块边界应力，要求相互支持的物理线索。没有震例证据的论文仅进「专题研究」，不会写入震例或增加某次地震的篇数。另一条路径会按 ISC 卷、期、起始页定位《地球物理学报》存档，核对 DOI、期刊、出版年和英文题名后补入原刊的中英文题名。
+另用 [Europe PMC](https://europepmc.org/RestfulWebService) 对同一份 161 种期刊清单分组补查，优先查核心刊，再覆盖其余刊号。只统计 Europe PMC 实际返回的候选，其学科覆盖与 Crossref 不同。核对正式刊号、DOI、出版类型及撤稿标记，剔除新闻、社论和更正。双刊号指向不同期刊时不采用。对仅能从摘要判断方向的研究，如实验断层摩擦、微震触发、板块边界应力，要求相互支持的物理线索。没有震例证据的论文仅进「专题研究」，不会写入震例或增加某次地震的篇数。另一条路径会按 ISC 卷、期、起始页定位《地球物理学报》存档，核对 DOI、期刊、出版年和英文题名后补入原刊的中英文题名。
 
 ### 论文里的震例扮演什么角色
 

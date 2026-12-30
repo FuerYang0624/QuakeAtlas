@@ -176,7 +176,7 @@ function create({t,ic,esc,linkOut}){
   return `<details class="model-files geoscope-files"><summary><span>GEOSCOPE · ${label}
    <small>${esc(h.id)} · ${[data?(zip?'miniSEED':'SEED'):'',plots?t('记录图','Plots'):'',fit?'SCARDEC':''].filter(Boolean).join(' · ')}</small></span>${ic('next',14)}</summary>
    <div class="model-downloads">${data}${segments}${plots}${arrival}${fit}</div>
-   <small>${t('文件由 IPGP 托管。使用前请核对实际台站、分量与缺测。理论到时和合成波形来自模型。','IPGP hosts these files. Verify channel coverage and data gaps. Predicted times and synthetics are model outputs.')}</small>
+   <small>${data?t('文件由 IPGP 托管。使用前请核对实际台站、分量与缺测。理论到时和合成波形来自模型。','IPGP hosts these files. Verify channel coverage and data gaps. Predicted times and synthetics are model outputs.'):t('本页仅核到 IPGP 的震源资料，未核到可下载的台网波形包。图中的断层节面来自模型反演。','Source products only. No station waveform archive verified here. The nodal planes come from an inversion.')}</small>
    ${jump(geo,t('查看 IPGP 原始页面','IPGP event page'),h.t.slice(0,19).replace('T',' ')+' UTC')}</details>`
  }
  function markup(e,local=''){

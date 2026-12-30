@@ -3,7 +3,7 @@ from __future__ import annotations
 from library import *
 from ocean import hazard
 from fetch import quakes as earthquake_query
-from china import CAST,HEP,ISSUES,IEF,LOCAL_KEYS,issue_translation,whu_details,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
+from china import CAST,HEP,ISSUES,IEF,LOCAL_KEYS,issue_translation,whu_details,MissingWHUCitation,zg_details,publisher_details,institute,institutional_list,IEM_HOME,IEM_NAME,iem_records,iem_note
 import concurrent.futures as cf
 import fieldnotes
 import dzyj
@@ -572,7 +572,8 @@ def journal(p,known,index=None):
     def relevant(row):
         title=row['title']
         previous=known.get(row['id'],{})
-        if previous and previous.get('abstractAvailable') and len(previous['date'])==10:return False
+        if (previous and previous.get('abstractAvailable') and len(previous['date'])==10
+                and previous.get('basis')!='seen' and previous.get('title')==title):return False
         return bool(previous or YEAR.search(title) or mags(title) or (index and (any(index.candidates(fold(title))) or
                   (row.get('_abstract') and row['date'] and index.assign(row)))))
     detail={'whu':whu_details,'zg':zg_details}.get(p.key,publisher_details)
@@ -585,7 +586,15 @@ def journal(p,known,index=None):
             h=r['url'].replace('/article/doi/','/cn/article/doi/')if p.key=='whu'else r['url']
             # An issue index can succeed while the publisher's abstract host
             # briefly stalls. Retry only the GET, never the parser or a 429.
-            detail(r,get(h,text=True,timeout=18,attempts=2,size=3_500_000))
+            try:
+                detail(r,get(h,text=True,timeout=18,attempts=2,size=3_500_000))
+            except MissingWHUCitation:
+                # The language-specific page sometimes returns a shell. Try
+                # the journal's canonical DOI page once. A conflicting DOI,
+                # a rate limit or an HTTP error never takes this path.
+                if p.key!='whu' or h==r['url']:raise
+                time.sleep(4)
+                detail(r,get(r['url'],text=True,timeout=18,attempts=1,size=3_500_000))
         except Exception as e:
             p.issue(e)
             if not isinstance(e,ValueError) or len(p.problems)>1:break
@@ -768,6 +777,8 @@ def open_metadata(p,rows,known,subjects):
     print('OpenAIRE · abstracts',len(result),'of',len(batch),flush=True)
 
 def run_jobs(events,known,old,deep,track='',place='',citation=''):
+    previous_subjects=serials.load()
+    journal_records={**previous_subjects,**known}
     urgent=priority_doi.parse(citation)
     if place and not track:raise ValueError('填写检索地名时请同时指定震例编号。')
     pool=Pool([*events,*jsonlines(discover.RESERVE)])
@@ -813,8 +824,8 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
         oa_run=executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
         futures=[executor.submit(cross_stream,tasks,retros,deep),oa_run]
-        futures.append(executor.submit(hep_stream,tasks,known,ix))
-        futures.append(executor.submit(hep_stream,tasks,known,ix,CAST))
+        futures.append(executor.submit(hep_stream,tasks,journal_records,ix))
+        futures.append(executor.submit(hep_stream,tasks,journal_records,ix,CAST))
         futures.append(executor.submit(earthquakes_and_products))
         futures.append(executor.submit(datacite_feeds))
         if 'significant' in tasks:futures.append(executor.submit(noaa_stream,tasks,observations))
@@ -840,7 +851,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
                   fieldnotes.monitor if k in fieldnotes.HOMES else
                   {'gfz':directories.fetch_gfz,'gcmt':directories.fetch_gcmt,'isc':directories.fetch_isc,
                    'nedc':bulletin_cn,'arxiv':arxiv_stream,'egujournals':read_publisher,'eadirect':direct_earth,'geoatom':geoatom_stream,'warehouse':usgs_works.monitor,'ief':reports,'iem':engineering,'pku':rapid.fetch}.get(k,journal))
-            params=[known,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch,fieldnotes.monitor) else []
+            params=[journal_records,ix] if task==journal else [known] if task in (reports,engineering,rapid.fetch,fieldnotes.monitor) else []
             futures.append(executor.submit(safely,task,p,*params))
         for f in futures:f.result()
     for key in ('usgs','emsc','cenc'):
@@ -857,7 +868,6 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         if not tasks['venues'].problems:tasks['venues'].issue('HTTP 429')
     else:
         cross_stream(tasks,[],deep,streams=('venues',),budget=195 if deep else 155)
-    previous_subjects=serials.load()
     for src in ('gfz','gcmt','isc','geoscope'):
         if src in tasks:
             print('Matched',src,directories.attach(pool,src,tasks[src].rows),flush=True)

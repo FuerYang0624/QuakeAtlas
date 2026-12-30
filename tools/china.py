@@ -294,14 +294,18 @@ def publisher_details(p,body):
             if len(ab)>=100 and chinese(ab) and not re.search(r'@|https?://|关键词[:：]|参考文献',ab):p['_abstract']=ab
     return p
 
+class MissingWHUCitation(ValueError):
+    """HTTP 200 response with no article identifier, possibly transient."""
+
 def whu_details(p,body):
     b=soup(body)
     def attr(name):
         node=b.select_one('meta[name="citation_'+name+'"]')
         return node.get('content','')if node else ''
-    identifier=b.select_one('meta[name="dc.identifier"]')
-    verified=doi(attr('doi')) or (doi(identifier.get('content','')) if identifier else '')
-    if verified!=p['id']:raise ValueError('No matching citation on publisher page')
+    tags=b.select('meta[name="citation_doi" i],meta[name="dc.identifier" i]')
+    verified={k for node in tags if (k:=doi(node.get('content','')))}
+    if not verified:raise MissingWHUCitation('No article DOI on publisher page')
+    if verified!={p['id']}:raise ValueError('Mismatched DOI on publisher page')
     online=valid_date(attr('online_date').replace('/','-'))
     dt=online or valid_date(attr('publication_date').replace('/','-'))
     authors=[text(z.get('content'))for z in b.select('meta[name="citation_author"]')]

@@ -1,9 +1,9 @@
 {
   "start": 2010,
   "through": 2026,
-  "asOf": "2026-12-30T08:07:57Z",
-  "crossref": 1002927,
-  "unassigned": 2580,
+  "asOf": "2026-12-30T08:36:25Z",
+  "crossref": 1037175,
+  "unassigned": 625,
   "openalex": 189470,
   "supplement": {
     "regional": {
@@ -585,16 +585,22 @@
       "2026": 16459
     },
     "reports": {
+      "2011": 205,
       "2012": 807,
       "2013": 2553,
       "2014": 4021,
+      "2015": 10938,
       "2020": 22463,
       "2021": 24533,
       "2022": 22653,
+      "2023": 23105,
       "2024": 32182,
       "2025": 48695,
       "2026": 49123
-    }
+    },
+    "geoscience": {},
+    "computing": {},
+    "coastal": {}
   },
   "filters": {
     "grl": [
@@ -894,6 +900,45 @@
     ],
     "reports": [
       "2045-2322"
+    ],
+    "geoscience": [
+      "2576-604X",
+      "2948-2100",
+      "2959-8753",
+      "2666-6758",
+      "1681-1208",
+      "0022-135X",
+      "1884-0884",
+      "0016-7649",
+      "2041-479X",
+      "1038-4871",
+      "1440-1738",
+      "1000-9515",
+      "1755-6724",
+      "2197-8670",
+      "2096-5990"
+    ],
+    "computing": [
+      "2076-3263",
+      "2391-5447",
+      "1865-0473",
+      "1865-0481",
+      "0098-3004",
+      "1873-7803",
+      "1435-9529",
+      "1435-9537",
+      "1672-6316",
+      "1993-0321"
+    ],
+    "coastal": [
+      "0037-0738",
+      "1879-0690",
+      "0277-3791",
+      "1873-457X",
+      "0749-0208",
+      "1551-5036",
+      "2169-897X",
+      "2169-8996"
     ]
   },
   "missing": 106,
@@ -8286,26 +8331,300 @@
       ],
       "oaChecked": [],
       "checked": [
+        2011,
         2012,
         2013,
         2014,
+        2015,
         2020,
         2021,
         2022,
+        2023,
         2024,
         2025,
         2026
       ],
       "crossref": {
+        "2011": 205,
         "2012": 807,
         "2013": 2553,
         "2014": 4021,
+        "2015": 10938,
         "2020": 22463,
         "2021": 24533,
         "2022": 22653,
+        "2023": 23105,
         "2024": 32182,
         "2025": 48695,
         "2026": 49123
+      },
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "2576-604X": {
+      "name": "AGU Advances",
+      "issn": [
+        "2576-604X"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "2948-2100": {
+      "name": "npj Natural Hazards",
+      "issn": [
+        "2948-2100"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "2959-8753": {
+      "name": "The Innovation Geoscience",
+      "issn": [
+        "2959-8753"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "2666-6758": {
+      "name": "The Innovation",
+      "issn": [
+        "2666-6758"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "1681-1208": {
+      "name": "Russian Journal of Earth Sciences",
+      "issn": [
+        "1681-1208"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "0022-135X": {
+      "name": "Journal of Geography (Chigaku Zasshi)",
+      "issn": [
+        "0022-135X",
+        "1884-0884"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "0016-7649": {
+      "name": "Journal of the Geological Society",
+      "issn": [
+        "0016-7649",
+        "2041-479X"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "1038-4871": {
+      "name": "Island Arc",
+      "issn": [
+        "1038-4871",
+        "1440-1738"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "1000-9515": {
+      "name": "Acta Geologica Sinica - English Edition",
+      "issn": [
+        "1000-9515",
+        "1755-6724"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "2197-8670": {
+      "name": "Geoenvironmental Disasters",
+      "issn": [
+        "2197-8670"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "2096-5990": {
+      "name": "Journal of Geodesy and Geoinformation Science",
+      "issn": [
+        "2096-5990"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "2076-3263": {
+      "name": "Geosciences",
+      "issn": [
+        "2076-3263"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "2391-5447": {
+      "name": "Open Geosciences",
+      "issn": [
+        "2391-5447"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "1865-0473": {
+      "name": "Earth Science Informatics",
+      "issn": [
+        "1865-0473",
+        "1865-0481"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "0098-3004": {
+      "name": "Computers & Geosciences",
+      "issn": [
+        "0098-3004",
+        "1873-7803"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "1435-9529": {
+      "name": "Bulletin of Engineering Geology and the Environment",
+      "issn": [
+        "1435-9529",
+        "1435-9537"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "1672-6316": {
+      "name": "Journal of Mountain Science",
+      "issn": [
+        "1672-6316",
+        "1993-0321"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "0037-0738": {
+      "name": "Sedimentary Geology",
+      "issn": [
+        "0037-0738",
+        "1879-0690"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "0277-3791": {
+      "name": "Quaternary Science Reviews",
+      "issn": [
+        "0277-3791",
+        "1873-457X"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "0749-0208": {
+      "name": "Journal of Coastal Research",
+      "issn": [
+        "0749-0208",
+        "1551-5036"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {},
+      "openalex": {},
+      "blank": 0,
+      "unresolved": 0
+    },
+    "2169-897X": {
+      "name": "Journal of Geophysical Research: Atmospheres",
+      "issn": [
+        "2169-897X",
+        "2169-8996"
+      ],
+      "oaChecked": [],
+      "checked": [],
+      "crossref": {
+        "2010": 968,
+        "2011": 168,
+        "2012": 819
       },
       "openalex": {},
       "blank": 0,

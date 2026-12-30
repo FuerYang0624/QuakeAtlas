@@ -6,7 +6,7 @@ from associate import pinyin
 from update import SOURCES
 import serials
 import audit_serials
-import catalogue_audit
+import catalogue_audit, deposits
 import dzyj
 import observatories,source_products,geonet,myanmar
 from journal_metrics import display_journal
@@ -247,6 +247,7 @@ def build():
     # Corrections only apply to retired IDs. Never mask a live record.
     meta['workRedirects']={old:new for old,new in addresses.items()
                            if old not in works and old not in subjects and (new in works or new in subjects)}
+    meta['depositAudit']=deposits.summary(read(deposits.REPORT))
     meta['journalAudit']=audit_serials.summary(read(audit_serials.REPORT))
     coverage=catalogue_audit.compact(read(catalogue_audit.REPORT),library)
     coverage['dzyj']=dzyj.inventory(read(CONFIG/'dzyj-issues.json'))

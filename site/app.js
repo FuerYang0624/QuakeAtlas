@@ -902,6 +902,7 @@ function archiveNote(){
  if(!v)return '';
  return `<div class="archive-note"><p><b>${t('机构目录匹配','Agency matches')}</b></p>
  <p><a href="${base('?tab=library&kind=data'+(english?'&lang=en':''))}">${t('按平台查数据、模型与代码','Browse research data and code')}</a> · ${fmt(meta.counts?.data||0)} ${t('条资料，含独立台站记录。','records including station deposits.')}</p>
+ ${meta.depositAudit?`<p class="deposit-check">${linkOut(repo+'/blob/main/config/deposit-audit.json',t('DataCite 历年核对','DataCite historical check'))} · ${meta.depositAudit.start}–${meta.depositAudit.through} · ${fmt(meta.depositAudit.records)} ${t('个候选 DOI，已逐页核对。包括待筛选和不同版本的资料。','candidate DOIs checked page by page, including separate versions and unselected records.')} ${t('登记截止','Registered through')} ${beijing(meta.depositAudit.cutoff).slice(0,16)} ${t('北京时间','UTC+8')}</p>`:''}
  <p>GFZ GEOFON ${fmt(v.gfz)} · Global CMT ${fmt(v.gcmt)} · GEOSCOPE ${fmt(v.geoscope||0)} · ISC ${fmt(v.isc)} ${t('个震例。以上资料独立于论文统计。','events. These records are separate from publication totals.')}</p>
  ${v.samples?`<p><a href="${base('?method=geoscope'+(english?'&lang=en':''))}">GEOSCOPE · ${t('查带波形包的震例','Earthquakes with waveform files')}</a> · ${fmt(v.samples)} ${t('场，按机构页面列出的附件统计。','events with archive links listed by IPGP.')}</p>`:''}
  ${meta.products?`<p>${linkOut('https://earthquake.usgs.gov/data/finitefault/','USGS')} · ${fmt(meta.products.models.matched)} ${t('个震例','events')} · ${fmt(meta.products.solutions)} ${t('套有限断层模型','finite-fault models')} · ${fmt(meta.products.archives)} ${t('个旧版资料包','legacy archives')} · ${fmt(meta.products.curves)} ${t('条矩率曲线','moment-rate curves')}</p>
@@ -1120,7 +1121,7 @@ function evidenceType(p){
  if(!active)return p.events.length?'linked':'subject';
  const proof=p.proof?.[p.events.indexOf(active)]||'';
  if(proof.startsWith('ISC 书目'))return 'isc';
- if(proof.startsWith('补充表')||proof.startsWith('表 '))return 'sample';
+ if(proof.startsWith('补充表')||proof.startsWith('表 ')||proof.startsWith('子震源参数表'))return 'sample';
  if(proof.includes('余震机制'))return 'context';
  if(proof==='标题地名')return 'named';
  if(proof.startsWith('标题'))return 'title';
@@ -1683,12 +1684,34 @@ function gcapResult([n,,file,code,total]){
   ${code?linkOut('https://doi.org/'+key,`SAC · ${total} ${t('个文件','files')} ${ic('upRight',13)}`):''}</div>
   ${code?`<span>DOI　${esc(key)}</span>`:`<span>${t('该编号仅核到反演图，未查到对应波形 DOI。','Summary available. No verified waveform DOI for this number.')}</span>`}`
 }
+function gcapMember(p,id){
+ const root=p.gcapOriginal||p;
+ if(id===root.id)return root;
+ if(!gcapRow(id)||!familyIds(root).includes(id))return p;
+ const details=(root.versionDetails||root.versions||[]).find(v=>v.id===id);
+ return {...root,...details,id,url:'https://doi.org/'+id,gcapOriginal:root,
+    versions:familyIds(root).filter(k=>k!==id)}
+}
 function bindGcap(){
  const selector=$('#gcap-select');
  if(!selector)return;
  selector.onchange=()=>{
     const next=meta.gcap.rows.find(r=>r[0]===Number(selector.value));
-    if(next)$('#gcap-result').innerHTML=gcapResult(next);
+    if(!next)return;
+    if(next[3]&&activePaper&&gcapRow(activePaper.id)){
+        const chosen=gcapMember(activePaper,meta.gcap.prefix+next[3]);
+        if(chosen!==activePaper){
+            activePaper=chosen;
+            const u=new URL(location.href);
+            u.searchParams.set('paper',chosen.id);
+            history.replaceState({...history.state,paper:chosen.id},'',u);
+            const top=modal.scrollTop;
+            showDialog(noteBody(chosen),'reading');bindGcap();
+            modal.scrollTop=top;$('#gcap-select')?.focus({preventScroll:true});
+            return
+        }
+    }
+    $('#gcap-result').innerHTML=gcapResult(next);
  }
 }
 function versionInfo(p){
@@ -1763,10 +1786,14 @@ const evidenceTerms=[
  ['鲁甸', 'Ludian'],['景谷', 'Jinggu'],['漾濞', 'Yangbi'],
  ['同震滑动反演', 'Coseismic slip inversion'],['应力加载评估', 'Stress transfer'],['帕扎尔哲克', 'Pazarcık'],
  ['埃尔比斯坦', 'Elbistan'],['主余震重定位', 'Sequence relocation'],['红外信号对比', 'Infrared comparison'],
+ ['摘要 · 走滑地震反投影验证','Abstract · Strike-slip back-projection test'],
+ ['摘要 · 俯冲带大震反投影验证','Abstract · Megathrust back-projection test'],['图 3 · PEGSNet 主震波形回放','Fig. 3 · PEGSNet replay'],
+ ['作者数据清单 · InSAR 滑动剖面','Data inventory · InSAR slip profile'],['作者代码说明 · 慢度增强反投影','Code notes · Slowness-enhanced back-projection'],
+ ['配套模型 · 有限断层与 SSST 重定位','Supplement · Finite fault and SSST relocation'],['震后形变 · 熊本地震序列','Postseismic deformation · Kumamoto sequence'],
  ['沙雅', 'Shaya'],['塔吉克斯坦', 'Tajikistan']
 ];
 function proofEN(z){
- let value=String(z||'').replace(/^表 (\d+) · 样本行 /,'Table $1 · Row ').replace(/^图 (\d+) · 主震$/,'Fig. $1 · Mainshock').replace(/^图 (\d+) · 余震机制$/,'Fig. $1 · Aftershock mechanism');
+ let value=String(z||'').replace(/^子震源参数表 · 第 (\d+) 组 · (\d+) 个子源$/,(_,block,n)=>`Subevent parameters · Block ${block} · ${n} subevent${n==='1'?'':'s'}`).replace(/^表 (\d+) · 样本行 /,'Table $1 · Row ').replace(/^图 (\d+) · 主震$/,'Fig. $1 · Mainshock').replace(/^图 (\d+) · 余震机制$/,'Fig. $1 · Aftershock mechanism');
  for(const [cn,en] of evidenceTerms)value=value.replaceAll(cn,en);
  return value
 }
@@ -1783,7 +1810,7 @@ async function showWork(key,historyUpdate=true){
  if(!p)return notify(t('这条记录可能发生调整，请刷新页面','Record changed. Please reload.'));
  if(gcapRow(p.id)){
    const id=[key,search?.trim().replace(/^https?:\/\/doi\.org\//i,'').toLowerCase()].find(id=>id&&gcapRow(id)&&familyIds(p).includes(id)&&id!==p.id);
-   if(id)p={...p,id,url:'https://doi.org/'+id};
+   if(id)p=gcapMember(p,id);
  }
  activePaper=p;
  if(historyUpdate){const u=new URL(location.href);u.searchParams.set('paper',p.id);history.pushState({paper:p.id,atlasEntry:entry},'',u)}
@@ -2110,7 +2137,7 @@ function toggleSave(node){
  else notify(paper?(prev?t('已取消收藏','Removed from saved'):t('已收藏文献','Paper saved')):(prev?t('已取消关注','Unfollowed'):t('已加入我的关注','Following event')));
  header();
  for(const el of $$('button[data-act="'+node.dataset.act+'"]')){
-  if(el.dataset.key!==String(k))continue;
+  if(el.dataset.key!==String(k)&&!(paper&&keys.includes(el.dataset.key)))continue;
   if(el.classList.contains('primary-button')){
    el.setAttribute('aria-pressed',String(!prev));el.classList.toggle('followed',!prev);
    el.innerHTML=ic(prev?'bookmark':'check')+(prev?t('关注震例','Follow'):t('已关注','Following'));

@@ -31,7 +31,7 @@ class Secondary(unittest.TestCase):
         last={'hitCount':3,'resultList':{'result':[sample(3,'Retracted Publication')]}}
         for after,ok in [(last,True),(first,False)]:
             p=update.Probe('europe',{})
-            with patch.object(ep,'get',side_effect=[first,after])as call,patch.object(ep.time,'sleep'):
+            with patch.object(ep,'get',side_effect=[first,after])as call,patch.object(ep.time,'sleep'),patch.object(ep,'batches',return_value=[ep.BY_ISSN]):
                 ep.monitor(p,True)
             self.assertEqual(p.status()['status'],'ok' if ok else 'partial')
             self.assertEqual(len(p.rows),1)
@@ -39,6 +39,32 @@ class Secondary(unittest.TestCase):
             self.assertEqual(call.call_args.args[1]['cursorMark'],'page2')
             for token in ['UPDATE_DATE:', 'FIRST_PDATE:', 'FIRST_IDATE:', 'TITLE_ABS:', 'ISSN:1091-6490']:
                 self.assertIn(token,call.call_args.args[1]['query'])
+
+    def test_all_registered_issns_in_bounded_requests(self):
+        import urllib.parse
+        self.assertTrue(ep.CORE<=ep.SELECT)
+        parts=list(ep.batches())
+        self.assertCountEqual([v for part in parts for v in part],ep.BY_ISSN.keys())
+        self.assertTrue({'0094-8276','0027-8424','0012-821X'}<=set(parts[0]))
+        self.assertIn('AGU Advances',ep.SELECT)
+        self.assertIn('npj Natural Hazards',ep.SELECT)
+        p=update.Probe('europe',{})
+        result={'hitCount':0,'resultList':{'result':[]}}
+        with patch.object(ep,'get',return_value=result) as get,patch.object(ep.time,'sleep'):
+            ep.monitor(p,True)
+        self.assertEqual(get.call_count,len(parts))
+        for call in get.call_args_list:
+            self.assertLess(len(urllib.parse.urlencode(call.args[1])),4800)
+        for journal in ep.SELECT:
+            self.assertEqual(sum(any(ep.BY_ISSN[k]==journal for k in part)for part in parts),1)
+
+    def test_changed_total_does_not_advance_window(self):
+        p=update.Probe('europe',{})
+        pages=[{'hitCount':n,'resultList':{'result':[sample(n)]},'nextCursorMark':'c'}for n in (2,1)]
+        with patch.object(ep,'get',side_effect=pages),patch.object(ep.time,'sleep'):
+            ep._group(p,'query',ep.time.monotonic())
+        self.assertEqual('partial',p.status()['status'])
+        self.assertEqual(len(p.rows),1)
 
     def test_indirect_title_requires_multiple_signals(self):
         p=ep.convert(sample())

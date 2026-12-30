@@ -2547,5 +2547,167 @@
       "us6000rtdt": "12 月地震",
       "us6000sri7": "4 月主震"
     }
+  },
+  "10.1029/2025av001701": {
+    "sourceTitle": "Dual Mechanism Transition Controls Rupture Development of Large Deep Earthquakes",
+    "sourceRevision": 0,
+    "translation": "大型深源地震的破裂演化受两种机制转换控制",
+    "zh": "在 500 公里以下的高压环境中，断裂如何起始，又如何跨出狭窄的反应区？作者选取 1990—2023 年 40 场深源大震，把每场破裂表示为少量点子源。在单向传播假设下网格搜索破裂方向与速度，再用远震 P 波和 SH 波反演各子源的矩张量，并与 7 个俯冲带的热力学模型对照。作者提出，冷板片内部亚稳橄榄石相变可能触发破裂，破裂尖端的熔融弱化帮助它继续扩展。波形约束的是子源时空分布，两种机制的转换来自模型比较，尚无直接的熔融观测。",
+    "en": "The authors fit teleseismic P and SH waves from 40 deep earthquakes with sparse point sources. Under a unilateral propagation assumption they search rupture speed and direction and invert subevent moment tensors. Comparing the ruptures with thermal models of seven subduction zones, they suggest initiation by an olivine phase change followed by melt weakening. The mechanism is an interpretation of the models.",
+    "tags": [
+      "source",
+      "multi",
+      "waveform",
+      "rupture"
+    ],
+    "roles": {
+      "usp000hgmd": "子震源参数表 · 第 22 组 · 5 个子源",
+      "usp000hgmh": "子震源参数表 · 第 23 组 · 3 个子源",
+      "usp000hgmq": "子震源参数表 · 第 24 组 · 1 个子源",
+      "usp000hsdc": "子震源参数表 · 第 25 组 · 2 个子源",
+      "usp000j83e": "子震源参数表 · 第 26 组 · 4 个子源",
+      "usp000jq9h": "子震源参数表 · 第 27 组 · 5 个子源",
+      "usb000h4jh": "子震源参数表 · 第 28 组 · 6 个子源",
+      "usc000ttkd": "子震源参数表 · 第 29 组 · 1 个子源",
+      "us20002ki3": "子震源参数表 · 第 30 组 · 5 个子源",
+      "us100040ww": "子震源参数表 · 第 31 组 · 3 个子源",
+      "us100040x6": "子震源参数表 · 第 32 组 · 4 个子源",
+      "us10007s9c": "子震源参数表 · 第 33 组 · 4 个子源",
+      "us1000gcii": "子震源参数表 · 第 34 组 · 6 个子源",
+      "us1000ggj4": "子震源参数表 · 第 35 组 · 3 个子源",
+      "us2000h9e2": "子震源参数表 · 第 36 组 · 5 个子源",
+      "us6000fr0b": "子震源参数表 · 第 37 组 · 4 个子源",
+      "us7000ip8h": "子震源参数表 · 第 38 组 · 1 个子源",
+      "us6000k49j": "子震源参数表 · 第 39 组 · 3 个子源",
+      "us7000krjx": "子震源参数表 · 第 40 组 · 3 个子源"
+    }
+  },
+  "10.5281/zenodo.15263621": {
+    "sourceTitle": "Subevent models and thermal simulation profiles for global M7+ deep earthquakes from 1990-2023",
+    "sourceRevision": 0,
+    "translation": "1990—2023 年全球深源大震子震源模型与板片温度剖面",
+    "zh": "压缩包里的 SubeventModels/subevent_source_parameters.txt 按地震分成 40 组。2010 年以来的 19 组共含 68 个子震源。每组先给日期、矩震级、速度和自北顺时针的传播方位，随后列各子源的相对时间、标量地震矩、矩张量六分量、经纬度和深度。地震矩单位为 10²⁷ dyn·cm，换算为 N·m 时表中数值乘 10²⁰。对照波形拟合和热模型可以分析破裂在板片内的位置。单子源解无法只凭子源间距独立约束传播速度和方位。",
+    "en": "The source file contains 40 event blocks. Blocks 22–40 contain 68 subevents from earthquakes since 2010. Each subevent has a relative time, scalar moment, six tensor components and a three-dimensional location. Multiply moment values by 10²⁰ for N·m. The archive includes waveform fits and thermal sections. Single-subevent solutions do not independently resolve inter-subevent propagation.",
+    "tags": [
+      "source",
+      "multi",
+      "rupture",
+      "waveform"
+    ],
+    "roles": {
+      "usp000hgmd": "子震源参数表 · 第 22 组 · 5 个子源",
+      "usp000hgmh": "子震源参数表 · 第 23 组 · 3 个子源",
+      "usp000hgmq": "子震源参数表 · 第 24 组 · 1 个子源",
+      "usp000hsdc": "子震源参数表 · 第 25 组 · 2 个子源",
+      "usp000j83e": "子震源参数表 · 第 26 组 · 4 个子源",
+      "usp000jq9h": "子震源参数表 · 第 27 组 · 5 个子源",
+      "usb000h4jh": "子震源参数表 · 第 28 组 · 6 个子源",
+      "usc000ttkd": "子震源参数表 · 第 29 组 · 1 个子源",
+      "us20002ki3": "子震源参数表 · 第 30 组 · 5 个子源",
+      "us100040ww": "子震源参数表 · 第 31 组 · 3 个子源",
+      "us100040x6": "子震源参数表 · 第 32 组 · 4 个子源",
+      "us10007s9c": "子震源参数表 · 第 33 组 · 4 个子源",
+      "us1000gcii": "子震源参数表 · 第 34 组 · 6 个子源",
+      "us1000ggj4": "子震源参数表 · 第 35 组 · 3 个子源",
+      "us2000h9e2": "子震源参数表 · 第 36 组 · 5 个子源",
+      "us6000fr0b": "子震源参数表 · 第 37 组 · 4 个子源",
+      "us7000ip8h": "子震源参数表 · 第 38 组 · 1 个子源",
+      "us6000k49j": "子震源参数表 · 第 39 组 · 3 个子源",
+      "us7000krjx": "子震源参数表 · 第 40 组 · 3 个子源"
+    }
+  },
+  "10.1038/s44304-026-00252-1": {
+    "sourceTitle": "Global rapid assessment of earthquake rupture and shaking",
+    "sourceRevision": 0,
+    "translation": "全球地震破裂范围与地面震动快速评估",
+    "zh": "作者把多个阵列的 0.5–10 Hz 地震波反投影到候选震源区，用高频能量的时空迁移估计破裂范围。随后结合已知断层几何、场地条件 Vs30 和经验地震动预测方程，测试能否在震后约 30 分钟给出烈度分布。2025 年缅甸走滑地震和勘察加俯冲带大震分别用于检验两类构造环境。研究将结果与 InSAR 形变、早期余震和宏观烈度对照。高频辐射区可约束破裂扩展，不能直接当作断层滑移量。",
+    "en": "The workflow back-projects 0.5–10 Hz signals from multiple arrays, then combines estimated rupture extent with fault geometry, Vs30 and ground-motion equations. Tests on the 2025 Myanmar and Kamchatka earthquakes assess a roughly 30-minute turnaround. InSAR, aftershocks and observed intensities provide independent checks. High-frequency radiation does not measure slip amplitude.",
+    "tags": [
+      "bp",
+      "rupture",
+      "ground",
+      "waveform",
+      "geodesy"
+    ],
+    "roles": {
+      "us7000pn9s": "摘要 · 走滑地震反投影验证",
+      "us6000qw60": "摘要 · 俯冲带大震反投影验证"
+    }
+  },
+  "10.1038/s44304-026-00195-7": {
+    "sourceTitle": "Review on tsunami research and risk mitigation: from prediction models to resilient coastal communities",
+    "sourceRevision": 0,
+    "translation": "海啸研究与风险减缓综述，涵盖预测模型与沿海应对",
+    "zh": "这篇综述沿着海啸预报流程，讨论多源观测怎样用于信号识别、传播与淹没模拟，以及物理模型和机器学习如何结合。关注震源反演时，可以重点比较两步，先看观测能多早约束海啸，再看初始条件的不确定性怎样影响沿岸预测。文章也讨论预警信息和社区应对，适合查找方法脉络，未给出某一场地震的独立滑移解。",
+    "en": "This review connects multi-sensor detection, propagation and inundation modelling with hybrid physical and machine-learning forecasts. It discusses how uncertainty enters warning and coastal risk decisions. It provides a guide to methods and further reading without presenting a new rupture inversion for a specific event.",
+    "tags": [
+      "tsunami",
+      "synthesis"
+    ]
+  },
+  "10.59717/j.xinn-geo.2025.100145": {
+    "sourceTitle": "Correlation of earthquake occurrence among major fault zones in the eastern margin of the Tibetan Plateau through Big Data Analysis",
+    "sourceRevision": 0,
+    "translation": "青藏高原东缘主要断裂带之间的地震活动相关性",
+    "zh": "作者将 1970 年至 2024 年 8 月的地震目录按 17 条主要断裂带分组，用 Z 检验、皮尔逊相关系数和相关网络比较活动时间序列。识别出的三个活动分组大致对应巴颜喀拉块体东缘、川滇菱形块体东缘和三江侧向碰撞带。研究指出，活动同步的断裂往往呈平行或共轭关系，反过来仅有这类几何关系并不足以判断活动同步。统计相关还需结合应力与形变证据才能解释触发过程。",
+    "en": "The authors segment a 1970–August 2024 catalogue across 17 fault zones and compare activity using Z tests, Pearson correlations and a network analysis. Three groups correspond broadly to regional tectonic blocks. Parallel or conjugate geometry alone is insufficient to infer synchrony. Correlations do not establish physical triggering.",
+    "tags": [
+      "aftershock",
+      "tectonics"
+    ]
+  },
+  "10.1029/2018gl080931": {
+    "sourceTitle": "Hamiltonian Nullspace Shuttles",
+    "sourceRevision": 0,
+    "translation": "用哈密顿动力学探索反演的有效零空间",
+    "zh": "多个地下模型可能同样拟合观测。作者将模型视作高维空间中运动的粒子，通过构造哈密顿系统，在失配变化很小的范围内寻找差异明显的模型。论文除了低维算例，还用地震走时层析成像和磁数据反演检验这一思路。实际用途是追问模型中哪些特征由数据约束、哪些可以改变。要评价某场地震的震源不确定性，还需换成相应的观测算子和误差模型。",
+    "en": "The method uses Hamiltonian trajectories to explore substantial model changes that produce little change in data misfit. Seismic traveltime tomography and magnetic inversion illustrate nonlinear non-uniqueness. Application to a rupture model would require a suitable forward operator and noise model.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.13203/j.whugis20250215": {
+    "sourceTitle": "基于PISC_InvONet框架的地震速度全波形反演",
+    "sourceRevision": 0,
+    "translation": "基于 PISC_InvONet 框架的地震速度全波形反演",
+    "zh": "研究从波形恢复地下纵波速度结构，重点检验训练数据有限、初始模型粗糙或震源位置偏移时的稳定性。作者把自适应卷积、注意力机制与震源位置编码结合，用迁移学习初始化，再引入波动方程正演约束。盐丘、褶皱、带噪声和缺道算例用来测试边界恢复效果。论文反演的是介质速度，应用于真实地震破裂之前，还要验证台网几何、频带和速度模型误差。",
+    "en": "PISC_InvONet combines adaptive convolution, attention and source-position encoding with transfer learning and a physics-guided forward operator. Tests assess P-wave velocity recovery with source offsets, noise, missing traces and complex structures. The target is the velocity field. Transfer to real rupture studies requires validation for the network and frequency band.",
+    "tags": [
+      "waveform"
+    ]
+  },
+  "10.5281/zenodo.15263620": {
+    "sourceTitle": "Subevent models and thermal simulation profiles for global M7+ deep earthquakes from 1990-2023",
+    "sourceRevision": 0,
+    "translation": "1990—2023 年全球深源大震子震源模型与板片温度剖面",
+    "zh": "压缩包里的 SubeventModels/subevent_source_parameters.txt 按地震分成 40 组。2010 年以来的 19 组共含 68 个子震源。每组先给日期、矩震级、速度和自北顺时针的传播方位，随后列各子源的相对时间、标量地震矩、矩张量六分量、经纬度和深度。地震矩单位为 10²⁷ dyn·cm，换算为 N·m 时表中数值乘 10²⁰。对照波形拟合和热模型可以分析破裂在板片内的位置。单子源解无法只凭子源间距独立约束传播速度和方位。",
+    "en": "The source file contains 40 event blocks. Blocks 22–40 contain 68 subevents from earthquakes since 2010. Each subevent has a relative time, scalar moment, six tensor components and a three-dimensional location. Multiply moment values by 10²⁰ for N·m. The archive includes waveform fits and thermal sections. Single-subevent solutions do not independently resolve inter-subevent propagation.",
+    "tags": [
+      "source",
+      "multi",
+      "rupture",
+      "waveform"
+    ],
+    "roles": {
+      "usp000hgmd": "子震源参数表 · 第 22 组 · 5 个子源",
+      "usp000hgmh": "子震源参数表 · 第 23 组 · 3 个子源",
+      "usp000hgmq": "子震源参数表 · 第 24 组 · 1 个子源",
+      "usp000hsdc": "子震源参数表 · 第 25 组 · 2 个子源",
+      "usp000j83e": "子震源参数表 · 第 26 组 · 4 个子源",
+      "usp000jq9h": "子震源参数表 · 第 27 组 · 5 个子源",
+      "usb000h4jh": "子震源参数表 · 第 28 组 · 6 个子源",
+      "usc000ttkd": "子震源参数表 · 第 29 组 · 1 个子源",
+      "us20002ki3": "子震源参数表 · 第 30 组 · 5 个子源",
+      "us100040ww": "子震源参数表 · 第 31 组 · 3 个子源",
+      "us100040x6": "子震源参数表 · 第 32 组 · 4 个子源",
+      "us10007s9c": "子震源参数表 · 第 33 组 · 4 个子源",
+      "us1000gcii": "子震源参数表 · 第 34 组 · 6 个子源",
+      "us1000ggj4": "子震源参数表 · 第 35 组 · 3 个子源",
+      "us2000h9e2": "子震源参数表 · 第 36 组 · 5 个子源",
+      "us6000fr0b": "子震源参数表 · 第 37 组 · 4 个子源",
+      "us7000ip8h": "子震源参数表 · 第 38 组 · 1 个子源",
+      "us6000k49j": "子震源参数表 · 第 39 组 · 3 个子源",
+      "us7000krjx": "子震源参数表 · 第 40 组 · 3 个子源"
+    }
   }
 }

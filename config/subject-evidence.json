@@ -338,5 +338,28 @@
     "basis": "用地震造成的破碎和变质作用研究下地壳的力学性质。",
     "sourceTitle": "Earthquake-induced transformation of the lower crust",
     "sourceRevision": 0
+  },
+  "10.1038/s44304-026-00195-7": {
+    "journal": "npj Natural Hazards",
+    "year": "2026",
+    "tags": [
+      "tsunami",
+      "synthesis"
+    ],
+    "source": "https://www.nature.com/articles/s44304-026-00195-7",
+    "basis": "摘要明确讨论海啸信号探测、传播与淹没模拟、物理模型与机器学习的联合预报。",
+    "sourceTitle": "Review on tsunami research and risk mitigation: from prediction models to resilient coastal communities",
+    "sourceRevision": 0
+  },
+  "10.1029/2018gl080931": {
+    "journal": "Geophysical Research Letters",
+    "year": "2019",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://agupubs.onlinelibrary.wiley.com/doi/full/10.1029/2018GL080931",
+    "basis": "第 5.2 节以非线性地震走时层析成像说明有效零空间。",
+    "sourceTitle": "Hamiltonian Nullspace Shuttles",
+    "sourceRevision": 0
   }
 }

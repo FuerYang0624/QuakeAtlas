@@ -8,7 +8,7 @@ import re,time
 from metadata import doi,record
 from fetch import CONFIG,get,now,timedelta
 API='https://www.ebi.ac.uk/europepmc/webservices/rest/search'
-SELECT={
+CORE={
     'Proceedings of the National Academy of Sciences','PNAS Nexus',
     'Nature','Nature Communications','Nature Geoscience','Nature Reviews Earth & Environment',
     'Science','Science Advances','Scientific Reports','Scientific Data',
@@ -18,7 +18,8 @@ SELECT={
     'Seismological Research Letters','Journal of Geophysical Research: Solid Earth',
 }
 BY_ISSN={k:title for line in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines()
-         if line and not line.startswith('#')for title,keys in [line.split('\t')] if title in SELECT for k in keys.split()}
+         if line and not line.startswith('#')for title,keys in [line.split('\t')] for k in keys.split()}
+SELECT=set(BY_ISSN.values())
 TOPICS=('earthquake*','tsunami*','aftershock*','foreshock*','seismogen*','seismolog*','seismicit*',
         'coseismic*','postseismic*','interseismic*','megathrust*','subduction','paleoseism*','afterslip',
         'geodetic','seismogeod*','tsunamigenic','seismogram*','tectonic*','InSAR','seafloor displacement',
@@ -29,7 +30,10 @@ TOPICS=('earthquake*','tsunami*','aftershock*','foreshock*','seismogen*','seismo
         'mainshock*','seismogeodetic','teleseismic','elastogravity','geodesy','receiver function',
         'seismic attenuation','seismic tomography','seismic array','seismic interferometry',
         'seismic sensing','seismic normal modes','seismic reflector','seismic velocity',
-        'seismic imaging','seismic anisotropy','fault stability','deep tremor','fault zone','GNSS')
+        'seismic imaging','seismic anisotropy','fault stability','deep tremor','fault zone','GNSS',
+        'seismometer*','seismometry','rupture propagation','deep earthquakes','earth tremor',
+        'seismic*','seismology','lithosphere','Rayleigh wave','rock friction','undersea cable',
+        'backprojection','back projection','seafloor geodesy','interferometric synthetic aperture radar')
 NO_PAPER={'news','comment','retracted publication','retraction of publication','published erratum',
           'correction','article-commentary','editorial','expression of concern','biography',
           'letter to the editor','interview','obituary','preprint'}
@@ -55,22 +59,42 @@ def convert(v):
     return record('Europe PMC',k,'article',(v.get('title') or '').rstrip('.'),authors,journal,
                   v.get('firstPublicationDate') or v.get('pubYear'),'published',v.get('abstractText'))
 
-def expression(start,through,changed):
+def batches():
+    # Keep the established journals first. Do not split print and online
+    # ISSNs for one journal or rely on the first page of a long OR query.
+    yield sorted(k for k,v in BY_ISSN.items() if v in CORE)
+    others=sorted(SELECT-CORE)
+    for i in range(0,len(others),32):
+        group=set(others[i:i+32])
+        yield sorted(k for k,v in BY_ISSN.items() if v in group)
+
+def expression(start,through,changed,issns=None):
     period=f'[{start} TO {through}]'
     dates=['FIRST_IDATE','FIRST_PDATE']+(['UPDATE_DATE']if changed else [])
     term=' OR '.join('"'+k+'"' if ' ' in k else k for k in TOPICS)
-    return '('+' OR '.join(f'ISSN:{k}'for k in sorted(BY_ISSN))+') AND ('+' OR '.join(
+    return '('+' OR '.join(f'ISSN:{k}'for k in sorted(issns or BY_ISSN))+') AND ('+' OR '.join(
         f'{k}:{period}' for k in dates)+') AND TITLE_ABS:('+term+')'
 
 def monitor(probe,deep=False):
     end=now().date().isoformat()
-    q=expression(probe.start(6),end,deep)
-    cursor='*';seen=set();start=time.monotonic()
-    for _ in range(6):
-        if time.monotonic()-start>=70:probe.issue('transfer budget');break
+    start=time.monotonic()
+    for i,group in enumerate(batches()):
+        if i:time.sleep(1.5)
+        if time.monotonic()-start>=100:
+            probe.issue('transfer budget');return
+        _group(probe,expression(probe.start(6),end,deep,group),start)
+
+def _group(probe,q,start):
+    cursor='*';seen=set();total=None;used=set()
+    for _ in range(8):
+        if time.monotonic()-start>=100:probe.issue('transfer budget');break
+        used.add(cursor)
         page=get(API,dict(query=q,format='json',resultType='core',pageSize=100,cursorMark=cursor),
                  attempts=2,timeout=22,size=12000000)
-        total=int(page['hitCount'])
+        count=int(page['hitCount'])
+        if total is not None and total!=count:
+            probe.issue('changed article count');return
+        total=count
         raw=page['resultList']['result']
         before=len(seen)
         distinct=[]
@@ -84,9 +108,11 @@ def monitor(probe,deep=False):
             if retracted(v) and periodical(v) and (key:=doi(v.get('doi'))):
                 probe.notices[key]={'source':'Europe PMC'}
         probe.accept([convert(p)for p in distinct],len(raw))
-        if len(seen)>=total:return
+        if len(seen)>total:
+            probe.issue('inconsistent article count');return
+        if len(seen)==total:return
         nxt=page.get('nextCursorMark')
-        if not nxt or nxt==cursor or len(seen)==before:
+        if not nxt or nxt in used or len(seen)==before:
             probe.issue('incomplete page');break
         cursor=nxt
         time.sleep(1.5)

@@ -99,6 +99,25 @@ class Future(unittest.TestCase):
         self.assertEqual(p['authors'],['甲名','乙名','丙名'])
         self.assertEqual(p['date'],'2026-06-05')
         with self.assertRaises(ValueError):whu_details(dict(id='10.13203/new'),body)
+    def test_wuhan_retries_only_missing_identifiers(self):
+        import update
+        key='10.13203/j.whugis20250215'
+        page='https://ch.whu.edu.cn/article/doi/'+key
+        item=dict(id=key,kind='article',journal=update.ISSUES['whu'][0],date='',basis='published',
+                  title='2025年地震震源破裂与地震波形反演',url=page,sources=['期刊官网'])
+        detail=f'<meta name="DC.Identifier" content="doi:{key}"><meta name="citation_online_date" content="2026/06/10">'
+        bad=detail+'<meta name="citation_doi" content="10.13203/wrong">'
+        previous={key:dict(item,abstractAvailable=True,date='2026-06-10',basis='online')}
+        for known,first,status,n in [({},'<html></html>','ok',3),({},bad,'partial',2),(previous,None,'ok',1)]:
+            p=update.Probe('whu')
+            with patch('update.toc',return_value=[dict(item)]),patch('time.sleep'),patch(
+                 'update.get',side_effect=['toc',first,detail]) as get:
+                update.journal(p,known)
+            self.assertEqual(get.call_count,n)
+            self.assertEqual(p.status()['status'],status)
+            if n==3:self.assertEqual(get.call_args.args[0],page)
+            if status=='ok':self.assertEqual(p.rows[0]['date'],'2026-06-10')
+
     def test_publisher_titles_and_evidence(self):
         p={'id':'10.3969/example','title':'同震滑动分布及其反演'}
         body=('<meta name="citation_doi" content="10.3969/Example"><meta name="citation_publication_date" content="2025-05-18">'
@@ -274,9 +293,9 @@ class Recovery(unittest.TestCase):
         p=update.Probe('venues')
         live=list(update.journal_queries(p))
         queries=list(update.journal_queries(p,True))
-        self.assertEqual((len(live),len(queries)),(9,18))
+        self.assertEqual((len(live),len(queries)),(10,20))
         self.assertTrue(all('type:journal-article' in r['filters'] for r in queries))
-        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),9)
+        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),10)
         self.assertIn('issn:1001-8956',live[3]['filters'])
         self.assertIn('issn:0037-1106',live[1]['filters'])
         self.assertIn('issn:0949-7714',live[3]['filters'])
@@ -293,10 +312,12 @@ class Recovery(unittest.TestCase):
             for spec in live:update.cross(p,**spec)
             for call in net.call_args_list:
                 self.assertNotIn('query.title',call.args[1])
-        self.assertEqual(p.status()['queries'],['GRL · EPSL · PNAS','ISSN 1–20','ISSN 21–40','ISSN 41–60','ISSN 61–80','ISSN 81–100','ISSN 101–120','ISSN 121–139','Scientific Reports'])
+        self.assertEqual(p.status()['queries'],['GRL · EPSL · PNAS','ISSN 1–20','ISSN 21–40','ISSN 41–60','ISSN 61–80','ISSN 81–100','ISSN 101–120','ISSN 121–140','ISSN 141–160','Scientific Reports'])
         issued=[v[5:]for q in live for v in q['filters'].split(',') if v.startswith('issn:')]
         self.assertEqual(sorted(issued),sorted(k for row in update.JOURNAL_ROWS for k in row.split('\t')[1].split()))
-        self.assertEqual(len(issued),244)
+        self.assertEqual(len(issued),277)
+        for serial in ('2576-604X','2948-2100','2959-8753','2096-5990','2169-8996','0098-3004'):
+            self.assertIn(serial,issued)
         self.assertIn('issn:2045-2322,type:',live[-1]['filters'])
 
     def test_short_crossref_page(self):
