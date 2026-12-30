@@ -80,14 +80,14 @@ function tensor(rec){
 function create({t,ic,esc,linkOut}){
  const arrow=()=>ic('upRight',13);
  const jump=(url,label,desc='')=>linkOut(url,`<span>${esc(label)}${desc?'<small>'+esc(desc)+'</small>':''}</span>${arrow()}`,'archive-row');
- function markup(e){
+ function markup(e,local=''){
   const g=e.gfz,c=e.gcmt,i=e.isc;
   const ref=g?'https://geofon.gfz.de/eqinfo/event.php?id='+enc(g.id):'';
   return `<section class="summary-block resources" id="observations"><h2>${t('观测与震源资料','Observations & sources')}</h2>
   ${g?jump(ref+(g.mt?'#mt':''),'GFZ · '+(g.mt?t('震源机制','Focal mechanism'):t('目录解','Bulletin')),g.id+' · '+g.type+' '+g.m+' · '+g.z+' km'):''}
   ${c?jump(tensor(c),'Global CMT · '+t('查看当日解','Daily solutions'),c.id+' · '+t('矩心深度 ','Centroid depth ')+c.center[2]+' km'):''}
   ${i?jump(bibliography(i),'ISC · '+t('原始震例书目','Event bibliography'),t('按发震分钟查询 · 事件 ','Search by minute · ID ')+i.id):''}
-  <div class="obs-action">
+  <div class="obs-action">${local}
    <button data-act="archive" aria-expanded="false" data-value="station">${ic('waves',16)}${t('查台站与波形','Seismic stations')}${ic('next',14)}</button>
    ${e.t>='2014-04-03'?`<button data-act="archive" aria-expanded="false" data-value="sar">${ic('layers',16)}${t('查震前震后雷达影像','Radar acquisitions')}${ic('next',14)}</button>`:''}
   </div>
@@ -145,7 +145,7 @@ function create({t,ic,esc,linkOut}){
  }
  return {markup,open}
 }
-const api={create,stationURL,geoURL,channels,scenes,bibliography,tensor};
+const api={create,distance,stationURL,geoURL,channels,scenes,bibliography,tensor};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 else root.QuakeObservations=api
 })(globalThis);

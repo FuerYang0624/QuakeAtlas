@@ -132,6 +132,20 @@ class Pool:
         for r in rows:
             try:
                 date=datetime(*[int(r.get(k) or 0)for k in ['year','month','day','hour','minute','second']],tzinfo=UTC)
+                if (kind=='waves' and r.get('earthquakeEventId') and r.get('publish') is True and
+                    r.get('eventValidity')in (3,4) and r.get('causeCode')in (1,2,3)):
+                    # NOAA sometimes locates a landslide rather than the inland
+                    # mainshock, or omits the origin time. Require the explicit
+                    # NCEI cross-reference, same UTC day and consistent magnitude.
+                    candidates=[e for e in self.events if e.get('ncei')==r['earthquakeEventId']]
+                    if candidates:
+                        if len(candidates)!=1:continue
+                        e=candidates[0];v=present(e['solutions'])
+                        mw=r.get('eqMagMw') or r.get('eqMagnitude')
+                        if v['t'][:10]!=date.date().isoformat() or (mw is not None and abs(v['m']-float(mw))>.65):continue
+                        if e.get('wave',{}).get('id',r['id'])==r['id']:
+                            e['wave']=dict(id=int(r['id']),valid=int(r['eventValidity']))
+                        continue
                 if 'hour' not in r or 'minute' not in r:continue
                 mag=r.get('eqMagnitude') or r.get('magnitude') or r.get('mag')
                 v=dict(t=iso(date),lat=float(r['latitude']),lon=float(r['longitude']),m=float(mag))

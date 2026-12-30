@@ -16,6 +16,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 
 在[土耳其地震资料页](https://fueryang0624.github.io/QuakeAtlas/e/2609/#observations)可核对 GFZ、Global CMT、ISC 编号，按震中查询 EarthScope 台站波形与震前震后 Sentinel-1 雷达影像。台站、影像与震源解独立列示，研究论文单独统计。
 
+[堪察加海啸观测](https://fueryang0624.github.io/QuakeAtlas/e/3145/#observations)可按验潮站、深海压力计、现场爬高等类型检索。震例页可按震中距和发震日查找 NGL 的 GNSS 位置序列。两类资料都支持筛选后导出 CSV，[数据定义与引用方法](docs/methods.md#观测点与测站时间序列)见说明。
+
 按期刊直达 [PNAS](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=PNAS)、[GRL](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=GRL) 和 [EPSL](https://fueryang0624.github.io/QuakeAtlas/?tab=library&q=EPSL)。每个入口都可切换「关联震例」与「专题研究」，也可单独订阅该刊地震与海啸研究的 RSS。[核对记录](https://fueryang0624.github.io/QuakeAtlas/?tab=about#checks)区分历史题录清点、最近检索和筛选后收录数。
 
 [140 种期刊监测表](config/journals.tsv)覆盖地震学、测地、海洋与遥感。另从 Europe PMC 补查 20 种期刊的题名和摘要。没有指向具体地震的研究可在文库的「专题研究」中找到。各组单独记录检查进度，断点留到下一轮复查。

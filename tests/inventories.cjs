@@ -1,0 +1,58 @@
+/* Run against a built preview with QA_URL, after installing Playwright. */
+'use strict';
+const {chromium,webkit}=require('playwright');
+const assert=require('node:assert/strict');
+const base=process.env.QA_URL||'http://127.0.0.1:8000/';
+(async()=>{
+ const engine=process.env.QA_ENGINE||'chrome',browser=engine==='webkit'?await webkit.launch():await chromium.launch({channel:engine});
+ try{
+  for(const view of [{width:1280,height:810},{width:390,height:844},{width:320,height:640}]){
+   const p=await browser.newPage({locale:'zh-CN',viewport:view});
+   const errors=[],fetched=[];
+   p.on('pageerror',x=>errors.push(x.message));
+   p.on('request',r=>{if(r.url().includes('/observations/'))fetched.push(r.url())});
+   const go=async(id,kind)=>{
+    const n=fetched.length;
+    await p.goto(base+'e/'+id+'/#observations');
+    const b=p.locator('[data-act=inventory][data-value='+kind+']');
+    await b.waitFor();
+    assert.equal(fetched.length,n);
+    await b.click();
+    await p.locator('dialog .inv-entry').first().waitFor();
+    assert.equal(fetched.length,n+1);
+    const ok=await p.locator('dialog').evaluate(d=>Math.abs(d.getBoundingClientRect().x*2+d.offsetWidth-innerWidth)<2&&d.scrollWidth<=d.clientWidth+1);
+    assert.ok(ok,'Off-centre or overflowing inventory '+view.width);
+   };
+   await go(3145,'water');
+   const dialog=p.locator('#modal');
+   await dialog.locator('[data-f=method]').selectOption('3');
+   const n=Number((await dialog.locator('.inv-total b').innerText()).replace(/\D/g,''));
+   assert.ok(n>=10);
+   const href=await dialog.locator('.inv-kind a').first().getAttribute('href');
+   assert.match(href,/^https:\/\/www\.ngdc\.noaa\.gov\/hazel\/hazard-service\/api\/v1\/tsunamis\/runups\/\d+$/);
+   if(n>10){
+    await dialog.locator('.inv-pages button').last().click();
+    assert.notEqual(await dialog.locator('.inv-kind a').first().getAttribute('href'),href)
+   }
+   const [d]=await Promise.all([p.waitForEvent('download'),dialog.locator('.inv-save').click()]);
+   const stream=await d.createReadStream();let csv='';
+   for await(const chunk of stream)csv+=chunk.toString();
+   assert.equal(csv.trim().split('\n').length,n+1);
+   assert.ok(csv.includes('"Deep ocean gauge"'));
+   await dialog.locator('input').fill('zzz999');
+   assert.ok(await dialog.locator('.inv-save').isDisabled());
+   await p.keyboard.press('Escape');
+   if(await dialog.isVisible())await p.keyboard.press('Escape');
+   await dialog.waitFor({state:'hidden'});
+   await go(2609,'ngl');
+   await dialog.locator('[data-f=radius]').selectOption('100');
+   await dialog.locator('input').fill('antp');
+   const url=await dialog.locator('.inv-series a').first().getAttribute('href');
+   assert.equal(url,'https://geodesy.unr.edu/gps_timeseries/IGS20/tenv3/IGS20/ANTP.tenv3');
+   await dialog.locator('.dismiss').click();
+   assert.deepEqual(errors,[]);
+   console.log('Passed scoped GNSS and tsunami search, lazy files and CSV',engine,view.width);
+   await p.close()
+  }
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exitCode=1});

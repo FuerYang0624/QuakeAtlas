@@ -9,6 +9,7 @@ import fieldnotes
 import serials
 import openaire
 import europe_pmc
+import observatories
 import directories,isc_links,isc_cn
 import scope_filter
 import earth_archive
@@ -33,6 +34,8 @@ SOURCES={
     'emsc':('EMSC · Seismic Portal','https://www.seismicportal.eu/'),
     'cenc':('中国地震台网','https://www.ceic.ac.cn/'),
     'nedc':('国家地震科学数据中心 · 境内速报',bulletin.PAGE+'?PAGEID=earthquake_subao'),
+    'ngl':('NGL · GNSS 时间序列','https://geodesy.unr.edu/'),
+    'runups':('NOAA · 海啸观测点','https://doi.org/10.7289/V5PN93H7'),
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
     'venues':(f'Crossref · {len(JOURNAL_ROWS)} 刊目录','https://github.com/FuerYang0624/QuakeAtlas/blob/main/config/journals.tsv'),
@@ -676,8 +679,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     pool=Pool([*events,*jsonlines(discover.RESERVE)])
     ix=Index(events)
     tasks={k:Probe(k,old.get('checks',{}).get(k,{}),rotation=old.get('rotations',{}).get(k,[])) for k in SOURCES}
+    observations={}
     if not deep:
-        for k in ['waves','significant','gcmt']:tasks.pop(k)
+        for k in ['waves','significant','gcmt','ngl','runups']:tasks.pop(k)
     targets={}
     retros=retrospective(events,ix,int(old.get('offset',0)),targets)
     watch=None
@@ -701,6 +705,10 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         futures.append(executor.submit(hep_stream,tasks,known,ix))
         for k,p in tasks.items():
             if k in HEP:continue
+            if k in ('ngl','runups'):
+                fn=observatories.update_stations if k=='ngl' else observatories.update_water
+                futures.append(executor.submit(safely,fn,p,observations))
+                continue
             if k=='europe':
                 futures.append(executor.submit(safely,europe_pmc.monitor,p,deep))
                 continue
@@ -747,7 +755,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         print('Check',k,checks[k]['status'],p.total,flush=True)
     if not any(tasks[k].calls for k in ('cr','venues','dc','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
-    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc') for p in t.rows]
+    rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc','ngl','runups') for p in t.rows]
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)
     waiting=discover.candidates(pool)
     promoted=discover.promote(updated,waiting,rows,known)
@@ -858,6 +866,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     state['lookups']=lookups
     state['rotations']={k:p.rotation for k,p in tasks.items() if p.rotation}
     cloud_plan.record(state,old,os.environ)
+    state['_observations']=observations
     return updated,works,added,state,reserve
 
 def update(args):
@@ -871,6 +880,7 @@ def update(args):
     held=state.pop('_held',{})
     subjects=state.pop('_subjects')
     extra=state.pop('_newSubjects')
+    observations=state.pop('_observations',{})
     if len(updated)<len(events) or (set(known)-set(works))-set(held)-set(state['withdrawn'])-set(read(CONFIG/'exclude.json',{}))-set(read(CONFIG/'mirrors.json',{})):
         raise RuntimeError('Unexpected deletion')
     if len(added)+len(extra)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
@@ -891,6 +901,7 @@ def update(args):
         save(leads.PATH,pointers)
         commit_works(works)
         serials.commit(subjects)
+        observatories.commit(observations)
         write(DATA/'status.json',json.dumps(state,ensure_ascii=False,indent=2))
     else:
         write(CACHE/'preview.json',state)

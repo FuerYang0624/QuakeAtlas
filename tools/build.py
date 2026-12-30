@@ -6,6 +6,7 @@ from associate import pinyin
 from update import SOURCES
 import serials
 import audit_serials
+import observatories
 from journal_metrics import display_journal
 from sweeps import label_list
 from email.utils import format_datetime
@@ -239,6 +240,7 @@ def build():
     meta['catalogues']={name:sum(name in e for e in events)for name in ('gfz','gcmt','isc')}
     meta['catalogues']['gfzMT']=sum(bool(e.get('gfz',{}).get('mt'))for e in events)
     meta['catalogues']['iscQueue']=len(state.get('iscQueue',{}))
+    meta['observations']=observatories.generate(events,write_site)
     meta['lastDeep']=state.get('deep')
     meta['runs']=state.get('runs',[])[:14]
     meta['byPaper']=sum(1 for e in events if e.get('discovered'))
@@ -247,6 +249,7 @@ def build():
     meta['journalKey']=read(indicators)['catalogue']
     stamp=hashlib.sha256()
     stamp.update(indicators.read_bytes())
+    stamp.update(pack(meta['observations']).encode())
     if serials.FILE.is_file():stamp.update(serials.FILE.read_bytes())
     for f in [DATA/'events.jsonl',*([leads.PATH] if leads.PATH.is_file() else []),*sorted((DATA/'works').glob('*.jsonl')),*sorted(CONFIG.glob('*.json')),*sorted(CONFIG.glob('*.tsv'))]:stamp.update(f.read_bytes())
     meta['revision']=stamp.hexdigest()[:14]

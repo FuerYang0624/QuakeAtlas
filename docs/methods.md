@@ -23,6 +23,13 @@
 - 对《地球物理学报》《地震学报》《地震地质》《地质力学学报》和《武汉大学学报（信息科学版）》，另用 [DOI Handle 服务](https://www.doi.org/the-identifier/resources/factsheets/doi-resolution-documentation) 核对 ISC 英文题录。要求书目链接与所列 DOI 一致，刊名与 DOI 规则匹配，登记指向相符的期刊或登记平台。每轮最多核对 12 个，网络故障不取消其他来源。若只掌握年度，出版日期仅列年份。登记核对不能证明文章结论，也不能保证下载权限。
 - 点击查询才向 [EarthScope](https://service.earthscope.org/fdsnws/) 或 [Copernicus Data Space](https://documentation.dataspace.copernicus.eu/APIs/OData.html) 发送当前震例的公开时间与位置。前者检索震中 5° 内有效的公开 BHZ、HHZ 通道，可按震前 1 分钟至震后 30 分钟请求 miniSEED。只读取台站信息无法保证波形可用，下载时请按台网要求引用。后者查询震前后各 24 天覆盖震中点的 Sentinel-1 SLC 产品，时间为 UTC，最多展示返回的 100 景。按相对轨道、升降轨、模式与极化分组。震中点与有限断层范围并不等同，使用前还需检查子波束、共同突发覆盖、时空基线及相干性。
 
+### 观测点与测站时间序列
+
+- [Nevada Geodetic Laboratory](https://geodesy.unr.edu/) 的[最终日解](https://geodesy.unr.edu/NGLStationPages/DataHoldings.txt)、[快速日解](https://geodesy.unr.edu/NGLStationPages/DataHoldingsRapid24hr.txt)和 [5 分钟快速解](https://geodesy.unr.edu/NGLStationPages/DataHoldingsRapid5min.txt)按站码独立核对日期范围。经度转换为 −180° 至 180°，距离为球面震中距。起止日之间可能缺测。位置序列使用 IGS20，不能直接当同震位移。请同时注明原始网络、NGL 和 [Blewitt 等，2018](https://doi.org/10.1029/2018EO104623)。
+- [NOAA NCEI 全球历史海啸数据库](https://doi.org/10.7289/V5PN93H7)按起震年取观测记录，要求公开、无疑义标记、海啸有效性 3 或 4、成因代码 1 至 3。将海啸 ID、地震 ID、有效性及 UTC 起震日期与震例交叉核对。记录条数不等于独立台站数。缺失字段留空，零值原样保留，走时按来源小时及分钟字段换算，距离按源站公里值保留三位小数。
+- CSV 中 `water_value_m` 需按 `method_code` 和 `method` 解读。验潮记录、深海传感器、现场水位高度、爬高和淹没水深等[分别定义](https://www.ncei.noaa.gov/access/metadata/landing-page/bin/iso?id=gov.noaa.ngdc.mgg.hazards%3AG02151)，不可混为一种高度。横向距离来自 `runupHoriz`。观测表不含波形样本，可凭原始记录号回源核对。识别出浮标号码的深海站还提供 [DART 资料入口](https://www.ngdc.noaa.gov/hazard/dart/)，时间和可用性以 NOAA 档案为准。
+- [核对程序](../tools/observatories.py)在每日深度更新时复查三个站表、本年和上一年的海啸记录，并轮查一个最早核对的年份。遇到限流、重复记录、日期越界、数量异常或分页不全，受影响的快照沿用上次结果。站表和观测表按需读取，独立于题录与论文数。
+
 ## 学科范围
 
 震例页只收录研究对象符合地学范围且能关联到具体地震的论文。文献库另设「专题研究」，用于检索尚无确定震例的实验、方法和区域研究。只在补充材料、题名、公开摘要或其他可复核证据能确定震例后才计入该震例，按 DOI 和版本组去重。

@@ -896,10 +896,12 @@ function quickSerials(){
  </div>`
 }
 function archiveNote(){
- const v=meta.catalogues;
+ const v=meta.catalogues,observed=meta.observations;
  if(!v)return '';
  return `<div class="archive-note"><p><b>${t('机构目录匹配','Agency matches')}</b></p>
  <p>GFZ GEOFON ${fmt(v.gfz)} · Global CMT ${fmt(v.gcmt)} · ISC ${fmt(v.isc)} ${t('个震例。以上资料独立于论文统计。','events. These records are separate from publication totals.')}</p>
+ ${observed?`<p>${linkOut('https://geodesy.unr.edu/','NGL')} · ${fmt(observed.ngl.count)} ${t('个 GNSS 站，最终日解至','GNSS sites · final daily through')} ${observed.ngl.final.through} · ${t('5 分钟快速解至','rapid 5 min through')} ${observed.ngl.five.through}</p>
+ <p>${linkOut('https://doi.org/10.7289/V5PN93H7','NOAA NCEI')} · ${fmt(observed.water.events)} ${t('个震例，','events · ')}${fmt(observed.water.count)} ${t('条海啸观测。要求海啸与地震两个编号、发震日期相符。','tsunami observations. Both agency IDs and the earthquake date must agree.')}</p>`:''}
  <p>${t('点击震例中的观测查询按钮，才会向 EarthScope 或 Copernicus 发送该震例的时间和震中坐标。','Only a station or radar query sends this event’s time and coordinates to EarthScope or Copernicus.')}</p>
  <p>${linkOut('https://doi.org/10.31905/EJ3B5LV6','International Seismological Centre (2026), On-line Event Bibliography')} · ${linkOut('https://doi.org/10.1785/0220130143','Di Giacomo et al. (2014)')} · ${linkOut('https://doi.org/10.1785/0220200415','GEOFON · Quinteros et al. (2021)')} · ${linkOut('https://www.globalcmt.org/','Global CMT Project')}</p></div>`
 }
@@ -1020,6 +1022,7 @@ function metaLink(p){
  return linkOut(ext(p),`${doi?'<strong>DOI</strong> '+esc(p.id):p.id.startsWith('oa-')?t('OpenAlex 题录','OpenAlex record'):p.id.startsWith('zgdz-')?t('期刊原文','Journal record'):t('机构原文','Institutional source')} ${ic('upRight',13)}`,'doi')
 }
 const observations=window.QuakeObservations.create({t,ic,esc,linkOut});
+const inventoryView=window.QuakeInventory.create({t,ic,esc,fmt,linkOut,read,showDialog,download,abbr,distance:window.QuakeObservations.distance});
 const imaging=window.QuakeImaging({t,ic,esc,download,linkOut,eventURL,abbr,base});
 const samplePaper=p=>['10.1029/2023jb027260','10.5281/zenodo.10495468'].includes(p.id);
 const linkLabels=()=>({
@@ -1377,7 +1380,7 @@ function eventHead(e,full,comparison,lookup,figure){
  ${full.wave?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/tsunami/event-more-info/'+full.wave.id,ic('tsunami',16)+' NOAA '+(full.wave.valid===4?t('海啸记录','tsunami record'):t('可能海啸记录','probable tsunami'))+' '+ic('upRight',13),'noaa'):''}
  ${full.ncei&&full.src!=='noaa'?linkOut('https://www.ngdc.noaa.gov/hazel/view/hazards/earthquake/event-more-info/'+full.ncei,'NOAA '+t('显著地震记录','earthquake data')+' '+ic('upRight',13),'noaa'):''}
  </section>
- ${observations.markup(full)}
+ ${observations.markup(full,inventoryView.buttons(full,meta))}
  ${sib.length?`<section class="summary-block"><h2>${t('同一序列','Related events')}</h2>${sib.map(v=>`<a class="sibling" href="${eventURL(v.i)}">${esc(label(v))} ${ic('arrow',13)}<small>${v.d} · ${v.mt} ${f1(v.m)}</small></a>${commonN.has(v.i)?`<a class="common-papers" href="${eventURL(e.i)}?shared=${v.i}&amp;kind=research#catalog">${t('两场共同收录','Papers in both')} · ${fmt(commonN.get(v.i))} ${ic('next',12)}</a>`:''}`).join('')}</section>`:''}
  ${focus.length?`<section class="summary-block breakdown"><h2>${t('研究方向','Topics')}</h2>${focus.slice(0,9).map(k=>`<button data-act="method" data-value="${k}" aria-pressed="${method===k}"><span>${esc(topics[k])}</span><i><b style="width:${Math.max(4,100*e.g[k]/e.g[focus[0]])}%"></b></i>${fmt(e.g[k])}</button>`).join('')}<p class="caption">${t('一篇研究可以有多个方法标签。','Methods may overlap.')}</p></section>`:''}
  <div class="action-group">${e.n?`<button class="line" data-act="risall">${ic('down',14)}${t('导出筛选结果 · RIS','Export filtered RIS')}</button>`:''}
@@ -1825,7 +1828,7 @@ function about(){
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),deferred:t('已顺延','Deferred'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
- const names={gcmt:'Global CMT · CMTSOLUTION',gfz:'GFZ · GEOFON',isc:'ISC · Event Bibliography',iscdoi:'ISC × Crossref · DOI',isccn:'ISC × DOI · Chinese journals',europe:'Europe PMC · journal abstracts',openaire:'OpenAIRE · journal abstracts',venues:'Crossref · journal tables of contents by ISSN',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
+ const names={ngl:'NGL · GNSS series',runups:'NOAA · tsunami observations',gcmt:'Global CMT · CMTSOLUTION',gfz:'GFZ · GEOFON',isc:'ISC · Event Bibliography',iscdoi:'ISC × Crossref · DOI',isccn:'ISC × DOI · Chinese journals',europe:'Europe PMC · journal abstracts',openaire:'OpenAIRE · journal abstracts',venues:'Crossref · journal tables of contents by ISSN',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
  $('#main').innerHTML=`<section class="sublead"><div class="wrap"><div class="eyebrow">${ic('layers',24)}</div><h1>${t('收录说明','Sources & methods')}</h1>
  <p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p></div></section>
  <div class="wrap methods"><div class="facts">${[[meta.events,t('震例','Events')],[meta.covered,t('已关联研究的震例','With records')],[meta.records,t('合并后条目','Unique records')],[meta.notes,t('双语导读','Bilingual notes')]].map(([n,s])=>`<div><strong>${fmt(n)}</strong><span>${s}</span></div>`).join('')}</div>
@@ -2086,6 +2089,7 @@ document.addEventListener('click',async evt=>{
    const line=english?`${fmt(e.k.article)} journal articles, ${fmt(e.k.preprint)} standalone preprints, ${fmt(e.n-paperCount(e))} other records`:`已收录期刊论文 ${fmt(e.k.article)} 篇，独立预印本 ${fmt(e.k.preprint)} 篇，其他资料 ${fmt(e.n-paperCount(e))} 份`;
    await copy([first,line,names.join(' · '),'QuakeAtlas  '+eventURL(e.i)].filter(Boolean).join('\n'));return
  }
+ if(act==='inventory'&&current)return inventoryView.open(evInfo,meta,value,label(current)+' · '+current.mt+' '+f1(current.m));
  if(act==='archive')return observations.open(node,value,evInfo);
  if(act==='scene-copy'){await copy(value);return}
  if(act==='risall'){

@@ -6,6 +6,7 @@ from urllib.parse import urlsplit,parse_qs
 import collections
 import serials
 import audit_serials
+import observatories
 import directories
 
 def check():
@@ -119,6 +120,7 @@ def check():
         ruptures.validate(curves)
         assert sum(len(x['points'])for x in curves)==3190
     assert {e['i']for e in entries}==set(keys)
+    observatories.validate(events,meta['observations'],OUT)
     assert meta['journalAudit']==audit_serials.summary(read(audit_serials.REPORT))
     assert meta['events']==len(keys) and meta['identifiers']==len(works)+len(subjects)
     assert meta['subjects']==len(subjects) and meta['linked']+meta['subjects']==meta['records']
@@ -236,7 +238,7 @@ def check():
     indexed={p['id']:p for p in search}
     assert all(indexed[p['id']]==p for p in preview['rows'])
     for path in ['weekly/index.html','index.html','style.css','app.js','globe.js','atlas-map.js','comparison.js','terrain/pb2002.gmt','discovery.js','search.js','journals.js',
-                 'metrics/journals.json','metrics/LICENSE.txt','manrope-latin.woff2','manrope-OFL.txt','observations.js','imaging.js','mark.svg','relief.webp','relief-preview.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
+                 'metrics/journals.json','metrics/LICENSE.txt','manrope-latin.woff2','manrope-OFL.txt','observations.js','records.js','imaging.js','mark.svg','relief.webp','relief-preview.webp','share.png','feed.xml','events.xml','preprints.xml','journals.xml','conferences.xml','recent.xml','sources.xml','additions.json']:
         assert (OUT/path).stat().st_size>30
     totalsize=sum(f.stat().st_size for f in OUT.rglob('*')if f.is_file())
     assert totalsize<900_000_000
