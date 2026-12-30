@@ -242,6 +242,12 @@ def process_method(t,signals):
     return ''
 
 def measure(t):
+    # SAR alone is ambiguous (e.g. search and rescue). Require a measured
+    # quantity and a remote-sensing method before treating it as geodesy.
+    if (re.search(r'\b(?:three dimensional|3 ?d|crustal|surface|co ?seismic|ground) (?:deformation|displacements?)\b',t)
+            and re.search(r'\b(?:multiple sar data|sar (?:interferometry|offsets?|imagery)|alos [24] (?:data|sar)|split bandwidth interferometry)\b',t)
+            and not OTHER_FIELD.search(t) and not BAD.search(t)):
+        return 'geodesy'
     if method:=motion_method(t):return method
     if direct_source(t):
         if re.search(r'\b(?:rupture|fracture energy|labquake\w*)\b',t):return 'rupture'

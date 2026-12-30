@@ -273,6 +273,13 @@ def build():
     for i,assets in sourced.items():
         if 'comet' in assets:atlas[i]['comet']=1
         if 'finiteModels'in assets:atlas[i]['finite']=1
+        for key in ('gsi','aria'):
+            if key in assets:
+                atlas[i][key]=len(assets[key])
+                atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{a['code'].rstrip('/') for a in assets[key]})
+        if 'aria'in assets and any('nisar'in name.lower() and kind!='docs'
+                                    for issue in assets['aria']for name,_,kind in issue['files']):
+            atlas[i]['nisar']=1
         if 'coseis'in assets:
             frames=assets['coseis']
             atlas[i]['coseis']=len(frames)

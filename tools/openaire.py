@@ -41,7 +41,7 @@ def lookup(works,timeout=24):
     if len(works)>BATCH or not all(doi(k)==k and ',' not in k for k in works):
         raise ValueError('Invalid OpenAIRE DOI batch')
     params={'doi':','.join(works),'format':'json','size':min(20,len(works)*2)}
-    return descriptions(get(API,params,timeout=timeout,attempts=1),works)
+    return descriptions(get(API,params,timeout=timeout,attempts=2),works)
 
 def supplement(rows,texts):
     for key,value in texts.items():

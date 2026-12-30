@@ -675,6 +675,9 @@ def discipline(text,venue,kind,terms,sources):
         not (PHYSICS.search(OCEAN_WORD.sub(' ',text)) or OCEAN_PHYSICS.search(text))):
         return 'unconfirmed'
     if PHYSICS.search(text) or MEASURED.search(text) or OBSERVABLE.search(text):return ''
+    if kind=='data' and re.search(r'\bearthquake(?:s| sequence)?\b',text) and re.search(
+            r'\b(?:(?:in)?sar (?:data|observations|products)|gnss (?:position|time series))\b',text):
+        return ''
     # Observable earthquake responses in multidisciplinary journals.
     if re.search(r'\b(?:earthquakes?|tohoku oki)\b',text) and re.search(
             r'\b(?:near surface softening|seismic velocity recovery|(?:new )?streams and springs|'

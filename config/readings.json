@@ -3437,5 +3437,69 @@
       "tectonics",
       "rupture"
     ]
+  },
+  "10.1186/s40623-022-01571-z": {
+    "sourceTitle": "Three-dimensional deformation and its uncertainty derived by integrating multiple SAR data analysis methods",
+    "sourceRevision": 0,
+    "translation": "融合多种 SAR 分析方法估计三维地表形变及其不确定性",
+    "zh": "作者用 ALOS-2 观测检验了 2016 年熊本地震序列和鸟取中部地震。研究将常规干涉、分频带干涉和像素偏移结合，用加权最小二乘法求三维形变及逐像元误差。在干涉数据充足处，东西、南北和垂向标准误差分别约为 1、4、1 厘米。大变形区可用后两种方法补缺，精度约为 10 厘米。做破裂反演时，应据此区分分量和区域的权重。",
+    "en": "The authors combine InSAR, split-bandwidth interferometry and pixel offsets from ALOS-2 in a weighted least-squares reconstruction of 3D motion. For the 2016 Kumamoto sequence and Central Tottori earthquake, reported component standard errors are about 1, 4 and 1 cm in east, north and up where InSAR is sufficient. Gap filling in highly deformed zones has roughly 10 cm accuracy.",
+    "tags": [
+      "geodesy"
+    ]
+  },
+  "10.1016/j.tecto.2017.12.001": {
+    "sourceTitle": "SAR-revealed slip partitioning on a bending fault plane for the 2014 Northern Nagano earthquake at the northern Itoigawa–Shizuoka tectonic line",
+    "sourceRevision": 0,
+    "translation": "2014 年长野县北部地震中弯折断层面上的滑动分配",
+    "zh": "研究将 ALOS-2 干涉测量与多孔径干涉结合，重建震区三维地表位移。区域总体呈西北至东南向缩短，断层东北段却存在明显沿走向位移。作者联合雷达和 GNSS 反演，偏好的双平面模型包含逆冲和走滑分量。可用国土地理院开放的分量图与滑动模型检验断层弯折如何影响不同分段的滑动方向。",
+    "en": "ALOS-2 interferometry and multiple-aperture measurements resolve three-component ground motion. Regional shortening coexists with along-strike motion in the northeast. A joint SAR and GNSS inversion favours a two-plane fault model with both reverse and strike-slip components.",
+    "tags": [
+      "geodesy",
+      "source",
+      "rupture"
+    ]
+  },
+  "10.1016/j.rgg.2014.01.019": {
+    "sourceTitle": "Block displacement fields in the Altai–Sayan region and effective rheologic parameters of the Earth’s crust",
+    "sourceRevision": 0,
+    "translation": "阿尔泰与萨彦地区的块体位移场和地壳有效流变参数",
+    "zh": "研究用水库季节性加载产生的周期垂向位移约束地壳弹性参数，并模拟图瓦及西萨彦两次地震的同震位移，其中包括 2011 年 12 月 27 日地震。另以 2003 年楚亚地震震后的 GPS 观测比较流变模型并估计有效黏度。这几组资料的加载条件和时间尺度不同。",
+    "en": "The authors estimate elastic properties using seasonal reservoir loading and model coseismic displacement for two earthquakes, including the December 2011 Tuva event. Postseismic GPS observations for the 2003 Chuya earthquake constrain a separate estimate of effective viscosity.",
+    "tags": [
+      "geodesy",
+      "cycle"
+    ]
+  },
+  "10.1111/ter.12216": {
+    "sourceTitle": "Reloca Slide: an ~24 km3 submarine mass‐wasting event in response to over‐steepening and failure of the central Chilean continental slope",
+    "sourceRevision": 0,
+    "translation": "智利中部陆坡过陡与雷洛卡海底滑坡",
+    "zh": "海底地形和地震剖面显示，雷洛卡滑坡遗迹附近的陆坡与增生楔几何有明显差异。作者将高基底摩擦与陆坡变陡联系起来，并指出该处与 2010 年毛莱地震同震滑动较小的区域空间重合。这是对断层摩擦的间接推断，原文未据此确定滑坡由这次地震触发。",
+    "en": "Bathymetric and seismic observations constrain the geometry around a submarine slide remnant. The authors compare the region with a low-slip patch of the 2010 Maule event and discuss high basal friction. This spatial comparison does not establish coseismic triggering of the slide.",
+    "tags": [
+      "tectonics",
+      "rupture"
+    ]
+  },
+  "10.2208/jscejhe.67.i_1627": {
+    "sourceTitle": "PROPAGATION OF 2010 CHILEAN TSUNAMI INTO RIVERS IN TOHOKU DISTRICT -TSUNAMI INTRUSION AND RIVER MOUTH MORPHOLOGY-",
+    "sourceRevision": 0,
+    "translation": "2010 年智利海啸传入日本东北地区河流的距离与河口形态",
+    "zh": "作者整理日本东北地区 20 条河流的水位观测，比较海啸沿河上溯的距离与增水幅度。在这批记录中，影响最远延伸到河口上游约 22 公里，河道内的波高随河口形态明显变化。比较不同海啸源模型时，应先考虑河口与河道的局地响应。",
+    "en": "The study compares tsunami penetration along 20 rivers in northeastern Japan. Effects were recorded up to about 22 km upstream. River-mouth morphology influenced wave height, limiting direct comparisons between inland and offshore waveforms.",
+    "tags": [
+      "tsunami"
+    ]
+  },
+  "10.2208/kaigan.66.266": {
+    "sourceTitle": "2010 Chilean Tsunami Observed by GPS-mounted Buoy Network on Tohoku to Shikoku Coast, Japan",
+    "sourceRevision": 0,
+    "translation": "日本东北至四国近海 GPS 浮标网观测到的 2010 年智利海啸",
+    "zh": "作者将 11 个 GPS 浮标的记录与近岸海底波浪仪和验潮站对照。浮标观测的最大海面异常约 0.1 至 0.3 米，主导周期超过 50 分钟。向岸传播时，周期超过 30 分钟的长波先在浅水区增强，随后局地地形放大 10 至 20 分钟成分。用沿岸波形做震源反演时应考虑这类频率依赖的放大。",
+    "en": "Records from 11 GPS buoys show peak anomalies of 0.1–0.3 m with dominant periods above 50 minutes. Comparisons with shallow seabed gauges and tide gauges show that amplification depends on both the frequency band and the local bathymetry.",
+    "tags": [
+      "tsunami"
+    ]
   }
 }

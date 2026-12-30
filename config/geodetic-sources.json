@@ -1,0 +1,259 @@
+{
+  "gsi": {
+    "2025-004-S": {
+      "events": {
+        "us20005iis": "2016-04-15"
+      },
+      "types": "ALOS-2 · EW / NS / UD",
+      "title": "熊本地震的三维地表形变",
+      "original": "Three-component surface deformation in Kumamoto",
+      "zh": "将多种 SAR 测量结果分解到东西、南北和垂向。可用来检验断层模型预测的地表位移，三分量的误差特征不同。",
+      "en": "Compare the three recovered displacement components with surface predictions. Component uncertainties differ."
+    },
+    "2025-005-S": {
+      "events": {
+        "us6000m0xl": "2024-01-01"
+      },
+      "types": "ALOS-2 · qEW / qUD",
+      "title": "能登半岛地震的地表形变与断层滑动",
+      "original": "Surface deformation and fault slip on the Noto Peninsula",
+      "zh": "将近东西向、近垂向形变与反演滑动对照。两幅准分量图都受观测几何影响，不能直接当成完整三维位移。",
+      "en": "Compare quasi-east and quasi-up displacement with inferred slip. The two components depend on viewing geometry."
+    },
+    "2025-006-S": {
+      "events": {
+        "us20005iis": "2016-04-15"
+      },
+      "types": "SAR · Gravity · Model",
+      "title": "熊本地震的形变、重力与破裂模拟",
+      "original": "Deformation, gravity and rupture simulation in Kumamoto",
+      "zh": "可结合三维形变及其标准差、重力资料和断层模型做对照。破裂演化的时间切片来自数值模拟。",
+      "en": "Three-component deformation and its uncertainties accompany gravity data and fault models. Rupture evolution is simulated."
+    },
+    "2025-007-S": {
+      "events": {
+        "us6000jllz": "2023-02-06",
+        "us6000jlqa": "2023-02-06"
+      },
+      "types": "ALOS-2 · 2D / 3D · KML",
+      "title": "土耳其双震的断层迹线、形变与滑动模型",
+      "original": "Fault traces, deformation and slip models of the Türkiye sequence",
+      "zh": "这套资料覆盖 2 月 6 日的地震序列。可用断层迹线核对形变梯度与分段，拆分两次破裂的贡献还需要时间约束。",
+      "en": "Traces and two- and three-component maps cover the 6 February sequence. Separating ruptures requires additional timing constraints."
+    },
+    "2025-008-C": {
+      "events": {
+        "us2000h8ty": "2018-09-05"
+      },
+      "types": "GNSS · SAR",
+      "title": "北海道胆振东部地震的地壳形变",
+      "original": "Crustal deformation in Eastern Iburi, Hokkaido",
+      "zh": "比较台站位移与雷达形变的空间分布。联合拟合前应检查参考点、位移方向和数据的时间窗。",
+      "en": "Compare station displacements and radar maps after aligning reference, viewing geometry and observation windows."
+    },
+    "2025-011-C": {
+      "events": {
+        "us2000bmcg": "2017-11-12"
+      },
+      "types": "ALOS-2 · SAR · Model",
+      "title": "伊朗与伊拉克边境地震的地表形变与断层模型",
+      "original": "Surface deformation and fault model on the Iran–Iraq border",
+      "zh": "用雷达形变约束震源断层。对比不同模型时，要先统一滑动分量的正方向与断层深度定义。",
+      "en": "Radar-derived deformation constrains fault geometry and slip. Align sign conventions and depth definitions before comparing models."
+    },
+    "2025-012-C": {
+      "events": {
+        "usb000syza": "2014-11-22"
+      },
+      "types": "InSAR · MAI · Model",
+      "title": "长野县北部地震的地壳形变与震源断层模型",
+      "original": "Deformation and fault model in Northern Nagano",
+      "zh": "可对照雷达视线向形变、沿轨测量和断层滑动模型，判断不同观测方向对断层几何的约束。",
+      "en": "Compare line-of-sight and along-track observations to assess how viewing directions constrain the inferred fault model."
+    },
+    "2025-013-C": {
+      "events": {
+        "us20005iis": "2016-04-15"
+      },
+      "types": "InSAR · MAI · Model",
+      "title": "熊本地震的沿轨形变与震源断层模型",
+      "original": "Along-track deformation and source model in Kumamoto",
+      "zh": "干涉和多孔径干涉资料分别约束视线向和沿轨形变。滑动模型可用于正演，检验近断层位移是否得到解释。",
+      "en": "Compare InSAR and multiple-aperture interferometry with forward predictions from the published slip model."
+    },
+    "2025-014-C": {
+      "events": {
+        "us20002926": "2015-04-25"
+      },
+      "types": "ASCII · Fig. 5a / b / c",
+      "title": "尼泊尔廓尔喀地震的三组滑动模型",
+      "original": "Three slip models for the Gorkha earthquake, Nepal",
+      "zh": "三份文本文件对应原文图 5a、5b、5c。比较深浅部滑动前先核对图注、子断层位置和反演约束。",
+      "en": "Three files correspond to panels 5a–c. Consult the caption and subfault coordinates before comparing slip at depth."
+    },
+    "2025-017-C": {
+      "events": {
+        "us6000m0xl": "2024-01-01"
+      },
+      "types": "GNSS · 1 Hz · XYZ",
+      "doi": "10.57499/research_2025_017"
+    },
+    "2025-018-C": {
+      "events": {
+        "us6000nith": "2024-08-08"
+      },
+      "types": "GNSS · 30 s · XYZ",
+      "doi": "10.57499/research_2025_018"
+    },
+    "2025-019-C": {
+      "events": {
+        "us6000pjny": "2025-01-13"
+      },
+      "types": "GNSS · 30 s · XYZ",
+      "doi": "10.57499/research_2025_019"
+    },
+    "2025-022-C": {
+      "events": {
+        "us6000pi9w": "2025-01-07"
+      },
+      "types": "ALOS-2 · InSAR · Offsets",
+      "doi": "10.57499/research_2025_022"
+    },
+    "2025-085-S": {
+      "events": {
+        "us20005iis": "2016-04-15"
+      },
+      "types": "KML · Fault traces",
+      "title": "熊本地震的小位移地表断层迹线",
+      "original": "Small-offset surface fault traces in Kumamoto",
+      "zh": "KML 标出地表小位移构造的位置。可叠加形变图识别次级破裂，深部断层几何仍需其他观测约束。",
+      "en": "Overlay the mapped traces on deformation fields to examine secondary ruptures. Subsurface geometry requires additional observations."
+    },
+    "2026-001-C": {
+      "events": {
+        "us6000qw60": "2025-07-29"
+      },
+      "types": "ALOS-2 · SAR · model.dat",
+      "doi": "10.57499/research_2026_001"
+    },
+    "2026-003-S": {
+      "events": {
+        "us6000m0xl": "2024-01-01"
+      },
+      "types": "ALOS-2 · KML · 2D / 3D",
+      "doi": "10.57499/research_2026_003"
+    },
+    "2026-004-S": {
+      "events": {
+        "us6000m0xl": "2024-01-01"
+      },
+      "types": "ALOS-2 · KML · fault_slip.dat",
+      "doi": "10.57499/research_2026_004"
+    },
+    "2026-005-C": {
+      "events": {
+        "us7000srb1": "2026-06-07"
+      },
+      "types": "ALOS-2 / 4 · SAR",
+      "doi": "10.57499/research_2026_005"
+    },
+    "2026-008-C": {
+      "events": {
+        "us6000tgb9": "2026-07-28"
+      },
+      "types": "GNSS · SAR · Model",
+      "doi": "10.57499/research_2026_008"
+    }
+  },
+  "aria": {
+    "20140824-south_napa/": {
+      "nc72282711": "2014-08-24"
+    },
+    "20150425-Nepal_EQ/": {
+      "us20002926": "2015-04-25"
+    },
+    "20150916-Illapel_Chile_EQ/": {
+      "us20003k7a": "2015-09-16"
+    },
+    "20160414-Kyushu_EQ/": {
+      "us20005hzn": "2016-04-14"
+    },
+    "20160415-Kyushu_EQ/": {
+      "us20005iis": "2016-04-15"
+    },
+    "20160824-Italy_EQ/": {
+      "us10006g7d": "2016-08-24"
+    },
+    "20161113-NewZealand_EQ/": {
+      "us1000778i": "2016-11-13"
+    },
+    "20170908-Oaxaca_Chiapas_Mexico_EQ/": {
+      "us2000ahv0": "2017-09-08"
+    },
+    "20170919-M7.1_Raboso_Mexico_EQ/": {
+      "us2000ar20": "2017-09-19"
+    },
+    "20180504-Kilauea_Hawaii-eruption-EQ/": {
+      "hv70116556": "2018-05-04"
+    },
+    "20180805-Lombok_Indonesia-EQ/": {
+      "us1000g3ub": "2018-08-05"
+    },
+    "20180928-Sulawesi_EQ/": {
+      "us1000h3p4": "2018-09-28"
+    },
+    "20181130-Anchorage_Alaska_EQ/": {
+      "ak018fcnsk91": "2018-11-30"
+    },
+    "20190704-0705-Searles_Valley_CA_EQs/": {
+      "ci38443183": "2019-07-04",
+      "ci38457511": "2019-07-06"
+    },
+    "20190704-California_EQ/": {
+      "ci38443183": "2019-07-04",
+      "ci38457511": "2019-07-06"
+    },
+    "20200106-Puerto_Rico_EQ/": {
+      "pr2020006006": "2020-01-06",
+      "pr2020007007": "2020-01-07"
+    },
+    "20200623_Oaxaca_Mexico_EQ/": {
+      "us6000ah9t": "2020-06-23"
+    },
+    "20201030-Samos-Izmir-EQ/": {
+      "us7000c7y0": "2020-10-30"
+    },
+    "20210814-Haiti_EQ/": {
+      "us6000f65h": "2021-08-14"
+    },
+    "20210907_Acapulco_EQ/": {
+      "us7000f93v": "2021-09-08"
+    },
+    "20220621-Afghanistan_EQ/": {
+      "us7000hj3u": "2022-06-21"
+    },
+    "20230206_Turkey_EQ/": {
+      "us6000jllz": "2023-02-06",
+      "us6000jlqa": "2023-02-06"
+    },
+    "202309_Morocco_EQ/": {
+      "us7000kufc": "2023-09-08"
+    },
+    "20240101_Japan_EQ/": {
+      "us6000m0xl": "2024-01-01"
+    },
+    "20241205-NorCal_EQ/": {
+      "nc75095651": "2024-12-05"
+    },
+    "20241209-Nevada_EQ/": {
+      "nn00888580": "2024-12-09"
+    },
+    "20250729_Kamchatka_EQ/": {
+      "us6000qw60": "2025-07-29"
+    },
+    "20260624_Venezuela_EQ/": {
+      "us6000t7zc": "2026-06-24",
+      "us6000t7zp": "2026-06-24"
+    }
+  }
+}

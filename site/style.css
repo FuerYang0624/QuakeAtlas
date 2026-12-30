@@ -2062,6 +2062,19 @@ a.bar-cell:hover b{text-decoration:underline;text-underline-offset:3px}
 .national-model .model-downloads{margin:6px 0}
 .national-model .units-caution{display:block;border-left:3px solid #b47c30;padding:2px 0 2px 9px;color:var(--text,inherit)}
 .national-model small a{color:var(--brand);text-underline-offset:3px}
+.geo-desk .one-model p{font-size:13px;line-height:1.7;margin:6px 0 10px}
+.geo-desk .one-model>b a{color:var(--brand);font-size:12px;overflow-wrap:anywhere}
+.geo-desk .one-model>.units-caution{margin:9px 0}
+.geo-desk .response-list{border-top:1px solid var(--thin)}
+.geo-desk .response-list:first-of-type{margin-top:9px}
+.geo-desk .response-list summary{font-size:13px;padding:9px 3px}
+.geo-desk .response-list>div{max-height:min(46vh,420px);overflow:auto;padding:0 4px;border-left:2px solid var(--thin)}
+.geo-desk .response-file{display:flex;align-items:center;gap:10px;justify-content:space-between;word-break:break-word;padding:9px 6px;color:var(--text,inherit)}
+.geo-desk .response-file b{font:530 12px/1.55 ui-monospace,monospace}
+.geo-desk .response-file+.response-file{border-top:1px solid var(--thin)}
+.geo-desk .response-file .icon{flex:none;color:var(--brand)}
+.geo-desk .response-file:is(:hover,:focus-visible) b{color:var(--brand);text-decoration:underline}
+.model-files[open] .response-list:not([open]) summary>.icon{transform:none}
 .geoscope-files .archive-row{border:0;font-size:13px}
 .geoscope-files[open] .model-downloads{margin-bottom:8px}
 .geoscope-files .model-file b{color:var(--muted);font-variant-numeric:tabular-nums}

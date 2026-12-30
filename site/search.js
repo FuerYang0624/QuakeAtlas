@@ -182,7 +182,11 @@ function create(events,meta,journalFields=()=>[],metrics=new Map()){
      const date=word.replace(/\//g,'-');
      return {label,date,eventIds:new Set(events.filter(e=>e.d.startsWith(date)||e.u.startsWith(date)).map(e=>e.i))}
    }
-   if(['coseis','jpl','ariacoseis','jplcoseis'].includes(key))return {label,model:true,eventIds:new Set(events.filter(e=>e.coseis).map(e=>e.i)),hard:true};
+   if(['aria','jplaria','nasajplaria','gsi','日本国土地理院','jpl'].includes(key)){
+    const test=e=>key==='gsi'||key==='日本国土地理院'?e.gsi:key==='jpl'?e.aria||e.coseis:e.aria;
+    return {label,model:true,eventIds:new Set(events.filter(test).map(e=>e.i)),hard:true};
+   }
+   if(['coseis','ariacoseis','jplcoseis'].includes(key))return {label,model:true,eventIds:new Set(events.filter(e=>e.coseis).map(e=>e.i)),hard:true};
    if(['s2','sentinel2'].includes(key))return {label,model:true,eventIds:new Set(events.filter(e=>e.s2).map(e=>e.i)),hard:true};
    if(key==='esm')return {label,model:true,eventIds:new Set(events.filter(e=>e.esm).map(e=>e.i)),hard:true};
    if(['nied','geonet'].includes(key))return {label,model:true,eventIds:new Set(events.filter(e=>key==='nied'?e.nied:e.nzSlip).map(e=>e.i)),hard:true};

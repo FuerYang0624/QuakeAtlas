@@ -26,6 +26,32 @@ class Secondary(unittest.TestCase):
             {'journalInfo':{'journal':{'issn':'0027-8424','essn':'1944-8007'}}}]:
             self.assertIsNone(ep.convert(dict(sample(),**bad)))
 
+    def test_stalled_page_does_not_skip_other_journals(self):
+        previous='2026-11-30T12:00:00Z'
+        p=update.Probe('europe',{'success':previous})
+        groups=[['1944-8007'],['0027-8424']]
+        done={'hitCount':1,'resultList':{'result':[sample()]}}
+        with patch.object(ep,'batches',return_value=groups),patch.object(ep,'get',
+                side_effect=[TimeoutError(),TimeoutError(),done]) as request,patch.object(ep.time,'sleep'):
+            ep.monitor(p,True)
+        self.assertEqual(p.status()['status'],'partial')
+        self.assertEqual(p.total,1)
+        self.assertEqual(p.status()['success'],previous)
+        self.assertEqual(request.call_args_list[0].args[1],request.call_args_list[1].args[1])
+        self.assertIn('0027-8424',request.call_args_list[2].args[1]['query'])
+
+    def test_recover_page_once_and_respect_backoff(self):
+        for err in (ep.RateLimited('1'),ep.err.HTTPError('https://example.org/',403,'forbidden',{},None)):
+            with patch.object(ep,'get',side_effect=err)as req,patch.object(ep.time,'sleep'):
+                with self.assertRaises(type(err)):ep.monitor(update.Probe('europe'),False)
+                self.assertEqual(req.call_count,1)
+        done={'hitCount':1,'resultList':{'result':[sample()]}}
+        probe=update.Probe('europe')
+        with patch.object(ep,'get',side_effect=[ep.err.HTTPError('https://example.org/',504,'timeout',{},None),done]),patch.object(ep.time,'sleep'):
+            ep._group(probe,'q',ep.time.monotonic())
+        self.assertEqual(probe.status()['status'],'ok')
+        self.assertEqual(probe.total,1)
+
     def test_walk_all_pages(self):
         first={'hitCount':3,'resultList':{'result':[sample(),sample(2,'News')]},'nextCursorMark':'page2'}
         last={'hitCount':3,'resultList':{'result':[sample(3,'Retracted Publication')]}}

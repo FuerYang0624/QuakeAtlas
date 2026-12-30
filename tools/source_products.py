@@ -4,7 +4,7 @@ Use the agency identifier and check the origin. Do not treat product activation
 as an acquisition or a modeled displacement as a station measurement.
 """
 from __future__ import annotations
-import regional_models, strongmotion, coseis
+import regional_models, strongmotion, coseis, geodata
 import base64,hashlib,json,math,re,time
 from collections import Counter
 from bs4 import BeautifulSoup
@@ -274,6 +274,7 @@ def commit(result):
     regional_models.commit(result)
     strongmotion.commit(result)
     coseis.commit(result)
+    geodata.commit(result)
     for name in ('models','comet'):
         if name in result:save(ROOT/(name+'.jsonl'),result[name])
 
@@ -298,6 +299,7 @@ def generate(events):
     summary.update(regional_models.generate(events,by))
     summary['esm']=strongmotion.generate(events,by)
     summary['coseis']=coseis.generate(events,by)
+    summary.update(geodata.generate(events,by))
     summary['archives']=sum(bool(v.get('archive'))for v in models)
     summary['solutions']=len(models)-summary['archives']
     summary['curves']=sum('rate'in v for v in models)

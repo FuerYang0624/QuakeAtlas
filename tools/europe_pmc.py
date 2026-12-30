@@ -6,7 +6,7 @@ not a general medicine feed. Never store upstream abstracts in published data.
 from __future__ import annotations
 import re,time
 from metadata import doi,record
-from fetch import CONFIG,get,now,timedelta
+from fetch import CONFIG,get,now,timedelta,RateLimited,err
 API='https://www.ebi.ac.uk/europepmc/webservices/rest/search'
 CORE={
     'Proceedings of the National Academy of Sciences','PNAS Nexus',
@@ -82,15 +82,33 @@ def monitor(probe,deep=False):
         if i:time.sleep(1.5)
         if time.monotonic()-start>=100:
             probe.issue('transfer budget');return
-        _group(probe,expression(probe.start(6),end,deep,group),start)
+        try:
+            _group(probe,expression(probe.start(6),end,deep,group),start)
+        except RateLimited:
+            raise
+        except err.HTTPError as exc:
+            if exc.code<500:raise
+            probe.issue(exc)
+        except (TimeoutError,OSError) as exc:
+            # A gateway failure in one ISSN block must not erase the other
+            # blocks. Probe.status keeps the prior successful date for replay.
+            probe.issue(exc)
 
 def _group(probe,q,start):
     cursor='*';seen=set();total=None;used=set()
     for _ in range(8):
         if time.monotonic()-start>=100:probe.issue('transfer budget');break
         used.add(cursor)
-        page=get(API,dict(query=q,format='json',resultType='core',pageSize=100,cursorMark=cursor),
-                 attempts=2,timeout=22,size=12000000)
+        # Retry this cursor only. Never fold a truncated page into a completed
+        # coverage window or retry rate limits or access failures.
+        params=dict(query=q,format='json',resultType='core',pageSize=100,cursorMark=cursor)
+        try:
+            page=get(API,params,attempts=1,timeout=20,size=12000000)
+        except (OSError,ValueError) as exc:
+            if isinstance(exc,err.HTTPError) and exc.code<500:raise
+            if time.monotonic()-start>=78:raise
+            time.sleep(2.5)
+            page=get(API,params,attempts=1,timeout=20,size=12000000)
         count=int(page['hitCount'])
         if total is not None and total!=count:
             probe.issue('changed article count');return

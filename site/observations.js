@@ -179,6 +179,68 @@ function create({t,ic,esc,linkOut,eventURL}){
    <small>${data?t('文件由 IPGP 托管。使用前请核对实际台站、分量与缺测。理论到时和合成波形来自模型。','IPGP hosts these files. Verify channel coverage and data gaps. Predicted times and synthetics are model outputs.'):t('本页仅核到 IPGP 的震源资料，未核到可下载的台网波形包。图中的断层节面来自模型反演。','Source products only. No station waveform archive verified here. The nodal planes come from an inversion.')}</small>
    ${jump(geo,t('查看 IPGP 原始页面','IPGP event page'),h.t.slice(0,19).replace('T',' ')+' UTC')}</details>`
  }
+
+ function sharedScenes(e,a){
+  const others=a.shared.filter(i=>i!==e.id);
+  if(!others.length)return '';
+  const links=others.map(i=>`<a href="${esc(eventURL(i))}#observations">QA-${String(i).padStart(5,'0')}</a>`);
+  return `<small class="units-caution">${t('与 ','Shared with ')}${links.join(' · ')}${t(' 共用一套资料。请按成像时段判断各次地震的贡献。','. Check acquisition windows before separating the events.')}</small>`;
+ }
+ function gsi(e){
+  if(!e.gsi?.length)return '';
+  const cards=e.gsi.map(a=>{
+   const home='https://research-opendata.gsi.go.jp/tech_data/'+a.code+'/';
+   const original=home+a.code+'-lp.html',doc=home+'download-e.html';
+   const button=(url,name)=>linkOut(url,`<span>${name}</span>${arrow()}`,'model-file');
+   return `<article class="one-model">
+    <b>${esc(t(a.title,a.original))}</b>
+    <small>${esc(a.types)} · ${esc(a.code)}</small>
+    <p>${esc(t(a.zh,a.en))}</p>${sharedScenes(e,a)}
+    ${a.doi?`<small>DOI · ${linkOut('https://doi.org/'+a.doi,esc(a.doi))}</small>`:''}
+    <div class="model-downloads">${button(original,t('原始说明','Description'))}
+    ${a.direct?button(doc,t('使用条件与文件','Terms & files')+' · '+a.files):''}</div></article>`
+  });
+  return `<details class="model-files national-model geo-desk gsi-files"><summary><span>${t('日本国土地理院 · GSI','Geospatial Information Authority of Japan')}
+    <small>${t('大地测量资料','Geodetic releases')} · ${cards.length}</small></span>${ic('next',14)}</summary>${cards.join('')}</details>`;
+ }
+ function response(e){
+  if(!e.aria?.length)return '';
+  const names={docs:t('说明与图件','Documentation & figures'),gnss:t('GPS 位置与偏移','GPS positions & offsets'),sar:t('雷达形变与干涉产品','Displacement & interferometry'),offset:t('像素偏移','Pixel offsets'),map:t('干涉图与浏览图','Interferograms & maps'),aux:t('几何、相关性与辅助量','Geometry, correlation & support')};
+  const size=n=>n<1e3?n+' B':n<1e6?Math.ceil(n/1000)+' kB':n<1e9?(n/1e6).toFixed(1)+' MB':(n/1e9).toFixed(2)+' GB';
+  const projects=new Set(),counts={};
+  const cards=e.aria.map(a=>{
+   const home='https://aria-share.jpl.nasa.gov/'+a.code;
+   const groups={};
+   for(const [path,n,kind] of a.files){
+    const pieces=path.split('/'),file=pieces.at(-1);
+    const uri=home+pieces.map(enc).join('/');
+    const sensor=/nisar/i.test(path)?'NISAR':/alos[-_]?2/i.test(path)?'ALOS-2':/(?:sentinel[-_ ]?1|\bS1[A-B]?[_-]|_S1_)/i.test(path)?'Sentinel-1':kind==='gnss'?'GPS':'';
+    if(sensor)projects.add(sensor);
+    const flag=/SRL-Data_Mine/.test(path)?'SRL':/urgent.response/i.test(path)?t('应急','Rapid'):'';
+    const extra=[flag,sensor,/\bcm\b|[-_]cm[-_.]/i.test(file)?'cm':/[_-]m[_\.-]/i.test(file)?'m':'',size(n)].filter(Boolean);
+    counts[kind]=(counts[kind]||0)+1;
+    const detail=pieces.length>1?`<small>${esc(pieces.slice(0,-1).join(' / '))}</small>`:'';
+    const body=`<span><b>${esc(file)}</b>${detail}<small>${esc(extra.join(' · '))}</small></span>${arrow()}`;
+    (groups[kind]??=[]).push(linkOut(uri,body,'response-file'));
+   }
+   const files=Object.keys(names).filter(k=>groups[k]).map(k=>`<details class="response-list" data-type="${k}">
+    <summary><span>${names[k]} · ${groups[k].length}</span>${ic('next',12)}</summary>
+    <div>${groups[k].join('')}</div></details>`).join('');
+   const revision=a.files.some(([s])=>s.includes('SRL-Data_Mine/'));
+   return `<article class="one-model">
+     <b>${linkOut(home,esc(a.code.slice(0,-1))+' '+arrow())}</b>
+     ${a.automatic?`<small>${t('按 COSEIS 产品编号核对','Matched via COSEIS product ID')}</small>`:''}
+     ${sharedScenes(e,a)}
+     ${revision?`<small class="units-caution">${t('建议优先查看 SRL-Data_Mine 中的更新版。应急版可能含解缠误差。','Prefer the updated SRL-Data_Mine release. Urgent products may contain unwrapping errors.')}</small>`:''}
+     ${files}</article>`;
+  });
+  const n=Object.entries(counts).reduce((s,[k,v])=>s+(k==='docs'?0:v),0);
+  return `<details class="model-files national-model geo-desk response-files"><summary><span>NASA JPL · ARIA
+   <small>${[...projects].map(esc).join(' · ')||t('应急观测','Response archive')} · ${n} ${t('个数据文件','data files')}</small></span>${ic('next',14)}</summary>
+   <p class="caption">${t('应急产品可能更新。单位据文件名标注，正负号、参考点和相位单位以原站说明为准。请区分位移、相关性和视线方向分量。','Rapid products may change. Unit hints come from file names. Check the documentation for sign, reference and phase conventions. Distinguish displacements, correlation and look vectors.')}</p>
+   ${cards.join('')}</details>`;
+ }
+
  function coseis(e){
   const frames=e.coseis;
   if(!frames?.length)return '';
@@ -284,6 +346,8 @@ function create({t,ic,esc,linkOut,eventURL}){
   const geo=h&&'https://geoscope.ipgp.fr/'+(legacy?'seismes/events/'+h.t.slice(0,4)+'/'+enc(h.id)+'/event.html':'index.php/en/catalog/earthquake-description?seis='+enc(h.id));
   const ref=g?'https://geofon.gfz.de/eqinfo/event.php?id='+enc(g.id):'';
   return `<section class="summary-block resources" id="observations"><h2>${t('观测与震源资料','Observations & sources')}</h2>
+  ${gsi(e)}
+  ${response(e)}
   ${coseis(e)}
   ${regional(e)}
   ${esm(e.esm)}

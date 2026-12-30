@@ -116,6 +116,28 @@ const base=process.env.QA_URL||'http://127.0.0.1:8000/';
    assert.equal(new URL(p.url()).searchParams.get('journal'),'Proceedings of the National Academy of Sciences');
    assert.ok(amount>=73);
    assert.equal(Number((await p.locator('#edits .paper-tools>strong').innerText()).replace(/\D/g,'')),amount);
+   for(const [id,kind,selector]of [[3145,'gsi','.gsi-files'],[3309,'nisar','.response-files'],[1895,'aria','.response-files']]){
+    await p.goto(base+'e/'+id+'/#observations');
+    const deck=p.locator('#observations '+selector);
+    await deck.locator(':scope > summary').click({timeout:11000});
+    if(kind==='gsi'){
+     assert.equal(await deck.locator('a[href="https://doi.org/10.57499/research_2026_001"]').count(),1);
+     assert.equal(await deck.locator('a[href$="/2026-001-C/download-e.html"]').count(),1);
+     assert.ok((await deck.innerText()).includes('model.dat'));
+    }else{
+     const sar=deck.locator('[data-type="sar"]').first();
+     await sar.locator('summary').click({timeout:11000});
+     if(kind==='nisar'){
+      assert.ok(await sar.locator('a[href*="/NISAR/"][href$=".tif"]').count()>=3);
+      assert.ok(await deck.locator('a[href*="/e/3310/"][href$="#observations"]').count());
+     }else{
+      assert.ok(await deck.locator('a[href*="SRL-Data_Mine"]').count());
+     }
+     assert.equal(await deck.locator('a[href*="-COSEIS_"]').count(),0);
+    }
+    assert.ok(await deck.evaluate(n=>n.scrollWidth<=n.clientWidth+2));
+    assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+   }
    for(const [id,other] of [[3309,3310],[3310,3309],[2609,2612],[2612,2609]]){
     await p.goto(base+'e/'+id+'/#observations');
     const deck=p.locator('#observations .coseis-files');

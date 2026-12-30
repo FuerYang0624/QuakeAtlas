@@ -1261,5 +1261,224 @@
     "translation": "2011 年日本东北地方太平洋近海地震的震源破裂过程",
     "zh": "日本防灾科研《主要災害調査》第 48 卷第 53 至 62 页，属于东日本大震灾调查报告。文章针对 2011 年 3 月 11 日的主震，研究断层从开始破裂到滑动扩展的过程。NIED 将这篇文章列在该震的强震波形反演条目下。可从震例页的 NIED 入口对照原始图件和模型说明。",
     "en": "Part of the Japanese disaster investigation report on the 2011 Tohoku earthquake, volume 48, pages 53–62. NIED lists this contribution with its strong-motion source inversion. The event page links to the agency’s model description and figures."
+  },
+  {
+    "id": "10.57499/research_2025_017",
+    "kind": "data",
+    "title": "The 2024 Noto Peninsula earthquake: GNSS position data (1 sec)",
+    "authors": [
+      "Crustal Deformation Research Division"
+    ],
+    "journal": "GSI Japan",
+    "date": "2025-07-01",
+    "basis": "published",
+    "sources": [
+      "GSI"
+    ],
+    "attach": [
+      "us6000m0xl"
+    ],
+    "model": "整理",
+    "tags": [
+      "geodesy"
+    ],
+    "translation": "2024 年能登半岛地震的 1 秒 GNSS 位置序列",
+    "zh": "每秒给出台站地心坐标 X、Y、Z，单位为米。研究动态位移时，先扣除震前参考位置，再转换为站点的东、北、天分量。可与强震记录对时，检查基线漂移。",
+    "en": "The series provides geocentric station positions in metres at 1 Hz. Subtract the pre-event reference and rotate to local east, north and up before comparison with strong-motion displacements."
+  },
+  {
+    "id": "10.57499/research_2025_018",
+    "kind": "data",
+    "title": "The 2024 Hyuga-nada earthquake: GNSS position data (30-sec)",
+    "authors": [
+      "Crustal Deformation Research Division"
+    ],
+    "journal": "GSI Japan",
+    "date": "2025-07-01",
+    "basis": "published",
+    "sources": [
+      "GSI"
+    ],
+    "attach": [
+      "us6000nith"
+    ],
+    "model": "整理",
+    "tags": [
+      "geodesy"
+    ],
+    "translation": "2024 年 8 月日向滩地震的 30 秒 GNSS 位置序列",
+    "zh": "这组测站位置对应 2024 年 8 月 8 日地震。用震前、震后稳定时段的坐标差估计静态位移，并检查参考站运动。30 秒采样不足以还原快速破裂过程。",
+    "en": "For the 8 August 2024 event, estimate static offsets from stable windows of geocentric positions and check reference-station motion. The 30 s interval limits dynamic interpretation."
+  },
+  {
+    "id": "10.57499/research_2025_019",
+    "kind": "data",
+    "title": "The 2025 Hyuga-nada earthquake: GNSS position data (30 sec)",
+    "authors": [
+      "Crustal Deformation Research Division"
+    ],
+    "journal": "GSI Japan",
+    "date": "2025-07-01",
+    "basis": "published",
+    "sources": [
+      "GSI"
+    ],
+    "attach": [
+      "us6000pjny"
+    ],
+    "model": "整理",
+    "tags": [
+      "geodesy"
+    ],
+    "translation": "2025 年 1 月日向滩地震的 30 秒 GNSS 位置序列",
+    "zh": "这组资料对应 2025 年 1 月 13 日地震。可估计各站的静态位移，与上一次日向滩地震作对照。两期需要统一坐标框架并分别扣除各自的震前基线。",
+    "en": "Use station coordinates sampled every 30 s to estimate offsets for 13 January 2025. Align frames and estimate separate baselines when comparing with the August 2024 earthquake."
+  },
+  {
+    "id": "10.57499/research_2025_022",
+    "kind": "data",
+    "title": "The 2025 Tibet earthquake: Crustal deformation",
+    "authors": [
+      "Crustal Deformation Research Division"
+    ],
+    "journal": "GSI Japan",
+    "date": "2025-07-01",
+    "basis": "published",
+    "sources": [
+      "GSI"
+    ],
+    "attach": [
+      "us6000pi9w"
+    ],
+    "model": "整理",
+    "tags": [
+      "geodesy"
+    ],
+    "translation": "2025 年西藏定日地震的雷达形变与像素偏移",
+    "zh": "数据包括解缠后的视线向形变、距离向与方位向偏移，以及视线方向的分量。方向分量用于将模型预测投影到观测方向，不能直接当作三维地表位移。反演前逐项核对单位。",
+    "en": "Combine unwrapped radar measurements with range and azimuth offsets. Use the line-of-sight components to project model predictions into observation space. Check units separately for each file."
+  },
+  {
+    "id": "10.57499/research_2026_001",
+    "kind": "data",
+    "title": "The 2025 Kamchatka Peninsula earthquake: SAR data, Fault model",
+    "authors": [
+      "Crustal Deformation Research Division"
+    ],
+    "journal": "GSI Japan",
+    "date": "2026-04-17",
+    "basis": "published",
+    "sources": [
+      "GSI"
+    ],
+    "attach": [
+      "us6000qw60"
+    ],
+    "model": "整理",
+    "tags": [
+      "geodesy",
+      "source"
+    ],
+    "translation": "2025 年勘察加半岛地震的雷达形变与断层模型",
+    "zh": "将雷达形变与 model.dat 中的反演参数分开使用。可把断层滑动正演到地表并投影到雷达视线方向，检验沿岸拟合。海上滑动还需海啸等独立观测约束。下载前请阅读原站使用条件。",
+    "en": "The archive pairs SAR observations with inferred fault parameters in model.dat. Project forward predictions to the radar line of sight. Tsunami observations can provide independent offshore constraints. Check the source terms."
+  },
+  {
+    "id": "10.57499/research_2026_003",
+    "kind": "data",
+    "title": "The 2024 Noto Peninsula earthquake: Secondary fault motions",
+    "authors": [
+      "Tomokazu Kobayashi"
+    ],
+    "journal": "GSI Japan",
+    "date": "2026-05-18",
+    "basis": "published",
+    "sources": [
+      "GSI"
+    ],
+    "attach": [
+      "us6000m0xl"
+    ],
+    "model": "整理",
+    "tags": [
+      "geodesy"
+    ],
+    "translation": "2024 年能登半岛地震的次级断层活动",
+    "zh": "断层迹线和厘米级单位的准东西向、准垂向及三维形变可用于分析次级断层两侧的位移差。跨断层剖面还要检查失相干和局部地表过程。",
+    "en": "Compare displacements on either side of secondary traces using the quasi-east, quasi-up and three-component maps in centimetres. Inspect coherence and local surface effects."
+  },
+  {
+    "id": "10.57499/research_2026_004",
+    "kind": "data",
+    "title": "The 2024 Noto Peninsula earthquake: Postseismic deformation on secondary faults",
+    "authors": [
+      "Tomokazu Kobayashi"
+    ],
+    "journal": "GSI Japan",
+    "date": "2026-05-18",
+    "basis": "published",
+    "sources": [
+      "GSI"
+    ],
+    "attach": [
+      "us6000m0xl"
+    ],
+    "model": "整理",
+    "tags": [
+      "geodesy",
+      "source"
+    ],
+    "translation": "2024 年能登半岛地震次级断层上的震后形变",
+    "zh": "这里研究的是主震后的位移变化。可将断层迹线、雷达形变与推断的滑动分布对照，分析震后形变是否集中在次级断层附近。建模时要和同震阶段分开。",
+    "en": "Compare postseismic deformation with mapped secondary traces and inferred slip. Keep the postseismic time window separate from the coseismic interval."
+  },
+  {
+    "id": "10.57499/research_2026_005",
+    "kind": "data",
+    "title": "The 2026 Offshore Sarangani Earthquake: SAR data",
+    "authors": [
+      "Crustal Deformation Research Division"
+    ],
+    "journal": "GSI Japan",
+    "date": "2026-07-08",
+    "basis": "published",
+    "sources": [
+      "GSI"
+    ],
+    "attach": [
+      "us7000srb1"
+    ],
+    "model": "整理",
+    "tags": [
+      "geodesy"
+    ],
+    "translation": "2026 年菲律宾萨兰加尼近海地震的 SAR 资料",
+    "zh": "资料包含两颗卫星的雷达产品。对比不同轨道时应检查成像日期、入射角与参考点。陆地上的视线向形变可用于检验近海震源模型，单独使用时对远海滑动的分辨率有限。",
+    "en": "Compare the two ALOS missions after checking acquisition dates, incidence angles and reference points. Onshore radar observations constrain offshore models unevenly."
+  },
+  {
+    "id": "10.57499/research_2026_008",
+    "kind": "data",
+    "title": "Coseismic deformation associated with the 2026 Kumamoto Earthquake: GNSS, SAR, fault source model",
+    "authors": [
+      "Crustal Deformation Research Division"
+    ],
+    "journal": "GSI Japan",
+    "date": "2026-10-16",
+    "basis": "published",
+    "sources": [
+      "GSI"
+    ],
+    "attach": [
+      "us6000tgb9"
+    ],
+    "model": "整理",
+    "tags": [
+      "geodesy",
+      "source"
+    ],
+    "translation": "2026 年熊本地震的同震形变与震源断层模型",
+    "zh": "资料分为 GNSS、SAR 和断层模型三个压缩包。可将震源模型预测与台站位移、雷达形变分别比较，检查近场与远场拟合。该资料对应 2026 年 7 月的地震。",
+    "en": "Separate GNSS, SAR and source-model archives document the July 2026 event. Compare forward predictions against station displacements and radar observations separately."
   }
 ]
