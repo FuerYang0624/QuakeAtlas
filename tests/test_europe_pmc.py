@@ -1,0 +1,68 @@
+"""Registration, independent abstract index and publisher identity checks."""
+import unittest,sys
+from pathlib import Path
+from unittest.mock import patch
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
+import europe_pmc as ep, isc_cn, serials, update
+
+def sample(i=1,kind='Journal Article'):
+    return {'source':'MED','id':str(i),'title':'Geodetic constraints on fault rupture.',
+            'journalInfo':{'journal':{'issn':'0027-8424','essn':'1091-6490'}},
+            'doi':f'10.1073/pnas.20212{i:04d}', 'authorString':'A. Author, B. Author',
+            'firstPublicationDate':'2024-12-04','pubTypeList':{'pubType':[kind]}}
+
+class Secondary(unittest.TestCase):
+    def test_article_identity(self):
+        self.assertEqual(set(ep.BY_ISSN.values()),ep.SELECT)
+        p=ep.convert(sample())
+        self.assertEqual(serials.venue(p),'pnas')
+        self.assertEqual(p['date'],'2024-12-04')
+        self.assertEqual(p['sources'],['Europe PMC'])
+        self.assertEqual(p['authors'],['A. Author','B. Author'])
+        for kind in ['News','Published Erratum','Retracted Publication','Comment','Preprint']:
+            self.assertIsNone(ep.convert(sample(kind=kind)))
+        self.assertIsNone(ep.convert(dict(sample(),isRetracted='Y')))
+        for bad in [{'doi':None},{'doi':'bad'},{'journalInfo':{}},
+            {'journalInfo':{'journal':{'issn':'0027-8424','essn':'1944-8007'}}}]:
+            self.assertIsNone(ep.convert(dict(sample(),**bad)))
+
+    def test_walk_all_pages(self):
+        first={'hitCount':3,'resultList':{'result':[sample(),sample(2,'News')]},'nextCursorMark':'page2'}
+        last={'hitCount':3,'resultList':{'result':[sample(3,'Retracted Publication')]}}
+        for after,ok in [(last,True),(first,False)]:
+            p=update.Probe('europe',{})
+            with patch.object(ep,'get',side_effect=[first,after])as call,patch.object(ep.time,'sleep'):
+                ep.monitor(p,True)
+            self.assertEqual(p.status()['status'],'ok' if ok else 'partial')
+            self.assertEqual(len(p.rows),1)
+            self.assertEqual(p.notices,{sample(3)['doi']:{'source':'Europe PMC'}}if ok else {})
+            self.assertEqual(call.call_args.args[1]['cursorMark'],'page2')
+            for token in ['UPDATE_DATE:', 'FIRST_PDATE:', 'FIRST_IDATE:', 'TITLE_ABS:', 'ISSN:1091-6490']:
+                self.assertIn(token,call.call_args.args[1]['query'])
+
+    def test_indirect_title_requires_multiple_signals(self):
+        p=ep.convert(sample())
+        p.update(title='Tunable controls on near-critical triggering in nanoporous clastic materials')
+        for a,b in [(False,['labrock','sequence']),(True,['sequence']),(True,['labrock']),(True,['labrock','bad'])]:
+            self.assertFalse(serials.qualifies(dict(p,abstractAvailable=a,scopeSignals=b)))
+        self.assertTrue(serials.qualifies(dict(p,abstractAvailable=True,scopeSignals=['labrock','sequence'])))
+        for name in ['Earthquake crisis and urban health in Nepal',
+                     'A tsunami of infections after an earthquake',
+                     'New evidence of coseismic deformation and earthquake rupture: REPLY',
+                     'Seismic assessment of reinforced concrete buildings']:
+            self.assertFalse(serials.candidate(dict(p,title=name,journal='Scientific Reports')),name)
+
+    def test_edition_not_reference(self):
+        p=ep.convert(sample())
+        p.update(id='10.6038/cjg2021abc1',journal='地球物理学报',date='2021')
+        fields={'dc.title':['震源破裂的大地测量约束'],'dc.title-en':[p['title']],
+                'dc.identifier':[p['id']],'dc.publisher':[p['journal']]}
+        ref='2021-11-2310'
+        paper=isc_cn.from_journal(p,fields,ref)
+        self.assertTrue(paper['publisherTitle'])
+        self.assertEqual(paper['translation'],fields['dc.title'][0])
+        for field,value in [('dc.identifier',['10.6038/different',p['id']]),('dc.publisher',['别刊']),
+                            ('dc.title-en',['Geodetic methods for volcano monitoring']),('dc.date',['2020-02-03'])]:
+            self.assertIsNone(isc_cn.from_journal(p,{**fields,field:value},ref))
+        self.assertIsNone(isc_cn.from_journal(p,fields,'2021-11-2310/../'))
+        self.assertIsNone(isc_cn.from_journal(p,fields,'2018-11-2310'))

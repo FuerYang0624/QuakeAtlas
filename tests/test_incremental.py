@@ -274,9 +274,9 @@ class Recovery(unittest.TestCase):
         p=update.Probe('venues')
         live=list(update.journal_queries(p))
         queries=list(update.journal_queries(p,True))
-        self.assertEqual((len(live),len(queries)),(6,12))
+        self.assertEqual((len(live),len(queries)),(9,18))
         self.assertTrue(all('type:journal-article' in r['filters'] for r in queries))
-        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),6)
+        self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),9)
         self.assertIn('issn:1001-8956',live[3]['filters'])
         self.assertIn('issn:0037-1106',live[1]['filters'])
         self.assertIn('issn:0949-7714',live[3]['filters'])
@@ -293,7 +293,11 @@ class Recovery(unittest.TestCase):
             for spec in live:update.cross(p,**spec)
             for call in net.call_args_list:
                 self.assertNotIn('query.title',call.args[1])
-        self.assertEqual(p.status()['queries'],['GRL · EPSL · PNAS','ISSN 1–20','ISSN 21–40','ISSN 41–60','ISSN 61–80','ISSN 81–86'])
+        self.assertEqual(p.status()['queries'],['GRL · EPSL · PNAS','ISSN 1–20','ISSN 21–40','ISSN 41–60','ISSN 61–80','ISSN 81–100','ISSN 101–120','ISSN 121–139','Scientific Reports'])
+        issued=[v[5:]for q in live for v in q['filters'].split(',') if v.startswith('issn:')]
+        self.assertEqual(sorted(issued),sorted(k for row in update.JOURNAL_ROWS for k in row.split('\t')[1].split()))
+        self.assertEqual(len(issued),244)
+        self.assertIn('issn:2045-2322,type:',live[-1]['filters'])
 
     def test_short_crossref_page(self):
         from update import Probe,cross

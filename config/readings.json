@@ -2068,5 +2068,65 @@
     "roles": {
       "ci38457511": "图 5 · 里奇克雷斯特主震"
     }
+  },
+  "10.1073/pnas.2624447123": {
+    "translation": "受限颗粒流中速度依赖摩擦的起源——微观证据与碰撞产生的声波可能起到的作用",
+    "zh": "断层泥在高速滑动时为什么会突然变弱？作者用不同粒径的玻璃珠模拟受限剪切带，通过旋转剪切实验和颗粒表面成像，区分出四个摩擦阶段。高速弱化阶段出现碰撞坑和磨蚀痕迹。研究者据此提出，碰撞产生的声波可能促进微动磨损，形成细粉并降低颗粒间摩擦。半经验模型能够重现实验趋势。将这个机制用于天然断层时，仍需检验真实断层泥、温度与孔隙流体的影响。",
+    "en": "Rotary shear tests on glass beads revealed four friction regimes. Grain-surface wear is consistent with a proposed acoustic lubrication mechanism. A semiempirical model fits the laboratory trends, but the tests do not establish that this process dominates natural fault rupture.",
+    "sourceTitle": "Origin of velocity-dependent friction in confined granular flows: Microscale evidence and possible role of collision-generated acoustic waves",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2606531123": {
+    "translation": "纳米多孔碎屑材料中近临界触发的调控因素",
+    "zh": "岩石破裂时，前一次微破裂会怎样影响下一次？作者监测多孔岩样加载过程中的微震，利用自激点过程分析相邻事件的时间间隔和震级。不同加载条件下，平均每个事件直接诱发的后继事件数都接近 1，显示系统接近临界状态。但改变加载方式会改变事件间隔的统计规律，孔隙流体还会削弱邻近事件的震级相关性。研究为解释微震级联提供了实验约束，不能据此预测某次天然地震。",
+    "en": "Microseismic monitoring and a Hawkes model linked rock fracture to near-critical cascading. The branching ratio stayed close to one, while loading changed the interevent-time distribution and pore fluid reduced short-range magnitude correlations. These results concern laboratory failure.",
+    "sourceTitle": "Tunable controls on near-critical triggering in nanoporous clastic materials",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.2318706121": {
+    "translation": "用能够分辨板块边界的全球反演约束地幔非线性黏度",
+    "zh": "全球板块运动能否同时约束地幔流变和俯冲界面的长期强度？作者以板块运动为约束，在全球模型中显式解析板片弯曲和俯冲界面，用非线性斯托克斯方程正演，并用伴随方法进行贝叶斯反演。模型要求板片弯曲处有较低的屈服应力，不同俯冲带的长期界面强度也有差异。结果有助于理解巨型逆冲地震的应力背景，但依赖预设的温度、岩石圈厚度和粒径条件。",
+    "en": "A global flow model and adjoint-based Bayesian inversion use plate motions to infer mantle rheology and interface strength. The modeled resistance varies among subduction zones. It represents long-term strength under specified thermal and grain-size assumptions, not coseismic stress drop.",
+    "sourceTitle": "Constraining Earth’s nonlinear mantle viscosity using plate-boundary resolving global inversions",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.1201826109": {
+    "translation": "东地中海与土耳其东部的地壳–地幔力学耦合",
+    "zh": "研究将 GPS 地表速度和应变方向与不同深度的地震波各向异性进行比较。土耳其东北部与小高加索的剪切波快轴大体平行于大地测量速度，支持较强的壳幔耦合。比特利斯缝合带下方的 Pn 波各向异性指向明显的侧向运动，但地表形变很弱。爱琴海下地壳与深部地幔给出的方向也有差异。作者将这些差异解释为局部解耦，并讨论重力势能梯度与板片拖曳力的影响。",
+    "en": "The authors compare GPS velocities and strain with shear-wave splitting, Pn and Rayleigh-wave anisotropy. Spatial differences suggest coupling in northeastern Turkey but possible decoupling along the Bitlis suture and beneath parts of the Aegean. The inference depends on which depths the waves sample.",
+    "sourceTitle": "Crust-mantle mechanical coupling in Eastern Mediterranean and Eastern Turkey",
+    "sourceRevision": 0
+  },
+  "10.1126/science.aeh5191": {
+    "translation": "地震活动频繁的加州圣哈辛托断裂带中微弱的余震信号",
+    "zh": "作者用 15 年地震目录比较圣哈辛托断裂带锁固深度上下的地震序列。浅部常见主震后余震成群出现，深部虽然持续发生地震，却很少触发余震，也很少形成重复地震序列。作者用非均质断层上的地震序列与慢滑模拟解释这一反差，结果支持摩擦性质从浅部较强的速度弱化过渡到深部接近速度中性。目录揭示的是触发行为差异，摩擦性质则来自模型解释。",
+    "en": "A 15-year catalog reveals abundant deep seismicity with little aftershock triggering beneath the locking depth. Simulations of earthquake sequences and slow slip favor a transition toward nearly velocity-neutral friction at depth. The catalog measures triggering, while the frictional change is a model interpretation.",
+    "sourceTitle": "Whispers of aftershocks in the seismically prolific San Jacinto Fault Zone, California",
+    "sourceRevision": 0
+  },
+  "10.1038/s41598-024-84876-1": {
+    "translation": "利用环境噪声互相关比较韩国和日本地震引起的同震波速变化",
+    "zh": "作者比较了韩国庆州、浦项和日本熊本、鸟取地震前后的波速变化。他们对环境噪声分别进行正向和反向互相关，检查两种顺序得到的变化曲线能否吻合。韩国台站的结果对处理顺序较为敏感，持续余震和地表台站记录不稳定都可能影响估计。浦项震后的明显降速可能混入非同震噪声，解释为介质损伤前应先检查两种顺序的一致性和余震时段。",
+    "en": "The study compares noise-derived velocity changes at Gyeongju and Pohang with Kumamoto and Tottori. Reversing correlation order revealed instability in the Korean estimates. The apparent drop at Pohang may partly include aftershock-related contamination.",
+    "sourceTitle": "Comparison of coseismic velocity changes estimated by cross-correlation of ambient seismic noise for earthquakes in south Korea and Japan",
+    "sourceRevision": 0,
+    "roles": {
+      "us10006p1f": "摘要 · 庆州研究震例",
+      "us2000bnrs": "摘要 · 浦项研究震例",
+      "us20005iis": "摘要 · 熊本对比震例",
+      "us20007fta": "摘要 · 鸟取对比震例"
+    }
+  },
+  "10.1785/0120200348": {
+    "translation": "联合反演多种地表地震观测，刻画俄克拉何马州场地剪切波速度及其对美国中部地震动预测的意义",
+    "zh": "作者在费尔维尤、波尼和库欣等震区附近联合反演多种地表观测，估计场地剪切波速度剖面，再用邻近地震台站的水平与垂直谱比检验模型共振频率。多数场地的预测与观测相符。对所检验的近距离地震动模型，使用实测浅层剪切波速度比采用替代指标更吻合。三次地震用于界定研究区，文中关注场地效应。",
+    "en": "Surface measurements constrain site velocity profiles near the Fairview, Pawnee and Cushing earthquakes. Spectral ratios provide a resonance check. In the tested local ground-motion models, measured shallow velocities improved agreement over proxy estimates.",
+    "sourceTitle": "Shear-Wave Velocity Site Characterization in Oklahoma from Joint Inversion of Multimethod Surface Seismic Measurements: Implications for Central U.S. Ground-Motion Prediction",
+    "sourceRevision": 0,
+    "roles": {
+      "us20004zy8": "摘要 · 费尔维尤附近场地",
+      "us10006jxs": "摘要 · 波尼附近场地",
+      "us100075y8": "摘要 · 库欣附近场地"
+    }
   }
 }

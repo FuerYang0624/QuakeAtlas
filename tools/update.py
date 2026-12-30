@@ -8,6 +8,7 @@ import concurrent.futures as cf
 import fieldnotes
 import serials
 import openaire
+import europe_pmc
 import directories,isc_links,isc_cn
 import scope_filter
 import earth_archive
@@ -41,6 +42,7 @@ SOURCES={
     'eadirect':('EarthArXiv · 预印本原站',earth_archive.FEED),
     'earth':('EarthArXiv · Crossref','https://eartharxiv.org/'),
     'oa':('OpenAlex','https://openalex.org/'),
+    'europe':('Europe PMC · 综合刊与数据论文','https://europepmc.org/RestfulWebService'),
     'openaire':('OpenAIRE · 三刊摘要','https://graph.openaire.eu/'),
     'domestic':('国内期刊目录 · OpenAlex','https://openalex.org/sources'),
     'thematic':('地震与海啸主题 · OpenAlex','https://openalex.org/topics/T10110'),
@@ -64,6 +66,7 @@ class Probe:
     rotation:list=field(default_factory=list)
     deferred:bool=False
     priority:dict=field(default_factory=dict)
+    periods:dict=field(default_factory=dict)
     next_quarter:int|None=None
     def batches(self,rows,limit,identifier,priority=1):
         """Try new entries early and rotate the rest, even on a failed detail request.
@@ -118,6 +121,8 @@ class Probe:
         if self.queries:out['queries']=self.queries
         if self.key=='isc':
             out['nextQuarter']=self.next_quarter if self.next_quarter is not None else self.previous.get('nextQuarter',0)
+        if self.periods:out['periods']=self.periods
+        elif self.previous.get('periods'):out['periods']=self.previous['periods']
         if self.priority:out['priority']=self.priority
         elif self.previous.get('priority'):out['priority']=self.previous['priority']
         return out
@@ -171,19 +176,76 @@ def journal_queries(p,deep=False):
     priority={key for _,keys in serials.VENUES.values() for key in keys}
     if not priority<=seen:raise ValueError('Missing priority ISSN')
     batches=[('GRL · EPSL · PNAS',sorted(priority))]
-    for offset in range(0,len(groups),20):
-        keys=sorted({key for row in groups[offset:offset+20]for key in row}-priority)
-        if keys:batches.append((f'ISSN {offset+1}–{min(len(groups),offset+20)}',keys))
+    main=[keys for keys in groups if '2045-2322' not in keys]
+    for offset in range(0,len(main),20):
+        keys=sorted({key for row in main[offset:offset+20]for key in row}-priority)
+        if keys:batches.append((f'ISSN {offset+1}–{min(len(main),offset+20)}',keys))
+    # Do not let a large multi-disciplinary source displace specialist titles.
+    for keys in groups:
+        if '2045-2322' in keys:batches.append(('Scientific Reports',sorted(keys)))
     for label,keys in batches:
         base=','.join('issn:'+v for v in keys)+',type:journal-article,'
         primary=keys==sorted(priority)
-        window=priority_window(p) if primary else 'from-created-date:'+p.start(4)
-        yield dict(filters=base+window,depth=8 if primary else 4,rows=250,label=label)
-        if deep:
-            # Older deposits often first acquire an abstract or an online date later.
-            since=(now()-timedelta(days=2)).date().isoformat()
-            window=priority_window(p,True) if primary else 'from-update-date:'+since
-            yield dict(filters=base+window,depth=8 if primary else 4,rows=250,label=label+' Δ')
+        for change in ([False,True] if deep else [False]):
+            span=priority_window(p,change) if primary else batch_window(p,base,change)
+            yield dict(filters=base+span,depth=8,rows=250,label=label+(' Δ' if change else ''))
+
+def batch_key(filters):
+    # A changed list automatically gets a fresh window. The key is independent
+    # of the display label or a later change of batch order.
+    codes=sorted(v for v in filters.split(',') if v.startswith('issn:'))
+    return hashlib.sha256(','.join(codes).encode()).hexdigest()[:16]+('-u' if 'from-update-date:' in filters else '-c')
+
+def batch_window(p,base,change):
+    today=now().date()
+    attr='update' if change else 'created'
+    prior=p.previous.get('periods',{}).get(batch_key(base+'from-'+attr+'-date:'),{})
+    # Keep the first incomplete day, even if *other* journals finish. Do not
+    # advance it if a request fails, the API truncates or the run runs out of time.
+    cursor=prior.get('through')
+    if cursor:
+        step=int(cursor==prior.get('since') and cursor<today.isoformat())
+        start=min(today,datetime.fromisoformat(cursor).date()+timedelta(days=step))
+    elif prior.get('since'):
+        start=datetime.fromisoformat(prior['since']).date()
+    else:
+        start=today-timedelta(days=2 if change or '2045-2322' in base else 4)
+    if prior.get('failed') and prior.get('since'):
+        start=datetime.fromisoformat(prior['since']).date()
+    days=3 if '2045-2322' in base else 4
+    if prior.get('failed'):
+        days=max(0,(datetime.fromisoformat(prior['until']).date()-start).days//2)
+    end=min(today,start+timedelta(days=days))
+    return f'from-{attr}-date:{start},until-{attr}-date:{end}'
+
+def journal_pass(p,params):
+    k=batch_key(params['filters'])
+    since,until=[v.split(':',1)[1] for v in params['filters'].split(',') if v.startswith(('from-','until-'))]
+    state=dict(p.previous.get('periods',{}).get(k,{}))
+    p.periods[k]=state
+    state.update(attempted=iso(now()),since=since,until=until,failed=True)
+    issues=len(p.problems)
+    before=p.total
+    cross(p,**params)
+    if issues==len(p.problems):
+        state.update(through=until,checked=iso(now()),received=p.total-before,failed=False)
+
+def regular_plan(p,deep=False):
+    specs=[]
+    for q in journal_queries(p,True):
+        if q['label'].startswith('GRL ·'):continue
+        k=batch_key(q['filters'])
+        old=p.previous.get('periods',{}).get(k,{})
+        dates=[v.split(':',1)[1] for v in q['filters'].split(',') if v.startswith(('from-','until-'))]
+        delta='from-update-date:' in q['filters']
+        if not delta or deep or old:
+            p.periods[k]=dict(old or {'since':dates[0],'until':dates[1]})
+        # Failed and overdue deep batches are also eligible on ordinary runs.
+        if not delta or deep or (old and (old.get('failed') or not old.get('through') or
+                old['through']<(now().date()-timedelta(days=1)).isoformat())):
+            specs.append(q)
+    return sorted(specs,key=lambda q:(p.periods[batch_key(q['filters'])].get('attempted',''),
+                                      'from-update-date:' in q['filters']))
 
 def priority_window(p,change=False):
     """After an outage, scan from the last completed slice, not the last attempt."""
@@ -285,8 +347,8 @@ def cross_stream(probes,retros,deep,streams=('primary','earth','cr','rotate'),bu
         if key in ('primary','venues'):
             # First fetch the small high-priority feed. Scan the remaining
             # journals after the urgent event queries with the same API budget.
-            qs=[q for q in journal_queries(p,deep) if q['label'].startswith('GRL ·')==(key=='primary')]
-            qs.sort(key=lambda q:'from-update-date:'in q['filters'])
+            qs=regular_plan(p,deep) if key=='venues' else [
+                q for q in journal_queries(p,deep) if q['label'].startswith('GRL ·')]
         if key=='earth':qs=[dict(filters='prefix:10.31223,from-created-date:'+p.start(7))]
         if key=='rotate':
             # Slow general index responses must not consume the entire
@@ -298,6 +360,7 @@ def cross_stream(probes,retros,deep,streams=('primary','earth','cr','rotate'),bu
                 p.issue('transfer budget');break
             try:
                 if key=='primary':priority_pass(p,params)
+                elif key=='venues':journal_pass(p,params)
                 else:cross(p,**params)
             except RateLimited as exc:
                 p.issue(exc);break
@@ -638,6 +701,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         futures.append(executor.submit(hep_stream,tasks,known,ix))
         for k,p in tasks.items():
             if k in HEP:continue
+            if k=='europe':
+                futures.append(executor.submit(safely,europe_pmc.monitor,p,deep))
+                continue
             if k in ('cr','rotate','earth','venues','oa','core','domestic','thematic','openaire','iscdoi','isccn'):continue
             task=(seismic if k in ('usgs','emsc','cenc')else ncei if k in ('waves','significant') else
                   fieldnotes.monitor if k in fieldnotes.HOMES else
@@ -659,7 +725,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     if any('HTTP 429' in tasks[k].problems for k in ('cr','earth','rotate','venues')):
         if not tasks['venues'].problems:tasks['venues'].issue('HTTP 429')
     else:
-        cross_stream(tasks,[],deep,streams=('venues',),budget=115)
+        cross_stream(tasks,[],deep,streams=('venues',),budget=195 if deep else 155)
     previous_subjects=serials.load()
     for src in ('gfz','gcmt','isc'):
         if src in tasks:
@@ -679,7 +745,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     if covered:checks['rotate']['covered']=covered
     for k,p in tasks.items():
         print('Check',k,checks[k]['status'],p.total,flush=True)
-    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
+    if not any(tasks[k].calls for k in ('cr','venues','dc','oa','europe','warehouse','arxiv','egujournals','eadirect','geoatom','hep','wee','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','core','domestic','thematic','earth'))and not any(tasks[k].calls for k in ('cenc','nedc','usgs','emsc')):
         raise RuntimeError('All sources unavailable. Keep previous deployment.')
     rows=priority_records+[p for k,t in tasks.items() if k not in ('usgs','emsc','cenc','nedc','waves','significant','gfz','gcmt','isc') for p in t.rows]
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)
@@ -719,7 +785,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
             except Exception as exc:tasks['oa'].issue(exc)
             checks['oa']=tasks['oa'].status()
     lead_ids={r['id'] for r in previous_leads}|set(fresh.leads)
-    potential=lead_ids|set(previous_subjects)|{p['id'] for p in rows if p and serials.venue(p)}
+    potential=lead_ids|set(previous_subjects)|{p['id'] for p in rows if p and serials.tracked(p)}
     withdrawn=screen_notices(works,tasks.values(),old,now().astimezone(BJ).date().isoformat(),potential)
     from intake import reconcile_versions
     reconcile_versions(works,held)

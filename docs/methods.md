@@ -94,7 +94,9 @@ OpenAlex 的全库关键词、地球物理期刊、国内期刊与地震海啸�
 
 ### 期刊目录补查
 
-[逐刊核对的 ISSN 清单](../config/journals.tsv)包括地震学、震源物理、大地测量、遥感、海洋、海啸及部分中英文区域期刊。PNAS、GRL 和 EPSL 分别使用纸本和电子刊号检索。PNAS 全名中的 Proceedings 不表示会议，PNAS Nexus 作为独立期刊。每轮向 Crossref 按 ISSN 分组请求最近登记的论文，不要求题名出现地震名称。深度检索也复查最近更新的元数据，补充上线日期、摘要与版本关系。新增专刊覆盖《Journal of Earthquake and Tsunami》、PEPI、JGR Earth Surface、海洋动力学、InSAR 与遥感观测等方向。刊名和印刷、电子 ISSN 按 OpenAlex 期刊记录和 Crossref 公开题录核对，自动检查号码重复和校验位。ISSN 仅用于取得候选，收录仍须满足震例匹配规则。期刊可能没有为个别文章注册 Crossref DOI，或尚未交付完整元数据。
+[逐刊核对的 ISSN 清单](../config/journals.tsv)包括地震学、震源物理、大地测量、遥感、海洋、海啸及部分中英文区域期刊。PNAS、GRL 和 EPSL 分别使用纸本和电子刊号检索。PNAS 全名中的 Proceedings 不表示会议，PNAS Nexus 作为独立期刊。每轮向 Crossref 按 ISSN 分组请求最近登记的论文，不要求题名出现地震名称。深度检索也复查最近更新的元数据，补充上线日期、摘要与版本关系。新增专刊覆盖《Journal of Earthquake and Tsunami》、PEPI、JGR Earth Surface、海洋动力学、InSAR 与遥感观测等方向。刊名和印刷、电子 ISSN 按 OpenAlex 期刊记录和 Crossref 公开题录核对，自动检查号码重复和校验位。当前监测 140 种期刊。普通期刊各组分别保存新登记与修订的进度，某一组被限流、漏页或超时就留在该时间段，下轮继续补查。期刊可能没有为个别文章注册 Crossref DOI，或尚未交付完整元数据。
+
+另用 [Europe PMC](https://europepmc.org/RestfulWebService) 按刊号和题名、摘要在 20 种期刊中补查。核对正式刊号、DOI、出版类型及撤稿标记，剔除新闻、社论和更正。双刊号指向不同期刊时不采用。对仅能从摘要判断方向的研究，如实验断层摩擦、微震触发、板块边界应力，要求相互支持的物理线索。没有震例证据的论文仅进「专题研究」，不会写入震例或增加某次地震的篇数。另一条路径会按 ISC 卷、期、起始页定位《地球物理学报》存档，核对 DOI、期刊、出版年和英文题名后补入原刊的中英文题名。
 
 ### 论文里的震例扮演什么角色
 

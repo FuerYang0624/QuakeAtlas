@@ -25,6 +25,51 @@ def venue(p):
     name=serial_title(name) or name
     return next((code for code,(title,_) in VENUES.items() if name.casefold()==title.casefold()),'')
 
+# This list follows the same ISSNs that the deposit reader actually checks.
+# A label is eligible for subject search, never evidence for a specific event.
+def _serials():
+    def norm_title(s):
+        return re.sub(r'[\W_]+',' ',s.casefold().replace('&',' and ')).strip()
+    index={}
+    for row in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines():
+        if not row or row.startswith('#'):continue
+        title,issns=row.split('\t')
+        index[norm_title(title)]=issns.split()[0]
+    for name,extra in {
+        '地球物理学报':['Chinese Journal of Geophysics','地球物理学报 · Chinese Journal of Geophysics','Chinese Journal of Geophysics Chinese Edition'],
+        '中国科学：地球科学':['SCIENTIA SINICA Terrae'],
+        '地震学报':['Acta Seismologica Sinica','地震学报 · Acta Seismologica Sinica'],
+        '地震地质':['Seismology and Geology'],
+        '地震研究':['Journal of Seismological Research'],
+        '地质力学学报':['Journal of Geomechanics'],
+        '武汉大学学报（信息科学版）':['Geomatics and Information Science of Wuhan University'],
+        'Earth, Planets and Space':['Earth Planets Space'],
+        'Geochemistry, Geophysics, Geosystems':['Geochemistry Geophysics Geosystems'],
+    }.items():
+        if norm_title(name) in index:
+            for name2 in extra:index[norm_title(name2)]=index[norm_title(name)]
+    return index,norm_title
+
+TRACKED,serial_key=_serials()
+def tracked(p):
+    if p.get('kind')!='article' or not doi(p.get('id','')):return ''
+    return venue(p) or TRACKED.get(serial_key(p.get('journal') or ''),'')
+
+# Broader source families include news, engineering and lab biology. Require
+# geophysical evidence and never assume "rupture" means a tectonic fault.
+BROAD={'pnas','0028-0836','0036-8075','2041-1723','2375-2548','2752-6542',
+       '2045-2322','2095-9273','2052-4463','2352-3409','0023-074X'}
+EXTRA_NOISE=scope.pattern(r"""
+news (?:and views|feature)|highlights? from|in memoriam|book review|memorial|introduc(?:tion|ing) (?:to )?(?:the |a )?(?:special|focused)|
+foreword|obituar\w*|retraction|retrospective on|bibliometrics?|scientometrics?|letter to the editor|data (?:paper )?correction|
+hazards? (?:communication|perception)|(?:collapses?|damage) (?:of|to) (?:the )?(?:buildings?|bridges?|masonry|monuments?|infrastructure)|
+building damage|recovery of (?:the )?(?:city|tourism)|children|healthcare|mental health|disease\w*|cancer\w*|survivor\w*|coronavirus|covid|epidemic outbreak|
+public perception|psycho\w*|perceived|death toll|anthropolog\w*|medical|epidemiology|fukushima daiichi|water quality|forest recovery|land use change|housing|
+inorganic carbon|magnetic reconnection|bow shock|solar corona|seismology of (?:the )?sun|foreshock cavity|suprathermal|lunar seismic|
+slope stability of (?:a |the )?(?:designed |reinforced )?(?:embankments?|earth dams?)|soil structure interaction|reinforced concrete|masonry|reinforced buildings?
+""",r'专辑序言|编者按|编后记|征稿|会议纪要|纪念专辑|楼房震害|伤亡|伤员|医疗|灾后重建|灾后恢复|舆情')
+CHINESE_TOPIC=re.compile(r'地震波|发震构造|地震破裂|震源|余震|主震|前震|强震动|地震动|海啸|慢滑|反投影|同震|震后形变|地震序列|地震定位|地震活动|地震震级|震级测定|矩张量|地震目录|断层滑动|断层闭锁|地震预警|破裂过程|震间形变|地震矩|地震断层|震源机制|地震应力|地震形变|古地震|诱发地震|地壳形变|地震成核|断层蠕滑')
+
 # Article titles, not free-floating words in the references. In particular,
 # “seismic” alone is common in mantle tomography and resource exploration.
 PHYSICAL=scope.pattern(r"""
@@ -72,28 +117,81 @@ GEODETIC=scope.pattern(r'geodesy|geodetic\w*|[dcsp]?insar|[cs]?gps|gnss|strain (
 FAULT=scope.pattern(r'fault\w*|tectonic\w*|(?:strike|dip) slip|subduct\w*|plate boundar\w*|plate motion\w*|plate margins?|microplate\w*|interplate|crustal (?:deformation|shortening|extension)|active deformation|block motion\w*')
 # A second evidence path uses a compact list of measurements, never an
 # unpublished abstract or machine translation.
+PRACTICE=scope.pattern(r"""
+structural health monitoring|disaster (?:risk reduction|management|response|prevention|communication|preparedness)|
+(?:population|building|human|societal|residential|housing|urban|social) (?:dynamics|exposure|vulnerab\w*|risks?|loss\w*|impact\w*|resilien\w*|damage)|
+community (?:preparedness|resilien\w*|recovery|response|planning)|water networks?|urbanization|probable maximum loss|
+(?:building|bridge|tunnel|road|demolition|highway|railway|transport|transportation|livelihood|infrastructure) (?:service|loss\w*|damag\w*|performance|retrofit\w*|resilien\w*|failure|maintenance)|
+breakwaters?|seawalls?|caissons?|seawall\w*|quay walls?|revetments?|dikes?|levees?|wave (?:pressures?|forces?)|
+(?:industrial|railway|residential|reinforced|critical|isolated|high rise|multistorey) (?:sites?|facilities|infrastructure|structure\w*|houses?|roads?|buildings?|bridges?)|
+(?:urban|major) roads?|(?:water|electric|power|gas|drainage|communication|railway|transportation) (?:supply|distribution|systems?|networks?|grids?)|
+(?:earthquake|tsunami|seismic) (?:load\w*|protection|evacuation|insurance|risk assessment of (?:the )?(?:city|road|buildings?)|loss\w*)|
+(?:bridge|building) (?:fragilit\w*|inventory|stocks?|response|typolog\w*|codes?|settlement|capacity|retrofit\w*)|
+seismic design|performance based (?:engineering|design)|(?:loss|damage|resilien\w*|vulnerab\w*) (?:of|assessment|analysis|estimat\w*|curves?|in|to|forecast\w*)|
+infrastructure failure|resilience of|life cycle costs?|infrastructure recovery|relief (?:supplies|operations?)|risk to the population|future population|population based|
+flood exposure|risk reduction strateg\w*|nuclear power plants?|dams? (?:damage|safety|response)|railroad\w*|reinforcement of|disaster reconstruction|
+(?:tsunami|earthquake) (?:shelters?|refuge\w*|casualt\w*|awareness|education|perception|preparedness|curriculum|literacy|memorial)|
+towers?|houses?|apartment\w*|(?:rc|steel|concrete|nonstructural|wooden|masonry) (?:frames?|columns?|bridges?|houses?|structures?)|
+emergency (?:response|evacuation|management|logistics|planning|assessment|decision\w*)|workshop report|postevent reconstruction|public attitudes?|
+air pollution|plant growth|habitats?|vegetation growth|protection of critical|built assets|concentrations? of iron|natural heritage|
+building exposure|road networks?|flood (?:risk|loss)|sports|tourism|healthcare|mortality|population displacement|waste management
+""",r'震后应急|震害统计|破坏率|灾害损失|震后安置|受灾人口|医疗|就诊|脆弱性|避难|人口疏散|灾情评估|应急管理|学校安全|抗震设计|易损性|防潮堤|防波堤|避難|被災者')
+PHYSICS=scope.pattern(r"""
+(?:seismic|earthquake|tsunami) (?:source\w*|waveform\w*|moment tensors?|propagation|inversion|initiation|rupture\w*|nucleation|spectra)|finite faults?|
+waveform inversion|teleseismic|coseismic deformation|surface ruptures?|site amplification|ground motion prediction (?:equation\w*|model\w*)|
+(?:field|coastal) surveys? of (?:the )?(?:\d+ )?tsunami|(?:estimat\w*|inversion|recover\w*|determin\w*) of ground motions?|aftershock relocation|
+slip distribution\w*|seismic interferometry|fault geometry|source inversion|rupture (?:directivity|dynamics|propagation|model\w*|process\w*)|
+shakemap|geodetic (?:inversion|slip|measurements?)|tsunami (?:run ?up|amplitude|height|inundation|generation|arrival time|travel time|deposit\w*|warning system\w*)|
+stress drop\w*|ground displacement\w*|back ?projection|earthquake clustering|geodetic observation\w*|tsunamigenic source\w*
+""",r'海啸源|波形反演|海底压力|同震位移|地震破裂|震源反演|反投影|波源域|津波波形')
+NEWS_KEY=re.compile(r'^10\.1038/(?:d4\d{4}-|\d{5,7}[a-z]$)|^10\.1126/science\.(?:news|\d+\.\d+\.\d+-[a-z]$)')
+OPINION=scope.pattern(r"""
+news and views|this week in science|meeting report|(?:foreword|preface|introduction) to the special|
+comment(?:ary|s)? on|authors? response to|reply (?:by|from|to)|conference report|book review|new books?|
+remembering|research spotlight|conference proceedings|prize|acceptance speech|medal|award\w*|journal issue|
+workshop on|call for papers|editorial|obituary|tribute to|memorial lecture|bylaws|seismological society of america annual|
+(?:announcement|highlights|overview) of (?:the )?(?:annual|workshop|conference)|errata|publisher correction|peer review
+""",r'序言|序文|卷首语|讣告|编者|勘误|专题简介|特集号に')
+def secondary_noise(p,t):
+    if OPINION.search(t) or NEWS_KEY.search(p['id']):return True
+    if re.search(r'^responses? to (?:the )?comments? of| (?:reply|comment)$',t):return True
+    if p['journal'] in ('Nature','Science') and not p.get('abstractAvailable') and not p.get('_abstract'):return True
+    if PRACTICE.search(t) and not PHYSICS.search(t):return True
+    if re.search(r'\b(buildings?|bridges?|tunnels?|dams?|pipeline\w*|infrastructure|offshore structures?|basins? of attraction)\b',t):
+        if not (PHYSICS.search(t) or re.search(r'\b(?:catalog\w* building|building (?:a|an|the|earthquake|seism\w*|fault|data)|building blocks?|natural dams?|landslide dams?|reservoir induced|dam induced|research infrastructure|seismic stations?|seismic network\w*)\b',t)):
+            return True
+    if p['journal'].startswith('Journal of Japan Society of Civil Engineers') and not PHYSICS.search(t):
+        return not bool(re.search(r'\b(?:tide gauge\w*|coastal tsunami|seafloor|tsunami deposits?|paleo\w*|ocean bottom|seismic inversion|tsunami forecast\w*|tsunami simulation\w*|offshore tsunami|tsunami modelling|sea level|tsunami hazard|tsunami records?|tsunami measurements?)\b',t))
+    return False
+
 def qualifies(p):
-    code=venue(p)
+    code=tracked(p)
     if not code:return False
     t=scope.norm(scope.positive_methods(p.get('title','')))
-    if OUTSIDE.search(t) or scope.reason(p):return False
+    if OUTSIDE.search(t) or EXTRA_NOISE.search(t) or scope.reason(p):return False
+    if code not in VENUES and secondary_noise(p,t):return False
+    if CHINESE_TOPIC.search(t):return True
     if re.search(r'\bforeshocks?\b',t) and not re.search(r'\b(?:\w*earthquakes?|seismic\w*|main ?shocks?|after ?shocks?|fault\w*|california|sequences?|foreshock activity|damage zone|spatial density)\b',t):
         return False
     if PHYSICAL.search(t):
-        if code=='pnas' and not re.search(r'\b(?:frictional motion of dissimilar materials|velocity weakening and strengthening friction|\w*earthquakes?|earth quakes?|tsunami\w*|\w*seismic\w*|fault\w*|megathrust\w*|seism\w*|slow slip|geod\w*|tectonic\w*|subduction|paleoseism\w*|frictional (?:interfaces?|slip)|rock (?:friction|rupture)|dynamic rupture|ruptures? during reservoir)\b',t):
+        if code in BROAD and not re.search(r'\b(?:frictional motion of dissimilar materials|velocity weakening and strengthening friction|\w*earthquakes?|earth quakes?|tsunami\w*|\w*seismic\w*|fault\w*|megathrust\w*|seism\w*|slow slip|geod\w*|tectonic\w*|subduction|paleoseism\w*|frictional (?:interfaces?|slip)|rock (?:friction|rupture)|dynamic rupture|ruptures? during reservoir)\b',t):
             return False
         return True
     if GEODETIC.search(t) and FAULT.search(t):return True
-    if not CONTEXT.search(t) and 'asperity' not in t:return False
     signals=set(p.get('scopeSignals',()))
+    if p.get('abstractAvailable') and signals<=scope.ABSTRACT_SIGNALS.keys():
+        if {'labrock','sequence'}<=signals and re.search(r'\b(?:triggering|rock fracture|porous rocks?|clastic materials?|microcracks?)\b',t):return True
+        if {'geodesy','wave'}<=signals and re.search(r'\b(?:crust mantle|crustal|lithospheric) (?:mechanical )?coupling\b',t):return True
+        if {'fault','stress'}<=signals and re.search(r'\b(?:plate boundary|mantle viscosity)\b',t):return True
+    if not CONTEXT.search(t) and 'asperity' not in t:return False
     if 'friction' in signals and 'rupture' in signals and p.get('abstractAvailable'):return True
-    if code=='pnas' and not re.search(r'\b(?:seismicity|fault\w*|seismogenic\w*|geodetic\w*|friction\w*|rupture\w*|plate boundary|tremor\w*)\b',t):return False
+    if code in BROAD and not re.search(r'\b(?:seismicity|fault\w*|seismogenic\w*|geodetic\w*|friction\w*|rupture\w*|plate boundary|tremor\w*)\b',t):return False
     return bool(p.get('abstractAvailable') and len(signals)>=2 and
                 signals<=scope.ABSTRACT_SIGNALS.keys() and
                 signals.intersection(('rupture','fault','mechanism','tsunami','motion','sequence','friction')))
 
 def candidate(p):
-    if not venue(p):return
+    if not tracked(p):return
     title=p['title'];ab=p.get('_abstract','')
     candidate=dict(p,events=[],proof=[])
     if ab or not candidate.get('tags'):
@@ -106,10 +204,13 @@ def candidate(p):
             # in a title like “Imaging a locked patch on the San Andreas”.
             text=scope.norm(scope.positive_methods(ab[:7500]))
             if not any(rule.search(text) for rule in (scope.NON_PHYSICAL,scope.ENDPOINT,scope.LAND_USE,
-                    scope.EXPOSURE,scope.BUILT_TARGET,scope.STRUCTURE_ONLY)) and (PHYSICAL.search(text) or 'fault friction' in text):
+                    scope.EXPOSURE,scope.BUILT_TARGET,scope.STRUCTURE_ONLY)) and (PHYSICAL.search(text) or re.search(r'\b(?:fault friction|microseismic monitoring|seismic anisotropy|megathrusts?)\b',text)):
                 keys=[k for k,rule in scope.ABSTRACT_SIGNALS.items() if rule.search(text)]
                 if len(keys)>=2:candidate['scopeSignals']=keys
-    if qualifies(candidate):return candidate
+    if qualifies(candidate):
+        if candidate['tags']==['other'] and 'labrock' in candidate.get('scopeSignals',()):
+            candidate['tags']=['rupture']
+        return candidate
 
 def load(path=FILE):
     return {p['id']:p for p in jsonlines(path)} if path.is_file() else {}
@@ -135,7 +236,7 @@ def refresh(previous,rows,works,withdrawn,stamp):
     result={k:v for k,v in previous.items() if k not in works and k not in blocked and qualifies(v)}
     pending={}
     for p in rows:
-        if not p or not venue(p):continue
+        if not p or not tracked(p):continue
         k=p['id']
         if k in works or k in blocked:continue
         pending[k]=merge(p,pending.get(k) or result.get(k))

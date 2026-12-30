@@ -70,6 +70,49 @@ class Literature(unittest.TestCase):
         with self.assertRaises(ValueError):oa.descriptions(data,{k:p})
 
 class Collection(unittest.TestCase):
+    def test_subject_monitoring_is_independent_of_priority_totals(self):
+        for journal in ('Geophysical Journal International','Seismica','Earthquake Science','Scientific Reports',
+                        'Journal of Geophysical Research: Solid Earth','Journal of Geodesy','Nature Geoscience',
+                        'Chinese Journal of Geophysics','Bulletin of the Seismological Society of America'):
+            p=entry('Seismic waveform analysis and megathrust earthquake rupture',journal=journal,id='10.1234/study')
+            self.assertTrue(s.candidate(p),journal)
+            self.assertFalse(s.venue(p))
+        self.assertTrue(s.candidate(entry('基于大地测量方法的地震震源反演',journal='地球物理学报')))
+        for title in ('Disease surveillance following a megathrust earthquake',
+                      'Masonry buildings after earthquakes in California',
+                      'Damage to infrastructure after earthquakes',
+                      'Solar wind ions in the foreshock of Earth',
+                      'Displaced populations and the tsunami','An earthquake in financial markets'):
+            self.assertFalse(s.candidate(entry(title,journal='Scientific Reports')),title)
+
+    def test_independent_windows_do_not_skip_an_outage(self):
+        p=up.Probe('venues')
+        first,second,*_=up.regular_plan(p,True)
+        key=up.batch_key(first['filters'])
+        old=p.periods[key]
+        self.assertIn('since',old)
+        with patch('update.cross',side_effect=TimeoutError):
+            with self.assertRaises(TimeoutError):up.journal_pass(p,first)
+        with patch('update.cross',side_effect=lambda probe,**kw:probe.accept([])):
+            up.journal_pass(p,second)
+        now=p.status()['periods']
+        self.assertNotIn('through',now[key])
+        self.assertTrue(now[key]['failed'])
+        self.assertFalse(now[up.batch_key(second['filters'])]['failed'])
+        self.assertTrue(any(q.get('since') and not q.get('attempted') for q in now.values()))
+        q=up.Probe('venues',p.status())
+        revisit=up.regular_plan(q)
+        self.assertNotEqual(up.batch_key(revisit[0]['filters']),key)
+        retry=next(v for v in revisit if up.batch_key(v['filters'])==key)
+        self.assertIn('from-created-date:'+old['since'],retry['filters'])
+        self.assertNotIn('until-created-date:'+old['until'],retry['filters'])
+        # A partial cursor is another failure even when records arrived.
+        with patch('update.cross',side_effect=lambda probe,**kw:probe.issue('page limit')):
+            up.journal_pass(q,retry)
+        self.assertNotIn('through',q.status()['periods'][key])
+        # An upstream 429 before ordinary jobs preserves all previous checkpoints.
+        self.assertEqual(up.Probe('venues',q.status()).status()['periods'],q.status()['periods'])
+
     def test_issue_retains_last_good_through(self):
         p=up.Probe('venues',{'priority':{'through':'2021-06-08','checked':'2021-06-09T00:00:00Z'}})
         first,changes=list(up.journal_queries(p,True))[:2]
