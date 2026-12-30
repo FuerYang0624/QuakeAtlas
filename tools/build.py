@@ -52,6 +52,7 @@ def summary_event(e,ix,papers):
           lat=round(e['lat'],3),lon=round(e['lon'],3),a=sorted(al),k=dict(kinds),g=dict(tagcount),n=len(papers),
           alt=sorted(set(v['m']for v in e['solutions'].values())),new=max((pub_day(p) for p in papers if p['kind'] in ('article','preprint')),default=''))
     techniques=sorted({name for p in papers for name in p.get('terms',[])})
+    if e['m']>=6.5:d['origin']=e['t']
     if techniques:d['tech']=techniques
     if e.get('geoscope',{}).get('files',{}).get('samples'):d['waveArchive']=1
     d['ids']=sorted({str(v['id']) for v in e['solutions'].values() if v.get('id')} |

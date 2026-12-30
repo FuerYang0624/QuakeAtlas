@@ -247,7 +247,8 @@ def compact(report,library=()):
         entries.append([name,issns,row['checked'],sum(row['crossref'].values()),
                         sum(row['openalex'].values()),row['unresolved'],
                         [list(pair) for pair in sorted(selected[k].items())],row['oaChecked']])
-    return {**{k:report[k] for k in ('start','through','asOf','crossref','openalex','unassigned','missing','recovered','unresolved')},'rows':entries,'series':SERIES_KINDS}
+    return {**{k:report[k] for k in ('start','through','asOf','crossref','openalex','unassigned','missing','recovered','unresolved')},'rows':entries,'series':SERIES_KINDS,
+            'monitored':[row.split('\t')[1].split()[0] for row in serials.monitored_rows()]}
 
 if __name__=='__main__':
     args=argparse.ArgumentParser()

@@ -26,7 +26,26 @@ def venue(p):
     name=serial_title(name) or name
     return next((code for code,(title,_) in VENUES.items() if name.casefold()==title.casefold()),'')
 
-# This list follows the same ISSNs that the deposit reader actually checks.
+def monitored_rows():
+    """Resolve the focused live list against the full archive, including both ISSNs."""
+    catalog={}
+    for row in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines():
+        if not row or row.startswith('#'):continue
+        title,codes=row.split('\t')
+        key=codes.split()[0]
+        if key in catalog:raise ValueError('Duplicate ISSN: '+key)
+        catalog[key]=row
+    active=set()
+    for row in (CONFIG/'monitor.tsv').read_text(encoding='utf-8').splitlines():
+        if not row or row.startswith('#'):continue
+        key,title=row.split('\t')
+        if key in active or key not in catalog or catalog[key].split('\t')[0]!=title:
+            raise ValueError('Unknown, inconsistent or repeated journal in monitor.tsv: '+row)
+        active.add(key)
+    # Canonical order keeps the same batch checkpoints when headings change.
+    return tuple(row for key,row in catalog.items() if key in active)
+
+# All archived journals remain eligible for topic and event searches.
 # A label is eligible for subject search, never evidence for a specific event.
 def _serials():
     def norm_title(s):

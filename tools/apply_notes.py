@@ -2,7 +2,7 @@
 
 No third-party abstract or unvalidated response is part of the git allowlist.
 """
-from library import files,commit_works,read,write,DATA,CACHE,iso,now,Families,jsonlines,pack
+from library import BJ,files,commit_works,read,write,DATA,CACHE,iso,now,Families,jsonlines,pack
 from notes import guide,glossary,reusable,note_key
 from cloud_notes import server
 import sys,time,json
@@ -13,10 +13,18 @@ DONE=CACHE/'validated-notes.json'
 KINDS=('article','preprint','report','data','conference')
 CORE={'tsunami','geodesy','source','rupture','swot','multi','bp','waveform','aftershock'}
 
-def stage(works,added,state,limit):
+def stage(works,added,state,limit,*,recent_only=False):
     TODO.unlink(missing_ok=True);DONE.unlink(missing_ok=True)
     fresh=set(added)
     candidates=[g[0] for g in Families(works).groups()]
+    if recent_only:
+        # Registration or a late import is not a publication date. Preserve
+        # older metadata without starting the model to work through history.
+        day=now().astimezone(BJ).date()
+        lo=(day-timedelta(days=29)).isoformat()
+        candidates=[p for p in candidates if p['kind'] in ('article','preprint')
+                    and p.get('basis') not in ('seen','registered')
+                    and len(p.get('date',''))==10 and lo<=p['date']<=day.isoformat()]
     backlog=state.get('pending',{})
     today=now().date().isoformat()
     cooldown={k:t for k,t in state.get('cooldown',{}).items() if t>today}

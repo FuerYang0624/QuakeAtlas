@@ -53,8 +53,11 @@ class Literature(unittest.TestCase):
         batches=list(up.journal_queries(up.Probe('venues',{}),True))
         priority=','.join('issn:'+i for i in sorted({v for _,keys in s.VENUES.values()for v in keys}))
         self.assertTrue(batches[0]['filters'].startswith(priority+','))
+        import catalogue_audit
+        archive={i for name,ids in catalogue_audit.registry().values() for i in ids}
         for code in ('1942-2156','2081-9919','0385-1621','1545-598X','0912-7984'):
-            self.assertEqual(2,sum('issn:'+code+',' in v['filters'] for v in batches),code)
+            self.assertIn(code,archive)
+            self.assertEqual(2 if code=='1545-598X' else 0,sum('issn:'+code+',' in v['filters'] for v in batches),code)
 
     def test_intrusions_differ_from_embankments_and_recovery_studies(self):
         for title,ab in [

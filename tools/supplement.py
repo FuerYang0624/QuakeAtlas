@@ -37,13 +37,13 @@ def candidates(works,ignore_seen=False):
         if not doi(key) or '|' in key or ',' in key or ':' in key:continue
         yield key
 
-def plan(works,known,state,revisits):
+def plan(works,known,state,revisits,*,since=''):
     """Share one <=80-DOI lookup. Return the checkpoint, do not advance on failure."""
     from bisect import bisect_right
     today=now().date().isoformat()
     cooldown=state.get('cooldown',{})
     def eligible(p):
-        return cooldown.get(p['id'],'')<=today
+        return cooldown.get(p['id'],'')<=today and p.get('date','')>=since
     fresh=sorted(candidates(p for k,p in works.items() if k not in known),
                  key=lambda k:(works[k]['kind']not in ('article','preprint'),k))
     remaining=[p for k,p in works.items()if k in known and eligible(p)]

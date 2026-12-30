@@ -42,6 +42,24 @@ class Backfill(unittest.TestCase):
         self.assertEqual(notes.stage(records,[],state,0),[])
         self.assertFalse(notes.TODO.exists())
 
+    def test_regular_run_skips_historical_model_and_abstract_jobs(self):
+        from datetime import timedelta
+        day=notes.now().astimezone(notes.BJ).date()
+        since=(day-timedelta(days=29)).isoformat()
+        recent=paper(11,kind='preprint',date=day.isoformat(),basis='posted')
+        edge=paper(12,date=since,basis='online')
+        old=paper(13,date=(day-timedelta(days=30)).isoformat(),basis='online')
+        import_only=paper(14,date=day.isoformat(),basis='registered')
+        artifact=paper(15,date=day.isoformat(),kind='data')
+        blocked=keyed([old,import_only,artifact])
+        self.assertFalse(notes.stage(blocked,list(blocked),{},10,recent_only=True))
+        self.assertFalse(notes.TODO.exists())
+        rows=blocked|keyed([edge,recent])
+        self.assertEqual(notes.stage(rows,[recent['id']],{},10,recent_only=True),[recent,edge])
+        known=keyed([edge,old])
+        batch,_=supplement.plan(known,known,{'pending':{old['id']:1}},[],since=since)
+        self.assertEqual(batch,[edge['id']])
+
     def test_only_known_abstracts_do_not_trigger_title_based_summaries(self):
         idle=paper(1,translation='已有译题',abstractAvailable=True)
         self.assertEqual(notes.stage(keyed([idle]),[],{},10),[])

@@ -62,8 +62,10 @@ window.QuakeGlobe = (() => {
  function draw(ctx,w,h,events,anchor,relief,moving=false) {
    const mobile=w<=780, small=w<600;
    const radius=mobile?Math.max(228,w*.44):Math.min(545,Math.max(322,w*.323));
-   const cx=mobile?w*.942:w*.5+Math.min(w*.242,355);
-   const cy=h*(small?.61:.575);
+   // On narrow screens leave the epicentre beside the title, above the
+   // full-width metrics and search field, even as the headline wraps.
+   const cx=small?w*.96:mobile?w*.942:w*.5+Math.min(w*.242,355);
+   const cy=small?Math.min(h*.48,88+radius*.22):h*.575;
    const lon0=(anchor.lon+(mobile?9:11))*deg;
    const lat0=Math.max(-85,Math.min(85,anchor.lat-(mobile?13:6.5)))*deg;
    const co=Math.cos(lat0), si=Math.sin(lat0);

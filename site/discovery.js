@@ -57,7 +57,8 @@
  }
  // A short-lived USGS bulletin does not create an atlas ID or modify
  // catalogue magnitudes. Only a known USGS event ID links the two.
- function bulletin(data,now=Date.now()){
+ function bulletin(data,now=Date.now(),days=1){
+   if(![1,7,30].includes(days))throw Error('Unsupported USGS period');
    const stamp=data?.metadata?.generated;
    if(data?.type!=='FeatureCollection'||data.metadata?.status!==200||!Number.isFinite(stamp)||
       stamp>now+300000||!Array.isArray(data.features))throw Error('Invalid USGS bulletin');
@@ -67,7 +68,7 @@
      if(!/^[a-z0-9_-]{3,50}$/i.test(id||'')||p?.type!=='earthquake'||g?.type!=='Point'||
         !Array.isArray(g.coordinates)||p.status==='deleted')continue;
      const [lon,lat,depth]=g.coordinates;
-     if(![p.time,p.mag,lat,lon].every(Number.isFinite)||p.time>stamp||p.time<now-day||
+     if(![p.time,p.mag,lat,lon].every(Number.isFinite)||p.time>stamp||p.time<=now-days*day||
          p.mag<4.5||p.mag>10||Math.abs(lon)>180||Math.abs(lat)>90)continue;
      if(events.has(id)&&events.get(id).updated>=p.updated)continue;
      const scale=String(p.magType||'M');

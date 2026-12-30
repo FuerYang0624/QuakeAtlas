@@ -30,6 +30,14 @@ async function run(){
        {id:'us6000qw60',properties:{place:'Known',type:'earthquake',time:now-62000,mag:8.8,status:'reviewed'},geometry:{type:'Point',coordinates:[160,52,35]}}
      ]}});
   });
+  await page.route(/\/4\.5_(week|month)\.geojson$/,route=>{
+    const week=route.request().url().includes('week');
+    const now=Date.now(),days=week?4:19;
+    return route.fulfill({headers:{'access-control-allow-origin':'*'},json:{
+     type:'FeatureCollection',metadata:{generated:now,status:200},features:[
+       {id:week?'midweek':'midmonth',properties:{place:week?'Week':'Month',type:'earthquake',time:now-days*86400000,mag:5},geometry:{type:'Point',coordinates:[169,29,30]}}
+     ]}});
+  });
   await page.route('**/release.json?*',route=>{checks++;return route.fulfill({json:{at:next.at,revision:next.revision,version:next.version}})});
   await page.route('**/meta.json?*',route=>route.fulfill({json:next}));
   await page.route('**/catalog.json?*',route=>route.fulfill({json:active?{meta:fresh,events:[sample,...events]}:original}));
@@ -74,7 +82,29 @@ async function run(){
   await page.click('#new-index .square');await step();assert.equal(await count('#new-index'),0);
   console.log('Passed preserved search, URL, scroll, quick links and dismissal');
   await goto('');
-  await page.click('[data-value=live]');
+  await page.waitForSelector('.latest-title');
+  assert.equal(await count('.latest-title'),24);
+  assert.equal(await count('[data-act=changes][data-value=updates]'),0);
+  assert.equal(await count('#latest-quake .quake-one'),1);
+  await page.locator('#catalog').evaluate(el=>el.scrollIntoView({block:'start',behavior:'instant'}));
+  await page.waitForTimeout(150);
+  const documentTop=await page.evaluate(()=>scrollY);
+  assert(documentTop>100);
+  for(const pane of ['#catalog .result-list','#recent-feed']){
+    const region=page.locator(pane),box=await region.boundingBox();
+    await page.mouse.move(box.x+40,box.y+105);
+    await page.mouse.wheel(0,172);
+    await page.waitForFunction(q=>document.querySelector(q).scrollTop>40,pane);
+    assert.equal(await page.evaluate(()=>scrollY),documentTop);
+    await region.evaluate(el=>el.scrollTop=el.scrollHeight);
+    await page.waitForTimeout(120);
+    await page.mouse.wheel(0,410);
+    await page.waitForTimeout(140);
+    assert.equal(await page.evaluate(()=>scrollY),documentTop,'Scroll leaked from '+pane);
+  }
+  await page.mouse.move(6,390);await page.mouse.wheel(0,-120);
+  await page.waitForFunction(y=>scrollY<y,documentTop);
+  await page.click('[data-act=open-wire]');
   await page.locator('[data-act=live-retry]').waitFor();
   assert(await count('.event-row')>0);
   offline=false;
@@ -87,7 +117,14 @@ async function run(){
   assert(wire.length>=2&&wire.every(h=>!h));
   assert.equal(await count('[data-value=live].strong-day'),1);
   assert.equal(await text('.metrics strong'),meta.events.toLocaleString('en-US'));
-  console.log('Passed independent USGS feed, offline recovery, ID association and no-referrer checks');
+  for(const [days,id] of [[7,'midweek'],[30,'midmonth'],[1,'testa001']]){
+   await page.click('[data-act=wire-period][data-value="'+days+'"]');
+   await page.locator('[data-wire="'+id+'"]').waitFor();
+   assert.equal(await count('.wire-row'),days===1?2:1);
+  }
+  await page.click('[data-act=changes][data-value=latest]');
+  assert(await page.locator('#recent-feed').evaluate(el=>el.scrollTop>40));
+  console.log('Passed isolated scrolling, outer scroll, latest papers, USGS periods, offline recovery, ID association and no-referrer checks');
   await goto('e/3145/');
   await page.locator('.paper h3 a').first().click();
   await page.waitForSelector('.paper-dialog');

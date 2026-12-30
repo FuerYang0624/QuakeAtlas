@@ -159,6 +159,14 @@ def check():
     audit=meta['catalogueAudit']
     assert audit['path']=='coverage-'+hashlib.sha256(pack(coverage).encode()).hexdigest()[:15]+'.json'
     assert audit['titles']==len(coverage['rows']) and read(OUT/audit['path'])==coverage
+    watched=set(coverage['monitored'])
+    assert len(watched)==len(coverage['monitored']) and watched<={r[1][0] for r in coverage['rows']}
+    live={code for r in coverage['rows'] if r[1][0] in watched for code in r[1]}
+    assert all(set(ids)<=live for _,ids in serials.VENUES.values())
+    recent=read(OUT/'recent.json')
+    assert all(p['events'] and p['kind'] in ('article','preprint') and
+               p['basis'] not in ('registered','seen') for p in recent)
+    assert [p['date'] for p in recent]==sorted((p['date'] for p in recent),reverse=True)
     expected_titles=title_parts(indexed)
     assert expected_titles.keys()==lookup['titles'].keys()
     for key,part in expected_titles.items():

@@ -38,6 +38,10 @@ test('USGS feed handles corrections and rejects wrong days, type, magnitudes and
    make('xyz',{mag:4.4}),make('bad',{},[181,42,7]),make('retired',{status:'deleted'}),make('near',{time:now-500}),
    make('broken!',{mag:8}),make('new',{time:now+1}),make('nan',{mag:null}),null]};
  assert.deepEqual(D.bulletin(data,now).events.map(e=>[e.id,e.m]),[['near',7],['abc',6.6]]);
+ data.features.push(make('lastweek',{time:now-9*86400000}),make('expired',{time:now-30*86400000}));
+ assert.deepEqual(D.bulletin(data,now,7).events.map(e=>e.id),['near','abc','old']);
+ assert.deepEqual(D.bulletin(data,now,30).events.map(e=>e.id),['near','abc','old','lastweek']);
+ assert.throws(()=>D.bulletin(data,now,100));
  assert.throws(()=>D.bulletin({},now));
 });
 test('a shared map encodes only the public camera, event and layers',()=>{

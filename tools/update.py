@@ -24,7 +24,7 @@ import supplement,bulletin,discover,sweeps,focus,cloud_plan,topics as topic_feed
 FIELDS='DOI,title,abstract,author,container-title,published-online,published,created,type,relation,publisher,posted,update-to'
 OA_FIELDS='id,doi,title,publication_date,authorships,primary_location,type,abstract_inverted_index,is_retracted,language'
 CR='https://api.crossref.org/works'
-JOURNAL_ROWS=tuple(row for row in (CONFIG/'journals.tsv').read_text(encoding='utf-8').splitlines() if row and not row.startswith('#'))
+JOURNAL_ROWS=serials.monitored_rows()
 SOURCES={
     **geodata.SOURCES,
     'coseis':('NASA JPL · COSEIS 形变产品',coseis.CATALOG),
@@ -50,7 +50,7 @@ SOURCES={
     'runups':('NOAA · 海啸观测点','https://doi.org/10.7289/V5PN93H7'),
     'waves':('NOAA · 历史海啸','https://doi.org/10.7289/V5PN93H7'),
     'significant':('NOAA · 显著地震','https://doi.org/10.7289/V5TD9V7K'),
-    'venues':(f'Crossref · {len(JOURNAL_ROWS)} 份期刊与系列目录','https://github.com/FuerYang0624/QuakeAtlas/blob/main/config/journals.tsv'),
+    'venues':(f'Crossref · {len(JOURNAL_ROWS)} 种重点期刊','https://github.com/FuerYang0624/QuakeAtlas/blob/main/config/monitor.tsv'),
     'warehouse':(usgs_works.NAME,usgs_works.DOCS),
     'cr':('Crossref · 论文与预印本','https://www.crossref.org/documentation/retrieve-metadata/rest-api/'),
     'egujournals':('EGUsphere · Copernicus 四刊',copernicus.LISTS['egusphere']),
@@ -222,7 +222,10 @@ def journal_queries(p,deep=False):
     for label,keys in batches:
         base=','.join('issn:'+v for v in keys)+',type:journal-article,'
         primary=keys==sorted(priority)
-        for change in ([False,True] if deep else [False]):
+        revisions=p.previous.get('priority',{}).get('changes',{})
+        retry=primary and (revisions.get('status') in ('failed','partial') or
+            (revisions.get('through') and revisions['through']<(now().date()-timedelta(days=1)).isoformat()))
+        for change in ([False,True] if deep or retry else [False]):
             span=priority_window(p,change) if primary else batch_window(p,base,change)
             yield dict(filters=base+span,depth=8,rows=250,label=label+(' Δ' if change else ''))
 
@@ -793,7 +796,7 @@ def screen_notices(works,probes,old,day,potential=()):
         if p.get('inferred') in notices:p.pop('inferred',None)
     return notices
 
-def open_metadata(p,rows,known,subjects):
+def open_metadata(p,rows,known,subjects,since=''):
     """One exact-DOI request. Carry neither old event links nor old tags into new evidence."""
     fresh={}
     archived={**subjects,**known}
@@ -813,7 +816,7 @@ def open_metadata(p,rows,known,subjects):
         candidates[key]=item
     for key in sorted(archived):
         item=archived[key]
-        if (not item.get('zh') and key not in fresh and openaire.supported(key) and
+        if (item.get('date','')>=since and not item.get('zh') and key not in fresh and openaire.supported(key) and
                 serials.venue(item) and item.get('model')!='整理'):
             candidates[key]=item
     batch={item['id']:item for item in p.batches(list(candidates.values()),openaire.BATCH,
@@ -832,7 +835,10 @@ def open_metadata(p,rows,known,subjects):
     p.accept(result)
     print('OpenAIRE · abstracts',len(result),'of',len(batch),flush=True)
 
-def run_jobs(events,known,old,deep,track='',place='',citation=''):
+def run_jobs(events,known,old,deep,track='',place='',citation='',archive=False):
+    # Daily revision and observation checks remain independent of an explicit
+    # historical scan. Never advance archive cursors on a live-only run.
+    since='' if archive else (now().astimezone(BJ).date()-timedelta(days=29)).isoformat()
     previous_subjects=serials.load()
     journal_records={**previous_subjects,**known}
     urgent=priority_doi.parse(citation)
@@ -847,9 +853,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     retros=retrospective(events,ix,int(old.get('offset',0)),targets)
     watch=None
     if track:
-        (query,since,n),watch=focus.prepare(pool,focus.select(pool,track),place)
+        (query,track_since,n),watch=focus.prepare(pool,focus.select(pool,track),place)
         # Permit a historical or smaller case to enter the first pass immediately.
-        retros=list(dict.fromkeys([(query,since),*retros]))
+        retros=list(dict.fromkeys([(query,track_since),*retros]))
         targets.setdefault(query,set()).add(n)
         print('Requested event QA-%05d'%n,flush=True)
     planned=retros
@@ -887,7 +893,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
                 time.sleep(4)
                 safely(observatories.update_stations,tasks['ngl'],observations)
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
-        oa_run=executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
+        oa_run=executor.submit(oa_stream,tasks,archive,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
         futures=[executor.submit(cross_stream,tasks,retros,deep),oa_run]
         futures.append(executor.submit(hep_stream,tasks,journal_records,ix))
         futures.append(executor.submit(hep_stream,tasks,journal_records,ix,CAST,deep))
@@ -969,7 +975,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         refs.update(extra_refs)
     except Exception as exc:tasks['iscdoi'].issue(exc)
     abstracts=[*priority_records,*(r for key in ('venues','cr','oa','rotate','core','thematic','iscdoi') for r in tasks[key].rows)]
-    safely(open_metadata,tasks['openaire'],abstracts,known,previous_subjects)
+    safely(open_metadata,tasks['openaire'],abstracts,known,previous_subjects,since)
     checks={**old.get('checks',{}),**{k:p.status()for k,p in tasks.items()}}
     covered=sweep_checkpoint(tasks['rotate'],planned)
     if covered:checks['rotate']['covered']=covered
@@ -999,7 +1005,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
         # EPSL often registers only a title. Revisit it independently by DOI
         # along with new cases. Later abstracts can supply a specific event.
         preview=serials.refresh(previous_subjects,rows,works,old.get('withdrawn',{}),iso(now()))
-        batch,checkpoint=supplement.plan({**preview,**works},{**previous_subjects,**known},old,revisits)
+        batch,checkpoint=supplement.plan({**preview,**works},{**previous_subjects,**known},old,revisits,since=since)
         if batch:
             try:
                 additional=supplement.lookup(batch)
@@ -1068,7 +1074,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation=''):
     if old.get('readingAfter'):state['readingAfter']=old['readingAfter']
     if after:=tasks['cr'].version_after or old.get('versionAfter'):state['versionAfter']=after
     state['openNext']=oa_run.result()
-    state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
+    state['domesticPosition']=old.get('domesticPosition',0)+int(archive and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn
     state['_held']=held
     state['_subjects']=subjects
@@ -1097,7 +1103,7 @@ def update(args):
     events=list(jsonlines(DATA/'events.jsonl'));known=files()
     if len(events)<100 or len(known)<100:raise ValueError('Seed a checked historical snapshot before incremental updates')
     deep=args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)
-    updated,works,added,state,reserve=run_jobs(events,known,old,deep,args.track.strip(),args.place.strip(),args.doi)
+    updated,works,added,state,reserve=run_jobs(events,known,old,deep,args.track.strip(),args.place.strip(),args.doi,archive=args.deep)
     watch=state.pop('_watch',None)
     pointers=state.pop('_leads',[])
     held=state.pop('_held',{})
@@ -1110,7 +1116,7 @@ def update(args):
     print('New IDs',len(added),'new events',len(updated)-len(events),flush=True)
     if args.stage_notes and not args.dry:
         from apply_notes import stage
-        stage({**subjects,**works},added+extra,state,args.stage_notes)
+        stage({**subjects,**works},added+extra,state,args.stage_notes,recent_only=not args.deep)
     elif args.ai:
         from cloud_notes import enrich
         try:state['ai']=enrich({**subjects,**works},added+extra,updated,args.ai)

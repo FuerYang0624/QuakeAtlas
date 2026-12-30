@@ -55,7 +55,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 - 首页[近期研究焦点](https://fueryang0624.github.io/QuakeAtlas/)可切换 M ≥ 6.5 与 M ≥ 7.0，按近 90 天发表的研究排序。点击栏目名查看近期强震，点击篇数阅读论文。单击目录行定位地球，箭头进入详情。全球地图支持滚轮、双指缩放和按视野浏览。详见[选取方法](docs/design.md#近期研究焦点)和[地图来源](docs/design.md#交互地图)。
 - 在[委内瑞拉双震地图](https://fueryang0624.github.io/QuakeAtlas/?map=-67.9,10.52,50&locate=3310&plates=1)或[堪察加震区](https://fueryang0624.github.io/QuakeAtlas/?map=160.239,52.495,19&locate=3145&plates=1)上查看震中和板块边界。点标注进入文献页，点「复制地图链接」分享当前视角，不包含搜索词和个人关注列表。
 - 打开[震例对读](https://fueryang0624.github.io/QuakeAtlas/?pair=3145,3310)，可对比堪察加和委内瑞拉的研究方向。点条形查看论文，也可[对照委内瑞拉双震](https://fueryang0624.github.io/QuakeAtlas/?pair=3309,3310)，查找同时研究两场地震的文献。
-- 最新动态中的 USGS 速报独立核对近 24 小时 M ≥ 4.5 的地震。速报与已审核目录分开，网站不用于地震预警。
+- [重点监测](config/monitor.tsv)按 90 种期刊的纸本和电子刊号定时查新。GRL、EPSL、PNAS 优先检查。历史资料仍可检索，主题与震例检索继续补充其他来源。
+- 首页突出最近的 M ≥ 6.5 强震，USGS 速报可切换近 24 小时、7 天和 30 天的 M ≥ 4.5 地震。速报与已审核目录分开，网站不用于地震预警。
 - [浏览期刊](https://fueryang0624.github.io/QuakeAtlas/?tab=library#journals)支持刊名、缩写和 ISSN。点击刊名筛选，点击指标查看年份和学科。试试[JCR Q1 按影响因子排序](https://fueryang0624.github.io/QuakeAtlas/?tab=library&kind=article&jcr=1&sort=impact)。指标采用独立年度快照，见[来源、分区和缺失值说明](docs/design.md#查找期刊)。
 - [按最新编号查看全部震例](https://fueryang0624.github.io/QuakeAtlas/?scope=all&sort=id)可以查到后来补录的历史地震。首页默认按发震时间倒排。
 - [一周震例文献](https://fueryang0624.github.io/QuakeAtlas/weekly/)可选择截止日期，回看连续七天公开的论文。按震例分组，可复制带震例链接的分享文案或复制本期链接。日期相同的简报会反映后来补录的论文。
@@ -91,13 +92,13 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 
 [站点工作流](.github/workflows/site.yml) 计划在每小时第 11 分钟开始检查。[补查入口](.github/workflows/recovery.yml)在第 47 分钟复用同一流程和互斥队列。近期数据已经上线就跳过，数据已写入但网站还没发布时仅重发网站，缺少有效刷新时重新检索。它并行检查多家地震和书目来源，合并版本，生成有依据的导读，验证每份页面与订阅，再发布到 GitHub Pages。每日追加 NOAA 与历史元数据检查，每轮另轮换一批震例回查。调度可能排队，数据库也有索引延迟。
 
-数据、编号与最后成功时间都随仓库保存，电脑休眠不影响任务。单一来源故障保留已有资料，完整校验失败时不发布新站点。任务无须个人 AI 密钥。模型不可用时先发布可核对的题录，未完成的导读进入有上限的候选列表。长时间打开页面时，浏览器会检查是否已有新版，保留当前检索和阅读位置。没有配置微信、邮件或其他站外消息。
+数据、编号与最后成功时间都随仓库保存，电脑休眠不影响任务。单一来源故障保留已有资料，完整校验失败时不发布新站点。定时任务无须个人 AI 密钥。导读仅处理近 30 天有确切发表日期的论文与预印本，没有待处理内容就跳过模型。模型不可用时先发布可核对的题录，未完成的导读进入有上限的候选列表。长时间打开页面时，浏览器会检查是否已有新版，保留当前检索和阅读位置。没有配置微信、邮件或其他站外消息。
 
 中文期刊和研究机构按批次补读详情。新刊有优先位置，剩下的记录按上轮进度继续，单篇异常不会永远占住队首。重点震例按实际收到的检索响应记录进度，漏查先补，收到零结果也会保留查询时间。题录以原文和 DOI 为准。部分中文地名在自动翻译时按[常用译名](config/name_pairs.json)核验，来源给出的双语题名优先。原始摘要不写入公共仓库。
 
 新地震归并完成后即可进入单场补查，随后在第 1、3、7、14、30、60、90 天分阶段补查地名与年份。震例页可展开「自动检索记录」，查看全库检查时间和已有的单场检索词。各阶段按额度与优先级排队。长期仍参与全库匹配。
 
-如须立即刷新，在 [Actions](https://github.com/FuerYang0624/QuakeAtlas/actions/workflows/site.yml) 选择 **Run workflow**，保留 `refresh` 勾选。`deep` 强制执行每日补查。推送代码只重建网站，避免开发时反复请求数据库。
+如须立即刷新，在 [Actions](https://github.com/FuerYang0624/QuakeAtlas/actions/workflows/site.yml) 选择 **Run workflow**，保留 `refresh` 勾选。手动勾选 `deep` 才会额外回查 OpenAlex 历史月份、季度和旧题录导读。日常的修订检查保持自动运行。推送代码只重建网站，避免开发时反复请求数据库。
 
 ## 添加一场要追踪的地震
 

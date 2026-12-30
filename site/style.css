@@ -563,7 +563,7 @@ dialog .dialog-bar+.dialog-panel .paper-dialog h2{margin-top:8px}
  .hero-inner{min-height:258px;padding-block:30px 26px}
  /* Only the text and search form should intercept taps over the globe. */
  .hero-copy{width:100%;pointer-events:none}
- .hero-copy :is(.kicker,h1,.primary-search,.metrics span){pointer-events:auto}
+ .hero-copy :is(.kicker,h1,.primary-search){pointer-events:auto}
  .hero h1{font-size:clamp(28px,7.5vw,35px);margin:17px 0 14px;letter-spacing:0}
  :lang(en) .hero h1{font-size:30px;max-width:80%;line-height:1.12}
  .kicker{font-size:11px;gap:8px;letter-spacing:.08em}
@@ -2208,3 +2208,63 @@ a.bar-cell:hover b{text-decoration:underline;text-underline-offset:3px}
  .geonet-tools nav{gap:3px 12px}
  .geonet-tools small,.geonet-entry small{font-size:12px}
 }
+
+/* Homepage reading panes have independent scroll positions. The headings,
+   filters, margins and page navigation stay on the normal document. */
+@media screen{
+ .layout{--read-height:clamp(308px,58vh,720px);--read-height:clamp(296px,58dvh,720px)}
+ .layout .result-list,.news-window{overflow-y:auto;overscroll-behavior-y:contain;max-height:var(--read-height);scrollbar-width:thin;scrollbar-color:#bbb4a9 transparent;scroll-padding-block:6px}
+ .layout .result-list:focus-visible,.news-window:focus-visible{outline:2px solid var(--brand);outline-offset:4px}
+ .news-window{grid-column:1/-1;max-height:calc(var(--read-height) + 32px);min-width:0;padding-right:9px;scrollbar-gutter:stable;overflow-anchor:none}
+ .news-window .latest{padding-block:15px}
+ .news-window .latest:last-child{border-bottom:0}
+ .rail{scroll-margin-top:86px}
+ .rail .aside-bottom{padding:13px 0;border-top:1px solid var(--line)}
+ .wire-pick{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;grid-column:1/-1;padding:4px 0 9px}
+ .wire-pick>span{font-size:12px;color:var(--muted);font-weight:650}
+ .wire-ranges{display:flex;border:1px solid var(--line);border-radius:7px;padding:2px;background:var(--soft)}
+ .wire-ranges button{padding:4px 11px;font-size:13px;min-height:29px;border-radius:5px;color:var(--muted);font-weight:620}
+ .wire-ranges button[aria-pressed=true]{background:var(--ink);color:white}
+ .wire-ranges button:not([aria-pressed=true]):hover{color:var(--brand);background:var(--wash)}
+ .wire-row{overflow-wrap:anywhere}
+ #latest-quake,.quake-label,.quake-one,#latest-quake button{display:flex;align-items:center}
+ #latest-quake{min-height:32px;margin:12px 0 0;gap:13px;font-size:13px;line-height:1.5;pointer-events:auto;white-space:nowrap;font-variant-numeric:tabular-nums}
+ .quake-label{gap:5px;font-weight:690;color:var(--brand)}
+ .quake-one{min-width:0;gap:9px}
+ .quake-one b{font-weight:680;overflow:hidden;text-overflow:ellipsis}
+ .quake-one time{color:#5f594f;font-size:12px}
+ .quake-one strong{color:var(--rust);font-weight:780}
+ .quake-one svg{flex-shrink:0;color:var(--brand)}
+ .quake-one:hover,.quake-one:focus-visible,#latest-quake button:hover{color:var(--brand);text-decoration:underline;text-underline-offset:3px}
+ #latest-quake button{gap:5px;min-height:30px;font-size:12px;font-weight:640;color:var(--ink);padding:0 0 0 12px}
+ #latest-quake button::before{content:"";height:14px;border-left:1px solid #cfc9bf;position:relative;left:-10px}
+ .hero-inner:has(#latest-quake){padding-top:32px;padding-bottom:32px}
+ .hero:has(#latest-quake) #location-note button{bottom:8px}
+ .hero:has(#latest-quake) #location-note{font-weight:620}
+}
+@media screen and (max-width:940px){
+ #latest-quake{gap:9px;font-size:12px}
+ #latest-quake button{padding-left:4px}
+ #latest-quake button::before{display:none}
+ .quake-one{gap:6px}
+ .wire-ranges button{padding-inline:7px}
+}
+@media screen and (max-width:760px){
+ .hero-inner:has(#latest-quake){padding:23px 0 36px}
+ .layout{--read-height:clamp(244px,50dvh,510px)}
+ .news-window{padding-right:4px}
+ #latest-quake{gap:8px;margin-top:10px}
+ #latest-quake button{font-size:12px;gap:2px}
+ .quake-one time{font-size:11px}
+ .quake-label .icon,.quake-one .icon{display:none}
+}
+@media screen and (max-width:520px){
+ #latest-quake{justify-content:space-between;font-size:12px;gap:6px}
+ .quake-one{flex:1}
+ .quake-one time{margin-left:auto}
+ .rail{scroll-margin-top:68px}
+}
+@media screen and (max-width:440px){
+ .quake-one time span,#latest-quake button .icon{display:none}
+}
+@media print{#latest-quake{display:none}}

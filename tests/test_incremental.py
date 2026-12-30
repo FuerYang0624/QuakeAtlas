@@ -294,17 +294,14 @@ class Recovery(unittest.TestCase):
         live=list(update.journal_queries(p))
         queries=list(update.journal_queries(p,True))
         ordinary=len(update.JOURNAL_ROWS)-1  # Scientific Reports has its own batch.
-        self.assertGreaterEqual(ordinary,214)
+        self.assertEqual(ordinary,89)
         labels=['GRL · EPSL · PNAS',*(f'ISSN {s+1}–{min(s+20,ordinary)}' for s in range(0,ordinary,20)),
                 'Scientific Reports']
         self.assertEqual((len(live),len(queries)),(len(labels),2*len(labels)))
         self.assertTrue(all('type:journal-article' in r['filters'] for r in queries))
         self.assertEqual(len([r for r in queries if 'from-update-date:' in r['filters']]),len(labels))
-        self.assertIn('issn:1001-8956',live[3]['filters'])
-        self.assertIn('issn:0037-1106',live[1]['filters'])
-        self.assertIn('issn:0949-7714',live[3]['filters'])
-        for key in ('1793-4311','2169-9011','1558-0644','1873-1201','1616-7341'):
-            self.assertIn('issn:'+key,live[4]['filters'])
+        for key in ('0037-1106','1001-8956','0949-7714','1793-4311','2169-9011','1558-0644','1616-7341'):
+            self.assertEqual(sum('issn:'+key in step['filters'] for step in live[1:-1]),1,key)
         for serial in ('0027-8424','1091-6490','0012-821X','1385-013X','0094-8276','1944-8007'):
             self.assertIn('issn:'+serial,live[0]['filters'])
             self.assertEqual(sum('issn:'+serial in step['filters'] for step in live),1)
@@ -319,13 +316,21 @@ class Recovery(unittest.TestCase):
         self.assertEqual(p.status()['queries'],labels)
         issued=[v[5:]for q in live for v in q['filters'].split(',') if v.startswith('issn:')]
         self.assertEqual(sorted(issued),sorted(k for row in update.JOURNAL_ROWS for k in row.split('\t')[1].split()))
-        self.assertGreaterEqual(len(issued),370)
+        self.assertEqual(len(issued),154)
         self.assertEqual(len(issued),len(set(issued)))
         for attr in ('from-update-date:', 'from-created-date:'):
             self.assertEqual(sorted(issued),sorted(v[5:] for q in queries if attr in q['filters']
                                                    for v in q['filters'].split(',') if v.startswith('issn:')))
-        for serial in ('2576-604X','2948-2100','2959-8753','2096-5990','2169-8996','0098-3004'):
-            self.assertIn(serial,issued)
+        import catalogue_audit
+        archived={key for name,ids in catalogue_audit.registry().values() for key in ids}
+        self.assertGreaterEqual(len(archived),452)
+        self.assertLess(set(issued),archived)
+        for serial in ('1873-1201','2576-604X','2948-2100','2959-8753','2096-5990','2169-8996','0098-3004'):
+            self.assertIn(serial,archived)
+        for state in ('failed','partial','ok'):
+            probe=update.Probe('venues',{'priority':{'changes':{'status':state}}})
+            revisions=[q for q in update.journal_queries(probe) if 'from-update-date:' in q['filters']]
+            self.assertEqual([q['label'] for q in revisions],[] if state=='ok' else ['GRL · EPSL · PNAS Δ'])
         self.assertIn('issn:2045-2322,type:',live[-1]['filters'])
 
     def test_short_crossref_page(self):

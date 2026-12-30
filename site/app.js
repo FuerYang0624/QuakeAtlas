@@ -110,7 +110,7 @@ const kind=k=>({article:t('期刊论文','Journal'),preprint:t('预印本','Prep
 const sourceLabel=b=>({online:t('在线发表','Published online'),published:t('出版日期','Publication'),registered:t('登记日期','Registered'),seen:t('首次发现','First seen'),issued:t('公开日期','Released'),posted:t('预印本上线','Posted'),indexed:t('索引所列日期','Index date')})[b]||'';
 const dateTime=time=>time?new Date(time).toISOString().slice(0,16).replace('T',' '):'—';
 const beijing=time=>time?dateTime((typeof time==='number'?time:Date.parse(time))+8*3600000):'—';
-let extraNames=[],verificationLeads=[],atlas=[],meta={},current=null,evInfo=null,evPapers=[],recentRows=[],newRows=[],showNew=false,topics={},byId=new Map();
+let extraNames=[],verificationLeads=[],atlas=[],meta={},current=null,evInfo=null,evPapers=[],recentRows=[],topics={},byId=new Map();
 let previewRequest,previewData=null;
 let allRows=[],paperMap=new Map(),loading=null,ready=false,fetchError=false;
 const savedList=k=>{let items=storage.get(k,[]);return new Set(Array.isArray(items)?items:[])};
@@ -249,6 +249,7 @@ function spotlight(){
  <h1>${t('地震与海啸文献库','Earthquake & tsunami research')}</h1>
  <div class="metrics">${stats()}</div>
  ${searchBox(t('搜震例、地名、研究方法、作者或 DOI…','Search events, methods, authors or DOI…'),true)}
+ <div id="latest-quake"></div>
  </div></div>
  <div class="mapbuttons"><button data-act="map" aria-haspopup="dialog" title="${t('放大地图并查找震例','Zoom and find earthquakes')}">${ic('world',16)} ${t('全球地图','World map')}${ic('zoom',13)}</button></div>
  <div id="location-note" class="wrap" role="status"></div></section>
@@ -319,10 +320,10 @@ function locateOnGlobe(node){
  if(!e)return;
  if(selectedId===id){navigate(node.href);return}
  const row=node.closest('.event-row');
- const clipped=$('#hero-map').getBoundingClientRect().top<-20;
+ const clipped=scrollY>24||$('#hero-map').getBoundingClientRect().top<0;
  holdPreview=performance.now()+800;
  selectedId=id;
- quickReturn=row&&clipped?{id,y:scrollY}:null;
+ quickReturn=row&&(clipped||row.parentElement.scrollTop>5)?{id,y:scrollY}:null;
  focusGlobe(e);
  syncSelection();
  setQuery();
@@ -358,7 +359,10 @@ function connectReel(box,first){
  box.onwheel=ev=>{
    if(ev.ctrlKey||ev.metaKey||Math.abs(ev.deltaX)>Math.abs(ev.deltaY)||ev.shiftKey)return;
    const delta=ev.deltaY*(ev.deltaMode===1?36:ev.deltaMode===2?box.clientWidth:1);
-   if((delta>0&&buttons[1].disabled)||(delta<0&&buttons[0].disabled))return;
+   if((delta>0&&buttons[1].disabled)||(delta<0&&buttons[0].disabled)){
+     if(box.scrollWidth>box.clientWidth+1)ev.preventDefault();
+     return
+   }
    ev.preventDefault();holdPreview=performance.now()+380;
    if(!box.classList.contains('wheeling'))wheelStart=box.scrollLeft;
    box.classList.add('wheeling');box.scrollLeft+=delta;
@@ -627,21 +631,55 @@ function listRow(e){
  <div class="e-count">${sort==='activity'?`<strong>${D.recentCount(e,meta.at)}</strong>${t(' 篇','')}<small>${t('近 90 天','Last 90d')}</small>`:e.k.article?`<strong>${fmt(e.k.article)}</strong>${t(' 篇',e.k.article===1?' article':' articles')}${e.k.preprint?`<small>${fmt(e.k.preprint)} ${t('预印本','preprints')}</small>`:''}`:e.k.preprint?`<strong>${fmt(e.k.preprint)}</strong>${t(' 篇','')}<small>${t('仅预印本','Preprints only')}</small>`:brief?`<strong>${brief}</strong>${t(' 份','')}<small>${t('其他资料','Other items')}</small>`:`<small>${t('暂无匹配','No matches')}</small>`}</div>
  ${locate?'':ic('next',16)}</a>${locate?`<a class="event-open" href="${url}" aria-label="${t('查看震例','Open event')} · ${esc(label(e))}" title="${t('查看震例与文献','Open event and papers')}">${ic('upRight',17)}</a>`:''}${follow}</article>`
 }
-const usgsDay='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_day.geojson';
 const usgsHome='https://earthquake.usgs.gov/earthquakes/map/';
-let showLive=false,report=null,liveBusy=false,liveError=false,liveAt=0,liveTimer;
-function feedAge(){return report?Date.now()-report.stamp:Infinity}
-function currentBulletins(){
- return report?.events.filter(e=>Date.now()-e.time<86400000)||[];
+const wirePeriods={1:'day',7:'week',30:'month'};
+const wireName=n=>Number(n)===1?t('24 小时','24 h'):t(n+' 天',n+' days');
+const wireURL=id=>'https://earthquake.usgs.gov/earthquakes/eventpage/'+enc(id);
+// Each USGS time range has its own cache and request. A slow response from
+// a different range must never paint over the one the reader just selected.
+const feeds=new Map();
+let showLive=false,liveDays=1,liveTimer;
+function wireState(days){
+ if(!feeds.has(days))feeds.set(days,{report:null,busy:false,error:false,at:0});
+ return feeds.get(days)
+}
+function feedAge(days){return Date.now()-(wireState(days).report?.stamp||0)}
+function currentBulletins(days){
+ const now=Date.now();
+ return wireState(days).report?.events.filter(e=>now-e.time<days*86400000)||[]
+}
+function wireMatch(id){return atlas.find(e=>e.ids?.includes(id))}
+function latestQuake(){
+ const slot=$('#latest-quake');if(!slot)return;
+ const fromAtlas=quickPool.filter(e=>e.m>=6.5).sort((a,b)=>(b.origin||b.u).localeCompare(a.origin||a.u))[0];
+ const feed=[...feeds.values()].map(x=>x.report).filter(v=>v&&Date.now()-v.stamp<15*60000)
+    .sort((a,b)=>b.stamp-a.stamp).find(v=>v.events.some(e=>e.m>=6.5));
+ const newest=feed?.events.find(e=>e.m>=6.5);
+ const match=newest&&wireMatch(newest.id);
+ const early=newest&&!match&&(!fromAtlas||newest.time>Date.parse(fromAtlas.origin||fromAtlas.u+'T00:00:00Z'));
+ const item=early?newest:fromAtlas;
+ if(!item){slot.replaceChildren();return}
+ const name=early?item.place||coord(item.lat,true)+' '+coord(item.lon,false):label(item);
+ const when=early?beijing(item.time).slice(5):(item.origin?beijing(item.origin).slice(5):item.d.slice(5).replace('-','.'));
+ const href=early?wireURL(item.id):eventURL(item.i);
+ const prefix=early?'USGS · '+t('新速报','New report'):t('最新强震','Latest M6.5+');
+ const content=`<span class="quake-label">${ic('waves',16)}${prefix}</span>
+  <a class="quake-one" href="${href}" ${early?'target="_blank" rel="noopener noreferrer"':'data-act="locate" data-id="'+item.i+'"'}
+   title="${esc(name)} · ${early?t('打开 USGS 原始速报','Open USGS report'):t('在地图上定位','Locate on globe')}">
+   <strong>${esc(item.mt)} ${f1(item.m)}</strong><b>${esc(name)}</b><time title="${when} · UTC+8">${when.slice(0,5)}<span>${when.slice(5)}</span></time>${ic(early?'upRight':'pinpoint',14)}</a>
+   <button data-act="open-wire">USGS ${t('速报','feed')} ${ic('down',13)}</button>`;
+ if(slot.rendered!==content&&!slot.contains(document.activeElement)){slot.innerHTML=content;slot.rendered=content}
 }
 function liveBadge(){
+ latestQuake();
  const b=$('[data-act=changes][data-value=live]');
  if(!b)return;
- const n=feedAge()<15*60000&&!liveError?currentBulletins().filter(e=>e.m>=6.5).length:0;
+ const n=feedAge(1)<15*60000&&!wireState(1).error?currentBulletins(1).filter(e=>e.m>=6.5).length:0;
  b.classList.toggle('strong-day',n>0);
- b.title=n?t('24 小时内 M ≥ 6.5 速报有 '+n+' 场','M 6.5+ in past 24 hours: '+n):t('查看美国地质调查局过去 24 小时的地震速报','Open USGS earthquakes from the past day');
+ b.title=n?t('24 小时内 M ≥ 6.5 速报有 '+n+' 场','M 6.5+ in past 24 hours: '+n):t('查看美国地质调查局过去 24 小时、7 天或 30 天的速报','USGS reports over 24 hours, 7 days or 30 days');
 }
 function liveCards(){
+ const {report,error:liveError}=wireState(liveDays);
  const fallback=linkOut(usgsHome,t('打开 USGS 地图','Open USGS map')+ic('upRight',13),'more');
  if(!report){
    return liveError?`<p class="caption">${t('USGS 速报暂不可用，震例目录仍可查询。','USGS is unavailable. The catalogue remains accessible.')} ${fallback}</p>
@@ -651,16 +689,16 @@ function liveCards(){
  const known=new Map();
  for(const e of atlas)for(const id of e.ids||[])known.set(id,e);
  const stamp=beijing(report.stamp).slice(5);
- const stale=liveError||feedAge()>15*60000;
- const feed=currentBulletins();
- return `<p class="caption wire-note">${t('过去 24 小时','Past 24 h')} · M ≥ 4.5 · ${t('北京时间','UTC+8')}<br>${t('来源时间','USGS feed')} ${stamp}${stale?' · '+t('同步延迟','Delayed'):''}</p>
- ${feedAge()<2*3600000?feed.map(e=>{
+ const stale=liveError||feedAge(liveDays)>15*60000;
+ const feed=currentBulletins(liveDays);
+ return `<p class="caption wire-note">${t('过去 ','Past ')}${wireName(liveDays)} · ${feedAge(liveDays)<2*3600000?fmt(feed.length)+' '+t('场','events'):t('数据过期','Expired')} · ${t('北京时间','UTC+8')}<br>${t('来源时间','USGS feed')} ${stamp}${stale?' · '+t('同步延迟','Delayed'):''}</p>
+ ${feedAge(liveDays)<2*3600000?feed.map(e=>{
    const match=known.get(e.id);
    const geo=coord(e.lat,true)+' '+coord(e.lon,false);
    const title=esc(match?label(match):e.place||geo);
    const external='https://earthquake.usgs.gov/earthquakes/eventpage/'+enc(e.id);
    const dt=new Date(e.time).toISOString();
-   return `<article class="wire-row">
+   return `<article class="wire-row" data-wire="${esc(e.id)}">
     <div class="wire-meta"><time datetime="${dt}">${beijing(e.time).slice(5)}</time>${linkOut(external,'USGS '+ic('upRight',13),'wire-usgs')}</div>
     <div class="wire-entry"><strong class="quick-mag ${e.m>=6.5?'strong':''}"><small>${esc(e.mt)}</small>${f1(e.m)}</strong>
     ${match?`<a href="${eventURL(match.i)}">${title} ${ic('arrow',14)}</a>`:linkOut(external,title)}</div>
@@ -668,33 +706,48 @@ function liveCards(){
  }).join('')||`<p class="caption">${t('该时段内暂无符合条件的速报。','No matching reports in this time window.')}</p>`:fallback}
  <p class="caption wire-note">${t('USGS 速报可能修订。仅按机构编号匹配，速报不计入文献统计。','USGS solutions may change. Matched by agency ID only. These reports are excluded from library totals.')}</p>`;
 }
-async function fetchLive(force=false){
- if(tab!=='home'||document.hidden||liveBusy||(!force&&Date.now()-liveAt<48000))return;
- liveAt=Date.now();liveBusy=true;
- const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),6500);
+function paintWire(){
+ const box=$('#live-feed');
+ if(!box)return;
+ const old=box.querySelector('.wire-row');
+ const first=old&&[...box.querySelectorAll('.wire-row')].find(n=>n.getBoundingClientRect().bottom>box.getBoundingClientRect().top);
+ const shift=first?.getBoundingClientRect().top,prior=box.scrollTop;
+ const active=box.contains(document.activeElement)?document.activeElement:null;
+ const id=active?.closest('.wire-row')?.dataset.wire;
+ if(old&&window.getSelection()?.toString()&&box.contains(window.getSelection()?.anchorNode))return;
+ box.innerHTML=liveCards();
+ if(first&&prior>5){
+   const anchor=box.querySelector('[data-wire="'+first.dataset.wire+'"]');
+   box.scrollTop=anchor?box.scrollTop+anchor.getBoundingClientRect().top-shift:prior
+ }
+ if(active&&active!==box){
+   const keep=id&&[...box.querySelectorAll('[data-wire="'+id+'"] a')].find(a=>a.href===active.href);
+   (keep||box).focus({preventScroll:true});
+ }
+}
+async function fetchLive(force=false,days=showLive?liveDays:1){
+ const state=wireState(days);
+ if(tab!=='home'||document.hidden||state.busy||(!force&&Date.now()-state.at<(days===1?48000:days===7?112000:288000)))return;
+ state.at=Date.now();state.busy=true;
+ const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),days===1?7500:15000);
  try{
-   // No search, bookmark, location or personal data are sent with this request.
-   const res=await fetch(usgsDay,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal});
+   const url='https://earthquake.usgs.gov/earthquakes/feed/v1.0/summary/4.5_'+wirePeriods[days]+'.geojson';
+   const res=await fetch(url,{credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctl.signal});
    if(!res.ok)throw Error('USGS '+res.status);
-   const feed=D.bulletin(await res.json());
-   if(!report||feed.stamp>=report.stamp)report=feed;
-   liveError=false;
- }catch{liveError=true}
- finally{liveBusy=false;clearTimeout(timer)}
+   const feed=D.bulletin(await res.json(),Date.now(),days);
+   if(!state.report||feed.stamp>=state.report.stamp)state.report=feed;
+   state.error=false;
+ }catch{state.error=true}
+ finally{state.busy=false;clearTimeout(timer)}
  if(tab!=='home')return;
  liveBadge();
- const box=$('#live-feed');
- if(box&&(force||(!box.contains(document.activeElement)&&!box.querySelector('.wire-row:hover')&&!window.getSelection()?.toString()))){
-   const retry=box.contains(document.activeElement);
-   box.innerHTML=liveCards();
-   if(retry)$('[data-value=live]')?.focus({preventScroll:true});
- }
+ if(showLive&&days===liveDays)paintWire();
 }
 function latestCard(p){
  let e=byId.get(p.events[0]);
  if(!e)return '';
- return `<article class="latest"><div><a href="${eventURL(e.i)}" class="new-event">${esc(label(e))}</a><time>${showNew?t('收录 ','Indexed ')+esc(p.changed):esc(p.date)}</time></div>
- <a class="latest-title" href="${eventURL(e.i,p.id)}">${esc(pTitle(p))}</a><div class="journal">${p.kind==='preprint'?badge(p.kind):''}${journals.venue(p,'rail')}${showNew?' · '+sourceLabel(p.basis)+' '+p.date:''}</div></article>`
+ return `<article class="latest"><div><a href="${eventURL(e.i)}" class="new-event">${esc(label(e))}</a><time>${esc(p.date)}</time></div>
+ <a class="latest-title" href="${eventURL(e.i,p.id)}">${esc(pTitle(p))}</a><div class="journal">${p.kind==='preprint'?badge(p.kind):''}${journals.venue(p,'rail')}</div></article>`
 }
 function compactSync(){
  const stamp=beijing(meta.at).slice(5),stale=!meta.at||Date.now()-Date.parse(meta.at)>10*3600000;
@@ -719,17 +772,26 @@ function home(){
 }
 function showLatest(){
  const area=$('#latest');if(!area)return;
+ const oldBox=area.querySelector('.news-window');
+ if(oldBox)area.positions.set(oldBox.dataset.pane,oldBox.scrollTop);
+ else area.positions=new Map();
+ const pane=showLive?String(liveDays):'papers';
+ const previous=area.positions.get(pane)||0;
  const more=showLive?linkOut(usgsHome,'USGS '+ic('upRight',15),'more'):
-   `<a class="more" href="${base(paths.library+(showNew?'&sort=added&kind=research':'&days=30&kind=research&method=core'))}">${t('更多','More')}${ic('arrow',15)}</a>`;
+   `<a class="more" href="${base(paths.library+'&days=30&kind=research&method=core')}">${t('更多','More')}${ic('arrow',15)}</a>`;
+ const title=showLive?t('USGS 速报','USGS reports'):t('最新发表','Published');
+ const periods=Object.keys(wirePeriods).map(k=>[k,wireName(k)]);
  area.innerHTML=`<div class="aside-top"><h2>${ic('papers',21)}${t('最新动态','Latest')}</h2>${more}</div>
  <div class="change-tabs">
-  ${tabstrip([['latest',t('新近发表','Published')],['updates',t('最近收录','Added')],['live',t('USGS 速报','USGS 24h')]],'changes',showLive?'live':showNew?'updates':'latest')}
- </div>`;
- liveBadge();
- if(showLive){area.insertAdjacentHTML('beforeend',`<div id="live-feed">${liveCards()}</div>`);return}
- area.insertAdjacentHTML('beforeend',` <p class="caption">${showNew?t('按新收录或版本更新排序，含历史补录','Includes newly indexed older studies'):t('震源、形变、地震波与海啸 · 含预印本','Sources, geodesy, waves and tsunamis')}</p>
- ${(showNew?newRows:recentRows).slice(0,6).map(latestCard).join('')||`<a class="more" href="${base(paths.library)}">${t('进入文献检索','Browse research')} →</a>`}
- <div class="aside-bottom">${lastSync()}</div>`)
+  ${tabstrip([['latest',t('最新发表','Published')],['live',t('USGS 速报','USGS feed')]],'changes',showLive?'live':'latest')}
+ </div>
+ ${showLive?`<div class="wire-pick">${tabstrip(periods,'wire-period',String(liveDays),'wire-ranges')}<span>M ≥ 4.5</span></div>`:
+ `<p class="caption">${t('震源、形变、地震波与海啸 · 含预印本','Sources, geodesy, waves and tsunamis')}</p>`}
+ <div id="${showLive?'live-feed':'recent-feed'}" class="news-window" data-pane="${pane}" tabindex="0" role="region" aria-label="${title}">
+ ${showLive?liveCards():recentRows.slice(0,24).map(latestCard).join('')||`<a class="more" href="${base(paths.library)}">${t('进入文献检索','Browse research')} →</a>`}
+ </div><div class="aside-bottom">${lastSync()}</div>`;
+ area.querySelector('.news-window').scrollTop=previous;
+ liveBadge()
 }
 function renderEventDirectory(){
  const list=eventRows(),size=15,isHome=tab==='home';
@@ -749,7 +811,7 @@ function renderEventDirectory(){
  const helper=isHome&&search?`<a class="search-deeper" href="${base('?tab=library&q='+enc(search))}">${ic('search',15)}${t('在全部论文中搜索','Find in all papers')} “${esc(short(search,47))}” ${ic('arrow',16)}</a>`:'';
  const empty=blank(t('没有匹配的震例','No matching events'),t('可换用另一种地名、UTC 日期或震例编号，或搜索论文标题、作者与 DOI。','Try a different place name, UTC date or event ID, or search articles by title, author or DOI.'),isHome)+(isHome?linkOut(repo+'/issues/new?template=event.yml',t('建议补录震例','Suggest an earthquake')+ic('upRight'),'search-deeper'):'');
  $('#results').innerHTML=(sort==='id'?`<p class="caption order-caption">${t('编号按收录顺序递增。补录历史地震也会取得新编号，日期仍显示发震时间。','IDs follow accession order, including historical additions. Dates show the earthquake origin.')}</p>`:'')+helper+(part.length?`<div class="table-head"><span>${t('震级','Mag.')}</span><span>${t('震例','Location')}</span><span>${t('北京日期 / 编号','Date (UTC+8) / ID')}</span><span>${t('文献','Works')}</span></div>
- <div class="result-list">${part.map(listRow).join('')}</div>${pager(list.length,size)}
+ <div class="result-list" ${isHome?'tabindex="0" role="region" aria-label="'+t('震例列表','Earthquake list')+'"':''}>${part.map(listRow).join('')}</div>${pager(list.length,size)}
  <p class="hint">${t('日期按北京时间显示。重点包括近 7 天新震、已有资料或 USGS 有限断层模型的震例、重点追踪事件和 7.5 级以上大震。','Dates are UTC+8. Selected events include the last 7 days, those with research or USGS finite-fault models, curated cases and events of magnitude 7.5 or higher.')} <a href="${base(paths.about)}">${t('收录口径','Coverage')} ↗</a></p>`:empty);
 }
 function blank(title,txt,reset=false){return `<div class="blank">${ic('book',28)}<h3>${title}</h3><p>${txt}</p>${reset?`<button class="line" data-act="reset">${t('清除筛选','Clear filters')}</button>`:''}</div>`}
@@ -972,11 +1034,12 @@ async function loadCoverage(box){
   const c=await read(meta.catalogueAudit.path);
   if(!node.isConnected)return;
   const size=c.through-c.start+1;
-  const filters=[['',t('全部来源','All sources')],['series',t('会议与简报','Proceedings & reports')],['pending',t('有年份待查','Years pending')],['empty',t('目录未返回','No directory records')],['missing',t('有题名待补','Missing titles')],['noStudies',t('站内未收录','No studies indexed')]];
+  const filters=[['',t('全部来源','All sources')],['monitored',t('定时逐刊检查','Scheduled journals')],['series',t('会议与简报','Proceedings & reports')],['pending',t('有年份待查','Years pending')],['empty',t('目录未返回','No directory records')],['missing',t('有题名待补','Missing titles')],['noStudies',t('站内未收录','No studies indexed')]];
   const short=name=>D.acronyms.get(D.titleKey(name))||'';
   const url=name=>base('?tab=library&'+(c.series?.[name]?'kind='+c.series[name]+'&repo=':'kind=article&journal=')+enc(name)+(english?'&lang=en':''));
   const rows=c.rows.map(([name,ids,years,cr,oa,missing,editions,extra])=>{
    const group=c.series?.[name],issues=new Set(group?['series']:[]);
+   if(c.monitored?.includes(ids[0]))issues.add('monitored');
    if(years.length<size)issues.add('pending');
    if(!cr&&!oa&&(years.length||extra.length))issues.add('empty');
    if(missing)issues.add('missing');
@@ -990,7 +1053,7 @@ async function loadCoverage(box){
    const source=(sourceName,n,windows)=>`<span>${sourceName} <b>${windows.length?fmt(n):'—'}</b></span>`;
    const anchor=(label,n,compact)=>`<a href="${url(label)}" aria-label="${esc(label)} · ${n}">${compact?'':esc(label)+' · '}${fmt(n)} ${ic('upRight',12)}</a>`;
    return {issues,abbr,terms,html:`<li>
-    <div class="coverage-label"><strong>${esc(name)}</strong>${group?'<small>'+kind(group)+'</small>':''}${abbr?`<small>${esc(abbr)}</small>`:''}</div>
+    <div class="coverage-label"><strong>${esc(name)}</strong>${issues.has('monitored')?'<small>'+t('重点监测','Monitored')+'</small>':''}${group?'<small>'+kind(group)+'</small>':''}${abbr?`<small>${esc(abbr)}</small>`:''}</div>
     <span class="coverage-count">${t('站内','Indexed')} ${editions.length===1?anchor(editions[0][0],total,true):fmt(total)}</span>
     <div class="coverage-id">ISSN ${ids.map(esc).join(' / ')}</div>
     <div class="coverage-detail">${source('Crossref',cr,years)}<span>${dates}</span></div>
@@ -1003,7 +1066,7 @@ async function loadCoverage(box){
     ${editions.length>1?`<div class="coverage-editions">${editions.map(([k,n])=>anchor(k,n,false)).join(' ')}</div>`:''}
     </li>`}
   });
-  node.innerHTML=`<p>${t('按 ISSN 逐年查 Crossref，部分期刊另查 OpenAlex。列出的年份有完整分页回执。目录含所有学科，两库有重叠，请勿相加。','Crossref is checked by ISSN and year, with a second check in OpenAlex for selected journals. Only years with reconciled page counts are shown. Counts include other fields and overlap across sources.')}</p>
+  node.innerHTML=`<p>${c.monitored?t('定时检查 '+c.monitored.length+' 种重点期刊的新登记与修订。其他来源保留历史记录，仍可通过主题和震例检索补充。','Scheduled ISSN checks cover '+c.monitored.length+' journals. Other publications remain searchable and can be added by topic or earthquake.') :''}</p><p>${t('按 ISSN 逐年查 Crossref，部分期刊另查 OpenAlex。列出的年份有完整分页回执。目录含所有学科，两库有重叠，请勿相加。','Crossref is checked by ISSN and year, with a second check in OpenAlex for selected journals. Only years with reconciled page counts are shown. Counts include other fields and overlap across sources.')}</p>
   <p>${t('站内仅计筛选后的相关成果。会议资料和研究简报单列，点击数量可查看清单。','Indexed counts include relevant studies from all sources. Proceedings and research reports are listed separately. Select a count to view the records.')} ${t('核对截至','Inventory as of')} ${beijing(c.asOf).slice(0,10)} · ${linkOut(repo+'/blob/main/config/catalogue-audit.json',t('逐年底表','Annual data')+ic('upRight',12))}</p>
   <div class="coverage-tools"><input type="search" placeholder="${t('刊名、缩写或 ISSN','Journal, acronym or ISSN')}" aria-label="${t('搜索核对表','Search journal coverage')}">
   <select aria-label="${t('核对范围','Coverage filter')}">${filters.map(([k,s])=>`<option value="${k}">${s} (${rows.filter(r=>!k||r.issues.has(k)).length})</option>`).join('')}</select></div>
@@ -2076,7 +2139,7 @@ function about(){
  t('“论文与预印本”只统计期刊论文和预印本。EGU 年会摘要归入会议资料。研究简报和数据集另列。引用时请核对版本、作者和 DOI。','Research counts include journals and preprints. EGU meeting abstracts are conference records. Reports and datasets are also separate. Check the version, authors and DOI before citing.'),
  t('发现来源明确标记的撤稿、撤回时，会排除相应版本。普通更正保留原论文。数据库标记可能延迟，请以出版者页面为准。','We exclude versions identified as withdrawn or retracted by the sources we check. A correction alone does not remove a paper. Metadata may lag. Check the publisher for current status.')],
  [t('新发表和新收录有何区别？','Publication dates and discovery'),
- t('“新近发表”优先使用研究公开上线的日期，聚焦震源、海啸、大地测量、地震波和余震。缺少发表日期的条目单独标明登记或发现日期。文献检索可按最近收录排序，包含早期发表、近期补录的论文及新版本。','Recent research uses publication dates for source, tsunami, geodesy, waveform and aftershock studies. Registration and first discovery dates are labelled separately. Sort by recently added to find backfilled older works and new versions.'),
+ t('首页“最新发表”按发表日期列出最多 24 篇已关联震例的论文和预印本，聚焦震源、海啸、大地测量、地震波和余震。只有登记或发现日期的条目不进入这个列表。文献检索可按最近收录排序，包含早期发表、近期补录的论文及新版本。','The homepage shows up to 24 event-linked papers and preprints by publication date on sources, tsunamis, geodesy, waveforms and aftershocks. Records with only a registration or discovery date are excluded. Sort by recently added to find backfilled older works and new versions.'),
  t('公开数据库对中文期刊、在线优先文章和预印本的收录时间不一。未命中可能源于索引滞后、摘要缺失、地名差异或证据不足。知网、万方等受限库未做全库抓取。','Coverage varies by index, especially for Chinese journals, early access and preprints. Missing abstracts, naming differences, index delays and uncertain matches can leave gaps. Subscription databases such as CNKI and Wanfang are not comprehensively indexed.')],
  [t('如何阅读双语导读？','Reading bilingual notes'),
  t('带有 AI 标识的导读由 Qwen3 根据公开摘要生成，尽量区分实际观测、反演结果、模拟和作者推断。缺少摘要时可以有译题，但不会仅凭题名生成研究结论。模型可能误译或遗漏条件，正式引用、使用震源参数和数值前请阅读原文。','AI notes use Qwen3 with available abstracts, distinguishing observations, inversions, simulations and interpretations. Titles may be translated without an abstract. Research conclusions require source evidence. Check all details against the source before citation or reuse.')],
@@ -2084,7 +2147,7 @@ function about(){
  t('先切换到「全部」再用日期或不同地名检索。仍然找不到时，可从上方的「补充文献与纠错」提交机构震例页和地名，或附一篇相关论文的 DOI。','Search All events by date and local names. Use Suggest a correction to send a catalogue link, location or related DOI if a case is missing.'),
  t('维护者可在 GitHub 的运行记录中选择 Run workflow，填写震例编号或 USGS 事件页。核实后会加入重点回查，和浏览器里的个人关注分开。','Maintainers can enter a catalogue ID or USGS event link in Run workflow. Verified requests join priority searches. Browser bookmarks stay on your device.')],
  [t('USGS 速报与目录有什么区别？','How do USGS reports differ from the catalogue?'),
- t('首页在前台时约每分钟读取 USGS 过去 24 小时 M ≥ 4.5 的公开速报。打开节省流量选项时，切到速报栏才会请求。站内搜索、关注、浏览位置和登录信息不会随请求发送。USGS 的自动解可能修订，震级、时间及震中以原始记录为准。','The visible homepage checks the USGS M4.5+ past-day public feed about once a minute. With data saver enabled, the feed starts when selected. Requests omit credentials, referrers, searches and bookmarks. USGS may revise its solutions.'),
+ t('首页突出显示最近的 M ≥ 6.5 强震。USGS 速报可选近 24 小时、7 天或 30 天，显示 M ≥ 4.5 的地震。页面在前台时，三个时段分别约每 1、2、5 分钟更新。打开节省流量选项时，切到速报栏才会请求。站内搜索、关注、浏览位置和登录信息不会随请求发送。USGS 的自动解可能修订，震级、时间及震中以原始记录为准。','The homepage highlights the latest M6.5+ event. The visible USGS M4.5+ feed offers 24 hours, 7 days or 30 days and checks about every 1, 2 or 5 minutes respectively. With data saver enabled, the feed starts when selected. Requests omit credentials, referrers, searches and bookmarks. USGS may revise its solutions.'),
  t('速报只按机构编号链接震例，暂未匹配的条目直接打开 USGS 原页。文献检索和目录更新有独立的核查流程，页面不提供地震预警。','An exact agency identifier links reports to the catalogue. Other reports lead to USGS. Papers and catalogue records have a separate review process. This site does not provide early warning.')],
  [t('怎样持续追踪？','Keeping up with new work'),
  t('GitHub Actions 计划每小时检查一次震例、论文和预印本。已上线的近期结果自动跳过。每天另查 NOAA 目录，并轮换回查历史震例。调度和上游入库都可能延迟。单个来源异常时保留上次已收录数据。页面在前台时约每分钟检查一次网站发布版本，切回页面或网络恢复时也会检查。停留在首页顶部时自动同步目录，检索或阅读中会提示载入新版。','GitHub Actions is scheduled to check events, papers and preprints hourly with daily NOAA checks and rotating historical searches. Recently published runs are skipped. Schedules and indexing can be delayed. Existing records are retained if a source fails. Foreground tabs check for new releases about once a minute, on returning to the tab and on reconnecting. The idle homepage updates automatically. Searches and reading notes keep their position.'),
@@ -2293,13 +2356,16 @@ document.addEventListener('click',async evt=>{
   $('#techniques').classList.toggle('show',filtersOpen);return
  }
  if(act==='live-retry'){fetchLive(true);return}
- if(act==='changes'){
-   showLive=value==='live';showNew=value==='updates';
-   if(showLive)fetchLive(liveError||!report);
-   if(showNew&&!newRows.length){
-     try{newRows=await read('additions.json')}catch{showNew=false;notify(t('暂未读取到收录记录','Could not load additions'))}
-   }
-   showLatest();$('[data-act="changes"][aria-pressed="true"]')?.focus({preventScroll:true});return
+ if(act==='changes'||act==='wire-period'||act==='open-wire'){
+   const open=act==='open-wire';
+   if(act==='wire-period'&&[1,7,30].includes(+value))liveDays=+value;
+   showLive=open||act==='wire-period'||value==='live';
+   showLatest();
+   if(showLive)fetchLive(wireState(liveDays).error);
+   const target=act==='wire-period'?'wire-period':'changes';
+   $('[data-act="'+target+'"][aria-pressed="true"]')?.focus({preventScroll:true});
+   if(open)$('#latest').scrollIntoView({block:'start',behavior:reduce.matches?'instant':'smooth'});
+   return
  }
  if(act==='weekly-copy'){await copy(weeklyCopy);return}
  if(act==='weekly-link'){await copy(weeklyURL);return}
@@ -2405,7 +2471,7 @@ function rememberPage(){
    expanded:!!$('.pair-all[aria-expanded=true]'),scroll:modal.scrollTop,
    href:document.activeElement?.closest('a')?.href
  }:null;
- visits.set(entry,{y:scrollY,pair,map:mapView?.state(),row:quickReturn,live:showLive,offset:$('#quick-events')?.scrollLeft,href:document.activeElement?.closest('a')?.href,latest:showNew});
+ visits.set(entry,{y:scrollY,pair,map:mapView?.state(),row:quickReturn,live:showLive,period:liveDays,listTop:$('#catalog .result-list')?.scrollTop,newsTop:$('#latest .news-window')?.scrollTop,offset:$('#quick-events')?.scrollLeft,href:document.activeElement?.closest('a')?.href});
  if(visits.size>60){const oldest=visits.keys().next().value;directories.delete(oldest);visits.delete(oldest)}
 }
 function samePlace(url){return pageKeyOf(url)===mainKey}
@@ -2502,7 +2568,7 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
    location.assign(url.href);return
  }
  const token=++attempt;
- const back=pop?visits.get(state?.atlasEntry):replace?{y:scrollY,latest:showNew,live:showLive}:null;
+ const back=pop?visits.get(state?.atlasEntry):replace?{y:scrollY,live:showLive,period:liveDays,listTop:$('#catalog .result-list')?.scrollTop,newsTop:$('#latest .news-window')?.scrollTop}:null;
  if(!initial&&!pop&&!replace&&url.href===location.href&&!modal.open){
    transition(false);
    const node=url.hash&&document.getElementById(url.hash.slice(1));
@@ -2547,7 +2613,7 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
  quickMode=query.get('focus')==='recent'?'recent':'research';
  selectedId=tab==='home'&&byId.has(+query.get('locate'))?+query.get('locate'):0;
  quickReturn=back?.row||null;holdPreview=0;
- showNew=!!back?.latest&&!!newRows.length;
+ liveDays=[1,7,30].includes(back?.period)?back.period:1;
  showLive=tab==='home'&&!!back?.live;
  header();
  let complete;
@@ -2574,6 +2640,11 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
  if(tab==='library'&&ready&&location.hash==='#journals'&&!query.get('paper')&&!modal.open)openJournals();
  if(back){
     if(back.href&&!back.pair)$$('a[href]').find(a=>a.href===back.href)?.focus({preventScroll:true});
+    if(tab==='home'){
+       const list=$('#catalog .result-list'),news=$('#latest .news-window');
+       if(list)list.scrollTop=back.listTop||0;
+       if(news)news.scrollTop=back.newsTop||0
+    }
     scrollTo(0,back.y);
     if(tab==='home'&&back.map)worldMap(back.map);
  }else if(tab==='home'&&pageNo>1||location.hash==='#catalog')$('#catalog')?.scrollIntoView();
@@ -2649,7 +2720,7 @@ async function published(path,version){
 }
 function idleHome(){
  return !waiting&&tab==='home'&&scrollY<50&&pageNo===1&&scope==='focus'&&
-   !(search||region||mag||year||method||sort||showNew||showLive||location.hash||$('#q')?.value)&&
+   !(search||region||mag||year||method||sort||showLive||$('#catalog .result-list')?.scrollTop||$('#latest .news-window')?.scrollTop||location.hash||$('#q')?.value)&&
    !modal.open&&!document.hidden&&[document.body,$('#main')].includes(document.activeElement)&&
    !window.getSelection()?.toString()&&!$('#quick-events')?.matches(':hover');
 }
@@ -2664,6 +2735,7 @@ function offerRelease(next){
 }
 async function checkRelease(){
  if(meta.at&&(showLive||!navigator.connection?.saveData))fetchLive();
+ if(meta.at&&showLive&&liveDays!==1&&!navigator.connection?.saveData)fetchLive(false,1);
  if(document.hidden||!meta.at||querying||Date.now()-checked<12000)return;
  checked=Date.now();querying=true;
  try{
@@ -2712,7 +2784,7 @@ async function checkRelease(){
        const ids=new Set(updated.events.map(e=>e.i));
        if(idleHome()&&ids.size===next.events&&latest.every(p=>ids.has(p.events[0]))){
          if(reloadRanks)journals.configure(ranks);
-         discardIndex();useCatalogue(updated);recentRows=latest;newRows=[];
+         discardIndex();useCatalogue(updated);recentRows=latest;
          $('#new-index')?.remove();
          header();$('.metrics').innerHTML=stats();$('.kicker .brief-sync').outerHTML=compactSync();
          quickEvents(atlas,meta.at);renderEventDirectory();showLatest();
