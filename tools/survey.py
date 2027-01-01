@@ -8,7 +8,14 @@ def survey():
         for key,mag,domestic in ([('world',5.5,False),('near',4.5,True)] if source!='cenc' else [('china',0,True)]):
             name=source+'-'+key
             try:
-                rows=quakes(source,'2010-01-01',end,mag,domestic)
+                if source=='cenc':rows=quakes(source,'2000-01-01',end,mag,domestic)
+                else:
+                    # Stay well below the agencies' request limit in populous years.
+                    rows=[]
+                    for year in range(2000,stamp.year+1,5):
+                        stop=min(end,f'{year+4}-12-31T23:59:59.999')
+                        rows.extend(quakes(source,f'{year}-01-01',stop,mag,domestic))
+                        time.sleep(1.7)
                 if len(rows)<50:raise ValueError('sparse response')
                 write(folder/(name+'.json'),rows)
                 audit[name]=len(rows)

@@ -602,6 +602,10 @@ def unrelated_projection(t,venue):
     return bool(PROJECTION_IMAGING.search(t) or venue in PROJECTION_SERIALS)
 
 def discipline(text,venue,kind,terms,sources):
+    if re.search(r'\b(?:bearing displacements?.{0,70}(?:highway )?bridges?|'
+                 r'(?:seismic response|seismic analysis|dislocations?) of .{0,70}(?:concrete face(?:d)? rockfill dam|face slabs of the zipingpu)|'
+                 r'face slabs of zipingpu concrete|earthquake damage on a reinforced concrete building)\b',text):
+        return 'application'
     # A named earthquake can motivate a storage design without being studied.
     # Preserve observations of induced seismicity and fault mechanics.
     if (kind in ('article','conference','preprint') and

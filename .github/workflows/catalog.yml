@@ -2,6 +2,10 @@ name: Verify seismic catalogues
 on:
   workflow_dispatch:
     inputs:
+      historical:
+        type: boolean
+        description: Retrieve 2000–2009 ocean and repository records for offline verification
+        default: false
       ocean_only:
         type: boolean
         description: Only retrieve the NOAA supplement
@@ -11,14 +15,19 @@ permissions:
 jobs:
   collect:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - if: inputs.ocean_only == false
+      - if: inputs.historical
+        run: |
+          python3 -m pip install -r requirements.txt
+          python3 -u tools/early_ocean.py
+      - if: inputs.ocean_only == false && !inputs.historical
         run: python3 -u tools/survey.py
-      - run: python3 tools/ocean.py
+      - if: inputs.historical == false
+        run: python3 tools/ocean.py
       - uses: actions/upload-artifact@v7
         if: always()
         with:

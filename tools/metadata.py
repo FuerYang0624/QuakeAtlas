@@ -75,9 +75,30 @@ def byline(p):
     if p.get('authorCount'):out['authorCount']=max(len(out['authors']),p['authorCount']-len(extra))
     return out
 
+OTHER_SCRIPT=re.compile(r'[\u3040-\u30ff\uac00-\ud7af\u0400-\u052f\u0600-\u06ff\u0e00-\u0e7f]{2,}')
+OTHER_TITLE=re.compile(
+    r'\b(?:el|los|del|la|un|los efectos de|análisis del)\s+(?:terremoto|sismo|sismos|tsunami|séisme|terremoti)\b|'
+    r'\b(?:sismo|terremoto|terremoti|séisme|sismos|tsunami)\s+(?:de|del|du|della|dell|des|em|na|en el|en la)\b|'
+    r'\b(?:gempa ?bumi|akibat gempa|dampak gempa|analisis gempa|depremi(?:nin)?|depremleri|erdbeben von)\b',re.I)
+
+def clean_magnitude(title):
+    # Broken italic/subscript markup in older deposited Chinese titles.
+    # Require the full scale and a following digit. Never infer a magnitude.
+    return re.sub(r'Mem>([sSwWbB])sub>(?=\s*\d)',r'M\1',title)
+
+def supported_language(kind,title,declared=''):
+    """Restrict new papers, never agency products. A missing code is not proof."""
+    if kind not in ('article','preprint','conference'):return True
+    tag=(declared or '').lower().replace('_','-').split('-')[0] if isinstance(declared,str) else ''
+    if tag not in ('','en','eng','zh','zho','chi','cmn','yue','und','mul','unknown'):return False
+    if OTHER_SCRIPT.search(title):return False
+    return not OTHER_TITLE.search(title)
+
 def record(src,key,kind,title,authors,journal,date,basis,abstract='',rel=None,_issns=None,**more):
-    title=text(title,850,title=True);date=valid_date(date);abstract=text(abstract,10500)
-    if not key or not kind or not date or int(date[:4])<2010 or len(title)<9 or title.endswith('...'):return
+    title=clean_magnitude(text(title,850,title=True));date=valid_date(date);abstract=text(abstract,10500)
+    if not key or not kind or not date or int(date[:4])<2000 or len(title)<9 or title.endswith('...'):return
+    reviewed=FIELD_REPORTS.get(key) if 'J-STAGE' in more.get('sources',()) else None
+    if not (reviewed and reviewed['title']==title) and not supported_language(kind,title):return
     if BAD.search(title) or re.search(r'(?:-(?:rc|ac|cc|ec|ar|ce)\d+|\.s\d+|\.supp\.\d+|/supp(?:lementary)?\w*|\.(?:s|suppl)\.\d+)$',key,re.I):return
     if '.figshare.' in key and not (kind=='data' and src=='DataCite' and more.get('depositType')=='Dataset'):return
     if any(k in key for k in ['10.64628/','10.62481/','/geol.s.','/gsa.s.','/peerj-presso','10.13140/rg.','/data.s.','/peer-review.']):return
@@ -245,6 +266,7 @@ def crossref(a):
         return record('Crossref',key,kind,report['title'],auth or report.get('authors',[]),journal,
                       report['published'],'published',a.get('abstract'),links,
                       registered=registered,sources=['Crossref','J-STAGE'],_issns=a.get('ISSN'))
+    if not supported_language(kind,'',a.get('language')):return
     return record('Crossref',key,kind,a.get('title'),auth,journal,date,name,a.get('abstract'),links,registered=registered,_issns=a.get('ISSN'))
 # OpenAlex source IDs checked against ISSNs. Catch Mandarin titles absent from English keyword searches.
 CN_JOURNALS={
@@ -286,7 +308,7 @@ RETIRED_OPENALEX={k for k in read(CONFIG/'work-redirects.json',{})if k.startswit
 def openalex(a):
     if a.get('is_retracted'):return
     kind={'article':'article','preprint':'preprint','conference-paper':'conference','report':'report','dataset':'data'}.get(a.get('type'))
-    if not kind:return
+    if not kind or not supported_language(kind,'',a.get('language')):return
     key=doi(a.get('doi'));loc=a.get('primary_location')or{};src=loc.get('source')or{}
     source=(src.get('id')or'').split('/')[-1]
     link={}

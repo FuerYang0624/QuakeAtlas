@@ -284,7 +284,7 @@ def summary(report):
                 pages=sum(r['pages'] for r in years))
 
 def archive(folder,year,until,page_size=500,retries=3):
-    if not 2010<=year<=now().year or asdate(until)>now() or not 1<=page_size<=1000 or not 1<=retries<=8:
+    if not 2000<=year<=now().year or asdate(until)>now() or not 1<=page_size<=1000 or not 1<=retries<=8:
         raise ValueError('Invalid snapshot window')
     base=request(year,until,page_size)
     label=label_of(base)
@@ -363,8 +363,8 @@ if __name__=='__main__':
     parser.add_argument('--keep-going',action='store_true',help='continue other years after an incomplete window')
     parser.add_argument('--publish',action='store_true',help='record a complete 2010-to-cutoff audit after all checks')
     o=parser.parse_args();failed=[];grouped={}
-    if not 2010<=o.start<=o.through<=asdate(o.cutoff).year:
-        parser.error('Years must be within 2010 and the cutoff year')
+    if not 2000<=o.start<=o.through<=asdate(o.cutoff).year:
+        parser.error('Years must be within 2000 and the cutoff year')
     if o.publish and (o.start!=2010 or o.through!=asdate(o.cutoff).year):
         parser.error('Only complete annual runs from 2010 to the cutoff can be published')
     for y in range(o.through,o.start-1,-1):

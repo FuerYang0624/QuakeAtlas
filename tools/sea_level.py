@@ -32,8 +32,8 @@ ARCHIVES={
 # These PMEL map labels use a local date or a different year from the
 # origin in the text on the individual event page. Require the UTC text.
 CORRECTIONS={'queencharlotte20121027':'2012-10-28','guerrero20140418':'2014-04-18'}
-KEY=re.compile(r'[a-zA-Z][a-zA-Z0-9_-]{0,48}20[12]\d[01]\d[0-3]\d')
-DIR=re.compile(r'20[12]\d[01]\d[0-3]\d_[a-zA-Z][a-zA-Z0-9_-]{1,44}')
+KEY=re.compile(r'[a-zA-Z][a-zA-Z0-9_-]{0,48}20[012]\d[01]\d[0-3]\d')
+DIR=re.compile(r'20[012]\d[01]\d[0-3]\d_[a-zA-Z][a-zA-Z0-9_-]{1,44}')
 ITEM=re.compile(r'^events\[(\d+)\]\s*=\s*\[\s*(-?[\d.]+),\s*(-?[\d.]+),\s*"([^"]+)",\s*"([^"]+)",\s*([\d.]+),\s*"<a href=\\"https://nctr\.pmel\.noaa\.gov/([a-zA-Z0-9_-]+)/?\\"',re.M)
 LINK=re.compile(r'''(?i)\bhref\s*=\s*["']([^"']+)["']''')
 FILE=re.compile(r'(?:dart(\d{5})_(?:\d{8}to\d{8}_)?(?:meter|resid)\.txt|DART(\d{5})_(?:meter|realT)\.web|(\d{5})_from_\d{8}_\d{6}\.txt|c(\d{7})_\d{8}to\d{8}(?:_resid)?\.txt)')
@@ -46,7 +46,7 @@ def pmel_index(body):
         _,lat,lon,day,_,mag,key=match.groups()
         if not KEY.fullmatch(key):continue
         stamp=datetime.strptime(day,'%B %d, %Y').date().isoformat()
-        if stamp<'2010-01-01':continue
+        if stamp<'2000-01-01':continue
         if key in result:raise ValueError('Duplicate PMEL location')
         result[key]=dict(day=stamp,lat=float(lat),lon=float(lon),m=float(mag))
     return result

@@ -116,6 +116,24 @@ def check():
     assert count==len(works)
     index=read(OUT/'catalog.json')
     meta=index['meta']; entries=index['events']
+    history=read(DATA/'history-check.json')
+    assert meta.get('historyCheck')==history
+    if history:
+        assert history['fromYear']==2000 and history['toYear']==2009
+        assert set(history['usgsM65'])=={str(y) for y in range(2000,2010)}
+        historic=[e for e in events if e['t']<'2010']
+        assert len(historic)>=history['events']>=history['large']>=sum(history['usgsM65'].values())
+        total=collections.Counter(s['t'][:4] for e in events if (s:=e['solutions'].get('usgs')) and s['m']>=6.5)
+        for year,n in {**history['usgsM65'],**history['controlM65']}.items():
+            assert total[year]>=n,('USGS coverage changed',year,n,total[year])
+        for ev in historic:
+            if ev.get('indexedAt')==history['at'] and max(s['m']for s in ev['solutions'].values())<6.5:
+                assert ev.get('discovered') or ev.get('retiredWitness'),('Missing historical source',ev['id'])
+    assert meta.get('origin',[])==read(DATA/'origin.json',{}).get('changes',[])[:8]
+    for change in meta.get('origin',()):
+        assert set(change)=={'path','at','events','entries','sources'} and asdate(change['at'])
+        assert change['path']in ('events','literature') and min(change['events'],change['entries'])>=0
+        assert all(re.fullmatch('[a-zA-Z0-9_-]{1,30}',item)for item in change['sources'])
     assert meta['catalogues']['samples']==sum('samples' in e.get('geoscope',{}).get('files',{}) for e in events)
     assert read(OUT/'release.json')=={k:meta[k] for k in ('version','revision','at')}
     for x in range(24):

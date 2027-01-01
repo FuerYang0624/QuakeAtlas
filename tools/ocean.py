@@ -1,7 +1,7 @@
 """Supplementary NOAA NCEI tsunami and significant earthquake observations."""
 from fetch import *
 BASE='https://www.ngdc.noaa.gov/hazel/hazard-service/api/v1/'
-def hazard(which,start=2010):
+def hazard(which,start=2000,until=None):
     path=BASE+('tsunamis/events' if which=='waves' else 'earthquakes')
     def one(a,b):
         obj=get(path,{'minYear':a,'maxYear':b,'limit':2000},timeout=40,attempts=2)
@@ -14,8 +14,8 @@ def hazard(which,start=2010):
             time.sleep(1.5);left=one(a,mid)
             time.sleep(1.5);return left+one(mid+1,b)
         return rows
-    rows=one(start,now().year)
-    if start==2010 and len(rows)<200:raise ValueError('unexpectedly short response')
+    rows=one(start,until or now().year)
+    if not until and start<=2010 and len(rows)<200:raise ValueError('unexpectedly short response')
     return rows
 if __name__=='__main__':
     for what in ('waves','significant'):

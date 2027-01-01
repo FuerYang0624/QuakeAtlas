@@ -60,7 +60,7 @@ def run():
     parser.add_argument('--step',type=int,choices=(1,2,3,4,6,12),default=3)
     parser.add_argument('--kind',choices=('journal-article','posted-content','proceedings-article'),default='journal-article')
     args=parser.parse_args()
-    if not 2010<=args.start<=args.end<=now().year+1:parser.error('choose years between 2010 and the next publication year')
+    if not 2000<=args.start<=args.end<=now().year+1:parser.error('choose years between 2000 and the next publication year')
     incomplete=0
     for term in args.terms:
         for year in range(args.end,args.start-1,-1):

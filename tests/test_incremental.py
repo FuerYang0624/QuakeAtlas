@@ -65,7 +65,8 @@ class Future(unittest.TestCase):
         p=dict(title='The Mw 7.5 Loyalty Islands earthquake and related tsunami of 5 December 2018',date='2021-11-16')
         self.assertEqual(list(ix.assign(p)),[1769])
         self.assertFalse(ix.assign(dict(p,title='A tsunami of tweets in Nepal in 2015')))
-        self.assertFalse(ix.assign(dict(p,title='Deep-sea measurements of the 2004 Sumatra tsunami in 2011')))
+        self.assertEqual(list(ix.assign(dict(p,title='Deep-sea measurements of the 2004 Sumatra tsunami in 2011'))),
+                         [ix.bykey['official20041226005853450_30']])
         self.assertEqual(list(ix.assign(dict(p,id='10.1007/s10950-011-9269-0'))),[155,156,157,158])
     def test_pacific_date_line(self):
         events={e['id']:e for e in jsonlines(DATA/'events.jsonl')}

@@ -29,7 +29,7 @@ def archive_path(line):
     m=re.search(r',\s*(20\d{2})[a-z]?\..+?Chinese J\. Geophys\.,</i>\s+(\d+),\s*(\d+),\s*(\d+)',line)
     if not m:return
     y,v,n,p=map(int,m.groups())
-    if not (2010<=y<=2021 and y-v==1957 and 1<=n<=12 and 0<p<20000):return
+    if not (2000<=y<=2021 and y-v==1957 and 1<=n<=12 and 0<p<20000):return
     return f'{y}-{n}-{p}'
 
 def metadata(page):

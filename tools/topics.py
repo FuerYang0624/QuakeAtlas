@@ -30,7 +30,7 @@ def incremental(probe):
     probe.issue('page limit')
 
 def backfill(first,last,request_limit,delay):
-    if not 2010<=first<=last<=now().year:raise ValueError('invalid year range')
+    if not 2000<=first<=last<=now().year:raise ValueError('invalid year range')
     out=CACHE/'harvest'/'oa'
     out.mkdir(exist_ok=True,parents=True)
     calls=0
@@ -68,7 +68,7 @@ def backfill(first,last,request_limit,delay):
         else:raise RuntimeError('split the window before continuing')
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
-    parser.add_argument('--first',type=int,default=2010)
+    parser.add_argument('--first',type=int,default=2000)
     parser.add_argument('--last',type=int,default=now().year)
     parser.add_argument('--limit',type=int,default=10)
     parser.add_argument('--delay',type=float,default=5.0)

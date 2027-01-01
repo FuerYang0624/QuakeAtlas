@@ -83,6 +83,7 @@ class Probe:
     deferred:bool=False
     priority:dict=field(default_factory=dict)
     periods:dict=field(default_factory=dict)
+    regional:dict=field(default_factory=dict)
     next_quarter:int|None=None
     next_month:int|None=None
     version_after:str=''
@@ -142,6 +143,9 @@ class Probe:
             if marker is not None:out['nextMonth']=marker
         if self.key=='isc':
             out['nextQuarter']=self.next_quarter if self.next_quarter is not None else self.previous.get('nextQuarter',0)
+        if self.key=='domestic':
+            windows={**self.previous.get('regional',{}),**self.regional}
+            if windows:out['regional']=windows
         if self.periods:out['periods']=self.periods
         elif self.previous.get('periods'):out['periods']=self.previous['periods']
         if self.priority:out['priority']=self.priority
@@ -160,7 +164,7 @@ def seismic(probe):
 def bulletin_cn(p):
     # Latest 20 domestic shocks per page. Cover New Year and short outages.
     day=now().astimezone(BJ).date()
-    first=max(p.start(10),'2010-01-01')
+    first=max(p.start(10),'2000-01-01')
     for year in range(day.year,int(first[:4])-1,-1):
         until=None
         for _ in range(3):
@@ -424,6 +428,7 @@ def issue_window(p,serials,start,end,*,types='',pages=10):
            ',from_publication_date:'+start+',to_publication_date:'+end)
     seen=set()
     target=None
+    inventory={key:[] for key in serials}
     for page in range(1,pages+1):
         time.sleep(2)
         r=get(supplement.API,dict(filter=where,select=OA_FIELDS,sort='publication_date:desc',
@@ -438,10 +443,11 @@ def issue_window(p,serials,start,end,*,types='',pages=10):
                 or not a.get('id') or a['id'] in seen or (types and a.get('type')!='article')):
                 p.issue('inconsistent issue page');return
             seen.add(a['id'])
+            inventory[src.split('/')[-1]].append(a['publication_date'])
         if len(seen)>n:
             p.issue('excess issue rows');return
         accept_oa(p,r['results'])
-        if len(seen)==target:return
+        if len(seen)==target:return inventory
         if len(r['results'])!=200:
             p.issue('incomplete issue page');return
     p.issue('page limit')
@@ -449,16 +455,28 @@ def issue_window(p,serials,start,end,*,types='',pages=10):
 def archive_window(offset,today):
     # Use fixed quarters instead of indexing a moving list that stops at row 9600.
     # Walk oldest first. Late registrations are also seen by current feed readers.
-    quarters=(today.year-2010)*4+(today.month-1)//3+1
+    quarters=(today.year-2000)*4+(today.month-1)//3+1
     year,q=divmod(offset%quarters,4)
-    start=today.replace(year=2010+year,month=1+q*3,day=1)
+    start=today.replace(year=2000+year,month=1+q*3,day=1)
     end=start.replace(year=start.year+int(q==3),month=1+(q+1)%4*3)-timedelta(days=1)
     return start.isoformat(),min(end,today).isoformat()
 
 def domestic_issues(p,deep,offset):
     today=now().date()
     # Preserve the full look-back even when a last-success checkpoint is present.
-    issue_window(p,OA_REGIONAL,(today-timedelta(days=85)).isoformat(),today.isoformat())
+    def check_window(label,venues,days):
+        start=(today-timedelta(days=days)).isoformat()
+        inventory=issue_window(p,venues,start,today.isoformat())
+        if p.problems or inventory is None:return
+        p.regional[label]=dict(checked=iso(now()),since=start,through=today.isoformat(),journals={
+            key:dict(name=title,count=len(inventory[key]),latest=max(inventory[key],default=''))
+            for key,title in venues.items() if key in CN_JOURNALS})
+    check_window('recent',OA_REGIONAL,85)
+    # Quarterly and delayed issues may be entirely outside the regular
+    # window. This is an independent index, never a publisher success.
+    older=p.previous.get('regional',{}).get('extended',{}).get('checked')
+    if not p.problems and (not older or now()-asdate(older)>=timedelta(hours=24)):
+        check_window('extended',{k:CN_JOURNALS[k] for k in ('S4306544030','S2764725926')},370)
     if deep and not p.problems:
         lo,hi=archive_window(offset,today)
         p.queries.append(lo+' – '+hi)
@@ -468,7 +486,7 @@ def archive_month(month,today):
     """Use an absolute month checkpoint so January never moves an unfinished window."""
     last=today.replace(day=1)-timedelta(days=1)
     upper=last.year*12+last.month-1
-    if type(month)!=int or not 2010*12<=month<=upper:month=upper
+    if type(month)!=int or not 2000*12<=month<=upper:month=upper
     y,m=divmod(month,12)
     start=today.replace(year=y,month=m+1,day=1)
     end=start.replace(year=y+int(m==11),month=(m+1)%12+1)-timedelta(days=1)
@@ -836,8 +854,8 @@ def open_metadata(p,rows,known,subjects,since=''):
     print('OpenAIRE · abstracts',len(result),'of',len(batch),flush=True)
 
 def run_jobs(events,known,old,deep,track='',place='',citation='',archive=False):
-    # Daily revision and observation checks remain independent of an explicit
-    # historical scan. Never advance archive cursors on a live-only run.
+    # Revisit one journal interval on the daily pass. Broad abstract recovery
+    # is reserved for an explicit archive request.
     since='' if archive else (now().astimezone(BJ).date()-timedelta(days=29)).isoformat()
     previous_subjects=serials.load()
     journal_records={**previous_subjects,**known}
@@ -893,7 +911,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation='',archive=False):
                 time.sleep(4)
                 safely(observatories.update_stations,tasks['ngl'],observations)
     with cf.ThreadPoolExecutor(max_workers=8)as executor:
-        oa_run=executor.submit(oa_stream,tasks,archive,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
+        oa_run=executor.submit(oa_stream,tasks,deep,int(old.get('domesticPosition',0)),old.get('openNext','oa'))
         futures=[executor.submit(cross_stream,tasks,retros,deep),oa_run]
         futures.append(executor.submit(hep_stream,tasks,journal_records,ix))
         futures.append(executor.submit(hep_stream,tasks,journal_records,ix,CAST,deep))
@@ -1054,10 +1072,14 @@ def run_jobs(events,known,old,deep,track='',place='',citation='',archive=False):
     stamp=iso(now())
     serials.transfer(previous_subjects,works)
     subjects=serials.refresh(previous_subjects,rows,works,withdrawn,stamp)
+    serials.recover_editions(previous_subjects,works,subjects,withdrawn)
     if len(set(previous_subjects)-set(subjects)-set(works)-set(withdrawn))>12:
         raise RuntimeError('Large journal subject change, check titles first')
     priority_doi.report(urgent,priority_records,{**previous_subjects,**known},{**subjects,**works},withdrawn)
-    added=sorted(set(works)-set(known))
+    added=sorted(set(works)-set(known)-set(previous_subjects))
+    for k in previous_subjects.keys()&works.keys():
+        for field in ('added','indexedAt'):
+            if field in previous_subjects[k]:works[k][field]=previous_subjects[k][field]
     day=asdate(stamp).astimezone(BJ).date().isoformat()
     for k in added:works[k].update(added=day,indexedAt=stamp)
     for k in known.keys() & works.keys():
@@ -1074,7 +1096,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation='',archive=False):
     if old.get('readingAfter'):state['readingAfter']=old['readingAfter']
     if after:=tasks['cr'].version_after or old.get('versionAfter'):state['versionAfter']=after
     state['openNext']=oa_run.result()
-    state['domesticPosition']=old.get('domesticPosition',0)+int(archive and checks['domestic']['status']=='ok')
+    state['domesticPosition']=old.get('domesticPosition',0)+int(deep and checks['domestic']['status']=='ok')
     state['withdrawn']=withdrawn
     state['_held']=held
     state['_subjects']=subjects
@@ -1102,8 +1124,10 @@ def update(args):
     old=read(DATA/'status.json',{})
     events=list(jsonlines(DATA/'events.jsonl'));known=files()
     if len(events)<100 or len(known)<100:raise ValueError('Seed a checked historical snapshot before incremental updates')
-    deep=args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)
+    # Daily agency archives and model-assisted reading remain GitHub jobs.
+    deep=(args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)) and not getattr(args,'origin',False)
     updated,works,added,state,reserve=run_jobs(events,known,old,deep,args.track.strip(),args.place.strip(),args.doi,archive=args.deep)
+    if getattr(args,'origin',False):state['originCheck']=state['at']
     watch=state.pop('_watch',None)
     pointers=state.pop('_leads',[])
     held=state.pop('_held',{})
@@ -1143,6 +1167,7 @@ if __name__=='__main__':
     parser.add_argument('--doi',default='',help='Optional single DOI to look up without forcing a match')
     parser.add_argument('--place',default='',help='Optional single place name for a targeted search')
     parser.add_argument('--deep',action='store_true')
+    parser.add_argument('--origin',action='store_true',help='Incremental server pass, leave the daily archive to Actions')
     parser.add_argument('--dry',action='store_true')
     parser.add_argument('--stage-notes',type=int,default=0)
     parser.add_argument('--ai',type=int,default=0)

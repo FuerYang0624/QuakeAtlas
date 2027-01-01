@@ -21,10 +21,10 @@ def window(responses):
 class JournalIntake(unittest.TestCase):
     def test_calendar(self):
         today=date(2026,12,30)
-        self.assertEqual(update.archive_window(0,today),('2010-01-01','2010-03-31'))
-        self.assertEqual(update.archive_window(67,today),('2026-10-01','2026-12-30'))
-        self.assertEqual(update.archive_window(68,today),update.archive_window(0,today))
-        self.assertEqual(update.archive_window(55,today)[1],'2023-12-31')
+        self.assertEqual(update.archive_window(0,today),('2000-01-01','2000-03-31'))
+        self.assertEqual(update.archive_window(107,today),('2026-10-01','2026-12-30'))
+        self.assertEqual(update.archive_window(108,today),update.archive_window(0,today))
+        self.assertEqual(update.archive_window(95,today)[1],'2023-12-31')
 
     def test_multiple_pages_and_incomplete(self):
         page={'meta':{'count':201},'results':[fixture(i) for i in range(200)]}

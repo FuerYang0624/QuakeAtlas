@@ -300,6 +300,8 @@ def build():
         if 'nzSlip'in assets:
             atlas[i]['nzSlip']=1
             atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{v['linked'] for v in assets['nzSlip']})
+    meta['historyCheck']=read(DATA/'history-check.json')
+    meta['origin']=read(DATA/'origin.json',{}).get('changes',[])[:8]
     meta['lastDeep']=state.get('deep')
     meta['runs']=state.get('runs',[])[:14]
     meta['byPaper']=sum(1 for e in events if e.get('discovered'))
@@ -310,6 +312,8 @@ def build():
     stamp.update(indicators.read_bytes())
     stamp.update(pack(meta['catalogueAudit']).encode())
     stamp.update(pack(meta['observations']).encode())
+    stamp.update(pack(meta['historyCheck']).encode())
+    stamp.update(pack(meta['origin']).encode())
     if collection:stamp.update(geonet.FILE.read_bytes())
     if series:stamp.update(myanmar.FILE.read_bytes())
     stamp.update(pack(meta['products']).encode())
@@ -354,7 +358,7 @@ def build():
         v['id']:i for i,part in blocks.items() for p in part for v in p.get('versions',[])
     }))
     front='震例文库 · QuakeAtlas | 地震与海啸文献检索'
-    desc='按震例查找 2010 年以来的地震和海啸研究，追踪期刊论文、预印本、机构简报与数据集。'
+    desc='按震例查找 2000 年以来的地震和海啸研究，追踪期刊论文、预印本、机构简报与数据集。'
     write_site('index.html',page(frame,front,desc,'',version,preview('震例文库',recent)))
     # A date-addressable bulletin loads one or two small monthly files, not the whole search index.
     through=asdate(meta['at']).astimezone(BJ).date().isoformat() if meta.get('at') else day

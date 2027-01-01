@@ -20,7 +20,7 @@ NETWORK=re.compile(r'[A-Za-z0-9_]{1,8}')
 
 def valid(v):
     return (CODE.fullmatch(v['id']) and re.fullmatch(r'20\d\d-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z',v['t'])
-            and v['t']>='2010-01' and -90<=v['lat']<=90 and -180<=v['lon']<=180 and 0<v['m']<10
+            and v['t']>='2000-01' and -90<=v['lat']<=90 and -180<=v['lon']<=180 and 0<v['m']<10
             and v['scale'] in ('m','mw','ms','md','ml','mb'))
 
 def origins(body,year):
@@ -78,7 +78,7 @@ def update(probe,result,events,deep=False):
     # rotation as regional agencies add older records and station data.
     yr=stamp.year
     past=prev.get('year',yr-1)
-    if not 2010<=past<yr:past=yr-1
+    if not 2000<=past<yr:past=yr-1
     years=[yr]+([past] if deep else [])
     cursor=dict(prev)
     for y in years:
@@ -120,7 +120,7 @@ def update(probe,result,events,deep=False):
             else:probe.accept([],0)
             if y==yr:cursor['recent']=j+10 if len(candidates)>14 else 0
             elif start+len(batch)<len(candidates):cursor.update(year=y,offset=start+len(batch))
-            else:cursor.update(year=y-1 if y>2010 else yr-1,offset=0)
+            else:cursor.update(year=y-1 if y>2000 else yr-1,offset=0)
         except RateLimited as exc:
             probe.issue(exc)
             break

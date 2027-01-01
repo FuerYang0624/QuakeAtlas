@@ -30,7 +30,7 @@ def select(pool,value):
     # Only the identifier is sent, always to the same FDSN endpoint.
     row=get(USGS,{'eventid':key,'format':'geojson'},timeout=26,attempts=2)
     if not row or row.get('id')!=key or row.get('type')!='Feature' or not solution('usgs',row):
-        raise ValueError('请核对 USGS 现用事件编号及地震类型，仅接受 2010 年以来的地震。')
+        raise ValueError('请核对 USGS 现用事件编号及地震类型，仅接受 2000 年以来的地震。')
     pool.add('usgs',[row])
     return pool.ids['usgs',key]
 

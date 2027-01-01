@@ -112,8 +112,17 @@ class Associations(unittest.TestCase):
     def test_comparison_order(self):
         a=self.assign('The 2026 M w 7.5 Off-Iwate earthquake following the 2011 Tohoku earthquake')
         self.assertEqual(a[0],3270)
+    def test_earlier_earthquakes(self):
+        for title,key in [
+            ('The 2008 Wenchuan earthquake in Sichuan','usp000g650'),
+            ('The 2004 Sumatra earthquake revisited in 2012','official20041226005853450_30'),
+            ('2001年昆仑山口西地震同震位移场','usp000asvm'),
+            ('Rupture of the 2002 Denali earthquake','ak002e435qpj')]:
+            with self.subTest(title=title):
+                self.assertEqual(self.assign(title),[self.ix.bykey[key]])
+        self.assertFalse(self.assign('The 2008 Wenchuan earthquake in Sichuan',date='2008-03-01'))
     def test_negative(self):
-        for name in ['Economic earthquake in 2023 Turkey','The 2008 Wenchuan earthquake in Sichuan','The 2004 Sumatra earthquake revisited in 2012','Solar tsunami of 2011 over Japan','The 2019 Huining earthquake','Tourism in Baqing, 2026']:
+        for name in ['Economic earthquake in 2023 Turkey','The 1999 Chi-Chi earthquake in Taiwan','The 1994 Northridge earthquake revisited in 2012','Solar tsunami of 2011 over Japan','The 2019 Huining earthquake','Tourism in Baqing, 2026']:
             with self.subTest(title=name):self.assertFalse(self.assign(name))
         self.assertFalse(self.assign('2026 Baqing earthquake',date='2026-09-01'))
         self.assertFalse(self.assign('2026 Venezuela election analysis'))

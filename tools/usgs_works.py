@@ -49,7 +49,7 @@ def warehouse(row,day):
     date=valid_date(row.get('publicationDate'))
     year=valid_date(str(row.get('publicationYear')or''))
     if not date or date>day:date=year
-    if not date or date>day or date<'2010':return
+    if not date or date>day or date<'2000':return
     authors=[]
     for c in (row.get('contributors')or{}).get('authors',[]):
         if not isinstance(c,dict) or c.get('corporation'):continue
@@ -108,7 +108,7 @@ def history():
                 if status.get('end'):break
                 continue
             time.sleep(4)
-            rows,count=page(dict(q=word,startYear=2010),n,size)
+            rows,count=page(dict(q=word,startYear=2000),n,size)
             ids=[]
             for row in rows:
                 item=warehouse(row,today)

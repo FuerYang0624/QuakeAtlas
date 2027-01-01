@@ -17,9 +17,10 @@ FOLDER=DATA/'observations'
 NGL='https://geodesy.unr.edu/NGLStationPages/'
 STREAMS=('DataHoldings','DataHoldingsRapid24hr','DataHoldingsRapid5min')
 RUNUPS=BASE+'tsunamis/runups'
-KINDS=(0,1,2,3,4,5,7,8,9,10)
+# NCEI 26959 uses -1. Keep the provider's code, but never infer a sensor.
+KINDS=(-1,0,1,2,3,4,5,7,8,9,10)
 STATION=re.compile('[0-9A-Z_]{4}')
-START='2010-01-01'
+START='2000-01-01'
 
 def holdings(body,minimum=1):
     header,*raw=body.splitlines()
@@ -123,7 +124,7 @@ def update_water(probe,result):
     prior=read(FOLDER/'water-checks.json',{})
     when=dict(prior)
     current=now().year
-    revisit=min(range(2010,current-1),key=lambda v:when.get(str(v),{}).get('at',''))
+    revisit=min(range(2000,current-1),key=lambda v:when.get(str(v),{}).get('at',''))
     grouped=defaultdict(list)
     for row in jsonlines(FOLDER/'water.jsonl'):grouped[int(row[0][:4])].append(row)
     deadline=time.monotonic()+202

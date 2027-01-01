@@ -245,7 +245,7 @@ const quickTitles=()=>({research:t('近期研究焦点','Research focus'),recent
 function spotlight(){
  return `<section class="hero"><div id="hero-map" class="ocean"></div><div class="hero-shade"></div>
  <div class="wrap hero-inner"><div class="hero-copy">
- <div class="kicker">${ic('waves',24)} <span>${t('全球震例追踪','Global earthquake catalogue')}</span><b></b><span>2010 – ${t('至今','present')}</span>${compactSync()}</div>
+ <div class="kicker">${ic('waves',24)} <span>${t('全球震例追踪','Global earthquake catalogue')}</span><b></b><span>2000 – ${t('至今','present')}</span>${compactSync()}</div>
  <h1>${t('地震与海啸文献库','Earthquake & tsunami research')}</h1>
  <div class="metrics">${stats()}</div>
  ${searchBox(t('搜震例、地名、研究方法、作者或 DOI…','Search events, methods, authors or DOI…'),true)}
@@ -751,7 +751,7 @@ function latestCard(p){
 }
 function compactSync(){
  const stamp=beijing(meta.at).slice(5),stale=!meta.at||Date.now()-Date.parse(meta.at)>10*3600000;
- const hint=t('查看最近来源检查和 GitHub 自动检索记录，时间为北京时间。','Check source status and recent automatic refreshes. Time is UTC+8.');
+ const hint=t('查看服务器更新和 GitHub 定时检索记录，时间为北京时间。','Check source status and recent automatic refreshes. Time is UTC+8.');
  return `<a class="brief-sync" href="${base(paths.about)}#checks" title="${hint}"><i class="${stale?'stale':''}"></i>${stale?t('待更新','Stale'):t('最近检查','Checked')} <time datetime="${esc(meta.at)}">${stamp}</time> ${t('北京','UTC+8')}</a>`
 }
 function lastSync(){
@@ -1988,7 +1988,7 @@ function weekUrl(through,filter='all'){
 }
 async function weekFiles(params){
  const {through,months}=await read('weekly/dates.json'),selected=params.get('to')||'';
- const ok=/^\d{4}-\d\d-\d\d$/.test(selected)&&selected>='2010-01-01'&&selected<=through&&Number.isFinite(Date.parse(selected))&&weekShift(selected,0)===selected;
+ const ok=/^\d{4}-\d\d-\d\d$/.test(selected)&&selected>='2000-01-01'&&selected<=through&&Number.isFinite(Date.parse(selected))&&weekShift(selected,0)===selected;
  const end=ok?selected:through,start=weekShift(end,-6),following=weekShift(end,7);
  const filter=['core','preprint'].includes(params.get('scope'))?params.get('scope'):'all';
  const keys=months.filter(k=>k>=start.slice(0,7)&&k<=end.slice(0,7));
@@ -2054,8 +2054,8 @@ function week({through,selected,ok,end,start,following,filter,records}){
  <div class="wrap weekly">
  <div class="week-main">
  <div class="week-date"><h2>${period}</h2>
- <div class="week-nav">${left>='2010-01-01'?`<a href="${weekUrl(left,filter)}">${ic('back',14)} ${t('上周','Previous')}</a>`:''}
- <label>${t('截至','Through')} <input id="week-end" name="week-end" type="date" min="2010-01-01" max="${through}" value="${end}"></label>
+ <div class="week-nav">${left>='2000-01-01'?`<a href="${weekUrl(left,filter)}">${ic('back',14)} ${t('上周','Previous')}</a>`:''}
+ <label>${t('截至','Through')} <input id="week-end" name="week-end" type="date" min="2000-01-01" max="${through}" value="${end}"></label>
  ${end<through?`<a href="${weekUrl(following>through?through:following,filter)}">${t('下周','Next')} ${ic('arrow',14)}</a><a href="${weekUrl('',filter)}">${t('最新','Latest')}</a>`:''}</div></div>
  <div class="week-tabs">${tabs.map(([id,name,n])=>`<a href="${weekUrl(end,id)}" ${id===filter?'aria-current="page"':''}>${name} <b>${fmt(n)}</b></a>`).join('')}</div>
  <p class="week-count">${summary}</p>
@@ -2074,15 +2074,51 @@ function week({through,selected,ok,end,start,following,filter,records}){
 function issueText(code){
  const reason={'pending records':t('新稿已排队，下轮继续','New records queued for the next check'),'HTTP 429':t('来源限流','Rate limited'),TimeoutError:t('请求超时','Timeout'),ValueError:t('页面或题录未通过校验','Page or record validation failed'),
   'transfer budget':t('本轮到达查询时限','Time limit reached'),'page limit':t('本轮达到分页上限','Page limit reached'),'incomplete page':t('分页返回不全','Incomplete listing'),
-  'HTTP 403':t('上游未开放访问','Access restricted'),URLError:t('连接失败','Connection error'),'dense day':t('单日数据过密','Dense daily bulletin')};
+  'new year pending':t('本年目录尚未发布，已查上年','Current year pending, checked previous year'),'HTTP 502':t('上游网关暂不可用','Upstream gateway unavailable'),'HTTP 403':t('上游未开放访问','Access restricted'),URLError:t('连接失败','Connection error'),'dense day':t('单日数据过密','Dense daily bulletin')};
  return reason[code]||t('查询未完成','Retrieval incomplete')
+}
+function originHistory(){
+ const changes=meta.origin||[],last=changes[0];
+ const trigger=r=>r.path==='events'?t('台网快查','Bulletins'):t('资料检索','Research');
+ const caption=last?beijing(last.at).slice(5):t('仅在内容变化时发布','Publishes on change');
+ return `<details class="check-log recent-runs origin-changes"><summary>${ic('waves',16)}${t('独立服务器更新','Server updates')}<span>${caption}</span>${ic('chevron',12)}</summary>
+ <div class="check-detail">
+ <p>${t('约每 3 分钟查看 USGS 和中国地震台网速报，约每 30 分钟检查科研资料。近期已完成检索时跳过重复工作。','USGS and Chinese bulletins are checked about every 3 minutes and literature about every 30 minutes. Recent completed searches suppress duplicate work.')}</p>
+ ${last?`<div class="history-line"><b>${t('北京时间','UTC+8')}</b><b>${t('查新内容','Type')}</b><b>${t('新增震例','Events')}</b><b>${t('新增题录','Records')}</b></div>
+ ${changes.map(r=>`<div class="history-line"><time>${beijing(r.at).slice(5)}</time><span>${trigger(r)}</span><span>${fmt(r.events)}</span><span>${fmt(r.entries)}</span></div>`).join('')}` : ''}
+ <p>${t('这里只列出有内容变化并已提交的批次。没有变化的检查不写入 GitHub。下方另列 GitHub 定时检索记录，均不代表地震预警。','Only batches with published changes appear here. Unchanged checks stay on the server. GitHub checks are listed separately. This is not an earthquake warning service.')}</p>
+ </div></details>`
+}
+function historyChecks(){
+ const h=meta.historyCheck;
+ if(!h)return '';
+ const years=Object.entries(h.usgsM65);
+ const count=years.reduce((n,[,k])=>n+k,0);
+ return `<details class="check-log recent-runs historic-inventory"><summary>${ic('calendar',16)}${t('历史震例核对','Historical coverage')}<span>2000–2009 · ${fmt(h.events)} ${t('场','events')}</span>${ic('chevron',12)}</summary>
+ <div class="check-detail">
+ <p>${t('USGS 全球 M ≥ 6.5 的地震共 '+fmt(count)+' 场，逐年核对目录计数。合并多机构记录后，任一目录达到 6.5 级的有 '+fmt(h.large)+' 场，另有 '+fmt(h.events-h.large)+' 场较小地震可追溯到论文或预印本。','USGS reported '+fmt(count)+' M ≥ 6.5 earthquakes across the ten yearly checks. The combined catalogues include '+fmt(h.large)+' events reaching M6.5 and '+fmt(h.events-h.large)+' smaller events with published studies or preprints.')}</p>
+ <div class="checked-years">${years.map(([y,n])=>`<a href="${base('?year='+y+'&min=6.5'+(english?'&lang=en':'')+'#catalog')}" title="${t('查找当年震例','Browse this year')}"><small>${y}</small><b>${fmt(n)}</b></a>`).join('')}</div>
+ <p>${t('上表采用 USGS 的 UTC 年份和震级。搜索结果按北京时间和首选目录显示，数量可能有差异。论文、台站和其他机构资料的覆盖期分别核对。','These are USGS counts by UTC year and magnitude. Search uses local dates and preferred solutions. Papers, stations and other agencies have separate coverage periods.')} ${linkOut(repo+'/blob/main/data/history-check.json',t('查看核对记录','Verification record')+ic('upRight',12))}</p>
+ </div></details>`
+}
+function regionalChecks(){
+ const state=meta.sources.domestic?.regional;
+ if(!state?.recent?.journals)return '';
+ const recent=state.recent,extra=state.extended;
+ const list=Object.entries(recent.journals);
+ const entry=(r,a)=>`<div><span>${esc(r.name)}</span><b>${fmt(r.count)}</b><time>${esc([r.latest,a?.latest].filter(Boolean).sort().pop()||'—')}</time></div>`;
+ return `<details class="check-log recent-runs regional-checks"><summary>${ic('book',16)}${t('中文期刊补查','Chinese journals')}<span>OpenAlex · ${list.length} ${t('刊','titles')}</span>${ic('chevron',12)}</summary>
+ <div class="check-detail"><p>${t('按刊源编号直接查索引。窗口内题录数为筛选前的返回量，最新日期是索引给出的发表日期。官网与索引分别检查，未返回数据仍可能有新论文。','Source IDs are checked against OpenAlex separately from publishers. Counts precede filtering. Publication dates come from the index, which may lag behind the journal.')}</p>
+ <p>${esc(recent.since)} – ${esc(recent.through)} · ${t('核对时间','Checked')} ${beijing(recent.checked)}</p>
+ <div class="regional-list"><div><span>${t('刊名','Journal')}</span><span>${t('窗口内','Records')}</span><span>${t('最新索引日期','Latest date')}</span></div>${list.map(([k,r])=>entry(r,extra?.journals?.[k])).join('')}</div>
+ ${extra?`<p>${t('《内陆地震》和《武汉大学学报（信息科学版）》的最新日期同时参考 370 天的补查。','The two extra checks for Inland Earthquake and Wuhan University include up to 370 days for the date column.')} ${beijing(extra.checked)}</p>`:''}</div></details>`
 }
 function runHistory(){
  const rows=(meta.runs||[]).filter(r=>['schedule','workflow_dispatch'].includes(r.event)&&/^\d+$/.test(r.run));
  if(!rows.length)return '';
  const last=rows[0],autoRun=rows.find(r=>r.event==='schedule');
  const tag=r=>r.event==='schedule'?t('自动检索','Scheduled'):t('手动检索','Manual');
- return `<details class="check-log recent-runs"><summary>${ic('calendar',16)}${t('云端检索记录','Cloud refreshes')}<span>${tag(last)} · ${beijing(last.at).slice(5)}</span>${ic('chevron',12)}</summary>
+ return `<details class="check-log recent-runs"><summary>${ic('calendar',16)}${t('GitHub 检索记录','GitHub checks')}<span>${tag(last)} · ${beijing(last.at).slice(5)}</span>${ic('chevron',12)}</summary>
  <div class="check-detail">
  <p>${autoRun?t('上次自动检索','Last scheduled refresh')+' · '+beijing(autoRun.at):t('近期记录里暂无定时入库。','No scheduled ingestion in the recent log.')} · UTC+8</p>
  <div class="history-line"><b>${t('入库时间','Ingested')}</b><b>${t('触发方式','Trigger')}</b><b>${t('新增震例','Events')}</b><b>${t('新增题录','Records')}</b></div>
@@ -2123,7 +2159,7 @@ function about(){
  t('GRL、EPSL 和 PNAS 按纸本与电子 ISSN 优先检查新登记的题录，再与 OpenAlex 核对。缺少摘要时按 DOI 向 OpenAIRE 补查，并核对原题。检索不要求题名必须带震名。只有能确认发震时间、地点或有原文依据的论文才计入相应震例。','GRL, EPSL and PNAS are checked by print and online ISSN and cross-checked with OpenAlex. Missing abstracts are sought by DOI and original title through OpenAIRE. Titles need not name an earthquake. Only verified associations contribute to event totals.'),
  t('“专题研究”单列震源物理、断层摩擦、慢滑、海啸等研究，包含实验、方法、区域研究及尚未确认震例的文章。文献检索和三刊 RSS 包括这些研究，震例页、震例订阅和震例周报保持独立。索引可能有延迟，缺少公开摘要时可能遗漏。','Subject studies include rupture physics, friction, slow slip, tsunami research and other work without a confirmed earthquake. Search and the three journal feeds include them. Event totals, event feeds and weekly editions remain separate. Delayed indexing and unavailable abstracts can leave gaps.')],
  [t('哪些地震收录在这里？','Event selection'),
- t('从 2010 年起，收录全球任一接入目录达到 6.5 级的地震、中国地震台网境内 4.5 级及以上事件，以及国际目录中识别为中国境内的 5 级及以上事件。另补充显著地震、海啸来源地震和有专题研究的中小震。归并时核对发震时间、震中距离与震级，各机构数值分别保留。','Since 2010 we track global events of M6.5 or larger in any included catalogue, domestic CENC events from M4.5, and events identified as in China from M5 in international catalogues. Selected significant earthquakes, tsunamigenic sources and smaller research cases supplement this set. We match origin times, epicentres and magnitudes and retain each agency solution.'),
+ t('2000–2009 年收录全球任一接入地震目录达到 6.5 级的事件，较小地震需有论文或预印本佐证。2010 年起另收中国地震台网境内 4.5 级及以上事件、国际目录中识别为中国境内的 5 级及以上事件、显著地震和海啸来源地震。归并时核对发震时间、震中距离与震级，各机构数值分别保留。','Since 2000 we track global events reaching M6.5 in any included catalogue. Smaller events in 2000–2009 require a linked paper or preprint. From 2010 we also include domestic CENC events from M4.5, events in China from M5 in international catalogues, selected significant events and tsunami sources. We match origin times, epicentres and magnitudes and retain each agency solution.'),
  t('目录按发震时间倒序排列，日期以北京时间为主，检索也接受 UTC 日期。编号永久保留，新发现的震例顺延编号，包括后期补入的历史事件。海浪标志表示 NOAA 记录了可能或确定发生的伴生海啸。“海啸”筛选也包括有海啸研究的震例。','Events are ordered by origin time, with dates in UTC+8. UTC dates also work in search. IDs persist. Backfilled events receive the next ID. The wave symbol denotes a probable or definite NOAA tsunami. The Tsunamis filter also includes events with tsunami studies.')],
  [t('门槛以下的地震也能找到吗？','How do smaller events enter the index?'),
  t('系统保留部分尚未编号的台网记录，重点覆盖国内 4.0 级及以上、全球 5.0 级及以上地震。检出新的期刊论文或预印本时，会用题名中的地名、年份和震级回查这些记录。','For smaller events we retain a selection of unnumbered bulletin entries, mainly M4.0+ in China and M5.0+ worldwide. New articles and preprints are checked for location, year and magnitude.'),
@@ -2150,7 +2186,7 @@ function about(){
  t('首页突出显示最近的 M ≥ 6.5 强震。USGS 速报可选近 24 小时、7 天或 30 天，显示 M ≥ 4.5 的地震。页面在前台时，三个时段分别约每 1、2、5 分钟更新。打开节省流量选项时，切到速报栏才会请求。站内搜索、关注、浏览位置和登录信息不会随请求发送。USGS 的自动解可能修订，震级、时间及震中以原始记录为准。','The homepage highlights the latest M6.5+ event. The visible USGS M4.5+ feed offers 24 hours, 7 days or 30 days and checks about every 1, 2 or 5 minutes respectively. With data saver enabled, the feed starts when selected. Requests omit credentials, referrers, searches and bookmarks. USGS may revise its solutions.'),
  t('速报只按机构编号链接震例，暂未匹配的条目直接打开 USGS 原页。文献检索和目录更新有独立的核查流程，页面不提供地震预警。','An exact agency identifier links reports to the catalogue. Other reports lead to USGS. Papers and catalogue records have a separate review process. This site does not provide early warning.')],
  [t('怎样持续追踪？','Keeping up with new work'),
- t('GitHub Actions 计划每小时检查一次震例、论文和预印本。已上线的近期结果自动跳过。每天另查 NOAA 目录，并轮换回查历史震例。调度和上游入库都可能延迟。单个来源异常时保留上次已收录数据。页面在前台时约每分钟检查一次网站发布版本，切回页面或网络恢复时也会检查。停留在首页顶部时自动同步目录，检索或阅读中会提示载入新版。','GitHub Actions is scheduled to check events, papers and preprints hourly with daily NOAA checks and rotating historical searches. Recently published runs are skipped. Schedules and indexing can be delayed. Existing records are retained if a source fails. Foreground tabs check for new releases about once a minute, on returning to the tab and on reconnecting. The idle homepage updates automatically. Searches and reading notes keep their position.'),
+ t('独立服务器约每 3 分钟检查台网速报，每 30 分钟检查论文、预印本、数据集和研究报告，有实质变化才提交。GitHub Actions 在另一条网络上补查，每天另查 NOAA 目录并轮换复核历史期刊。调度和上游入库都可能延迟。单个来源异常时保留上次已收录数据。页面在前台时约每分钟检查一次网站发布版本，切回页面或网络恢复时也会检查。停留在首页顶部时自动同步目录，检索或阅读中会提示载入新版。','An independent server checks bulletins about every 3 minutes and research about every 30 minutes. Only changes are pushed. GitHub Actions provides a separate network path, daily NOAA checks and rotating issue reviews. Schedules and indexing can be delayed. Existing records are retained if a source fails. Foreground tabs check for new releases about once a minute, on returning to the tab and on reconnecting. The idle homepage updates automatically. Searches and reading notes keep their position.'),
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),deferred:t('已顺延','Deferred'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
@@ -2163,7 +2199,7 @@ function about(){
  <div class="actions"><button class="primary-button" data-act="rss">${ic('rss')} RSS</button> ${linkOut(repo+'/issues/new/choose',t('补充文献与纠错','Suggest a correction')+ic('upRight'),'line')}</div></div>
  <section class="checks" id="checks"><div class="ttl"><h2>${t('数据源状态','Source status')}</h2>${linkOut(repo+'/actions/workflows/site.yml',t('运行记录','Runs')+ic('upRight',14),'more')}</div>
  <div class="caption">${t('时间为北京时间。检查成功仅表示本轮接口可用。','All times UTC+8. Success describes this retrieval only.')} ${lastSync()}</div>
- ${journalChecks()}${journalCoverage()}${archiveNote()}${runHistory()}${readingChecks()}${checkSummary(names)}
+ ${originHistory()}${runHistory()}${historyChecks()}${regionalChecks()}${journalChecks()}${journalCoverage()}${archiveNote()}${readingChecks()}${checkSummary(names)}
  <div class="check-row check-label"><span>${t('来源','Source')}</span><span>${t('状态','Status')}</span><span>${t('最近尝试','Attempted')}</span><span>${t('最近成功','Successful')}</span></div>
  ${Object.entries(meta.sources).map(([k,a])=>`<div class="check-row">${linkOut(a.url,esc(english&&names[k]||a.name)+ic('upRight',12))}<span class="s-${a.status==='ok'?'ok':'warn'}">${statuses[a.status]||t('待检查','Pending')}</span><time>${beijing(a.checked).slice(5)||'—'}</time><time>${beijing(a.success).slice(5)||'—'}</time></div>`).join('')}
  <p class="hint">${t('地形数据','Topography')} · ${linkOut('https://www.generic-mapping-tools.org/remote-datasets/earth-relief.html','GMT Earth Relief / SRTM15+ 6′ · 1′')} · ${linkOut('https://github.com/DOI-USGS/neic-finitefault/blob/main/pb2002_boundaries.gmt','PB2002')} · ${linkOut('https://doi.org/10.1029/2001GC000252','P. Bird (2003)')} / C. Heine · ${linkOut('https://creativecommons.org/licenses/by/4.0/','CC BY 4.0')} · ${t('板块边界为全球尺度模型，不能用来定位具体发震断层。圆点仅表示目录震中位置。本站用于文献研究，不提供地震预警。','The global plate model does not resolve individual faults. Symbols show catalogue epicentres. For research use. No early warning service.')}</p></section></div>`

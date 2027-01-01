@@ -5,7 +5,7 @@
 const ngl='https://geodesy.unr.edu/',data=ngl+'gps_timeseries/IGS20/';
 const noaa='https://www.ngdc.noaa.gov/';
 const methods={
- 0:['类型未列明','Unspecified'],1:['目击记录','Eyewitness'],2:['验潮站','Tide gauge'],
+ '-1':['测量类型未明确（−1）','Unspecified (−1)'],0:['类型未列明','Unspecified'],1:['目击记录','Eyewitness'],2:['验潮站','Tide gauge'],
  3:['深海压力计','Deep ocean gauge'],4:['现场水位高度','Survey · water height'],
  5:['现场爬高','Survey · runup'],7:['驻波','Seiche'],8:['港内水位高度','Harbour height'],
  9:['浪溅痕迹','Splash mark'],10:['现场淹没水深','Survey · flow depth']
@@ -59,11 +59,11 @@ function table(e,rows,water){
 }
 const lab='https://nctr.pmel.noaa.gov/',archive=noaa+'hazard/data/DART/';
 function reportURL(id){
- return /^[A-Za-z][A-Za-z0-9_-]{0,48}20[12]\d[01]\d[0-3]\d$/.test(id||'')?lab+id+'/':'';
+ return /^[A-Za-z][A-Za-z0-9_-]{0,48}20[012]\d[01]\d[0-3]\d$/.test(id||'')?lab+id+'/':'';
 }
 function seriesRows(e,ref,rows){
  const day=e.t.slice(0,10);
- if(!/^20[12]\d[01]\d[0-3]\d_[a-zA-Z][a-zA-Z0-9_-]{1,44}$/.test(ref.directory)||ref.directory.slice(0,8)!==day.replaceAll('-','')||ref.date!==day||
+ if(!/^20[012]\d[01]\d[0-3]\d_[a-zA-Z][a-zA-Z0-9_-]{1,44}$/.test(ref.directory)||ref.directory.slice(0,8)!==day.replaceAll('-','')||ref.date!==day||
     ref.earthquake!==e.ncei||![3,4].includes(e.wave?.valid)||!Array.isArray(rows)||rows.length!==ref.count)throw Error('Wrong NOAA archive');
  const ids=new Set();
  const checked=rows.map(([name,station,from,to,n,gaps,duplicates])=>{

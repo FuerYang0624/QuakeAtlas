@@ -12,7 +12,7 @@ CALENDAR = re.compile(r'\d{1,2}月\s*\d{1,2}日|\d{4}[./-]\d{1,2}[./-]\d{1,2}|\b
 SEQUENCE = re.compile(r'earthquakes\b|(?:doub|trip)let|sequence of|twin\s+|两次|双震|多次|震群',re.I)
 def eligible(event):
     mag=max(v['m'] for v in event['solutions'].values())
-    return mag>=5.0 or (event['cn'] and mag>=4.0)
+    return (mag>=5.0 or (event['cn'] and mag>=4.0)) and 'noaa' not in event['solutions']
 
 def candidates(pool):
     """Keep only agency solutions, never unverified names or borrowed article metadata."""
@@ -28,7 +28,7 @@ def prefilter(rows,known):
     for p in rows:
         if not p or p.get('kind')not in ('article','preprint') or p['id'] in known or p['id']in excludes:continue
         if scope_filter.reason(p) in ('health','social','application'):continue
-        article_number=re.fullmatch(r'zgdz-(?:20[1-3]\d\d{4,7}|zgdzzwb-\d{2}-\d-\d{1,4})',p['id'])
+        article_number=re.fullmatch(r'zgdz-(?:20[0-3]\d\d{4,7}|zgdzzwb-\d{2}-\d-\d{1,4})',p['id'])
         original=article_number and p.get('url')=='https://zgdz.ijournals.cn/zgdz/article/abstract/'+p['id'][5:] and '期刊官网' in p.get('sources',[])
         if not doi(p['id']) and not original:continue
         title=p['title']
@@ -36,7 +36,7 @@ def prefilter(rows,known):
         years=set(YEAR.findall(title))|{s[:4]for s in explicit_dates(title)};mag=mags(title)
         if len(years)!=1 or len(mag)!=1 or max(mag)>6.6 or min(mag)<4:continue
         y=next(iter(years))
-        if not ('2010'<=y<=p['date'][:4]):continue
+        if not ('2000'<=y<=p['date'][:4]):continue
         yield p,y,mag
 
 def identify(ix,p,year,mag):

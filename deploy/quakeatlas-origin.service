@@ -1,0 +1,16 @@
+[Unit]
+Description=QuakeAtlas earthquake and literature reader
+
+[Service]
+Type=simple
+WorkingDirectory=%h/.local/share/quakeatlas
+ExecStart=%h/.local/share/quakeatlas/venv/bin/python -E -B -u %h/.local/share/quakeatlas/engine/tools/origin.py --home %h/.local/share/quakeatlas
+Nice=12
+UMask=0077
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=35s
+TimeoutStopSec=45s
+
+[Install]
+WantedBy=default.target

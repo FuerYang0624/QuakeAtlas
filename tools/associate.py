@@ -29,7 +29,7 @@ IMPACT=re.compile(r'\b(?:victims?|recovery|impact|response|subsidence|evacuation
 BROAD={fold(i)for i in 'China|Taiwan|Haiti|Russia|Tibet|Turkey|Turkey earthquake|Türkiye|Venezuela|Venezuelan|Iran|Mexico|Cuba|Chile|Sikkim|Nepal|Colombia|Albania|Morocco|Afghanistan|Costa Rica|Croatia|New Zealand|Ecuador|Myanmar|Burma|Tonga|Fiji|Gansu|Tajikistan|Shumagin|Indian Ocean|Guerrero|Alaska|Japan Trench|Kermadec|East Anatolian|central Italy|Luzon|Japan|Panama|Sabah|Hawaii|Mindanao|Hokkaido|Papua New Guinea|Solomon Islands|Tibet earthquake|Tibetan earthquake|Indonesia|Sumatra|Vanuatu|Puerto Rico|Sanriku|Pakistan|Kamchatka|Fukushima|日本|缅甸|尼泊尔|海地|智利|斐济|摩洛哥|新西兰|土耳其|菲律宾|台湾|东印度洋|委内瑞拉|哥伦比亚|爱琴海|阿富汗|印尼|印度|厄瓜多尔|千岛群岛|北海道|马来西亚|福岛|苏门答腊|巴拿马|汤加'.split('|')}
 EXACT_HIST={'tangshan':1976,'唐山':1976,'汶川':2008,'wenchuan':2008,'hualien':2018,'花莲':2018,'fukushima':2011,'福岛':2011}
 DOUBLETS={'wharton','venezuela','turkiye','ahar','liuzhou','kerm2011','muradiye2026'}
-BROAD.update(map(fold,('Papua New Guinea','Marmara Sea','Sea of Marmara','Peru','蒙古国','New Caledonia','Mongolia','East Azerbaijan','Banda Sea','班达海','Aegean Sea','Taiwan','Puerto Rico','Marmara','Turkey-Syria','Çin','India','Taiwan earthquake','墨西哥','France','Croatia','Chile','Greece','Japan','Italy','California','Aegean','Kamchatka','Kuril Islands','Kamchatsky','China','Myanmar','Venezuela','Turkey','Türkiye','Alaska','阿拉斯加','蒙古','福岛','堪察加','勘察加','勘察加半岛','堪察加半岛','南太平洋','Pacific','Bougainville')))
+BROAD.update(map(fold,('Sumatran','苏门达腊','Kashmir','Kuril','Kuriles','Kunlun','昆仑山','Altai','阿尔泰','Southern Peru','Macquarie Island','Samoan','Papua New Guinea','Marmara Sea','Sea of Marmara','Peru','蒙古国','New Caledonia','Mongolia','East Azerbaijan','Banda Sea','班达海','Aegean Sea','Taiwan','Puerto Rico','Marmara','Turkey-Syria','Çin','India','Taiwan earthquake','墨西哥','France','Croatia','Chile','Greece','Japan','Italy','California','Aegean','Kamchatka','Kuril Islands','Kamchatsky','China','Myanmar','Venezuela','Turkey','Türkiye','Alaska','阿拉斯加','蒙古','福岛','堪察加','勘察加','勘察加半岛','堪察加半岛','南太平洋','Pacific','Bougainville')))
 BROAD.update(map(fold,('Mizoram','米佐拉姆','Eastern Crete','Bay of Bengal','孟加拉湾','Devon Island','Petermann')))
 # Geography alone must not reassign a paper from one large earthquake to a later one.
 STRICT_DATE=set(map(fold,('Drake Passage','德雷克海峡','Banda Sea','班达海','Marmara Sea','Sea of Marmara','Taitung','East Azerbaijan')))
@@ -387,7 +387,11 @@ class Index:
                     leads.consider(self.leads,p,event)
                     continue
                 if year<y or p['date']<days[0][:len(p['date'])]:continue
-                if ty and y not in ty and (in_t or not names):continue
+                if ty and y not in ty and (in_t or not names or tm or max(ty)<2000):continue
+                if (not exact and not tm and y not in ty and
+                        re.search(r'(?i)\b(?:real[- ]time )?(?:earthquake|seismicity) monitoring (?:in|across|using)\b',title)
+                        and re.search(r'(?i)\b(?:following|after)\b.{0,84}\bearthquake.{0,145}\b(?:built|established|installed)\b',ab[:370])):
+                    continue
                 fixed=in_t and i in self.dated.get(key,()) and bool(exact.intersection(days))
                 if level=='dated' and not fixed:continue
                 if fixed:
@@ -411,6 +415,9 @@ class Index:
                 if ty and len(ty)>1 and in_t and not near_year(ts,key,y):continue
                 if not in_t and not near_year(parts,key,y):continue
                 if level in ('auto','region') and not yr:continue
+                if (event['t'].startswith('2004-12-26') and event['m']<7 and not matchesmag(event,tm)
+                        and re.search(r'(?i)sumatra|aceh|andaman|苏门答腊|安达曼|印度洋海啸',title)):
+                    continue
                 if level=='region' and (not in_t or not ty or (not tm and not re.search(r'[0-9]月|[a-zA-Z]{3,}[., -]+[0-9]|[0-9] [a-zA-Z]{3,}|20\d\d[./-]',title))):continue
                 if not yr and (level=='broad' or year>y+6 or not in_t or key in EXACT_HIST):continue
                 if not yr and YEAR.search(ab[:380]):continue

@@ -21,6 +21,12 @@ def choose(event,refresh,tracked,state,at,live):
     if not state.get('at'):return 'refresh'
     age=at-parse(state['at'])
     previous=next(iter(state.get('runs',[])),{})
+    if state.get('originCheck')==state['at']:
+        # A productive server must not starve the complementary archive
+        # sources, bilingual notes or network paths available only on Actions.
+        if (not state.get('deep') or at-parse(state['deep'])>=timedelta(hours=22)
+                or not previous.get('at') or at-parse(previous['at'])>=timedelta(hours=2)):
+            return 'refresh'
     auto=previous.get('event')=='schedule' and previous.get('at')==state['at']
     if age<timedelta() or age>=timedelta(minutes=45 if auto else 25):return 'refresh'
     try:visible=live()

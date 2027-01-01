@@ -4,7 +4,7 @@
 
 从一场地震开始查文献。震例页汇集公开的期刊论文、预印本、会议资料、数据集和研究简报，分别统计。海啸记录和相关研究在来源地震下展示。主题标签可以交叉，包括大地测量、震源反演、地震波、反投影、多点源、余震与定位、SWOT 和海啸等。
 
-QuakeAtlas is an event-centred research index for earthquakes and tsunamis since 2010. Switch to English with **EN**. Search names, origin dates, methods, authors, journals and DOIs. Subscribe to the global, topical or per-earthquake RSS feeds. A missing match cannot establish the absence of studies.
+QuakeAtlas is an event-centred research index for earthquakes and tsunamis since 2000. Switch to English with **EN**. Search names, origin dates, methods, authors, journals and DOIs. Subscribe to the global, topical or per-earthquake RSS feeds. A missing match cannot establish the absence of studies.
 
 收录聚焦地球物理、大地测量、地震学、地质和海啸。只把地震当作灾后背景的临床医疗、心理、社会治理和经济研究不进入文库或订阅。跨学科研究按实际观测和研究对象筛选。[查看取舍与纠错方式](docs/methods.md#学科范围)
 
@@ -89,6 +89,8 @@ QuakeAtlas is an event-centred research index for earthquakes and tsunamis since
 图解使用 Vera、Tilmann 和 Saul 发表的多台阵反投影资料。样本清单来自 [Zenodo S2](https://doi.org/10.5281/zenodo.10495468)，有逐震证据的文章和配套数据各归入对应震例。全站只计一篇论文和一个数据集。图解可以直接分享，导出 CSV 后可复核峰值与曲线。参见[数据授权和处理说明](docs/methods.md#反投影图解)。
 
 ## 自动更新
+
+独立的[查新服务](docs/origin.md)约每 3 分钟核验台网速报，约每 30 分钟检查论文、预印本、研究数据及报告。发现实质变化时提交到同一条发布链路，避免重复入库。网站「收录说明 → 数据源状态」区分服务器提交和 GitHub 检索，时间采用北京时间。2000–2009 年的较小地震只在有论文或预印本佐证时编号。[历史核对记录](data/history-check.json)与原有 2010 年起的期刊审核表分开。
 
 [站点工作流](.github/workflows/site.yml) 计划在每小时第 11 分钟开始检查。[补查入口](.github/workflows/recovery.yml)在第 47 分钟复用同一流程和互斥队列。近期数据已经上线就跳过，数据已写入但网站还没发布时仅重发网站，缺少有效刷新时重新检索。它并行检查多家地震和书目来源，合并版本，生成有依据的导读，验证每份页面与订阅，再发布到 GitHub Pages。每日追加 NOAA 与历史元数据检查，每轮另轮换一批震例回查。调度可能排队，数据库也有索引延迟。
 

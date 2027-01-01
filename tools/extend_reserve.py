@@ -7,7 +7,7 @@ from catalogue import Pool, jsonlines, save, solution, present
 from discover import eligible, persist, RESERVE
 from fetch import CACHE, DATA, USGS, UTC, get, iso, now, read, write
 
-def fetch(first=2010):
+def fetch(first=2000):
     folder=CACHE/'comcat'
     for year in range(first,now().year+1,3):
         begin=datetime(year,1,1,tzinfo=UTC)
@@ -41,9 +41,9 @@ def extend(events,previous,rows):
 if __name__=='__main__':
     parser=argparse.ArgumentParser()
     parser.add_argument('--write',action='store_true',help='opt in to saving the candidate pool under data/')
-    parser.add_argument('--first',type=int,default=2010)
+    parser.add_argument('--first',type=int,default=2000)
     args=parser.parse_args()
-    if not 2010<=args.first<=now().year:raise ValueError('invalid starting year')
+    if not 2000<=args.first<=now().year:raise ValueError('invalid starting year')
     ev=list(jsonlines(DATA/'events.jsonl'))
     old=list(jsonlines(RESERVE))
     result=extend(ev,old,fetch(args.first))

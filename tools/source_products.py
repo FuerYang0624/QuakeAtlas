@@ -25,7 +25,7 @@ PRODUCTS=('complete_inversion.fsp','basic_inversion.param','FFM.geojson','moment
 MAX_RESULTS=3000
 
 def origin(key,t,lat,lon,m):
-    if (not ID.fullmatch(key) or t<'2010-01-01' or not -90<=lat<=90 or not -180<=lon<=180
+    if (not ID.fullmatch(key) or t<'2000-01-01' or not -90<=lat<=90 or not -180<=lon<=180
           or not 0<m<10):raise ValueError('Origin outside range')
     seconds(t)
     return dict(id=key,t=t,lat=lat,lon=lon,m=m)
@@ -223,7 +223,7 @@ def update_finite(probe,result,deep=False):
     retire a withdrawn product. One broken detail page only affects that event.
     """
     catalog=inventory(get(USGS,dict(format='geojson',producttype='finite-fault',
-                        starttime='2010-01-01',limit=MAX_RESULTS),timeout=28,attempts=2,size=5_000_000))
+                        starttime='2000-01-01',limit=MAX_RESULTS),timeout=28,attempts=2,size=5_000_000))
     cache={v['id']:v for v in jsonlines(ROOT/'models.jsonl')}
     if (len(catalog)<max(160,.97*len(cache)) or
         len(catalog.keys()&cache.keys())<.97*len(cache)):

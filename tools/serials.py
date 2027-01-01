@@ -519,6 +519,21 @@ def transfer(previous,works):
         if old.get('abstractAvailable'):p['abstractAvailable']=True
         audit_public_note(p)
 
+def recover_editions(previous,works,remaining,withdrawn):
+    """A newly linked journal edition must not erase a searchable preprint."""
+    from intake import direct_events
+    blocked=set(withdrawn)|set(read(CONFIG/'exclude.json',{}))|set(read(CONFIG/'mirrors.json',{}))|set(read(CONFIG/'subject-only.json',{}))
+    missing={k:p for k,p in previous.items() if k not in remaining and k not in works
+             and k not in blocked and p['kind']=='preprint' and not scope.reason(p)}
+    if not missing:return
+    for family in Families({**missing,**works}).groups():
+        if not any(p['id'] in missing for p in family):continue
+        ids=direct_events(family)
+        if not ids:continue
+        for p in family:
+            if p['id'] in missing:
+                works[p['id']]=dict(p,events=ids,proof=['版本关联']*len(ids))
+
 def refresh(previous,rows,works,withdrawn,stamp):
     blocked=set(withdrawn)|set(read(CONFIG/'exclude.json',{}))|set(read(CONFIG/'mirrors.json',{}))
     result={k:v for k,v in previous.items() if k not in works and k not in blocked and qualifies(v)}

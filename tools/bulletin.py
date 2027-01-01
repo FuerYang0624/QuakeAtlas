@@ -31,7 +31,7 @@ def fetch_page(year,area,threshold,page=1,until=None,*,attempts=3,maximum=10):
 def history():
     folder=CACHE/'bulletins'
     for area,mag in [('china',4.5),('foreign',6.5)]:
-        for year in range(now().year,2009,-1):
+        for year in range(now().year,1999,-1):
             seen={};total=0;end=None
             for no in range(1,85):
                 dst=folder/f'{area}-{year}-{no}.json'

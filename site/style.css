@@ -365,6 +365,15 @@ p{color:var(--body);text-wrap:pretty}
 .check-log summary::-webkit-details-marker{display:none}
 .check-log[open] summary svg:last-child{transform:rotate(180deg)}
 .recent-runs,.reading-check{margin-bottom:9px}
+.checked-years{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:11px 0;font-variant-numeric:tabular-nums}
+.checked-years a{display:grid;justify-items:center;gap:1px;padding:6px 0;color:var(--ink);border:1px solid var(--thin);border-radius:7px}
+.checked-years a:hover,.checked-years a:focus-visible{border-color:var(--brand);color:var(--brand)}
+.checked-years small{font-size:12px;color:var(--muted)}
+.checked-years b{font-size:16px}
+.regional-list>div{display:grid;grid-template-columns:minmax(0,1fr) 6em 8em;gap:5px;padding:6px 0;border-bottom:1px solid var(--thin);font-variant-numeric:tabular-nums}
+.regional-list>div:first-child,.regional-list time{color:var(--muted)}
+.regional-list>div>:not(:first-child){text-align:right}
+@media(max-width:660px){.checked-years{grid-template-columns:repeat(5,1fr)}.regional-list>div{grid-template-columns:minmax(0,1fr) 4.8em 6.8em;font-size:12px}}
 .history-line{display:grid;grid-template-columns:1.15fr 1fr .68fr .68fr;gap:5px;padding:6px 0;border-bottom:1px solid var(--thin);line-height:1.5;font-size:13px;font-variant-numeric:tabular-nums}
 .history-line a{font-weight:590;color:var(--brand);white-space:nowrap}
 .history-line a svg{vertical-align:middle;margin-left:3px}

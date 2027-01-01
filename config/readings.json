@@ -1,4 +1,16 @@
 {
+  "10.1073/pnas.0901164106": {
+    "sourceTitle": "Temporal changes of surface wave velocity associated with major Sumatra earthquakes from ambient noise correlation",
+    "translation": "用背景噪声互相关研究苏门答腊大震前后的面波波速变化",
+    "zh": "这项研究比较 2004、2005 和 2007 年苏门答腊三次大震前后的波速。作者对台站间的背景噪声做互相关，先提取经验格林函数，再比较不同时间段的面波到时。前两次震后，印尼和泰国之间一对台站的瑞利波时移最大达 1.44 秒，勒夫波未出现相应变化，因而不支持单纯的台钟误差解释。2007 年震后的明显变化集中在震源附近。作者把这种差异解释为地壳应力变化和随后的松弛。时移是观测量，应力变化属于解释。",
+    "en": "Noise correlations between stations give empirical surface-wave Green’s functions. After the 2004 and 2005 shocks, Rayleigh waves on one Indonesia–Thailand path shifted by up to 1.44 s without a corresponding Love-wave shift. The 2007 anomaly was strongest near the epicentre. The inferred stress changes and subsequent relaxation are an interpretation of the travel-time shifts."
+  },
+  "10.1073/pnas.0604069103": {
+    "sourceTitle": "Tsunami inundation modeling for western Sumatra",
+    "translation": "苏门答腊西岸海啸淹没模拟",
+    "zh": "作者为巽他俯冲带设计多组假设破裂，改变滑动量及浅部滑动范围，再模拟海啸传播和沿岸淹没。对比不同情景可以看出，沿岸水深也受地震造成的局部地面升降影响。2004 年和 2005 年地震为情景设定提供了参照。这些结果描述的是潜在淹没范围，不能当作这两次地震的实测水位。",
+    "en": "The study models inundation on the west coast of Sumatra for alternative slip amplitudes and updip rupture extents. Coastal deformation affects the local inundation estimates. Slip in 2004 and 2005 informs the scenarios, which do not represent observations of those two tsunamis."
+  },
   "10.1038/s43247-026-04050-5": {
     "translation": "复杂的地震破裂如何解释 2025 年堪察加海啸有限的远场影响",
     "zh": "为什么近岸爬高可与 1952 年事件相比，远场影响却小得多？作者联合反演 SWOT 海面高度、DART 深海记录、InSAR 和 GNSS 位移。模型将偏低的远场能量归因于较小的震级及相对较深的主要滑动，局部浅层位移延伸到海沟则有助于解释近岸爬高。两次破裂区重叠多少仍有不确定性。",

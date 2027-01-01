@@ -43,7 +43,7 @@ class ChineseTables(unittest.TestCase):
         for bad in [issue.replace('art230','art3'),issue.replace('dizhen.ief.ac.cn','not-a-source.example'),
                     issue.replace('abstract/abstract230.shtml','about.html'),
                     issue.replace('abstract/abstract230.shtml',china.DZ_PREFIX+'2018.04.001'),
-                    issue.replace('2019','2009')]:
+                    issue.replace('2019','1999')]:
             with self.assertRaises(ValueError):china.toc(bad,'dz')
         legacy=article(ref='Y2012/V/I3/385',local='10718',where='2012, (3): 385-400.')
         self.assertEqual(china.toc(legacy,'dd')[0]['id'],'ddcn-10718')

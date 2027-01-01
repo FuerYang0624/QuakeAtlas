@@ -29,11 +29,11 @@ def china_earthquakes(b):
         a=r.select_one('.article_title a, .slideTxtBox_list_title a')
         if not a:continue
         path=a.get('href','').strip()
-        match=re.fullmatch(r'/?zgdz/article/abstract/(20[1-3]\d\d{4,7}|zgdzzwb-\d{2}-\d-\d{1,4})',path)
+        match=re.fullmatch(r'/?zgdz/article/abstract/(20[0-3]\d\d{4,7}|zgdzzwb-\d{2}-\d-\d{1,4})',path)
         if not match:continue  # omit the homepage's unrelated most-read/bibliography panel
         ident=match[1]
         namespace=val(r,'.article_position,.slideTxtBox_list_time')
-        year=re.match(r'^(20[1-3]\d)\b',namespace)
+        year=re.match(r'^(20[0-3]\d)\b',namespace)
         year=year[1] if year else ident[:4]
         if not year.isdigit():continue
         title=text(a.get_text('',strip=True))
@@ -60,7 +60,7 @@ def zg_details(p,body):
     when=val(b,'.his')
     dates=[]
     for label,t in re.findall(r'(在线发布日期|出版日期)\s*[:：]?\s*(20\d{2}-\d\d-\d\d)',when):
-        if valid_date(t) and '2010-01-01'<=t<=now().astimezone(BJ).date().isoformat():
+        if valid_date(t) and '2000-01-01'<=t<=now().astimezone(BJ).date().isoformat():
             dates.append((t,'online' if label=='在线发布日期' else 'published'))
     if dates:p['date'],p['basis']=min(dates)
     return p
@@ -125,7 +125,7 @@ def archived_identity(p):
     if '期刊官网' not in p.get('sources',()):return False
     k=p.get('id','');link=p.get('url','')
     if p.get('journal')==ISSUES['zg'][0]:
-        return bool(re.fullmatch(r'zgdz-(?:20[1-3]\d\d{4,7}|zgdzzwb-\d{2}-\d-\d{1,4})',k)
+        return bool(re.fullmatch(r'zgdz-(?:20[0-3]\d\d{4,7}|zgdzzwb-\d{2}-\d-\d{1,4})',k)
                     and link==ISSUES['zg'][1]+'zgdz/article/abstract/'+k[5:])
     for key,(prefix,base) in LOCAL_KEYS.items():
         if p.get('journal')==ISSUES[key][0] and re.fullmatch(prefix+r'[1-9]\d{0,8}',k):
@@ -141,7 +141,7 @@ def issue_id(r,key,lang):
     tail=full[len(root):]
     slot=re.fullmatch(r'art([1-9]\d{0,8})',r.get('id',''))
     meta=val(r,'.kmnjq,.abs_njq,.txt_njq')
-    pos=re.search(r'\b(20[1-3]\d)(?:,\s*\d*)?\s*\(\s*(\d{1,2})\s*\)\s*:\s*([1-9]\d{0,4})\b',meta)
+    pos=re.search(r'\b(20[0-3]\d)(?:,\s*\d*)?\s*\(\s*(\d{1,2})\s*\)\s*:\s*([1-9]\d{0,4})\b',meta)
     if not pos:return
     year,issue,page=map(int,pos.groups())
     if not 1<=issue<=12 or year>now().astimezone(BJ).year:return
@@ -293,7 +293,7 @@ def publisher_details(p,body):
         if len(ab)>=100 and chinese(ab) and not re.search(r'@|https?://|关键词[:：]|参考文献',ab):p['_abstract']=ab
     dates=[(valid_date(first(k).replace('/','-')),label)for k,label in
         (('online_date','online'),('publication_date','published'),('date','published'))]
-    choices=sorted((date,kind)for date,kind in dates if len(date)==10 and '2010-01-01'<=date<=now().astimezone(BJ).date().isoformat())
+    choices=sorted((date,kind)for date,kind in dates if len(date)==10 and '2000-01-01'<=date<=now().astimezone(BJ).date().isoformat())
     if choices:p.update(date=choices[0][0],basis=choices[0][1])
     if chinese(p['title']):
         titles=[t for t in values('title')if not chinese(t) and len(re.findall('[A-Za-z]',t))>=10 and len(t)<510]

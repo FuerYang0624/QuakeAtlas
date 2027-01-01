@@ -24,7 +24,7 @@ def issues(payload):
     found={}
     for volume in data.get('Year',[]):
         year=volume['PublishYear']
-        if not re.fullmatch(r'20\d\d',year) or not 2010<=int(year)<=now().astimezone(BJ).year+1:continue
+        if not re.fullmatch(r'20\d\d',year) or not 2000<=int(year)<=now().astimezone(BJ).year+1:continue
         for entry in volume['Issue']:
             k=entry['IssueId']
             if type(k)!=int or k<1 or k in found:raise ValueError('Duplicate or missing issue ID')

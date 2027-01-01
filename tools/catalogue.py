@@ -49,7 +49,7 @@ def solution(src,row):
         key,mag,typ=row['id'],row['magnitude'],'M'
         place=clean(row.get('location'))
     if not mag or not 1<float(mag)<=10 or not -90<=float(lat)<=90 or not -180<=float(lon)<=180 or not re.fullmatch(r'[A-Za-z0-9_.:-]{1,80}',str(key)):return
-    if t<datetime(2010,1,1,tzinfo=UTC) or t>now()+timedelta(minutes=10):return
+    if t<datetime(2000,1,1,tzinfo=UTC) or t>now()+timedelta(minutes=10):return
     info=dict(id=str(key),t=iso(t),lat=round(float(lat),4),lon=round(float(lon),4),z=round(float(depth),2) if depth is not None else None,
               m=round(float(mag),2),type=typ[:8],place=place)
     if src=='usgs':
@@ -75,6 +75,14 @@ def present(solutions):
 def qualifies(s):
     peak=max(x['m'] for x in s.values())
     return peak>=6.5 or (domestic(s) and (peak>=5 or s.get('cenc',{}).get('m',0)>=4.5)) or ('sig' in s.get('usgs',{}) and peak>=5.5)
+
+def publishable(e):
+    # A legacy tsunami, significance flag or an old domestic bulletin is
+    # not by itself a paper about a small earthquake. A manually tracked or
+    # literature-confirmed case already has an immutable identifier.
+    if e.get('id'):return True
+    if e['t']<'2010':return max(v['m'] for v in e['solutions'].values())>=6.5
+    return bool(e.get('key') or e.get('ncei') or e.get('wave') or qualifies(e['solutions']))
 
 def magnitude(v):
     m=v.get('type','M').lower()
@@ -152,7 +160,7 @@ class Pool:
                 ref='ncei-'+str(int(r['id']))
                 e=self.ids.get(('usgs',self.alias.get(ref))) if kind=='significant' else None
                 e=e or self.closest(v,dt=75,km=110,dm=.65)
-                if kind=='significant' and not e and date>=datetime(2010,1,1,tzinfo=UTC) and date<=now():
+                if kind=='significant' and not e and date>=datetime(2000,1,1,tzinfo=UTC) and date<=now():
                     ref='ncei-'+str(int(r['id']))
                     v.update(id=ref,place=clean(r.get('locationName','')).title(),type='Mw' if r.get('eqMagMw')==mag else 'M',z=r.get('eqDepth'))
                     if 'second' not in r:v['minute']=True
@@ -172,7 +180,7 @@ class Pool:
         for e in self.events:
             for s in e['solutions'].values():
                 if s['id'] in ids:e['key']=s['id'];matched.add(s['id']);break
-        valid=[e for e in self.events if e.get('id') or e.get('key') or e.get('ncei') or e.get('wave') or qualifies(e['solutions'])]
+        valid=[e for e in self.events if publishable(e)]
         current=max([e.get('id',0) for e in valid],default=0)
         for e in sorted(valid,key=lambda a:(a['t'],a['lon'])):
             if not e.get('id'):

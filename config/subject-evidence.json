@@ -1,4 +1,81 @@
 {
+  "10.1073/pnas.97.9.4561": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2000",
+    "tags": [
+      "cycle"
+    ],
+    "source": "https://doi.org/10.1073/pnas.97.9.4561",
+    "basis": "日本震前地电位观测，作者讨论其可能机制，未将异常信号认定为可靠预报。",
+    "sourceTitle": "Geoelectric potential changes: Possible precursors to earthquakes in Japan",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.190241297": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2000",
+    "tags": [
+      "cycle"
+    ],
+    "source": "https://doi.org/10.1073/pnas.190241297",
+    "basis": "比较南加州完整目录和去丛集目录中的震级分布。",
+    "sourceTitle": "The magnitude distribution of declustered earthquakes in Southern California",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.012580999": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2002",
+    "tags": [
+      "cycle"
+    ],
+    "source": "https://doi.org/10.1073/pnas.012580999",
+    "basis": "在临界点和有限时间奇异性框架下讨论地震加速释放与可预测性。",
+    "sourceTitle": "Positive feedback, memory, and the predictability of earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.012581099": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2002",
+    "tags": [
+      "cycle"
+    ],
+    "source": "https://doi.org/10.1073/pnas.012581099",
+    "basis": "检验地震发生间隔、空间尺度和截止震级之间的标度关系。",
+    "sourceTitle": "Unified scaling law for earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.0507528102": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2005",
+    "tags": [
+      "cycle"
+    ],
+    "source": "https://doi.org/10.1073/pnas.0507528102",
+    "basis": "用断层系统数值模拟研究旧金山地区大震概率，属于情景研究。",
+    "sourceTitle": "A simulation-based approach to forecasting the next great San Francisco earthquake",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.0608609104": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2007",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://doi.org/10.1073/pnas.0608609104",
+    "basis": "用高温高压实验测量纵横波速，约束地幔材料的弹性模量。",
+    "sourceTitle": "Indoor seismology by probing the Earth's interior by using sound velocity measurements at high pressures and temperatures",
+    "sourceRevision": 0
+  },
+  "10.1073/pnas.0905920106": {
+    "journal": "Proceedings of the National Academy of Sciences",
+    "year": "2009",
+    "tags": [
+      "waveform"
+    ],
+    "source": "https://doi.org/10.1073/pnas.0905920106",
+    "basis": "联合地震学与矿物物理约束最下地幔温度。",
+    "sourceTitle": "Temperature profile in the lowermost mantle from seismological and mineral physics joint modeling",
+    "sourceRevision": 0
+  },
   "10.1073/pnas.1108138108": {
     "journal": "Proceedings of the National Academy of Sciences",
     "year": "2011",

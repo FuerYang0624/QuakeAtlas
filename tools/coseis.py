@@ -135,7 +135,7 @@ def promote(events,candidates,inventory):
     used={i for f in inventory.get('frames',[])for i in f['roles']}
     taken={e['solutions']['usgs']['id'] for e in events if e['solutions'].get('usgs')}
     for v in sorted(candidates,key=lambda e:(e['t'],e['lon'])):
-        if v.get('id'):continue
+        if v.get('id') or v['t']<'2010':continue
         s=v['solutions'].get('usgs')
         if not s or s['id']in taken or s['id']not in used or not matches(s,origins[s['id']]):continue
         current+=1

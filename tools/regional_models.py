@@ -23,18 +23,22 @@ JAPAN = NIED + '/ja/inversion/'
 JST = timezone(timedelta(hours=9))
 # Keep the paths relative. Neither downloaded HTML nor a URL from a search
 # result can set the destination host for a reader or a future request.
-JP_PATH = re.compile(r'([a-zA-Z0-9_-]{2,55}_((?:19|20)\d{6}))/inversion(_rp)?/')
+JP_PATH = re.compile(r'([a-zA-Z0-9_-]{2,55}_((?:(?:19|20)\d{6}|0\d{5})))/inversion(_rp)?/')
 NAME = re.compile(r'src_nied_[a-zA-Z0-9_.-]{5,96}\.txt')
 NZ = 'https://github.com/GeoNet/data'
 TREE = 'https://api.github.com/repos/GeoNet/data/git/trees/main?recursive=1'
 RAW = 'https://raw.githubusercontent.com/GeoNet/data/'
 QUERY = 'https://service.geonet.org.nz/fdsnws/event/1/query'
-NZ_PATH = re.compile(r'rupture-models/(20[1-9]\d[01]\d[0-3]\d)-[a-zA-Z0-9-]+/[A-Za-z0-9_-]+/(?:[A-Za-z0-9_-]+/)?')
+NZ_PATH = re.compile(r'rupture-models/(20[0-9]\d[01]\d[0-3]\d)-[a-zA-Z0-9-]+/[A-Za-z0-9_-]+/(?:[A-Za-z0-9_-]+/)?')
 NZ_NAME = re.compile(r'[A-Za-z0-9_-]+\.(?:csv|fsp|mat|png)|model\.meta')
 NZ_ID = re.compile(r'(?:\d{6,9}|20\d\dp\d{6})')
 SHA = re.compile('[0-9a-f]{40}')
 NZ_ZONE = ZoneInfo('Pacific/Auckland')
 
+
+def jp_day(code):
+    # The 2008 Iwate–Miyagi page uses YYMMDD in its actual path.
+    return '20'+code if len(code)==6 else code
 
 def japan(html):
     doc = BeautifulSoup(html,'html.parser')
@@ -46,7 +50,7 @@ def japan(html):
     for anchor in matches[0].select('a[href^="/ja/inversion/"]'):
         path = anchor['href'][len('/ja/inversion/'):]
         fields = JP_PATH.fullmatch(path)
-        if not fields or fields[2] < '20100101':
+        if not fields or jp_day(fields[2]) < '20000101':
             continue
         tr = anchor.find_parent('tr')
         cells = tr.select('td') if tr else []
@@ -54,7 +58,7 @@ def japan(html):
             date = cells[0].get_text(strip=True)
             origin = datetime.strptime(date,'%Y/%m/%d %H:%M').replace(tzinfo=JST)
             m = float(cells[2].get_text(strip=True))
-            if origin.strftime('%Y%m%d') != fields[2] or not 4 <= m <= 10:
+            if origin.strftime('%Y%m%d') != jp_day(fields[2]) or not 4 <= m <= 10:
                 raise ValueError('NIED date or magnitude mismatch')
             row = dict(t=iso(origin),m=m)
         elif fields[3] and fields[1] + '/inversion/' in entries:
@@ -69,7 +73,7 @@ def japan(html):
         if files:
             name = files[0]['data-name']
             if (len(files)!=1 or not NAME.fullmatch(name) or
-                    not name.startswith(('src_nied_'+fields[2], 'src_nied_'+fields[2][2:]))):
+                    not name.startswith(('src_nied_'+jp_day(fields[2]), 'src_nied_'+jp_day(fields[2])[2:]))):
                 raise ValueError('NIED download mismatch')
             row['file'] = name
         if path in entries:
@@ -255,7 +259,7 @@ def generate(events, by):
     used = set()
     for v in jp:
         stamp = JP_PATH.fullmatch(v['path'])
-        if (not stamp or stamp[2]!=asdate(v['t']).astimezone(JST).strftime('%Y%m%d')
+        if (not stamp or jp_day(stamp[2])!=asdate(v['t']).astimezone(JST).strftime('%Y%m%d')
                 or ('file'in v and not NAME.fullmatch(v['file'])) or v['path'] in used):
             raise ValueError('NIED receipt changed')
         used.add(v['path'])

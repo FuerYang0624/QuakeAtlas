@@ -12,12 +12,16 @@ from isc_cn import citation
 
 ISC='https://www.isc.ac.uk/cgi-bin/bibsearch.pl'
 GFZ='https://geofon.gfz.de/fdsnws/event/1/query'
-ID={'geoscope':geoscope_files.ID,'gfz':r'gfz[0-9]{4}[a-z]{4,7}','isc':r'[0-9]{5,12}','gcmt':r'20[0-9]{10}[A-Z]'}
+ID={'geoscope':geoscope_files.ID,'gfz':r'gfz[0-9]{4}[a-z]{4,7}','isc':r'[0-9]{5,12}','gcmt':r'(?:20[0-9]{10}|[01][0-9][0-3][0-9]0[0-5])[A-Z]'}
 
 def valid(agency,v):
     try:
+        if agency=='gcmt' and len(v['id'])==7:
+            # Global CMT used MMDDYY + a letter before 2005. Check the
+            # actual reference origin before exposing this short identifier.
+            if v['id'][:6]!=asdate(v['t']).strftime('%m%d%y'):return False
         return (re.fullmatch(ID[agency],v['id']) and v['t'].endswith('Z') and
-                asdate(v['t']).year>=2009 and -90<=v['lat']<=90 and -180<=v['lon']<=180 and
+                asdate(v['t']).year>=1999 and -90<=v['lat']<=90 and -180<=v['lon']<=180 and
                 (v.get('m') is None and agency=='isc' or -3<=v['m']<=10.5) and
                 (agency!='geoscope' or -15<=v['z']<=900) and
                 (agency!='gcmt' or (len(v['center'])==3 and -90<=v['center'][0]<=90 and
@@ -87,12 +91,18 @@ GEO_ROW=re.compile(
     r"""<tr>\s*<td>\s*<a href=['"]([^'"]+)['"][^>]*>(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2})</a>\s*</td>"""
     +r'\s*<td>([+.\d-]+)</td>'*4+r'\s*<td>.*?</td>\s*</tr>',re.S)
 
+LEGACY_ROW=re.compile(
+    r"""<tr><td><a href=['"]([^'"]+)['"] target=_blank>(\d{4}/\d{2}/\d{2} \d{2}:\d{2}:\d{2})</a></td>"""
+    +r'<td>([+.\d-]+)</td>'*3+r'<td>([+.\d-]+)\s+[^<>]+</td></tr>')
+
 def geoscope(text,year):
     body=text.partition('id="earthquake-catalog"')[2].partition('<tbody>')[2]
     table,end,_=body.partition('</tbody>')
     if not end:raise ValueError('Missing GEOSCOPE catalogue')
     items={}
-    for link,origin,m,lat,lon,depth in GEO_ROW.findall(table):
+    # The first two archived events combine depth and location in one cell.
+    regex=LEGACY_ROW if year==2004 and 'target=_blank' in table else GEO_ROW
+    for link,origin,m,lat,lon,depth in regex.findall(table):
         expected=(rf'/seismes/events/{year}/([a-z0-9_-]+)/event\.html' if year<2014
                   else r'/scripts/seismes/fiche\.php\?seis=([a-z0-9_-]+)')
         code=re.fullmatch(expected,link)
@@ -101,7 +111,7 @@ def geoscope(text,year):
         v=dict(id=k,t=origin.replace('/','-').replace(' ','T')+'Z',m=float(m),lat=float(lat),lon=float(lon),z=float(depth))
         if not valid('geoscope',v) or k in items:raise ValueError('Invalid GEOSCOPE identifier or origin')
         items[k]=v
-    if len(items)!=table.count('<tr') or (not items and year!=now().year):
+    if len(items)!=table.count('<tr') or (not items and year not in (now().year,2005)):
         raise ValueError('Incomplete GEOSCOPE catalogue')
     return list(items.values())
 
@@ -109,9 +119,19 @@ def fetch_geoscope(probe,deep=False,pool=None):
     today=now().date()
     years=[today.year]
     if deep or today.month==1:years.append(today.year-1)
-    if deep:years.append(2010+today.toordinal()%(today.year-2011))
+    if deep:years.append(2006+today.toordinal()%(today.year-2007))
     for year in years:
-        records=geoscope(get(GEOSCOPE,{'year':year},text=True,timeout=24,attempts=2,size=1500000),year)
+        try:
+            page=get(GEOSCOPE,{'year':year},text=True,timeout=24,attempts=2,size=1500000)
+            if year==today.year and 'Not available for the year '+str(year)+'.' in page and 'id="earthquake-catalog"' not in page:
+                probe.issue('new year pending')
+                if year-1 not in years:years.append(year-1)
+                continue
+            records=geoscope(page,year)
+        except RateLimited:raise
+        except (ValueError,TimeoutError,OSError)as e:
+            probe.issue(e)
+            continue
         probe.accept(records)
         probe.queries.append(str(year))
 
@@ -304,8 +324,8 @@ def fetch_isc(probe):
     recent=today-timedelta(days=184)
     isc_period(probe,recent,today)
     cursor=probe.previous.get('nextQuarter',0)
-    if not isinstance(cursor,int) or cursor<0 or cursor>=4*(recent.year-2010)+(recent.month-1)//3:cursor=0
-    year=2010+cursor//4
+    if not isinstance(cursor,int) or cursor<0 or cursor>=4*(recent.year-2000)+(recent.month-1)//3:cursor=0
+    year=2000+cursor//4
     month=cursor%4*3+1
     start=date(year,month,1)
     end=date(year+int(month==10),month+3 if month<10 else 1,1)-timedelta(days=1)
