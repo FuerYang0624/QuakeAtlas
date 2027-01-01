@@ -548,42 +548,18 @@ DC_BASE=('earthquake','earthquakes','tsunami','tsunamis','coseismic','postseismi
 def dc_expression():
     # DataCite tokenises unquoted CJK terms; require adjacent characters.
     return '('+' OR '.join('titles.title:'+t for t in DC_BASE)+')'
-def dc_stream(p):
+def dc_stream(p,*,page_size=200):
     # Limit the transfer to the four types supported by metadata.datacite.
     # Software, registrations and peer reviews cannot crowd out new preprints.
     expression=dc_expression()+' AND types.resourceTypeGeneral:(Dataset OR Preprint OR ConferencePaper OR Report)'
     fields='doi,titles,creators,publisher,publicationYear,types,descriptions,dates,relatedIdentifiers,container,created,state'
     import deposits
     start=p.start()+'T00:00:00Z';end=iso(now())
-    params={'query':expression+' AND created:['+start+' TO '+end+']','page[size]':50,'fields[dois]':fields}
-    stop=time.monotonic()+180
-    seen=set()
-    expected=None;cursor='1';used={cursor}
-    for page in range(1,13):
-        if time.monotonic()>stop:
-            p.issue('transfer budget');break
-        def request():
-            return get(deposits.API,{**params,'page[cursor]':cursor},timeout=48,attempts=2)
-        a,issue=deposits.paged_result(request,len(seen),expected,50,stop)
-        if expected is None:expected=a['meta']['total']
-        rows=[]
-        for row in a['data']:
-            ident=deposits.identity(row)
-            created=row['attributes'].get('created')
-            if ident in seen or not created or not start<=iso(asdate(created))<=end:
-                p.issue('inconsistent deposit page');return
-            seen.add(ident)
-            rows.append(datacite(row))
-        p.accept(rows,len(rows))
-        if issue:p.issue(issue);return
-        if len(seen)==expected:
-            p.queries.append('created '+start[:10]+' – '+end[:10])
-            return
-        cursor=deposits.cursor_after(a,used)
-        if not cursor:
-            p.issue('missing deposit cursor');return
-        time.sleep(2)
-    else:p.issue('page limit')
+    params={'query':expression+' AND created:['+start+' TO '+end+']','page[size]':page_size,'fields[dois]':fields}
+    def request(cursor):
+        return get(deposits.API,{**params,'page[cursor]':cursor},timeout=48,attempts=2)
+    deposits.cursor_window(p,request,'created',start,end,time.monotonic()+180,page_size,12)
+
 def geoatom_stream(p):
     feed=get(SOURCES['geoatom'][1],text=True,timeout=20,attempts=2,size=4000000)
     head=xml.fromstring(feed)

@@ -1204,7 +1204,7 @@ function evidenceType(p){
  if(!active)return p.events.length?'linked':'subject';
  const proof=p.proof?.[p.events.indexOf(active)]||'';
  if(proof.startsWith('ISC 书目'))return 'isc';
- if(proof.startsWith('补充表')||proof.startsWith('表 ')||proof.startsWith('子震源参数表'))return 'sample';
+ if(proof.startsWith('多震例')||proof.startsWith('补充表')||proof.startsWith('表 ')||proof.startsWith('子震源参数表'))return 'sample';
  if(proof.includes('余震机制'))return 'context';
  if(proof==='标题地名')return 'named';
  if(proof.startsWith('标题'))return 'title';
@@ -1831,6 +1831,18 @@ function setNoteView(key){
  for(const b of $$('.note-switch button'))b.setAttribute('aria-pressed',String(key===b.dataset.value));
  for(const p of $$('.note-summary [data-lang]'))p.hidden=key!=='both'&&p.dataset.lang!==key
 }
+function proofRows(p,names){
+ const row=e=>`<a class="proof" href="${eventURL(e.i)}${samplePaper(p)?'#imaging':''}"><span>${esc(label(e))} · ${e.d} ${ic('upRight',13)}</span><small>${esc(english?proofEN(p.proof[p.events.indexOf(e.i)]):p.proof[p.events.indexOf(e.i)])}</small></a>`;
+ let caption='';
+ if(['10.1002/2015jb012426','10.1002/2015jb012427'].includes(p.id)&&p.proof.some(v=>v.startsWith('补充表'))){
+  caption=`<p class="caption">${t('两篇研究共用 114 场地震。这里列出 2000 年起的 69 场，按第一篇补充表的原始行号标注。列入样本不代表论文专门分析了这场地震。','Both studies use the same 114 earthquakes. The 69 events since 2000 are numbered by row in the first study’s supplement. Inclusion indicates a sample, not a dedicated analysis.')} ${linkOut('https://authors.library.caltech.edu/records/67rjn-c2k13',t('核对补充表 S1、S2','Check Tables S1 and S2')+' ↗')}</p>`;
+ }else if(p.id==='10.1016/j.epsl.2017.04.003'&&p.proof.some(v=>v.startsWith('多震例'))){
+  caption=`<p class="caption">${t('此处仅列 2000–2009 年经 ISC 书目、USGS 有限断层档案及论文选样条件交叉核对的部分震例。现行模型可能已修订。论文明确排除了 2004 年苏门答腊特大地震。','This subset covers 2000–2009 events checked against the ISC bibliography, USGS finite-fault archive and study criteria. Current models may be revised. The paper explicitly excluded the great 2004 Sumatra event.')} ${linkOut('https://pubs.usgs.gov/publication/70188586',t('查看 USGS 出版记录','USGS publication')+' ↗')}</p>`;
+ }
+ const shown=names.length>7?4:names.length;
+ const remaining=names.length-shown;
+ return caption+names.slice(0,shown).map(row).join('')+(remaining?`<details class="more-evidence"><summary>${t('其余 '+remaining+' 场地震的关联依据','Evidence for '+remaining+' more events')}</summary>${names.slice(shown).map(row).join('')}</details>`:'');
+}
 function noteBody(p){
  const has=p.zh&&p.en;
  const names=p.events.map(i=>byId.get(i)).filter(Boolean);
@@ -1859,7 +1871,7 @@ function noteBody(p){
  ${p.kind==='preprint'?`<p class="caution">${t('预印本可能尚未完成同行评议。引用前请核对修订记录。','This preprint may not be peer reviewed. Check for a later version.')}</p>`:''}
  <div class="caption">${p.publisherTitle?t('题名据期刊。','Title supplied by the publisher. '):''}${isMachineNote(p)?p.publisherTitle?t('导读由模型辅助整理，引用时请核对原文。','AI-assisted notes. Check the source before citation.'):t('译名和导读由模型辅助整理。数值、断层参数和结论请以原文为准。','Machine-assisted. Check numbers, source parameters and conclusions against the original.'):t('引用前请核对原始出版记录。','Verify the publication record before citing.')}</div>
  </section>${gcapPanel(p)}${versionInfo(p)}
- <section class="note-block"><h3>${names.length?t('震例关联依据','Event association'):t('专题研究','Subject study')}</h3>${!names.length?`<p class="caption">${t('依据研究主题收录。暂未核实与库内某次地震的直接关联，不计入震例论文数。','Indexed by subject. A link to a specific earthquake has not been verified. This paper is excluded from event counts.')}</p>`:''}${p.proof.some(v=>v.startsWith('表 '))?`<p class="caption">${t('按原论文表中数据行核对，从 1 起算，不含表头。入选样本仅说明研究使用了这场地震。','Rows are numbered from 1, excluding headers. Inclusion means this earthquake was used as a sample.')}${p.id==='10.1093/gji/ggz081'?linkOut('https://academic.oup.com/view-large/136097941',t('查看表 1','View Table 1')+' ↗'):''}</p>`:''}${samplePaper(p)?`<a class="bp-all" href="${base('?scope=all&method=bp-figure')}">${t('打开 56 场反投影图解','Explore 56 back-projection plots')} ↗</a>`:''}${names.map(e=>`<a class="proof" href="${eventURL(e.i)}${samplePaper(p)?'#imaging':''}"><span>${esc(label(e))} · ${e.d} ${ic('upRight',13)}</span><small>${esc(english?proofEN(p.proof[p.events.indexOf(e.i)]):p.proof[p.events.indexOf(e.i)])}</small></a>`).join('')}
+ <section class="note-block"><h3>${names.length?t('震例关联依据','Event association'):t('专题研究','Subject study')}</h3>${!names.length?`<p class="caption">${t('依据研究主题收录。暂未核实与库内某次地震的直接关联，不计入震例论文数。','Indexed by subject. A link to a specific earthquake has not been verified. This paper is excluded from event counts.')}</p>`:''}${p.proof.some(v=>v.startsWith('表 '))?`<p class="caption">${t('按原论文表中数据行核对，从 1 起算，不含表头。入选样本仅说明研究使用了这场地震。','Rows are numbered from 1, excluding headers. Inclusion means this earthquake was used as a sample.')}${p.id==='10.1093/gji/ggz081'?linkOut('https://academic.oup.com/view-large/136097941',t('查看表 1','View Table 1')+' ↗'):''}</p>`:''}${samplePaper(p)?`<a class="bp-all" href="${base('?scope=all&method=bp-figure')}">${t('打开 56 场反投影图解','Explore 56 back-projection plots')} ↗</a>`:''}${proofRows(p,names)}
  <p class="caption">${t('题录来源','Metadata')} · ${esc(p.sources.join(' / '))}</p></section>
  <div class="modal-actions">${linkOut(ext(p),(isIndexOnly(p)?t('访问索引','Open index'):t('查看原文','Open source'))+' '+ic('upRight'),'primary-button')}
  <button class="line" data-act="cite">${ic('copy',15)} ${t('复制引文','Copy citation')}</button>
@@ -1869,6 +1881,7 @@ function noteBody(p){
  ${star(p.id,true)}</div></div>`;
 }
 const evidenceTerms=[
+ ['补充表 S1 · 样本','Table S1 · Sample'],['多震例 · ISC 书目及 USGS 有限断层','Sample · ISC bibliography and USGS finite fault'],
  ['补充表 S2 · 样本', 'Table S2 · Sample'],['灾区关联', 'Affected area'],['机构简报', 'Institutional bulletin'],
  ['震中', 'Epicentre'],['团队发布页', 'Research group'],['时刻核对', 'Matched origin time'],
  ['标题地名', 'Title location'],['摘要地名', 'Abstract location'],['年份', 'year'],

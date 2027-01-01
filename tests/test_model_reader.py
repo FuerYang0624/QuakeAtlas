@@ -95,6 +95,33 @@ class ReaderTests(unittest.TestCase):
         self.assertFalse(reader.recent(item(date='2027-01-02'),{},today))
         self.assertFalse(reader.recent(item(basis='seen'),{},today))
 
+    def test_priority_across_years_and_trusted_dates(self):
+        today = reader.asdate('2027-01-01T03:30:00Z').date()
+        cfg = {'backfill': True, 'since': '2026-12-28'}
+        self.assertTrue(reader.recent(item(date='2026-12', indexedAt='2026-12-31'), cfg, today))
+        self.assertFalse(reader.recent(item(date='2027-02', indexedAt='2027-01-01'), cfg, today))
+        self.assertFalse(reader.recent(item(basis='registered', indexedAt='2027-01-01'), cfg, today))
+        keys = ['old', 'thismonth', 'new', 'priority', 'historic']
+        data = zip(keys, [7,7,8,7,8], ['2005-03-01','2026-12-20','2027-01-01','2026-12-30','2014-02-25'])
+        works = {'10.1234/'+k:item(id='10.1234/'+k, title='Fault displacement at '+k, date=d, events=[i])
+                 for k,i,d in data}
+        order = [p['id'].split('/')[-1] for p in reader.queue(works,cfg,{},today,{7})]
+        self.assertEqual(order, ['priority','new','thismonth','old','historic'])
+        cfg['backfill'] = False
+        self.assertEqual(len(reader.queue(works,cfg,{},today,{7})),3)
+
+    def test_existing_translation_prompts_for_notes_only(self):
+        p = item(publisherTitle='已核实译题', _abstract=SOURCE)
+        fields, body = reader.prepare(p,'n/a')
+        self.assertEqual(fields,['zh','en'])
+        self.assertNotIn('translation',str(body))
+        self.assertNotIn('n/a',str(body))
+        result = reader.validated(p,fields,chat({k:ANSWER[k] for k in fields}))
+        self.assertTrue(reader.apply_one(p,dict(p),result))
+        self.assertEqual(p['publisherTitle'],'已核实译题')
+        self.assertEqual(p['zh'],ANSWER['zh'])
+        self.assertNotIn('translation',p)
+
     def test_budget_is_persistent_and_reserves_on_failure(self):
         with tempfile.TemporaryDirectory() as tmp:
             home = Path(tmp)
@@ -115,6 +142,28 @@ class ReaderTests(unittest.TestCase):
             new=reader.Budget(home,5).row
             self.assertGreater(new['micro'],1000)
             self.assertEqual(new['calls'],2)
+
+    def test_interactive_rotation_preserves_working_key_until_verified(self):
+        import rotate_key
+        with tempfile.TemporaryDirectory() as tmp:
+            home=Path(tmp)
+            (home/'reading.json').write_text('{}')
+            path=home/'deepseek.key'
+            path.write_text('existing')
+            key='sk-'+'0'*32
+            with patch.object(rotate_key,'accepted',return_value=False) as check:
+                self.assertFalse(rotate_key.replace(home,''))
+                check.assert_not_called()
+                self.assertFalse(rotate_key.replace(home,key))
+                self.assertEqual(path.read_text(),'existing')
+                with patch.object(rotate_key,'accepted',return_value=True):
+                    self.assertTrue(rotate_key.replace(home,key))
+                    self.assertEqual(reader.secret(home),key)
+                    self.assertEqual(path.stat().st_mode & 0o777,0o600)
+                    home.chmod(0o755)
+                    with self.assertRaises(ValueError):
+                        rotate_key.replace(home,key)
+                    home.chmod(0o700)
 
     def test_guarded_home_and_no_redirect(self):
         with tempfile.TemporaryDirectory() as tmp:

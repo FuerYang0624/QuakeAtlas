@@ -270,6 +270,18 @@ def near_year(s,key,year):
         nearest=min(d for d,_ in candidates)
         if any(y==year and d<=nearest+2 for d,y in candidates):return True
     return False
+def review_example(title,abstract,key):
+    """A review using a named disaster as an introductory example is topical."""
+    if not re.search(r'\b(?:review|overview|survey of)\b|综述|研究进展',title+' '+abstract[:600],re.I):
+        return False
+    mentions=[s for s in re.split(r'(?<=[.?!])\s+|[。！？]',abstract) if key in fold(s)]
+    if len(mentions)!=1:return False
+    sentence=fold(mentions[0])
+    prefix=sentence[:sentence.index(key)]
+    if not re.search(r'\b(?:such as|for example|for instance|e g)\b.{0,85}$|(?:例如|比如|诸如).{0,40}$',prefix):
+        return False
+    return not re.search(r'\b(?:we|our)\b|\b(?:modelled|modeled|simulated|inverted|reconstructed|validated|analysed|analyzed|tested|benchmark)\b|本文|反演|模拟了|验证了',sentence)
+
 class Index:
     def __init__(self,events):
         self.e={e['id']:e for e in events}
@@ -378,6 +390,7 @@ class Index:
         result={};evidence={};priority={}
         for key in sorted(names|ba,key=lambda a:(-len(a),a)):
             in_t=key in names
+            if not in_t and review_example(title,ab,key):continue
             parts=ts if in_t else body
             matches=[]
             for i,level in self.byname[key].items():

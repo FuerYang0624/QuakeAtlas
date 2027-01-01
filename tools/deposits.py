@@ -176,7 +176,6 @@ def paged_result(fetch_page,before,expected,size,budget,tries=3):
     return best,('changed deposit count' if best['meta']['total']!=high else 'incomplete page')
 
 def window(probe,field,start,end,budget,limit=8):
-    from metadata import datacite
     if field not in ('created','updated'):raise ValueError('Invalid field')
     q=f'{field}:[{start}T00:00:00Z TO {end}] AND {RECENT} AND {SECONDARY}'
     # If newly indexed records enter the previously fixed time window,
@@ -184,48 +183,65 @@ def window(probe,field,start,end,budget,limit=8):
     # Restart once without lowering the number of identifiers owed.
     page_size=200
     base={'query':q,'page[size]':page_size,'fields[dois]':FIELDS+',updated'}
+    def request(cursor):
+        return get(API,{**base,'page[cursor]':cursor},timeout=42,attempts=2,size=20_000_000)
+    cursor_window(probe,request,field,start+'T00:00:00Z',end,budget,page_size,limit,data_only=True)
+
+
+def cursor_window(probe,request,field,start,end,budget,page_size,limit,*,data_only=False):
+    """Keep one fixed cutoff, one complete snapshot and one bounded restart.
+
+    Do not mix the first half of one cursor with the second half of another.
+    Retain the last successful watermark on short, unstable or missing pages.
+    """
+    from metadata import datacite
     minimum=0
     for attempt in range(2):
-        seen=set();target=None;pending=[];cursor="1";used={cursor}
+        seen=set();target=None;pending=[];cursor='1';used={cursor}
         def emit():
-            for converted,n in pending:probe.accept(converted,n)
+            for converted,n in pending:
+                probe.accept(converted,n)
             pending.clear()
-        for number in range(1,limit+1):
-            if time.monotonic()>=budget:
-                emit();probe.issue('transfer budget');return
-            def request():
-                return get(API,{**base,'page[cursor]':cursor},timeout=42,attempts=2,size=20_000_000)
-            try:page,issue=paged_result(request,len(seen),target,page_size,budget)
-            except Exception:
-                emit();raise
-            observed=page['meta']['total']
-            if issue=='changed deposit count' and not attempt and observed>(target or 0):
-                minimum=observed
-                time.sleep(3)
-                break
-            if issue or observed<minimum:
-                emit();probe.issue(issue or 'changed deposit count');return
-            target=observed
-            items=page['data'];converted=[]
-            for row in items:
-                k=identity(row)
-                a=row['attributes'];stamp=a.get(field)
-                if k in seen or not stamp or not start<=iso(asdate(stamp))<=end:
-                    emit();probe.issue('inconsistent deposit page');return
-                seen.add(k)
-                p=datacite(row)
-                if p and p['kind']=='data':converted.append(p)
-            if len(seen)>target:
-                emit();probe.issue('excess deposit rows');return
-            pending.append((converted,len(items)))
-            if len(seen)==target:
-                emit();probe.queries.append(field+' '+start+' – '+end[:10]);return
-            cursor=cursor_after(page,used)
-            if not cursor:
-                emit();probe.issue('missing deposit cursor');return
-            time.sleep(2)
-        else:
-            emit();probe.issue('deposit page limit');return
+        try:
+            for _ in range(limit):
+                if time.monotonic()>=budget:
+                    probe.issue('transfer budget');return
+                page,issue=paged_result(lambda:request(cursor),len(seen),target,page_size,budget)
+                observed=page['meta']['total']
+                if target is not None and observed!=target:
+                    if not attempt and time.monotonic()+3<budget:
+                        minimum=max(observed,target)
+                        pending.clear()
+                        time.sleep(3)
+                        break
+                    probe.issue('changed deposit count');return
+                if observed<minimum:
+                    probe.issue('changed deposit count');return
+                target=observed
+                items=page['data'];converted=[]
+                for row in items:
+                    k=identity(row)
+                    stamp=row['attributes'].get(field)
+                    if k in seen or not stamp or not start<=iso(asdate(stamp))<=end:
+                        probe.issue('inconsistent deposit page');return
+                    seen.add(k)
+                    p=datacite(row)
+                    if p and (not data_only or p['kind']=='data'):converted.append(p)
+                if len(seen)>target:
+                    probe.issue('excess deposit rows');return
+                pending.append((converted,len(items)))
+                if issue:
+                    probe.issue(issue);return
+                if len(seen)==target:
+                    probe.queries.append(field+' '+start[:10]+' – '+end[:10]);return
+                cursor=cursor_after(page,used)
+                if not cursor:
+                    probe.issue('missing deposit cursor');return
+                time.sleep(2)
+            else:
+                probe.issue('deposit page limit');return
+        finally:
+            emit()
     probe.issue('changed deposit count')
 
 def monitor(probe,deep=False):

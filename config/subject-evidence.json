@@ -1,4 +1,17 @@
 {
+  "10.21924/cst.11.2.2026.2013": {
+    "journal": "Communications in Science and Technology",
+    "year": "2026",
+    "tags": [
+      "tsunami",
+      "landslide",
+      "synthesis"
+    ],
+    "source": "https://doi.org/10.21924/cst.11.2.2026.2013",
+    "basis": "滑坡海啸数值模拟综述，帕卢及喀拉喀托仅为摘要开篇举例，未核实单独反演。",
+    "sourceTitle": "Numerical modeling of landslide-generated tsunamis: methods and open challenges",
+    "sourceRevision": 0
+  },
   "10.1073/pnas.97.9.4561": {
     "journal": "Proceedings of the National Academy of Sciences",
     "year": "2000",

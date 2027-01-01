@@ -112,7 +112,14 @@ def tracked(p):
                 and re.fullmatch('oa-w[0-9]{5,14}',key)
                 and p.get('url')=='https://openalex.org/'+key[3:].upper()):return ''
     if ' · ' in name and re.search('[\u3400-\u9fff]',label):name=label
-    return venue(p) or TRACKED.get(serial_key(serial_title(name) or name),'')
+    code=venue(p) or TRACKED.get(serial_key(serial_title(name) or name),'')
+    # Permit a single reviewed edition outside our regular journal list.
+    # Other papers in the same journal must not inherit this exception.
+    if not code and key in REVIEWED:
+        raw=p.get('_abstract')
+        check=dict(p,abstractAvailable=True) if raw else p
+        if reviewed_subject(check):return 'reviewed'
+    return code
 
 # Broader source families include news, engineering and lab biology. Require
 # geophysical evidence and never assume "rupture" means a tectonic fault.

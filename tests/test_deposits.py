@@ -209,6 +209,27 @@ class Harvest(unittest.TestCase):
             self.assertNotEqual(p.status()['status'],'ok')
             self.assertFalse(p.rows)
 
+    def test_primary_datacite_feed_restarts_without_mixing_identifiers(self):
+        stamp=iso(now())
+        rows=[deposit('10.5281/zenodo.'+str(1678100+i),typ='Dataset',created=stamp)for i in range(52)]
+        first=[page(*rows[:50],total=51,cursor='a'),page(*rows[-2:],total=52)]
+        with patch.object(dep.time,'sleep'),patch.object(update,'get')as get:
+            # A new DOI can be inserted on page 1. The change is detected on page 2.
+            get.side_effect=first+[page(*rows[2:],total=52,cursor='b'),page(*rows[:2],total=52)]
+            p=update.Probe('dc')
+            update.dc_stream(p,page_size=50)
+            self.assertEqual(p.status()['status'],'ok')
+            self.assertEqual(len(p.rows),52)
+            self.assertEqual({r['id']for r in p.rows},{r['id']for r in rows})
+            self.assertEqual(get.call_args_list[0],get.call_args_list[2])
+            for repeat in ([page(rows[0])], [page(*rows[:50],total=52,cursor='b'),page(*rows[49:],total=53)]):
+                get.side_effect=first+repeat
+                p=update.Probe('dc',{'success':STAMP})
+                update.dc_stream(p,page_size=50)
+                self.assertNotEqual(p.status()['status'],'ok')
+                self.assertEqual(p.status()['success'],STAMP)
+                self.assertIn('changed deposit count',p.problems)
+
     def test_live_cursor_preserves_query_and_rejects_loops(self):
         stamp=iso(now())
         rows=[deposit('10.5281/zenodo.'+str(4833200+i),typ='Dataset',created=stamp)for i in range(51)]
@@ -216,7 +237,7 @@ class Harvest(unittest.TestCase):
             for token in ['abc%2Bz','1',None]:
                 get.reset_mock();get.side_effect=[page(*rows[:50],total=51,cursor=token),page(rows[50],total=51)]
                 p=update.Probe('dc')
-                update.dc_stream(p)
+                update.dc_stream(p,page_size=50)
                 self.assertEqual(get.call_args_list[0].args[1]['page[cursor]'],'1')
                 if token=='abc%2Bz':
                     self.assertEqual(get.call_args_list[1].args[1]['page[cursor]'],'abc+z')

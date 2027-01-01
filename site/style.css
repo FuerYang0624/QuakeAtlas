@@ -449,6 +449,10 @@ dialog .dialog-bar+.dialog-panel .paper-dialog h2{margin-top:8px}
 .version a,.proof{color:var(--brand);font-weight:530}
 .version span{white-space:nowrap}
 .proof{border:none;padding:3px 0 10px;flex-wrap:wrap;row-gap:4px}
+.more-evidence{font-size:14px;color:var(--brand);border-top:1px solid var(--thin)}
+.more-evidence summary{cursor:pointer;padding:12px 0;font-weight:580}
+.more-evidence .proof{border-top:1px solid var(--thin);padding:10px 0}
+.more-evidence .proof small{overflow-wrap:anywhere}
 .modal-actions{margin-top:23px;border-top:1px solid var(--line);padding-top:19px}
 .modal-actions .save{margin-left:auto}
 .toast{opacity:0;z-index:20;background:#2c2825ee;color:white;box-shadow:0 6px 35px #251f1930;position:fixed;bottom:max(24px,env(safe-area-inset-bottom));left:50%;transform:translate(-50%,12px);padding:10px 20px;border-radius:9px;transition:transform .18s,opacity .18s;pointer-events:none;font-size:14px;max-width:90vw;width:max-content}
