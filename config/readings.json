@@ -1,4 +1,21 @@
 {
+  "10.1016/j.tecto.2012.10.010": {
+    "sourceTitle": "The earthquakes of 29 July 2003, 12 February 2007, and 17 December 2009 in the region of Cape Saint Vincent (SW Iberia) and their relation with the 1755 Lisbon earthquake",
+    "sourceRevision": 0,
+    "translation": "伊比利亚半岛西南部圣维森特角地区 2003 年 7 月 29 日、2007 年 2 月 12 日和 2009 年 12 月 17 日地震及其与 1755 年里斯本地震的关系",
+    "zh": "作者反演体波记录和断层上的运动学滑动分布，比较圣维森特角附近三场地震。三场地震的破裂尺度、震源深度和破裂速度等参数相近，断层几何却有差别。前两次以逆冲为主，2009 年地震表现为近直立断层上的倾滑。作者借此讨论区域构造，不能据此唯一确定 1755 年里斯本大地震的发震断层。",
+    "en": "Body-wave and kinematic slip inversions indicate broadly similar source dimensions, depths and rupture speeds. The first two events involved thrusting, whereas the 2009 event showed dip slip on a vertical plane. The historical Lisbon source remains uncertain.",
+    "tags": [
+      "source",
+      "waveform",
+      "rupture"
+    ],
+    "roles": {
+      "usp000c3mp": "ISC 书目 · 日期",
+      "usp000f4qu": "ISC 书目 · 日期",
+      "usp000h543": "ISC 书目 · 日期"
+    }
+  },
   "10.1002/2015jb012426": {
     "sourceTitle": "Rupture characteristics of major and great (Mw ≥ 7.0) megathrust earthquakes from 1990 to 2015: 1. Source parameter scaling relationships",
     "sourceRevision": 0,

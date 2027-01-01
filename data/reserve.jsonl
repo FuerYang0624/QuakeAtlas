@@ -5426,7 +5426,6 @@
 {"solutions":{"usgs":{"id":"usp000c3hc","t":"2003-07-27T19:08:03Z","lat":38.543,"lon":141.025,"z":10.0,"m":5.1,"type":"mwc","place":"2 km WSW of Kogota, Japan","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"usp000c3hy","t":"2003-07-27T22:50:25Z","lat":-1.008,"lon":69.653,"z":10.0,"m":5.4,"type":"mwc","place":"Carlsberg Ridge","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"usp000c3jj","t":"2003-07-28T03:28:41Z","lat":-1.194,"lon":67.58,"z":10.0,"m":5.7,"type":"mwb","place":"Carlsberg Ridge","products":["moment-tensor"]}}}
-{"solutions":{"usgs":{"id":"usp000c3mp","t":"2003-07-29T05:31:26Z","lat":35.694,"lon":-10.565,"z":10.0,"m":5.4,"type":"mwc","place":"206 km SW of Sagres, Portugal","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"usp000c3n9","t":"2003-07-29T14:02:51Z","lat":-21.58,"lon":-68.252,"z":125.9,"m":5.2,"type":"mwc","place":"119 km NE of Calama, Chile","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"usp000c3nd","t":"2003-07-29T15:43:14Z","lat":23.3,"lon":120.975,"z":33.0,"m":4.4,"type":"ml","place":"54 km SSE of Lugu, Taiwan"}}}
 {"solutions":{"usgs":{"id":"usp000c3nw","t":"2003-07-29T19:33:30Z","lat":-61.307,"lon":154.797,"z":10.0,"m":5.5,"type":"mwc","place":"Balleny Islands region","products":["moment-tensor"]}}}
@@ -19975,7 +19974,6 @@
 {"solutions":{"usgs":{"id":"usp000h53n","t":"2009-12-16T17:42:04Z","lat":-6.985,"lon":155.373,"z":69.6,"m":5.0,"type":"mb","place":"74 km S of Panguna, Papua New Guinea"}}}
 {"solutions":{"usgs":{"id":"usp000h53q","t":"2009-12-16T18:54:42Z","lat":-15.922,"lon":-173.551,"z":10.0,"m":5.0,"type":"mwc","place":"26 km E of Hihifo, Tonga","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"usp000h53t","t":"2009-12-16T20:28:01Z","lat":-15.139,"lon":-173.471,"z":10.0,"m":5.0,"type":"mb","place":"96 km NNE of Hihifo, Tonga"}}}
-{"solutions":{"usgs":{"id":"usp000h543","t":"2009-12-17T01:37:48Z","lat":36.463,"lon":-9.9,"z":19.8,"m":5.6,"type":"mwc","place":"104 km SW of Sagres, Portugal","sig":1222,"products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"usp000h546","t":"2009-12-17T04:41:54Z","lat":3.103,"lon":125.618,"z":145.9,"m":5.0,"type":"mb","place":"192 km NNE of Laikit, Laikit II (Dimembe), Indonesia"}}}
 {"solutions":{"usgs":{"id":"usp000h54f","t":"2009-12-17T14:55:36Z","lat":42.447,"lon":-30.565,"z":4.0,"m":5.5,"type":"mwc","place":"Azores Islands region","products":["moment-tensor"]}}}
 {"solutions":{"usgs":{"id":"usp000h54k","t":"2009-12-17T20:01:21Z","lat":51.398,"lon":179.963,"z":35.0,"m":5.8,"type":"mwc","place":"241 km WSW of Adak, Alaska","products":["moment-tensor"]},"emsc":{"id":"20091217_0000042","t":"2009-12-17T20:01:23Z","lat":51.56,"lon":179.94,"z":51.0,"m":5.8,"type":"mw","place":"Rat Islands, Aleutian Islands"}}}
