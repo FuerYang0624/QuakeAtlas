@@ -2,7 +2,7 @@
 from __future__ import annotations
 from collections import Counter
 from metadata import *
-from evidence import contradiction
+from evidence import contradiction,dates as evidence_dates
 import reading_guard
 from catalogue import jsonlines, cases
 import argparse, time
@@ -76,6 +76,22 @@ def chengduo(source):
 # Dates must be checked as calendar values. A bag of numbers cannot
 # distinguish 6 February from 2 June. Leave ambiguous numeric dates alone.
 _MONTH_DAY=re.compile(r'(?<!\d)(\d{1,2})\s*月\s*(\d{1,2})\s*[日号]')
+def title_dates(title):
+    # Event matching starts in 2000. A paper can still describe a historical
+    # shock, so check those calendar dates without expanding the event index.
+    from associate import explicit_dates
+    dates=explicit_dates(title)
+    if re.search(r'(?<!\d)19\d\d(?!\d)',title):
+        from datetime import date
+        from evidence import NUMERIC_END
+        if (not NUMERIC_END.search(title) and len(re.findall(r'(?<!\d)(?:1[7-9]|20)\d\d(?!\d)',title))==1
+                and not re.search(r'\w/\w|\d\s*/\s*[A-Za-z]',title)):
+            for y,m,d in evidence_dates(title):
+                if y>=2000:continue
+                try:dates.add(date(y,m,d).isoformat())
+                except ValueError:pass
+    return dates
+
 def matches_calendar(title,translation):
     if not title or not translation:return False
     if not (_MONTH_DAY.search(translation) or _MONTH_DAY.search(title)):return True
@@ -94,8 +110,8 @@ def matches_calendar(title,translation):
 
 def calendar_title(translation,title):
     if not translation or not _MONTH_DAY.search(translation):return translation
-    from associate import explicit_dates,shared_date
-    dates=explicit_dates(title)
+    from associate import shared_date
+    dates=title_dates(title)
     if len(dates)!=1 or shared_date(title) or len(_MONTH_DAY.findall(translation))!=1:return translation
     y,m,d=map(int,next(iter(dates)).split('-'))
     if m==d or d>12:return translation
@@ -348,9 +364,12 @@ def audit_public_note(p):
     title=p['title']
     reading_guard.screen(p)
     if not p.get('publisherTitle') and p.get('translation'):
-        t=reviewed_candidate(p['translation'],title)
+        # Validate exactly what the reader sees. Formatting can expose a date
+        # conflict that was hidden by a postposed year. Quarantine only the
+        # faulty machine title; retain the DOI, source title and valid guide.
+        t=typeset(reviewed_candidate(p['translation'],title),title)
         if not translated_title(t,title):p.pop('translation',None)
-        else:p['translation']=typeset(t,title)
+        else:p['translation']=t
     if bool(p.get('zh'))!=bool(p.get('en')):
         for field in ('zh','en'):p.pop(field,None)
     if p.get('zh') and not consistent_subject(title,p.get('zh','')+' '+p.get('en',''),p.get('_abstract')):
@@ -363,9 +382,9 @@ def reusable(v,p):
     if not v:return {}
     x={'model':v.get('model','Qwen3-4B')}
     title=p['title'];ab=p.get('_abstract','')
-    t=reviewed_candidate(v.get('translation'),title)
+    t=typeset(reviewed_candidate(v.get('translation'),title),title)
     if translated_title(t,title) and not reading_guard.title_problem(title,t,strict=True):
-        x['translation']=typeset(t,title)
+        x['translation']=t
     if v.get('zh') and v.get('en') and len(ab)>=100 and fold(ab)!=fold(title):
         src=title+' '+ab;both=v['zh']+' '+v['en']
         if (not reading_guard.restates(title,x.get('translation') or p.get('translation'),v['zh'],v['en']) and

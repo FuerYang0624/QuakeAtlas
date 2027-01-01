@@ -19,7 +19,7 @@ def top_journals():
     page = get('https://api.crossref.org/works',
                {'filter': filters, 'select': 'DOI,title,ISSN', 'rows': 60,
                 'sort': 'created', 'order': 'desc'},
-               attempts=1, timeout=16, size=600000)
+               attempts=2, timeout=16, size=600000)
     rows = page['message']['items']
     if not rows:
         raise ValueError('Empty priority index')
@@ -29,7 +29,7 @@ def top_journals():
 
 
 def preprints():
-    feed = get(earth_archive.FEED, text=True, attempts=1, timeout=15, size=2000000)
+    feed = get(earth_archive.FEED, text=True, attempts=2, timeout=15, size=2000000)
     return {key + '/' + stamp for key, stamp in earth_archive.feed(feed).items()}
 
 
@@ -41,7 +41,7 @@ def deposits():
     doc = get('https://api.datacite.org/dois',
               {'query': query,
                'sort': '-created', 'page[size]': 30, 'fields[dois]': 'doi,created,titles'},
-              attempts=1, timeout=30, size=600000)
+              attempts=2, timeout=30, size=600000)
     keys = {doi(row['id']) for row in doc['data'] if row.get('type') == 'dois' and doi(row['id'])}
     if not keys:
         raise ValueError('Empty repository index')
@@ -66,16 +66,20 @@ def check(home):
     file = home / 'research-feeds.json'
     checks = {'journals': top_journals, 'eartharxiv': preprints, 'datacite': deposits}
     batch = {}
+    times = {}
     with ThreadPoolExecutor(max_workers=len(checks)) as workers:
         jobs = {workers.submit(f): k for k, f in checks.items()}
         for task in as_completed(jobs):
             source = jobs[task]
             try:
                 batch[source] = task.result()
+                times[source] = iso(now())
             except Exception as exc:
                 print('Research feed unavailable', source, type(exc).__name__, flush=True)
     state, changed = reconcile(read(file, {}), batch, iso(now()))
     if batch:
+        for source, stamp in times.items():
+            state[source]['at'] = stamp
         write(file, state)
     print('Research signals', {k: len(v) for k, v in sorted(batch.items())}, 'changed', changed, flush=True)
     return changed

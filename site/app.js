@@ -209,6 +209,7 @@ function deltaBar(e){
  <div><a class="more" href="${esc(eventURL(e.i))}?kind=research&amp;sort=added#catalog">${t('按收录时间查看','Review latest')}</a>
  <button class="line" data-act="reviewed">${ic('check',14)} ${t('标为已看','Mark reviewed')}</button></div></div>`;
 }
+const authorHome=()=>linkOut('https://fueryang0624.github.io/',t('杨俯尔 · 学术主页','Fuer Yang')+' '+ic('upRight',14),'author-home');
 function header(){
  const changed=[...saves].filter(i=>updatedResearch(byId.get(i))).length;
  const compact={home:t('震例','Events'),library:t('文献','Library'),weekly:t('周报','Week'),shelf:t('关注','Saved'),about:t('说明','About')};
@@ -218,11 +219,10 @@ function header(){
  <nav aria-label="${t('主导航','Main navigation')}">${nav.map(([k,v])=>`<a href="${base(k==='weekly'?k+'/':paths[k])}" ${(tab===k||(tab==='event'&&k==='home'))?'aria-current="page"':''}><span class="full-nav">${v}</span><span class="small-nav">${compact[k]}</span>${k==='shelf'&&changed?'<sup class="unseen" title="'+t('文献有变动的震例','Events with updates')+'">'+fmt(changed)+'</sup>':k==='shelf'&&(saves.size+savedPapers.size)>0?'<sup>'+fmt(saves.size+savedPapers.size)+'</sup>':''}</a>`).join('')}</nav>
  <div class="head-actions">${tab!=='event'?compactSync():''}
  <button data-act="lang" class="lang" aria-label="${t('Switch to English','切换到中文')}">${ic('world',16)}<span>${t('EN','中文')}</span></button>
- <button data-act="rss" class="header-rss">${ic('rss',15)} ${t('订阅','RSS')}</button>
  </div></div>`;
  $('#foot').innerHTML=`<div class="wrap footer"><div class="tinybrand"><img width="22" height="22" alt="" src="${mark}">QuakeAtlas <span>${t('震例文库','')}</span></div>
  <p>${t('基于公开目录和科研题录整理，仅供文献研究。','An independent public research index. For literature research only.')}</p>
- <a href="${base(paths.about)}">${t('来源与方法','Methods')}</a>${linkOut(repo,'GitHub '+ic('upRight',13))}<button data-act="rss">RSS</button></div>`;
+ ${authorHome()}<a href="${base(paths.about)}">${t('来源与方法','Methods')}</a>${linkOut(repo,'GitHub '+ic('upRight',13))}<button data-act="rss">RSS</button></div>`;
 }
 const narrow=matchMedia('(max-width:1024px)');
 narrow.addEventListener?.('change',()=>{
@@ -753,15 +753,16 @@ function latestCard(p){
  return `<article class="latest"><div><a href="${eventURL(e.i)}" class="new-event">${esc(label(e))}</a><time>${esc(p.date)}</time></div>
  <a class="latest-title" href="${eventURL(e.i,p.id)}">${esc(pTitle(p))}</a><div class="journal">${p.kind==='preprint'?badge(p.kind):''}${journals.venue(p,'rail')}</div></article>`
 }
+const needsReview=()=>!meta.at||Date.now()-Date.parse(meta.at)>45*60000;
 function compactSync(){
- const stamp=beijing(meta.at).slice(5),stale=!meta.at||Date.now()-Date.parse(meta.at)>10*3600000;
- const hint=t('查看服务器更新和 GitHub 定时检索记录，时间为北京时间。','Check source status and recent automatic refreshes. Time is UTC+8.');
- return `<a class="brief-sync" href="${base(paths.about)}#checks" title="${hint}"><i class="${stale?'stale':''}"></i>${stale?t('待更新','Stale'):t('最近检查','Checked')} <time datetime="${esc(meta.at)}">${stamp}</time> ${t('北京','UTC+8')}</a>`
+ const stamp=beijing(meta.at).slice(5),stale=needsReview();
+ const hint=t('本版最近一次文献综合检索，约每 30 分钟一轮。查看重点来源快查和更新记录。','Latest published literature search, about every 30 minutes. See priority feeds and checks.');
+ return `<a class="brief-sync" href="${base(paths.about)}#checks" title="${hint}"><i class="${stale?'stale':''}"></i>${stale?t('文献检索待更新','Search delayed'):t('文献检索','Last search')} <time datetime="${esc(meta.at)}">${stamp}</time> ${t('北京','UTC+8')}</a>`
 }
 function lastSync(){
  const missing=Object.values(meta.sources).filter(s=>s.status&&s.status!=='ok').length;
- const stale=!meta.at||Date.now()-Date.parse(meta.at)>10*3600000;
- return `<a class="sync" href="${base(paths.about)}#checks"><i class="${stale?'stale':''}"></i>${t('最近检查','Checked')} ${beijing(meta.at).slice(5)} ${t('北京','UTC+8')}${stale?` · ${t('待更新','Stale')}`:missing?` · ${missing} ${t('项需留意','notices')}`:''}</a>`;
+ const stale=needsReview();
+ return `<a class="sync" href="${base(paths.about)}#checks"><i class="${stale?'stale':''}"></i>${t('文献检索','Last search')} ${beijing(meta.at).slice(5)} ${t('北京','UTC+8')}${stale?` · ${t('待更新','Stale')}`:missing?` · ${missing} ${t('项需留意','notices')}`:''}</a>`;
 }
 function home(){
  $('#main').innerHTML=spotlight()+`<div class="wrap layout">
@@ -1588,7 +1589,7 @@ function lookupInfo(lookup){
  return `<details class="lookup-info">
  <summary>${t('自动检索记录','Search history')}</summary>
  ${current?.tracked?`<p>${t('重点轮查地名','Priority query')} · <span>${esc(current.tracked.join(' / '))}</span></p>`:''}
- <p>${t('全库最近检查','Index checked')}<br><time>${beijing(meta.at)} · UTC+8</time></p>
+ <p>${t('文献综合检索','Literature search')}<br><time>${beijing(meta.at)} · UTC+8</time></p>
  ${lookup?`<p>${t('最近按震例补查','Last event search')}<br><time>${last} · UTC+8</time></p>
  <p>Crossref · ${t('题名检索','Title search')}<br><span>${esc(lookup.query)}</span></p>
  <p>${t('仅记录收到检索结果的时间。仍需核对地名、日期和震级。','This timestamp records a response. Location, date and magnitude are checked separately.')}</p>`:
@@ -2104,16 +2105,38 @@ function issueText(code){
   'new year pending':t('本年目录尚未发布，已查上年','Current year pending, checked previous year'),'HTTP 502':t('上游网关暂不可用','Upstream gateway unavailable'),'HTTP 403':t('上游未开放访问','Access restricted'),URLError:t('连接失败','Connection error'),'dense day':t('单日数据过密','Dense daily bulletin')};
  return reason[code]||t('查询未完成','Retrieval incomplete')
 }
+function probeReport(){
+ const p=meta.probes||{};
+ const clock=value=>Number.isFinite(Date.parse(value))?
+   `<time datetime="${esc(value)}">${beijing(value).slice(5)}</time>`:'—';
+ const row=(label,period,value)=>`<div><span>${label}</span><span>${period}</span><b>${clock(value)}</b></div>`;
+ const bulletin=t('每 3 分钟','3 min'),priority=t('每 5 分钟','5 min');
+ const stale=needsReview();
+ return `<div class="probe-log">
+ <div class="probe-lead"><div><strong>${t('文献综合检索','Literature search')}</strong> ${clock(meta.at)}</div>
+ <span>${t('约每 30 分钟','About every 30 min')}</span>
+ <span>${t('本轮新增','Added')} <b>${fmt(meta.added||0)}</b> ${t('条资料',meta.added===1?'record':'records')}</span></div>
+ ${stale?`<p class="probe-warning">${t('本页的综合检索记录已超过 45 分钟，请查看运行记录确认进度。','The published search is over 45 minutes old. Check workflow progress above.')}</p>`:''}
+ <div class="probe-rows">
+ <div class="probe-heading"><span>${t('快查来源','Quick checks')}</span><span>${t('计划间隔','Interval')}</span><span>${t('本版最近成功','Last success')}</span></div>
+ ${row('GRL · EPSL · PNAS',priority,p.journals)}
+ ${row('EarthArXiv',priority,p.eartharxiv)}
+ ${row('DataCite',priority,p.datacite)}
+ ${row('USGS',bulletin,p.usgs)}
+ ${row(t('中国地震台网','CENC'),bulletin,p.cenc)}
+ </div>
+ <p>${t('均为北京时间。快查用来发现线索，时间随网站发布同步。综合检索核对论文、预印本、数据和报告，即使没有新增也会记录。','All times are UTC+8. Quick checks flag new material. The table updates on publication. Literature checks cover papers, preprints, data and reports, including runs with no additions.')}</p></div>`;
+}
 function originHistory(){
  const changes=meta.origin||[],last=changes[0];
  const trigger=r=>r.path==='events'?t('台网快查','Bulletins'):t('资料检索','Research');
- const caption=last?beijing(last.at).slice(5):t('仅在内容变化时发布','Publishes on change');
- return `<details class="check-log recent-runs origin-changes"><summary>${ic('waves',16)}${t('独立服务器更新','Server updates')}<span>${caption}</span>${ic('chevron',12)}</summary>
+ const caption=last?beijing(last.at).slice(5):t('暂无记录','No records yet');
+ return `<details class="check-log recent-runs origin-changes"><summary>${ic('waves',16)}${t('服务器检索记录','Server checks')}<span>${caption}</span>${ic('chevron',12)}</summary>
  <div class="check-detail">
- <p>${t('每 3 分钟检查 USGS 和中国地震台网，每 5 分钟查看 GRL、EPSL、PNAS、EarthArXiv 与 DataCite 的更新线索。常规增量检索约每 30 分钟一次，有新线索时提前查。只展示实际改变公开数据的批次。','Bulletins are checked every 3 minutes, priority journal, preprint and repository feeds every 5 minutes. New leads can advance the usual 30-minute sweep. Recent completed searches suppress duplicate work.')}</p>
- ${last?`<div class="history-line"><b>${t('北京时间','UTC+8')}</b><b>${t('查新内容','Type')}</b><b>${t('新增震例','Events')}</b><b>${t('新增题录','Records')}</b></div>
+ <p>${t('有新线索时提前复核。新增题录包括期刊论文、预印本、数据集及报告，同一论文的不同版本在文库中合并展示。','New signals can trigger earlier checks. New records include papers, preprints, datasets and reports. Related versions are grouped in the library.')}</p>
+  ${last?`<div class="history-line"><b>${t('北京时间','UTC+8')}</b><b>${t('查新内容','Type')}</b><b>${t('新增震例','Events')}</b><b>${t('新增题录','Records')}</b></div>
  ${changes.map(r=>`<div class="history-line"><time>${beijing(r.at).slice(5)}</time><span>${trigger(r)}</span><span>${fmt(r.events)}</span><span>${fmt(r.entries)}</span></div>`).join('')}` : ''}
- <p>${t('这里只列出有内容变化并已提交的批次。没有变化的检查不写入 GitHub。下方另列 GitHub 定时检索记录，均不代表地震预警。','Only batches with published changes appear here. Unchanged checks stay on the server. GitHub checks are listed separately. This is not an earthquake warning service.')}</p>
+ <p>${t('综合检索即使没有新增也会记录。台网快查仅在震例有变化时列入本表。下方另列 GitHub 检索记录。','Literature checks are logged even with no new records. Bulletin entries here indicate a change to the catalogue. GitHub checks are listed separately.')}</p>
  </div></details>`
 }
 function historyChecks(){
@@ -2229,19 +2252,19 @@ function about(){
  t('首页突出显示最近的 M ≥ 6.5 强震。USGS 速报可选近 24 小时、7 天或 30 天，显示 M ≥ 4.5 的地震。页面在前台时，三个时段分别约每 1、2、5 分钟更新。打开节省流量选项时，切到速报栏才会请求。站内搜索、关注、浏览位置和登录信息不会随请求发送。USGS 的自动解可能修订，震级、时间及震中以原始记录为准。','The homepage highlights the latest M6.5+ event. The visible USGS M4.5+ feed offers 24 hours, 7 days or 30 days and checks about every 1, 2 or 5 minutes respectively. With data saver enabled, the feed starts when selected. Requests omit credentials, referrers, searches and bookmarks. USGS may revise its solutions.'),
  t('速报只按机构编号链接震例，暂未匹配的条目直接打开 USGS 原页。文献检索和目录更新有独立的核查流程，页面不提供地震预警。','An exact agency identifier links reports to the catalogue. Other reports lead to USGS. Papers and catalogue records have a separate review process. This site does not provide early warning.')],
  [t('怎样持续追踪？','Keeping up with new work'),
- t('独立服务器约每 3 分钟检查台网速报，每 30 分钟检查论文、预印本、数据集和研究报告，有实质变化才提交。GitHub Actions 在另一条网络上补查，每天另查 NOAA 目录并轮换复核历史期刊。调度和上游入库都可能延迟。单个来源异常时保留上次已收录数据。页面在前台时约每分钟检查一次网站发布版本，切回页面或网络恢复时也会检查。停留在首页顶部时自动同步目录，检索或阅读中会提示载入新版。','An independent server checks bulletins about every 3 minutes and research about every 30 minutes. Only changes are pushed. GitHub Actions provides a separate network path, daily NOAA checks and rotating issue reviews. Schedules and indexing can be delayed. Existing records are retained if a source fails. Foreground tabs check for new releases about once a minute, on returning to the tab and on reconnecting. The idle homepage updates automatically. Searches and reading notes keep their position.'),
+ t('独立服务器约每 3 分钟检查台网速报，每 5 分钟快查重点来源，约每 30 分钟综合检索论文、预印本、数据集和研究报告。每轮成功的综合检索都会公开记录，零新增也会显示。GitHub Actions 在另一条网络上补查，每天另查 NOAA 目录并轮换复核历史期刊。调度和上游入库都可能延迟。单个来源异常时保留上次已收录数据。页面在前台时约每分钟检查一次网站发布版本，切回页面或网络恢复时也会检查。停留在首页顶部时自动同步目录，检索或阅读中会提示载入新版。','An independent server checks bulletins about every 3 minutes and priority sources every 5 minutes. Full searches run about every 30 minutes. Each successful search is logged, even if nothing was added. GitHub Actions provides a separate network path, daily NOAA checks and rotating issue reviews. Schedules and indexing can be delayed. Existing records are retained if a source fails. Foreground tabs check for new releases about once a minute, on returning to the tab and on reconnecting. The idle homepage updates automatically. Searches and reading notes keep their position.'),
  t('点击书签即可在这台设备的“我的关注”集中查看。已关注的震例还能一次导出为 OPML 订阅清单。若要自动收到更新，请在震例页或右上角复制 RSS，添加到阅读器。无需登录，关注保存在当前浏览器，清理前可先导出。','Use the bookmark to follow events or save papers locally. Export followed event feeds as an OPML file. Add an event, topic or global RSS feed to your reader for automatic updates. No login is needed. Export your list before clearing browser storage.')]
  ];
  const statuses={ok:t('正常','OK'),deferred:t('已顺延','Deferred'),partial:t('部分可用','Partial'),failed:t('未完成','Failed'),error:t('未完成','Failed')};
  const names={nglOffsets:'NGL · GNSS earthquake observations',gsi:'GSI · Geodetic releases',aria:'NASA JPL · ARIA response archive',coseis:'NASA JPL · COSEIS satellite data',esm:'INGV / ORFEUS · Strong-motion stations',nied:'Japan NIED · Source inversions',nzslip:'GeoNet · Finite rupture models',pmel:'NOAA PMEL · Tsunami reports',dart:'NOAA NCEI · Sea level series',repositories:'DataCite · Research data',finite:'USGS · Finite faults',comet:'COMET · LiCSAR',geoscope:'IPGP · GEOSCOPE',ngl:'NGL · GNSS series',runups:'NOAA · tsunami observations',gcmt:'Global CMT · CMTSOLUTION',gfz:'GFZ · GEOFON',isc:'ISC · Event Bibliography',iscdoi:'ISC × Crossref · DOI',isccn:'ISC × DOI · Chinese journals',europe:'Europe PMC · journal abstracts',openaire:'OpenAIRE · journal abstracts',venues:'Crossref · journal tables of contents by ISSN',dzyj:'Journal of Seismological Research',castpg:'Progress in Geophysics · CAST',castch:'Acta Geodaetica et Cartographica Sinica · CAST',hep:'China Earthquake Engineering Journal',wee:'World Earthquake Engineering',nldz:'Inland Earthquake',egujournals:'EGUsphere · 4 Copernicus journals',eadirect:'EarthArXiv · preprints and revisions',igp:'Institute of Geophysics, CEA',gec:'Geophysical Exploration Center, CEA',thematic:'Earthquake & tsunami topics · OpenAlex',geoatom:'arXiv · Geophysics announcements',iem:'Institute of Engineering Mechanics, CEA',zg:'Earthquake Research in China (Chinese edition)',pku:'Geophysics & Earthquake Source Research',cenc:'CENC',nedc:'NEDC · China bulletins',domestic:'Chinese journals · OpenAlex',core:'Geophysics journals · OpenAlex',waves:'NOAA Tsunamis',significant:'NOAA Earthquakes',cr:'Crossref',earth:'EarthArXiv · Crossref',whu:'Geomatics and Information Science of Wuhan University',dd:'Seismology and Geology',dz:'Earthquake',ief:'Institute of Earthquake Forecasting, CEA',rotate:'Crossref · targeted search'};
  $('#main').innerHTML=`<section class="sublead"><div class="wrap"><div class="eyebrow">${ic('layers',24)}</div><h1>${t('收录说明','Sources & methods')}</h1>
- <p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p></div></section>
+ <div class="about-credit"><p>${t('按震例组织公开科研资料，保留原始引用、目录差异和更新记录。','An event-based index of public research with source links, agency solutions and updates.')}</p>${authorHome()}</div></div></section>
  <div class="wrap methods"><div class="facts">${[[meta.events,t('震例','Events')],[meta.covered,t('已关联研究的震例','With records')],[meta.records,t('合并后条目','Unique records')],[meta.notes,t('双语导读','Bilingual notes')]].map(([n,s])=>`<div><strong>${fmt(n)}</strong><span>${s}</span></div>`).join('')}</div>
  <div class="prose">${sections.map(([s,...ps])=>`<section><h2>${s}</h2>${ps.map(p=>`<p>${p}</p>`).join('')}</section>`).join('')}
  ${journals.about()}
  <div class="actions"><button class="primary-button" data-act="rss">${ic('rss')} RSS</button> ${linkOut(repo+'/issues/new/choose',t('补充文献与纠错','Suggest a correction')+ic('upRight'),'line')}</div></div>
  <section class="checks" id="checks"><div class="ttl"><h2>${t('数据源状态','Source status')}</h2>${linkOut(repo+'/actions/workflows/site.yml',t('运行记录','Runs')+ic('upRight',14),'more')}</div>
- <div class="caption">${t('时间为北京时间。检查成功仅表示本轮接口可用。','All times UTC+8. Success describes this retrieval only.')} ${lastSync()}</div>
+ ${probeReport()}
  ${originHistory()}${runHistory()}${historyChecks()}${regionalChecks()}${journalChecks()}${journalCoverage()}${archiveNote()}${readingChecks()}${checkSummary(names)}
  <div class="check-row check-label"><span>${t('来源','Source')}</span><span>${t('状态','Status')}</span><span>${t('最近尝试','Attempted')}</span><span>${t('最近成功','Successful')}</span></div>
  ${Object.entries(meta.sources).map(([k,a])=>`<div class="check-row">${linkOut(a.url,esc(english&&names[k]||a.name)+ic('upRight',12))}<span class="s-${a.status==='ok'?'ok':'warn'}">${statuses[a.status]||t('待检查','Pending')}</span><time>${beijing(a.checked).slice(5)||'—'}</time><time>${beijing(a.success).slice(5)||'—'}</time></div>`).join('')}
@@ -2845,9 +2868,10 @@ async function checkRelease(){
      if(ranks&&idleHome()){journals.configure(ranks);showLatest()}
    }
    if(next.at===meta.at){
-     if(Date.now()-Date.parse(meta.at)>10*3600000){
+     if(needsReview()){
        $$('.brief-sync').forEach(a=>{a.outerHTML=compactSync()});
-       $$('.sync').forEach(a=>{a.outerHTML=lastSync()})
+       $$('.sync').forEach(a=>{a.outerHTML=lastSync()});
+       if($('.probe-log'))$('.probe-log').outerHTML=probeReport()
      }
      return
    }
@@ -2863,6 +2887,7 @@ async function checkRelease(){
        if(panel&&!panel.contains(document.activeElement)){const open=panel.open;panel.outerHTML=lookupInfo(info.lookup);if(open)$('.lookup-info').open=true}
      }catch{/* Leave the last confirmed event check on a transient error. */}
    }
+   if(tab==='about'&&$('.probe-log'))$('.probe-log').outerHTML=probeReport();
    if(tab==='about'&&!modal.open&&!$('#main').contains(document.activeElement)){
      const open=$$('.check-log').map(d=>d.open);about();$$('.check-log').forEach((d,i)=>d.open=!!open[i])
    }else document.querySelectorAll('.sync').forEach(node=>{node.outerHTML=lastSync()});

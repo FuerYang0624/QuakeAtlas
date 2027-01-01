@@ -2868,5 +2868,30 @@
     "sourceTitle": "Performance Test of Hypocenter Determination Methods under the Assumption of Inaccurate Velocity Models: A case of surface microseismic monitoring",
     "sourceRevision": 0,
     "translation": "速度模型存在误差时的震源定位方法性能测试，以地表微震监测为例"
+  },
+  "10.1785/gssrl.81.5.724": {
+    "translation": "1930 年 7 月 5 日西班牙南部蒙蒂拉地震的矩张量反演",
+    "sourceTitle": "Moment Tensor Inversion for the 5 July 1930 Montilla Earthquake (Southern Spain)",
+    "sourceRevision": 0
+  },
+  "10.1007/s00024-010-0172-3": {
+    "translation": "里韦拉板块与科科斯板块边界的地球动力学对地震烈度分布的影响，1995 年 10 月 9 日（Mw 8.0）和 2003 年 1 月 21（22）日（Mw 7.5）地震",
+    "sourceTitle": "Influence of Rivera-Cocos Plate Boundary Geodynamics on Earthquake Intensity Patterns: the 9 October 1995 (Mw 8.0) and 21 (22) January 2003 (Mw 7.5) Earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1016/j.tecto.2017.05.006": {
+    "translation": "新喀里多尼亚洛亚蒂群岛近海瓦努阿图弧南段 1875 年 3 月 28 日和 1920 年 9 月 20 日地震与海啸研究",
+    "sourceTitle": "Investigating the March 28th 1875 and the September 20th 1920 earthquakes/tsunamis of the Southern Vanuatu arc, offshore Loyalty Islands, New Caledonia",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351324700253": {
+    "translation": "据俄罗斯帝国时期报刊考证土耳其东安纳托利亚 1900 年 6 月 29 日／7 月 12 日地震",
+    "sourceTitle": "The June 29/July 12, 1900 Earthquake in Eastern Anatolia, Turkey, from Evidence in the Russian Empire Periodicals",
+    "sourceRevision": 0
+  },
+  "10.1785/gssrl.81.1.30": {
+    "translation": "克罗地亚库帕河谷 1909 年 10 月 8 日地震百年回顾",
+    "sourceTitle": "The Kupa Valley (Croatia) Earthquake of 8 October 1909--100 Years Later",
+    "sourceRevision": 0
   }
 }

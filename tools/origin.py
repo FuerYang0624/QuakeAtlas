@@ -2,13 +2,14 @@
 
 The GitHub workflow remains independent. The service never downloads or
 executes code from an unapproved tools tree. It pushes a fast-forward
-commit of explicitly allowed public data only, and only on content changes.
+commit of explicitly allowed public data or a completed inspection receipt.
 """
 from __future__ import annotations
 import argparse,contextlib,fcntl,hashlib,json,os,re,shlex,signal,subprocess,sys,tempfile,time
 from datetime import timedelta
 from pathlib import Path
 from threading import Event,Lock,Thread
+from typing import NamedTuple
 from fetch import asdate,iso,now,read,write
 import live_events
 
@@ -113,11 +114,79 @@ def send(cwd,base,kind,names):
         print(kind,'published',sha,flush=True)
         return True
 
-def mark(cwd,kind,at,events,entries,checks):
-    previous=read(cwd/PUBLIC_LOG,{}).get('changes',[])
+INTERVAL = 30 * 60
+EARLY = 10 * 60
+SCHOLARLY = ('venues','cr','core','oa','domestic','earth','dc','warehouse','eadirect','europe',
+             'repositories','arxiv','egujournals','geoatom','hep','wee','castch','castpg','castdd',
+             'jggs','dzyj','nldz','whu','dd','dz','zg','ief','iem','igp','gec','pku','thematic')
+
+
+def verified_search(checks):
+    return any(checks.get(k,{}).get('status')=='ok' for k in SCHOLARLY)
+
+
+class Deferred(NamedTuple):
+    checked: str
+    seconds: float
+
+
+def remaining(previous, status, instant):
+    """Resume a cadence after a restart or an intervening cloud pass.
+
+    A local successful pass keeps its start-to-start schedule. A newer
+    successful remote pass becomes the anchor if we have no start time.
+    Ignore malformed receipts and clocks in the future.
+    """
+    def valid(value):
+        if not isinstance(value,str) or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ',value):
+            return None
+        try:
+            stamp=asdate(value)
+        except ValueError:
+            return None
+        return stamp if stamp<=instant else None
+    done=valid(previous.get('checked'))
+    remote=valid(status.get('at'))
+    if 'checks' in status and not verified_search(status['checks']):remote=None
+    if done and (not remote or remote<=done):
+        start=valid(previous.get('started'))
+        anchor=start if start and start<=done else done
+    else:
+        anchor=remote
+    if not anchor:return None
+    delay=INTERVAL-(instant-anchor).total_seconds()
+    return Deferred(iso(max(t for t in (done,remote) if t)),delay) if delay>0 else None
+
+
+def public_probes(home,previous,packet=None):
+    """Expose only validated UTC timestamps. Keep IDs, logs and settings private."""
+    signals=read(home/'research-feeds.json',{})
+    bulletin=read(home/'events.json',{})
+    result={}
+    for name in ('usgs','cenc','journals','eartharxiv','datacite'):
+        values=[previous.get(name)]
+        if name in ('usgs','cenc'):
+            if name in bulletin.get('reachable',[]):values.append(bulletin.get('checked'))
+            if packet and name in packet['feeds']:values.append(packet['at'])
+        else:
+            values.append(signals.get(name,{}).get('at'))
+        for value in values:
+            if not isinstance(value,str) or not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ',value):continue
+            try:
+                if asdate(value)<=now() and value>result.get(name,''):result[name]=value
+            except ValueError:
+                pass
+    return result
+
+
+def mark(cwd,kind,at,events,entries,checks,*,home,packet=None):
+    public=read(cwd/PUBLIC_LOG,{})
+    previous=public.get('changes',[])
     record=dict(path=kind,at=at,events=events,entries=entries,
                 sources=sorted(k for k,r in checks.items() if r.get('status')=='ok'))
-    write(cwd/PUBLIC_LOG,{'changes':[record,*previous[:11]]})
+    probes=public_probes(home,public.get('probes',{}),packet)
+    write(cwd/PUBLIC_LOG,{'changes':[record,*previous[:11]],'probes':probes})
+
 
 def inspect(home,kind,*,dry=False,force=False):
     begun=iso(now())
@@ -143,9 +212,9 @@ def inspect(home,kind,*,dry=False,force=False):
             report=dict(checked=packet['at'],verified=packet['at'],digest=digest,
                         reachable=list(packet['feeds']),events=added,entries=0,base=base)
         else:
-            if not force and not dry and not due(before.get('at'),now(),23):
-                print(kind,'recent complete snapshot',before['at'],flush=True)
-                return True
+            if not force and not dry and (wait:=remaining(prior,before,now())):
+                print(kind,'already checked',wait.checked,'resume in',round(wait.seconds),'seconds',flush=True)
+                return wait
             checkpoint=read(home/'checkpoint.json',{})
             if not dry and checkpoint.get('base')==base:
                 # Replay only control state (not material metadata) on an
@@ -157,26 +226,32 @@ def inspect(home,kind,*,dry=False,force=False):
             helper(cwd,'update.py','--origin',limit=1060)
             state=read(cwd/'data/status.json')
             checks={k:v for k,v in state['checks'].items()if (v.get('checked') or '')>=begun}
-            if not any(checks.get(key,{}).get('status')=='ok' for key in
-                       ('venues','cr','core','oa','domestic','earth','dc','warehouse','eadirect','europe')):
+            if not verified_search(checks):
                 raise ValueError('No verified scholarly source')
-            report=dict(checked=state['at'],events=state['addedEvents'],entries=state['added'],
+            report=dict(checked=state['at'],started=begun,events=state['addedEvents'],entries=state['added'],
                         successful=sum(v['status']=='ok' for v in checks.values()),
                         queried=len(checks),base=base)
         names=changes(cwd,kind)
         changed=substantive(names)
         print(kind,report,'material change',changed,flush=True)
-        if changed:
-            mark(cwd,kind,report['checked'],report['events'],report['entries'],checks)
-            if kind!='events':
+        if changed or kind=='literature':
+            mark(cwd,kind,report['checked'],report['events'],report['entries'],checks,home=home,packet=packet)
+            if changed and kind=='literature':
                 try:helper(cwd,'journal_metrics.py','--if-needed',limit=95)
                 except (subprocess.CalledProcessError,subprocess.TimeoutExpired):
                     print('Using the last verified journal table',flush=True)
                 helper(cwd,'build.py',limit=300)
                 helper(cwd,'validate.py',limit=300)
-            # Fast events have already passed the bounded origin/ID checks.
-            # Every push gets full validation by Pages before it is visible.
-            if not dry and not send(cwd,base,kind,changes(cwd,kind)):return False
+            # A successful, empty sweep is evidence too. Limit a receipt-only
+            # push to the two public logs. Never publish new rows on this path.
+            if changed:
+                outputs=changes(cwd,kind)
+            else:
+                if report['events'] or report['entries'] or substantive(changes(cwd,kind)):
+                    raise ValueError('Unexpected additions in an unchanged sweep')
+                outputs=['data/status.json',PUBLIC_LOG]
+            # Every push passes full validation on Pages, including receipts.
+            if not dry and not send(cwd,base,kind,outputs):return False
             if kind=='events' and not dry:EXPEDITE.set()
         if not dry:
             if kind=='literature':
@@ -187,9 +262,7 @@ def inspect(home,kind,*,dry=False,force=False):
                         write(home/SOURCE_FILE,dict(until=iso(now()+timedelta(hours=48)),texts=texts))
                 except Exception as exc:
                     print('Reading handoff skipped',type(exc).__name__,flush=True)
-            if kind=='literature' and not changed:
-                write(home/'checkpoint.json',dict(base=base,state=state))
-            write(receipt,{**report,'published':changed})
+            write(receipt,{**report,'published':changed or kind=='literature','changed':changed})
         return True
 
 def publish_readings(home,*,cache_only=False):
@@ -241,23 +314,31 @@ def loop(home,kind,seconds):
     while not STOP.is_set():
         start=time.monotonic()
         try:
-            if not inspect(home,kind,force=expedited):
+            result=inspect(home,kind,force=expedited)
+            if not result:
                 print(kind,'main changed during review; repeat against new head',flush=True)
                 STOP.wait(90);continue
-            if kind=='literature':READING.set()
+            if isinstance(result,Deferred):
+                # This was only a freshness check. The elapsed part of the
+                # interval survives a restart, without a paid model batch.
+                delay=result.seconds
+            else:
+                if kind=='literature':READING.set()
+                delay=max(1,seconds-(time.monotonic()-start))
             expedited=False
             failed=0
-            delay=max(60,seconds-(time.monotonic()-start))
         except Exception as exc:
             failed+=1
             # Do not put credentials, request URLs, or repository data in a log.
             print(kind,iso(now()),'check failed',type(exc).__name__,flush=True)
-            delay=min(1800,90*2**min(5,failed-1))
+            delay=min(600,90*2**min(4,failed-1))
         if kind=='literature' and not failed:
+            # Count the cooldown from the last actual run, never from a
+            # skipped check. New signals cannot postpone a regular deadline.
+            deadline=time.monotonic()+delay
             if EXPEDITE.wait(delay) and not STOP.is_set():
-                # Coalesce signals; never spin up competing full passes.
                 expedited=True
-                STOP.wait(max(0,600-(time.monotonic()-start)))
+                STOP.wait(max(0,deadline-(INTERVAL-EARLY)-time.monotonic()))
                 EXPEDITE.clear()
         else:STOP.wait(delay)
 
@@ -270,7 +351,7 @@ def serve(home):
     for sig in (signal.SIGINT,signal.SIGTERM):
         signal.signal(sig,stop)
     threads=[Thread(target=loop,args=(home,code,interval)) for code,interval in
-             [('events',180),('literature',1800)]]
+             [('events',180),('literature',INTERVAL)]]
     threads.append(Thread(target=reading_loop,args=(home,)))
     threads.append(Thread(target=monitor,args=(home,EXPEDITE,STOP)))
     for t in threads:t.start()

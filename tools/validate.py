@@ -139,7 +139,11 @@ def check():
         for ev in historic:
             if ev.get('indexedAt')==history['at'] and max(s['m']for s in ev['solutions'].values())<6.5:
                 assert ev.get('discovered') or ev.get('retiredWitness'),('Missing historical source',ev['id'])
-    assert meta.get('origin',[])==read(DATA/'origin.json',{}).get('changes',[])[:8]
+    origin=read(DATA/'origin.json',{})
+    assert meta.get('origin',[])==origin.get('changes',[])[:8]
+    assert meta.get('probes')==origin.get('probes',{})
+    assert set(meta['probes'])<={'usgs','cenc','journals','datacite','eartharxiv'}
+    assert all(iso(asdate(v))==v for v in meta['probes'].values())
     for change in meta.get('origin',()):
         assert set(change)=={'path','at','events','entries','sources'} and asdate(change['at'])
         assert change['path']in ('events','literature') and min(change['events'],change['entries'])>=0

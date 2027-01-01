@@ -142,10 +142,15 @@ async function run(){
   await goto('');await step();
   assert.notEqual(await text('.event-row h3'),'Test Event');
   assert.equal(await count('#new-index'),1);
-  next={...meta,at:stamp};
+  next={...meta,at:stamp,added:0,probes:{...meta.probes,journals:stamp}};
   await goto('');await step();
   assert.equal(await count('#new-index'),0);
   assert.equal(await page.locator('.brief-sync time').first().getAttribute('datetime'),stamp);
+  await goto('?tab=about#checks');await step();
+  assert.equal(await page.locator('.probe-lead time').getAttribute('datetime'),stamp);
+  assert.equal(await page.locator('.probe-lead b').innerText(),'0');
+  assert.equal(await page.locator('.probe-rows time').first().getAttribute('datetime'),stamp);
+  assert.equal(await count('#new-index'),0);
   console.log('Passed partial deployment, code release and unchanged-data checks');
   // A new source title can change indicators without requiring new scripts.
   const titles=await (await page.request.get(url('metrics/journals.json'))).json();

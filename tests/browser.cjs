@@ -55,7 +55,12 @@ async function smoke(){
    assert.match(await get('#modal'),/120/);
    await close();
    await click('[data-act="map"]');await one('#world-map canvas').waitFor();await close();
-   await page.locator('.header-rss').blur();
+   assert.equal(await page.locator('#head [data-act="rss"], #head .author-home').count(),0);
+   const homepage='https://fueryang0624.github.io/';
+   assert.equal(await one('#foot .author-home').getAttribute('href'),homepage);
+   assert.equal(await one('#foot .author-home').getAttribute('target'),'_blank');
+   assert.equal(await page.locator('#foot [data-act="rss"]').count(),1);
+   await page.locator('#head .lang').blur();
    await page.locator('body').press('/');
    assert(await page.locator('#q').evaluate(el=>el===document.activeElement));
    await page.fill('#q','QA-03145');
@@ -159,6 +164,9 @@ async function smoke(){
    assert.equal(await count(),catalog.meta.priority.pnas.papers-catalog.meta.priority.pnas.linked);
    await checkAll('.paper .venue',s=>s===catalog.meta.priority.pnas.journal);
    await goto('?tab=about#checks','.serial-audit');
+   assert.equal(await one('.about-credit .author-home').getAttribute('href'),homepage);
+   assert.equal(await one('.probe-lead time').getAttribute('datetime'),catalog.meta.at);
+   assert.equal(await page.locator('.probe-rows time').count(),Object.keys(catalog.meta.probes||{}).length);
    if(catalog.meta.readingQuality&&catalog.meta.ai?.at){
      await click('.reading-check summary');
      const qa=await get('.reading-audit');

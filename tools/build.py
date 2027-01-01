@@ -304,7 +304,9 @@ def build():
             atlas[i]['nzSlip']=1
             atlas[i]['ids']=sorted(set(atlas[i]['ids'])|{v['linked'] for v in assets['nzSlip']})
     meta['historyCheck']=read(DATA/'history-check.json')
-    meta['origin']=read(DATA/'origin.json',{}).get('changes',[])[:8]
+    receipts=read(DATA/'origin.json',{})
+    meta['origin']=receipts.get('changes',[])[:8]
+    meta['probes']=receipts.get('probes',{})
     meta['lastDeep']=state.get('deep')
     meta['runs']=state.get('runs',[])[:14]
     meta['byPaper']=sum(1 for e in events if e.get('discovered'))
@@ -316,7 +318,8 @@ def build():
     stamp.update(pack(meta['catalogueAudit']).encode())
     stamp.update(pack(meta['observations']).encode())
     stamp.update(pack(meta['historyCheck']).encode())
-    stamp.update(pack(meta['origin']).encode())
+    # Poll receipts follow meta.at. A timestamp alone must not invalidate
+    # the searchable index or interrupt someone already reading a paper.
     stamp.update(pack(meta['readingQuality']).encode())
     if collection:stamp.update(geonet.FILE.read_bytes())
     if series:stamp.update(myanmar.FILE.read_bytes())
