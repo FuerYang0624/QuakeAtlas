@@ -4,6 +4,7 @@ from pathlib import Path
 from unittest.mock import patch
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'tools'))
 from china import HEP,ISSUES,toc,publisher_details
+from metadata import merge
 import update
 
 def entry(title,k,url,year='2025'):
@@ -33,6 +34,15 @@ class Catalogue(unittest.TestCase):
             self.assertIn('M4.8 and M4.6',row['translation'])
             for bad in [body.replace('银川','滇西'),body.replace('地震工程学报','错误期刊'),body.replace(k,k+'4')]:
                 with self.assertRaises(ValueError):publisher_details(row,bad)
+        with patch('china.now',return_value=update.asdate('2027-01-01T10:00:00Z')):
+            issue,=toc(entry(title,k,link,'2027'),'hep')
+            self.assertEqual((issue['date'],issue['basis']),('2027','published'))
+            for first,second in ((issue,row),(row,issue),(issue,merge(issue,row))):
+                combined=merge(first,second)
+                self.assertEqual((combined['date'],combined['basis']),('2026-11-26','online'))
+            self.assertEqual(merge(dict(issue,title='不同的研究'),row)['date'],'2027')
+            self.assertEqual(merge(dict(issue,revision=2),row)['date'],'2027')
+            self.assertEqual(merge(dict(issue,date='2027-01-28'),row)['date'],'2027-01-28')
         for bad in [s.replace('hep.com.cn','example.org'),s.replace('org/'+k,'org/'+k+'8'),s.replace('/CN/','/other/')]:
             with self.assertRaises(ValueError):toc(bad,'hep')
 

@@ -457,6 +457,15 @@ def merge(a,b):
     if b.get('date') and b.get('basis')!='seen' and (a.get('basis')=='seen' or
            (len(b['date'])>len(a.get('date','')) and b['date'].startswith(a.get('date','')))):
         r.update(date=b['date'],basis=b['basis'])
+    # An issue index can expose just next year's volume. A verified
+    # first-online date on the same publisher article survives those
+    # shallower refreshes, without crossing title or edition changes.
+    if (not changed and not revision and a.get('id')==b.get('id')
+            and a.get('kind')==b.get('kind')=='article'
+            and a.get('basis')=='published' and len(a.get('date','')) in (4,7)
+            and b.get('basis')=='online' and '期刊官网' in b['sources']
+            and len(valid_date(b.get('date')))==10 and b['date']<a['date']):
+        r.update(date=b['date'],basis='online')
     if b.get('publisherTitle') and not a.get('publisherTitle') and b['title']==a['title']:
         r['translation']=b['translation']
     if r.get('title')!=b.get('title') and b.get('model') and not a.get('model'):
