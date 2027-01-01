@@ -1828,6 +1828,7 @@ const noteLanguages=['both','zh','en'];
 let noteView=storage.get('noteView','both');
 if(!noteLanguages.includes(noteView))noteView='both';
 function noteText(p){
+ if(!p.en)return `<p lang="zh-CN">${esc(p.zh)}</p><p class="caption">${t('目前仅有中文导读。','Only the Chinese reading note is available.')}</p>`;
  const order=english?['en','zh']:['zh','en'];
  const language=k=>k==='both'?t('双语','Both'):k==='zh'?'中文':'EN';
  return `<div class="note-switch" role="group" aria-label="${t('导读语言','Note language')}">
@@ -1853,7 +1854,7 @@ function proofRows(p,names){
  return caption+names.slice(0,shown).map(row).join('')+(remaining?`<details class="more-evidence"><summary>${t('其余 '+remaining+' 场地震的关联依据','Evidence for '+remaining+' more events')}</summary>${names.slice(shown).map(row).join('')}</details>`:'');
 }
 function noteBody(p){
- const has=p.zh&&p.en;
+ const has=!!p.zh;
  const names=p.events.map(i=>byId.get(i)).filter(Boolean);
  if(active&&names.length>1)names.sort((a,b)=>Number(b.i===active)-Number(a.i===active));
  const other=!!p.translation;
@@ -2177,7 +2178,7 @@ function readingChecks(){
  <div class="check-detail"><p>${beijing(a.at)} UTC+8 · ${a.engine==='DeepSeek Flash'?'DeepSeek Flash':'Qwen3-4B'} · ${queued?t('已排队 '+fmt(a.queued)+' 条。',fmt(a.queued)+' records queued.'):
     t('本次核验 '+fmt(a.attempted)+' 条，采用了其中 '+fmt(a.completed)+' 条的译题或双语导读。','Of '+fmt(a.attempted)+' records checked, '+fmt(a.completed)+' received a translated title or bilingual note.')}</p>
  <p>${t('服务器使用 DeepSeek Flash，GitHub 任务可用 Qwen3-4B 补充。先发布题录，有公开摘要才生成导读。系统核对地名、时间、震级标度、数字、单位及部分方法术语，截断内容不发布。','The server uses DeepSeek Flash. GitHub can also run Qwen3-4B. Citations can appear before notes. Summaries require public abstracts. Automated checks cover place names, dates, magnitude scales, numbers, units and selected method terms. Truncated output is discarded.')}</p>
- ${qa?.checked?`<p class="reading-audit">${t('本版复查了 '+fmt(qa.checked)+' 条机器处理的题录。因地名冲突、重复或双语缺失，暂时隐藏 '+fmt(qa.hiddenTitles)+' 个译题、'+fmt(qa.hiddenGuides)+' 组导读。原题和 DOI 保留。','This release screened '+fmt(qa.checked)+' machine-processed records. Place conflicts, repetition or missing translations withheld '+fmt(qa.hiddenTitles)+' translated titles and '+fmt(qa.hiddenGuides)+' note pairs. Original titles and DOIs remain available.')} ${linkOut(repo+'/blob/main/tools/reading_guard.py',t('复查规则','Screening rules')+ic('upRight',12),'more')}</p>`:''}
+ ${qa?.checked?`<p class="reading-audit">${t('本版复查了 '+fmt(qa.checked)+' 条机器处理的题录。因地名冲突、复述标题或内容不完整，暂时隐藏 '+fmt(qa.hiddenTitles)+' 个译题、'+fmt(qa.hiddenGuides)+' 组导读。另有 '+fmt(qa.chineseOnly||0)+' 条仅保留中文导读。原题和 DOI 保留。','This release screened '+fmt(qa.checked)+' machine-processed records. Place conflicts, repetition or missing translations withheld '+fmt(qa.hiddenTitles)+' translated titles and '+fmt(qa.hiddenGuides)+' note pairs. An additional '+fmt(qa.chineseOnly||0)+' records retain Chinese notes only. Original titles and DOIs remain available.')} ${linkOut(repo+'/blob/main/tools/reading_guard.py',t('复查规则','Screening rules')+ic('upRight',12),'more')}</p>`:''}
  <p>${t('自动核验可能遗漏错误。引用数据和研究结论前请核对原文。','Checks can miss errors. Verify values and conclusions against the paper.')} ${linkOut(repo+'/blob/main/tools/notes.py',t('核验规则','Check rules')+ic('upRight',12),'more')}</p></div></details>`
 }
 function checkSummary(sourceNames){

@@ -12,6 +12,19 @@ from urllib.request import Request, urlopen
 def parse(stamp):
     return datetime.fromisoformat(stamp.replace('Z','+00:00'))
 
+def matches_snapshot(visible,state):
+    """An unchanged polling date does not imply fresh events or reading notes."""
+    if isinstance(visible,str):
+        return visible==state.get('at') and not state.get('ai') and not state.get('origin')
+    if not isinstance(visible,dict) or visible.get('at')!=state.get('at'):
+        return False
+    if visible.get('ai',{})!=state.get('ai',{}):
+        return False
+    if 'origin' in state and (not isinstance(visible.get('origin',[]),list)
+                              or visible.get('origin',[])[:1]!=state['origin'][:1]):
+        return False
+    return True
+
 def choose(event,refresh,tracked,state,at,live):
     if event=='push':return 'publish'
     if event=='workflow_dispatch':return 'refresh' if refresh or tracked else 'publish'
@@ -31,7 +44,7 @@ def choose(event,refresh,tracked,state,at,live):
     if age<timedelta() or age>=timedelta(minutes=45 if auto else 25):return 'refresh'
     try:visible=live()
     except (OSError,ValueError,TimeoutError):visible=None
-    return 'skip' if visible==state['at'] else 'publish'
+    return 'skip' if matches_snapshot(visible,state) else 'publish'
 
 def record(state,old,env):
     runs=old.get('runs',[])
@@ -42,20 +55,22 @@ def record(state,old,env):
         runs=[row]+[r for r in runs if r.get('run')!=job]
     if runs:state['runs']=runs[:32]
 
-def site_time():
+def site_snapshot():
     base=os.getenv('SITE_URL','https://fueryang0624.github.io/QuakeAtlas/').rstrip('/')
     if not base.startswith('https://'):return None
     req=Request(base+'/meta.json',headers={'Cache-Control':'no-cache','User-Agent':'QuakeAtlas-PagesCheck'})
     with urlopen(req,timeout=12)as res:
         obj=json.loads(res.read(300000))
-    return obj.get('at') if isinstance(obj,dict) else None
+    return obj if isinstance(obj,dict) else None
 
 if __name__=='__main__':
     event=os.environ['GITHUB_EVENT_NAME']
     manual=os.getenv('DO_REFRESH')=='true'
     target=bool(os.getenv('TRACK_EVENT') or os.getenv('TRACK_PLACE') or os.getenv('PRIORITY_DOI'))
     state=json.loads(Path('data/status.json').read_text())
-    action=choose(event,manual,target,state,datetime.now(timezone.utc),site_time)
+    log=Path('data/origin.json')
+    if log.exists():state['origin']=json.loads(log.read_text()).get('changes',[])[:1]
+    action=choose(event,manual,target,state,datetime.now(timezone.utc),site_snapshot)
     print('Trigger',event,'Last data check',state.get('at'),'Plan',action,flush=True)
     if 'GITHUB_OUTPUT'in os.environ:
         with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('action='+action,file=f)

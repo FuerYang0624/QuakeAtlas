@@ -86,6 +86,25 @@ class Screening(unittest.TestCase):
         self.assertEqual(set(ix.assign(dict(trial,id='10.5281/zenodo.25774057'))),{1248,3332})
         self.assertIn('10.1093/gji/ggag547',read(CONFIG/'subject-only.json'))
 
+    def test_restatement_is_not_a_reading(self):
+        p=dict(ROW,model=reader.LABEL,translation=TITLE,zh=TITLE+'。',en=EN)
+        self.assertIn('guide-restatement',guard.screen(p))
+        self.assertNotIn('zh',p)
+        self.assertEqual(p['translation'],TITLE)
+        self.assertEqual(guard.restates(HOKKAIDO,TITLE,ZH,HOKKAIDO+'.'),'en')
+        self.assertEqual(guard.restates('Plate motion','印度板块活动形变','印度板块活动变形。',EN),'zh')
+        self.assertFalse(guard.restates(HOKKAIDO,TITLE,ZH,EN))
+        with self.assertRaises(ValueError):
+            delta.check_row(ROW,dict(p,zh=ZH,en=HOKKAIDO+'.'))
+
+    def test_projection_preserves_useful_chinese_when_english_just_repeats_title(self):
+        p=dict(ROW,model=reader.LABEL,translation=TITLE,zh=ZH,en=HOKKAIDO+'.')
+        manual=dict(p,model='整理')
+        self.assertEqual(guard.project_notes([p,manual]),1)
+        self.assertEqual(p['zh'],ZH)
+        self.assertNotIn('en',p)
+        self.assertIn('en',manual)
+
     def test_independent_candidate_failure(self):
         bad=dict(ROW)
         self.assertFalse(reader.apply_one(bad,dict(ROW),dict(model=reader.LABEL,translation=WRONG)))
@@ -150,6 +169,23 @@ class IncrementalChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             delta.check_row(dict(p,events=[1]),dict(p,events=[True],zh=ZH,en=EN))
         self.assertTrue(delta.check_row(p,dict(p,zh=ZH,en=EN)))
+
+    def test_restarts_do_not_spend_again_without_new_material(self):
+        from contextlib import nullcontext
+        (self.cwd/'deepseek.key').touch()
+        write(self.cwd/'reading.json',{'enabled':True})
+        write(self.cwd/'reading-check.json',{'checked':self.ai['at']})
+        with patch.object(origin,'now',return_value=origin.asdate('2027-01-01T00:06:00Z')), \
+             patch.object(origin,'checkout',side_effect=lambda h:nullcontext((self.cwd,'HEAD'))), \
+             patch.object(origin,'helper') as helper,patch.object(origin,'changes',return_value=[]):
+            self.assertTrue(origin.publish_readings(self.cwd))
+            helper.assert_not_called()
+            write(self.status,self.old)
+            self.assertTrue(origin.publish_readings(self.cwd))
+            self.assertIn('--cache-only',helper.call_args.args)
+            write(self.status,dict(self.old,at='2027-01-01T00:05:59Z'))
+            self.assertTrue(origin.publish_readings(self.cwd))
+            self.assertNotIn('--cache-only',helper.call_args.args)
 
     def test_reader_does_not_rebuild_and_refuses_inconsistent_changes(self):
         (self.cwd/'deepseek.key').touch()

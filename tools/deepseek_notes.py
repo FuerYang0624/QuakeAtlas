@@ -108,6 +108,8 @@ def prepare(p, glossary=''):
     else:
         system = NOTES_ONLY
     system += '严格区分研究区、对照区和观测站。地名、方向、时间范围只按原文，勿从地名表补充原文中没有的地点。'
+    if ab:
+        system += '中英文导读必须各自说明题名之外的摘要信息，不要把译题或原题用作导读。'
     body = {'model': MODEL, 'thinking': {'type': 'disabled'}, 'stream': False,
             'response_format': {'type': 'json_object'}, 'temperature': 0.1,
             'max_tokens': 650 if ab else 220,

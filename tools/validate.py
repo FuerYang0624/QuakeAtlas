@@ -123,7 +123,9 @@ def check():
     assert count==len(works)
     index=read(OUT/'catalog.json')
     meta=index['meta']; entries=index['events']
-    assert meta.get('readingQuality')==quality
+    counts=meta.get('readingQuality',{})
+    assert all(counts.get(k)==v for k,v in quality.items())
+    assert type(counts.get('chineseOnly')) is int and counts['chineseOnly']>=0
     history=read(DATA/'history-check.json')
     assert meta.get('historyCheck')==history
     if history:
@@ -179,6 +181,7 @@ def check():
             assert hashlib.sha256(p['id'].encode()).digest()[2]%32==i
             assert all(lookup['versions'].get(v)==i for v in p.get('versions',[]))
             search.append(p)
+    assert sum(bool(p.get('zh')) for p in search)==meta['notes']+counts['chineseOnly']
     coverage=catalogue_audit.compact(read(catalogue_audit.REPORT),search)
     coverage['publisherIssues']=publisher_issues.compact(read(publisher_issues.PATH))
     coverage['dzyj']=dzyj.inventory(read(CONFIG/'dzyj-issues.json'))

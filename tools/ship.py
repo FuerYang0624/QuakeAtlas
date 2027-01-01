@@ -5,6 +5,7 @@ deploy stale files. Leave the old last-check time intact so that the next
 scheduled pass retries the same coverage window.
 """
 import os
+import sys
 import subprocess
 from pathlib import Path
 
@@ -20,6 +21,11 @@ def tip():
     if ref != BRANCH:
         raise RuntimeError('Unexpected remote branch')
     return sha
+
+
+def current_snapshot():
+    # Read-only preflight, never stage data or push without full validation.
+    return tip() == git('rev-parse','HEAD')
 
 
 def publish(update):
@@ -45,7 +51,10 @@ def publish(update):
 
 
 if __name__ == '__main__':
-    ok = publish(os.environ['UPDATE'] == 'true')
+    preflight = sys.argv[1:] == ['--preflight']
+    if sys.argv[1:] and not preflight:
+        raise ValueError('Unexpected publish arguments')
+    ok = current_snapshot() if preflight else publish(os.environ['UPDATE'] == 'true')
     if not ok:
         note = ('A newer main commit superseded this snapshot. Skipping stale Pages files. '
                 'The current main will be built by its own workflow. Uncommitted source '
@@ -54,4 +63,4 @@ if __name__ == '__main__':
         with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a') as summary:
             print(note, file=summary)
     with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
-        print('publish=' + str(ok).lower(), file=output)
+        print(('current=' if preflight else 'publish=') + str(ok).lower(), file=output)

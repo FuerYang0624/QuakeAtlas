@@ -15,7 +15,7 @@ import subprocess
 
 from fetch import DATA, asdate, pack, write
 from notes import audit_public_note, consistent_subject, translated_title
-from reading_guard import guide_problem, title_problem
+from reading_guard import guide_problem, title_problem, restates
 
 FIELDS = {'model', 'zh', 'en', 'translation'}
 UNSAFE = re.compile(r'(?i)[\x00-\x1f<>]|https?://|www\.|[\w.]+@[\w.-]+\.[a-z]{2,}|sk-[a-z0-9_-]{16,}|bearer\s+\S+|-{5}BEGIN\s+')
@@ -52,6 +52,7 @@ def check_row(old, new, *, deepseek=True):
         a, b = new['zh'], new['en']
         if (not 26<=len(a)<250 or not 8<=len(b.split()) or len(b)>=510
                 or a[-1] not in '。！？' or b[-1] not in '.?!'
+                or restates(new['title'],new.get('translation'),a,b)
                 or guide_problem(new['title'],a,b)
                 or not consistent_subject(new['title'],a+' '+b)):
             raise ValueError('Guide validation')

@@ -33,6 +33,14 @@ class Publish(unittest.TestCase):
         Path('private').write_text('excluded')
         ship.git('add', 'status')
 
+    def test_preflight_is_read_only_for_both_tips(self):
+        self.assertTrue(ship.current_snapshot())
+        with patch.object(ship,'tip',return_value='new'):
+            self.assertFalse(ship.current_snapshot())
+        self.assertEqual(ship.git('rev-parse','HEAD'),self.base)
+        self.assertEqual(ship.tip(),self.base)
+        self.assertEqual(ship.git('diff','--cached','--name-only'),'status')
+
     def test_metadata_only(self):
         self.assertTrue(ship.publish(False))
         self.assertEqual(ship.tip(), self.base)

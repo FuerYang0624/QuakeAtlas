@@ -133,11 +133,30 @@ def guide_problem(title, zh, en, abstract=''):
     return ''
 
 
+@lru_cache(maxsize=131072)
+def compact(text):
+    # Use a comparison key only. Do not collapse spelling in the original.
+    s=re.sub(r'[\W_]+','',unicodedata.normalize('NFKC',text).casefold())
+    return s.replace('活动变形','活动形变').replace('地壳变形','地壳形变')
+
+
+def restates(title, translation, zh, en):
+    if not zh or not en:
+        return ''
+    refs={compact(t) for t in (title,translation) if t}
+    if compact(zh) in refs:
+        return 'zh'
+    if compact(en) in refs:
+        return 'en'
+    return ''
+
+
 def screen(p, reviewed=None):
     """Remove only a flagged generated field. Never alter original evidence."""
     if not p.get('model','').startswith(AUTO):
         return ()
     issues=[]
+    copied = restates(p['title'],p.get('translation',''),p.get('zh',''),p.get('en',''))
     if (not p.get('publisherTitle') and p.get('translation') and
             not (reviewed and reviewed.get('sourceTitle') == p['title'] and
                  reviewed.get('sourceRevision',0) == p.get('revision',0) and
@@ -147,6 +166,10 @@ def screen(p, reviewed=None):
             issues.append('title-'+reason)
             p.pop('translation',None)
     reason=guide_problem(p['title'],p.get('zh',''),p.get('en',''),p.get('_abstract',''))
+    # A title posing as a Chinese note is not an abstract. When an old
+    # English note alone is a copy, preserve the useful Chinese explanation.
+    if not reason and copied == 'zh':
+        reason = 'restatement'
     if reason:
         issues.append('guide-'+reason)
         p.pop('zh',None)
@@ -154,6 +177,21 @@ def screen(p, reviewed=None):
     if issues and not (p.get('translation') or p.get('zh')):
         p.pop('model',None)
     return tuple(issues)
+
+def project_notes(records):
+    """Hide only a redundant English paragraph in the public projection.
+
+    Older records can have a useful Chinese explanation even if the English
+    paragraph repeats the heading. Never count those as bilingual.
+    """
+    chinese_only = 0
+    for p in records:
+        if (p.get('model','').startswith(AUTO) and
+                restates(p['title'],p.get('translation'),p.get('zh'),p.get('en')) == 'en'):
+            p.pop('en')
+            chinese_only += 1
+    return chinese_only
+
 
 def audit_snapshot(groups, reviewed):
     """Keep an auditable coverage count, not a claim of scientific verification."""

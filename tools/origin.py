@@ -197,6 +197,16 @@ def publish_readings(home,*,cache_only=False):
     if not (home/'deepseek.key').is_file() or not read(home/'reading.json',{}).get('enabled'):
         return True
     with checkout(home) as (cwd,base):
+        last=read(home/'reading-check.json',{}).get('checked')
+        if not cache_only and last and not due(last,now(),20):
+            # A service restart with the same snapshot is not a signal
+            # to spend another batch. A newer ingestion bypasses the guard.
+            state=read(cwd/'data/status.json',{})
+            if (state.get('at') or '') <= last:
+                if (state.get('ai',{}).get('at') or '') >= last:
+                    print('Reading batch already checked',last,flush=True)
+                    return True
+                cache_only=True
         flags=['--cache-only'] if cache_only else []
         helper(cwd,'deepseek_notes.py','--home',str(home),*flags,limit=300)
         names=changes(cwd,'readings')

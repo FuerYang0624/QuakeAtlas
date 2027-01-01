@@ -23,6 +23,15 @@ class CloudPlan(unittest.TestCase):
         def unavailable():raise TimeoutError()
         self.assertEqual(self.check(2,unavailable),'publish')
         self.assertEqual(self.check(77,unavailable),'refresh')
+    def test_recent_ingestion_must_not_mask_a_stale_note_or_new_earthquake(self):
+        self.state.update(ai={'at':'2026-01-02T06:26:00Z','completed':5},
+                          origin=[{'path':'events','at':'2026-01-02T06:25:00Z'}])
+        self.assertEqual(self.check(6,lambda:dict(self.state)),'skip')
+        self.assertEqual(self.check(6,lambda:dict(self.state,ai={})),'publish')
+        self.assertEqual(self.check(6,lambda:dict(self.state,origin=[])),'publish')
+        self.assertEqual(self.check(6,lambda:self.state['at']),'publish')
+        self.assertEqual(self.check(6,lambda:{}),'publish')
+
     def test_manual_and_push(self):
         self.assertEqual(self.check(1,event='workflow_dispatch',manual=True),'refresh')
         self.assertEqual(self.check(3,event='workflow_dispatch',track=True),'refresh')

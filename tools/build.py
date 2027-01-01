@@ -203,6 +203,7 @@ def build():
     if set(subjects)&set(works):raise ValueError('A linked study remains in the subject index')
     by_subject=grouped(subjects)
     library=papers+by_subject
+    quality['chineseOnly']=reading_guard.project_notes(library)
     unconfirmed=leads.by_event(works,events,read(DATA/'status.json',{}).get('withdrawn',{}))
     day=now().astimezone(BJ).date().isoformat()
     for p in library:
@@ -240,7 +241,7 @@ def build():
     source_info={k:dict(name=v[0],url=v[1],**state.get('checks',{}).get(k,{}))for k,v in SOURCES.items()}
     meta=dict(version=version,readingQuality=quality,events=len(events),counts=dict(totals),records=len(library),identifiers=len(works)+len(subjects),
         subjects=len(by_subject),linked=len(papers),addedSubjects=state.get('addedSubjects',0),
-        translations=sum(bool(p.get('translation'))for p in library),notes=sum(bool(p.get('zh'))for p in library),
+        translations=sum(bool(p.get('translation'))for p in library),notes=sum(bool(p.get('zh') and p.get('en'))for p in library),
         wave=sum(1 for e in events if e.get('wave')),covered=len(by.keys()&{i for i in by if len(by[i])}),
         topics=[x[:3]for x in TOPICS],at=state.get('at'),added=state.get('added'),addedEvents=state.get('addedEvents'),sources=source_info)
     priority={code:[p for p in library if serials.venue(p)==code] for code in serials.VENUES}
@@ -316,6 +317,7 @@ def build():
     stamp.update(pack(meta['observations']).encode())
     stamp.update(pack(meta['historyCheck']).encode())
     stamp.update(pack(meta['origin']).encode())
+    stamp.update(pack(meta['readingQuality']).encode())
     if collection:stamp.update(geonet.FILE.read_bytes())
     if series:stamp.update(myanmar.FILE.read_bytes())
     stamp.update(pack(meta['products']).encode())

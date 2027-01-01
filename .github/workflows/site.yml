@@ -54,6 +54,7 @@ jobs:
           sparse-checkout: |
             /tools/cloud_plan.py
             /data/status.json
+            /data/origin.json
       - id: plan
         name: Check freshness and published snapshot
         env:
@@ -117,17 +118,22 @@ jobs:
         if: env.UPDATE == 'true'
         continue-on-error: true
         run: timeout --kill-after=5s 80s python -u tools/journal_metrics.py --if-needed
+      - name: Skip superseded snapshots before the full render
+        id: preflight
+        run: python tools/ship.py --preflight
       - name: Render and validate all public pages
+        if: steps.preflight.outputs.current == 'true'
         run: |
           python tools/build.py
           python tools/validate.py | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Stage public metadata only
-        if: env.UPDATE == 'true'
+        if: env.UPDATE == 'true' && steps.preflight.outputs.current == 'true'
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add -- config/watch.json data/events.jsonl data/reserve.jsonl data/leads.jsonl data/subjects.jsonl data/works/*.jsonl data/observations/comet.jsonl data/observations/models.jsonl data/observations/ngl.jsonl data/observations/ngl-offsets.json data/observations/water.jsonl data/observations/water-checks.json data/observations/pmel.json data/observations/sea-level.json data/observations/coseis.json data/observations/aria.json data/observations/gsi.json data/observations/esm.json data/observations/nied.json data/observations/nz-slip.json data/status.json site/metrics/journals.json
       - id: ship
+        if: steps.preflight.outputs.current == 'true'
         name: Check main and commit verified public metadata
         run: python tools/ship.py
       - uses: actions/upload-pages-artifact@v5
