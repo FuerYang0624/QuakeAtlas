@@ -745,10 +745,10 @@
   "addedEvents": 0,
   "deep": "2026-12-31T15:54:12Z",
   "ai": {
-    "at": "2027-01-01T13:04:46Z",
+    "at": "2027-01-01T13:36:12Z",
     "state": "ok",
     "engine": "DeepSeek Flash",
-    "completed": 4,
+    "completed": 5,
     "attempted": 5
   },
   "backfill": 26,
