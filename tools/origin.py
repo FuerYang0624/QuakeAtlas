@@ -16,6 +16,8 @@ BRANCH='refs/heads/main'
 REMOTE='git@github.com:FuerYang0624/QuakeAtlas.git'
 GIT_LOCK=Lock()
 STOP=Event()
+READING=Event()
+EXPEDITE=Event()
 RAPID={'data/events.jsonl','data/reserve.jsonl'}
 REGULAR=RAPID|{'data/subjects.jsonl','data/leads.jsonl','data/status.json','site/metrics/journals.json'}
 PRODUCTS=set('comet.jsonl models.jsonl ngl.jsonl ngl-offsets.json water.jsonl water-checks.json pmel.json sea-level.json coseis.json aria.json gsi.json esm.json nied.json nz-slip.json'.split())
@@ -23,6 +25,8 @@ REGULAR.update('data/observations/'+p for p in PRODUCTS)
 PUBLIC_LOG='data/origin.json'
 
 def allowed(name,kind):
+    if kind=='readings':
+        return name in ('data/subjects.jsonl','data/status.json') or bool(re.fullmatch(r'data/works/[0-9a-f]\.jsonl',name))
     if name==PUBLIC_LOG:return True
     if kind=='events':return name in RAPID
     return name in REGULAR or bool(re.fullmatch(r'data/works/[0-9a-f]\.jsonl',name))
@@ -173,20 +177,64 @@ def inspect(home,kind,*,dry=False,force=False):
             # Fast events have already passed the bounded origin/ID checks.
             # Every push gets full validation by Pages before it is visible.
             if not dry and not send(cwd,base,kind,changes(cwd,kind)):return False
+            if kind=='events' and not dry:EXPEDITE.set()
         if not dry:
+            if kind=='literature':
+                try:
+                    from deepseek_notes import SOURCE_FILE
+                    texts=read(cwd.parent/'cache'/SOURCE_FILE,{})
+                    if texts and (home/'reading.json').is_file():
+                        write(home/SOURCE_FILE,dict(until=iso(now()+timedelta(hours=48)),texts=texts))
+                except Exception as exc:
+                    print('Reading handoff skipped',type(exc).__name__,flush=True)
             if kind=='literature' and not changed:
                 write(home/'checkpoint.json',dict(base=base,state=state))
             write(receipt,{**report,'published':changed})
         return True
 
+def publish_readings(home,*,cache_only=False):
+    """No role in adding or publishing raw data. A failed note is nonfatal."""
+    if not (home/'deepseek.key').is_file() or not read(home/'reading.json',{}).get('enabled'):
+        return True
+    with checkout(home) as (cwd,base):
+        flags=['--cache-only'] if cache_only else []
+        helper(cwd,'deepseek_notes.py','--home',str(home),*flags,limit=300)
+        names=changes(cwd,'readings')
+        if not substantive(names):return True
+        helper(cwd,'build.py',limit=300)
+        helper(cwd,'validate.py',limit=300)
+        if not send(cwd,base,'readings',changes(cwd,'readings')):return False
+        # A note-only commit preserves all source cursors and event IDs.
+        # Do not reset a quiet reader to the same journal window every round.
+        checkpoint=read(home/'checkpoint.json',{})
+        if checkpoint.get('base')==base:
+            checkpoint['base']=git(cwd,'rev-parse','HEAD')
+            write(home/'checkpoint.json',checkpoint)
+        return True
+
+def reading_loop(home):
+    while not STOP.is_set():
+        if not READING.wait(4):continue
+        READING.clear()
+        if STOP.is_set():return
+        try:
+            if not publish_readings(home) and not STOP.wait(15):
+                # Reuse validated answers, but never pay to rerun on a race.
+                publish_readings(home,cache_only=True)
+        except Exception as exc:
+            print('Reading service skipped',type(exc).__name__,flush=True)
+
 def loop(home,kind,seconds):
     failed=0
+    expedited=False
     while not STOP.is_set():
         start=time.monotonic()
         try:
-            if not inspect(home,kind):
+            if not inspect(home,kind,force=expedited):
                 print(kind,'main changed during review; repeat against new head',flush=True)
                 STOP.wait(90);continue
+            if kind=='literature':READING.set()
+            expedited=False
             failed=0
             delay=max(60,seconds-(time.monotonic()-start))
         except Exception as exc:
@@ -194,13 +242,26 @@ def loop(home,kind,seconds):
             # Do not put credentials, request URLs, or repository data in a log.
             print(kind,iso(now()),'check failed',type(exc).__name__,flush=True)
             delay=min(1800,90*2**min(5,failed-1))
-        STOP.wait(delay)
+        if kind=='literature' and not failed:
+            if EXPEDITE.wait(delay) and not STOP.is_set():
+                # Coalesce signals; never spin up competing full passes.
+                expedited=True
+                STOP.wait(max(0,600-(time.monotonic()-start)))
+                EXPEDITE.clear()
+        else:STOP.wait(delay)
 
 def serve(home):
+    from live_research import monitor
+    def stop(*_):
+        STOP.set()
+        EXPEDITE.set()
+        READING.set()
     for sig in (signal.SIGINT,signal.SIGTERM):
-        signal.signal(sig,lambda *_:STOP.set())
+        signal.signal(sig,stop)
     threads=[Thread(target=loop,args=(home,code,interval)) for code,interval in
              [('events',180),('literature',1800)]]
+    threads.append(Thread(target=reading_loop,args=(home,)))
+    threads.append(Thread(target=monitor,args=(home,EXPEDITE,STOP)))
     for t in threads:t.start()
     for t in threads:t.join()
 

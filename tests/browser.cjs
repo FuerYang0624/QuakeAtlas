@@ -159,6 +159,29 @@ async function smoke(){
    assert.equal(await count(),catalog.meta.priority.pnas.papers-catalog.meta.priority.pnas.linked);
    await checkAll('.paper .venue',s=>s===catalog.meta.priority.pnas.journal);
    await goto('?tab=about#checks','.serial-audit');
+   if(catalog.meta.historyCheck){
+     await click('.historic-inventory summary');
+     const audit=catalog.meta.historyCheck;
+     const controls={...audit.usgsM65,...audit.controlM65};
+     const years=await page.locator('.checked-years a').evaluateAll(rows=>rows.map(a=>[a.href,a.querySelector('b').textContent,a.lastElementChild.textContent]));
+     assert.equal(years.length,Object.keys(controls).length);
+     for(const [href,total,official] of years){
+       const params=new URL(href).searchParams,y=params.get('year');
+       assert.equal(params.get('scope'),'all');assert.equal(params.get('min'),'6.5');
+       assert.equal(+official,controls[y]);
+       assert.equal(+total,catalog.events.filter(e=>(e.d.startsWith(y)||e.u.startsWith(y))&&Math.max(...e.alt)>=6.5).length);
+     }
+     await click('.checked-years a[href*="year=2004"]');
+     await one('.event-row').waitFor();
+     assert.equal(await one('#year').inputValue(),'2004');
+     assert.equal(await page.locator('#year option[value="2000"]').count(),1);
+     assert.equal(+await get('.catalog-top .count'),+years.find(([u])=>u.includes('year=2004'))[1]);
+     await goto('e/4206/','.paper');
+     assert.match(await get('h1'),/汶川/);
+     assert.equal(await page.locator('#year option[value="2000"]').count(),1);
+     await goto('?tab=about#checks','.serial-audit');
+     console.log('Passed annual USGS checks, all-event filtering, year selection and Wenchuan link');
+   }
    await click('.serial-audit a[aria-label^="PNAS"][href*="evidence=linked"]');
    await one('.scope-strip').waitFor();
    assert.equal(query('evidence'),'linked');

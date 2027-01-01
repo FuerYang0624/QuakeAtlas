@@ -11,3 +11,9 @@ node_modules/
 .DS_Store
 playwright-report/
 test-results/
+# Server-local credentials and reading state
+deepseek.key
+repo_key
+reading.json
+reading-*.json
+reading.lock

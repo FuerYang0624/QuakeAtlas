@@ -101,6 +101,8 @@ def integrate(works,state,todo,results):
             if target.get(name):n.pop(name,None)
         improved='translation'in n or ('zh'in n and 'en'in n)
         if improved:
+            if target.get('zh') and target.get('model') and 'zh' not in n:
+                n.pop('model',None)
             target.update(n);done+=1
         retry=0 if improved else state['pending'].get(k,0)+1
         complete=target.get('translation') and (target.get('zh') or not target.get('abstractAvailable'))

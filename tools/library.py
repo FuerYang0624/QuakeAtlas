@@ -9,7 +9,7 @@ import re
 def files(folder=DATA):
     return {p['id']:p for f in sorted((folder/'works').glob('*.jsonl')) for p in jsonlines(f)}
 def public(p):
-    """Keep a reviewed allow-list. The raw abstract never leaves the job."""
+    """Keep a reviewed allow-list. Raw abstracts never enter the public snapshot."""
     whitelist=('id','kind','title','authors','authorCount','organizations','journal','date','basis','registered','updated','url','revision','revisedAt',
                'sources','events','proof','tags','related','translation','model','zh','en','added','indexedAt','publisherTitle','abstractAvailable','mirror','terms','inferred','textKey','scopeSignals','depositType')
     p=byline(p)

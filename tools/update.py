@@ -1124,7 +1124,7 @@ def update(args):
     old=read(DATA/'status.json',{})
     events=list(jsonlines(DATA/'events.jsonl'));known=files()
     if len(events)<100 or len(known)<100:raise ValueError('Seed a checked historical snapshot before incremental updates')
-    # Daily agency archives and model-assisted reading remain GitHub jobs.
+    # Daily agency archives remain on GitHub. Server readings have a separate job.
     deep=(args.deep or not old.get('deep') or now()-asdate(old['deep'])>=timedelta(hours=22)) and not getattr(args,'origin',False)
     updated,works,added,state,reserve=run_jobs(events,known,old,deep,args.track.strip(),args.place.strip(),args.doi,archive=args.deep)
     if getattr(args,'origin',False):state['originCheck']=state['at']
@@ -1138,6 +1138,14 @@ def update(args):
         raise RuntimeError('Unexpected deletion')
     if len(added)+len(extra)>2000 or len(updated)-len(events)>350:raise RuntimeError('Unusually large change; check matching logic')
     print('New IDs',len(added),'new events',len(updated)-len(events),flush=True)
+    if getattr(args,'origin',False) and not args.dry:
+        # This private, short-lived file never goes to git. The optional
+        # model runs separately and only after the publishing decision.
+        try:
+            from deepseek_notes import keep_sources
+            keep_sources({**subjects,**works},set(added+extra))
+        except Exception as exc:
+            print('Reading sources unavailable',type(exc).__name__,flush=True)
     if args.stage_notes and not args.dry:
         from apply_notes import stage
         stage({**subjects,**works},added+extra,state,args.stage_notes,recent_only=not args.deep)

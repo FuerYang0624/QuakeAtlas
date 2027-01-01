@@ -66,7 +66,7 @@ def check():
         assert valid_date(p['added']) and valid_date(p['date']) and p['tags'] and set(p['tags'])<=set(RULES),k
         if p.get('indexedAt'):assert asdate(p['indexedAt']).astimezone(BJ).date().isoformat()==p['added'],k
         assert bool(p.get('en'))==bool(p.get('zh')),k
-        if p.get('model','').startswith('Qwen'):
+        if p.get('model','').startswith(('Qwen', 'DeepSeek')):
             from notes import consistent_subject,translated_title
             assert consistent_subject(p['title'],p.get('zh','')+' '+p.get('en','')),k
             if p.get('translation') and not p.get('publisherTitle') and k not in reviewed:assert translated_title(p['translation'],p['title']),k
@@ -98,7 +98,7 @@ def check():
             assert all(i in keys for i in p['events']),p['id']
             assert p['tags'] and set(p['tags'])<=set(RULES.keys())
             assert bool(p.get('en'))==bool(p.get('zh')),p['id']
-            if p.get('model','').startswith('Qwen'):
+            if p.get('model','').startswith(('Qwen', 'DeepSeek')):
                 from notes import consistent_subject,translated_title
                 assert consistent_subject(p['title'],p.get('zh','')+' '+p.get('en','')),p['id']
                 if p.get('translation')and not p.get('publisherTitle'):

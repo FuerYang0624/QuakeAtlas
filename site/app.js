@@ -106,6 +106,7 @@ const cname=(p)=>p.translation&&enZh(p.translation)?p.translation:p.title;
 const jaReading=p=>p.translation&&enZh(p.translation)&&/[\u3040-\u30ff]/.test(p.title);
 const pTitle=p=>jaReading(p)?(english?p.title:p.translation):
  p.translation&&(english?enZh(p.title):!enZh(p.title))?p.translation:p.title;
+const isMachineNote=p=>/^(?:Qwen|DeepSeek)/.test(p.model||'');
 const kind=k=>({article:t('期刊论文','Journal'),preprint:t('预印本','Preprint'),conference:t('会议资料','Conference'),data:t('数据与模型','Data & models'),report:t('研究简报','Report')})[k]||'';
 const sourceLabel=b=>({online:t('在线发表','Published online'),published:t('出版日期','Publication'),registered:t('登记日期','Registered'),seen:t('首次发现','First seen'),issued:t('公开日期','Released'),posted:t('预印本上线','Posted'),indexed:t('索引所列日期','Index date')})[b]||'';
 const dateTime=time=>time?new Date(time).toISOString().slice(0,16).replace('T',' '):'—';
@@ -569,7 +570,10 @@ function select(id,display,choices,selected,icon=''){
  return `<label class="select ${selected?'chosen':''}">${icon?ic(icon,15):''}<span>${tiny?`<span class="full-selector">${esc(label)}</span><span class="small-selector">${esc(tiny)}</span>`:esc(label)}</span>${ic('chevron',14)}
  <select id="${id}" name="${id}" aria-label="${esc(display)}"><option value="">${display}</option>${choices.map(([k,val])=>`<option value="${esc(k)}" ${String(k)===String(selected)?'selected':''}>${esc(val)}</option>`).join('')}</select></label>`;
 }
-const years=()=>Array.from({length:Number(new Date().toISOString().slice(0,4))-2009},(_,i)=>[String(new Date().getUTCFullYear()-i),String(new Date().getUTCFullYear()-i)]);
+const years=()=>{
+ const last=new Date().getUTCFullYear();
+ return Array.from({length:last-2000+1},(_,i)=>[String(last-i),String(last-i)]);
+};
 const methods=()=>Object.entries(topics);
 function pager(count,size){
  const total=Math.ceil(count/size);if(total<2)return '';
@@ -1847,13 +1851,13 @@ function noteBody(p){
  ${p.mirror?linkOut(p.mirror,t('同一研究的其他发布页','Alternate release')+' '+ic('upRight',13),'noaa'):''}
  <div class="p-tags">${chips(p.tags,6,true)}</div>
  ${p.terms?.length?`<div class="term-line">${t('题名或摘要提及','Mentioned in title or abstract')}　${p.terms.map(k=>`<a href="${base('?tab=library&term='+enc(k))}">${esc(k)}</a>`).join(' · ')}</div>`:''}
- <section class="note-block note-summary"><h3>${ic('book')}${description}${p.model?.startsWith('Qwen')?`<small>${esc(p.model)}</small>`:''}</h3>
+ <section class="note-block note-summary"><h3>${ic('book')}${description}${isMachineNote(p)?`<small>${esc(p.model)}</small>`:''}</h3>
  ${has?noteText(p):
  `<p>${p.abstractAvailable?t('有摘要线索，双语导读还在整理。请先查阅原文。','A bilingual note is pending. Read the source for details.'):t('当前只有可核验的题录和主题信息，未据标题推断方法或结论。','Only citation and topic information are available. No conclusions have been inferred from the title.')}</p>`}
  ${p.kind==='conference'&&p.journal?.startsWith('EGU General Assembly')?`<p class="caution">${t('EGU 会议摘要。引用时请注明会议，另查是否已有期刊论文。','EGU meeting abstract. Cite the meeting and check for a subsequent journal article.')}</p>`:''}
  ${depositDetail(p)}
  ${p.kind==='preprint'?`<p class="caution">${t('预印本可能尚未完成同行评议。引用前请核对修订记录。','This preprint may not be peer reviewed. Check for a later version.')}</p>`:''}
- <div class="caption">${p.publisherTitle?t('题名据期刊。','Title supplied by the publisher. '):''}${p.model?.startsWith('Qwen')?p.publisherTitle?t('导读由模型辅助整理，引用时请核对原文。','AI-assisted notes. Check the source before citation.'):t('译名和导读由模型辅助整理。数值、断层参数和结论请以原文为准。','Machine-assisted. Check numbers, source parameters and conclusions against the original.'):t('引用前请核对原始出版记录。','Verify the publication record before citing.')}</div>
+ <div class="caption">${p.publisherTitle?t('题名据期刊。','Title supplied by the publisher. '):''}${isMachineNote(p)?p.publisherTitle?t('导读由模型辅助整理，引用时请核对原文。','AI-assisted notes. Check the source before citation.'):t('译名和导读由模型辅助整理。数值、断层参数和结论请以原文为准。','Machine-assisted. Check numbers, source parameters and conclusions against the original.'):t('引用前请核对原始出版记录。','Verify the publication record before citing.')}</div>
  </section>${gcapPanel(p)}${versionInfo(p)}
  <section class="note-block"><h3>${names.length?t('震例关联依据','Event association'):t('专题研究','Subject study')}</h3>${!names.length?`<p class="caption">${t('依据研究主题收录。暂未核实与库内某次地震的直接关联，不计入震例论文数。','Indexed by subject. A link to a specific earthquake has not been verified. This paper is excluded from event counts.')}</p>`:''}${p.proof.some(v=>v.startsWith('表 '))?`<p class="caption">${t('按原论文表中数据行核对，从 1 起算，不含表头。入选样本仅说明研究使用了这场地震。','Rows are numbered from 1, excluding headers. Inclusion means this earthquake was used as a sample.')}${p.id==='10.1093/gji/ggz081'?linkOut('https://academic.oup.com/view-large/136097941',t('查看表 1','View Table 1')+' ↗'):''}</p>`:''}${samplePaper(p)?`<a class="bp-all" href="${base('?scope=all&method=bp-figure')}">${t('打开 56 场反投影图解','Explore 56 back-projection plots')} ↗</a>`:''}${names.map(e=>`<a class="proof" href="${eventURL(e.i)}${samplePaper(p)?'#imaging':''}"><span>${esc(label(e))} · ${e.d} ${ic('upRight',13)}</span><small>${esc(english?proofEN(p.proof[p.events.indexOf(e.i)]):p.proof[p.events.indexOf(e.i)])}</small></a>`).join('')}
  <p class="caption">${t('题录来源','Metadata')} · ${esc(p.sources.join(' / '))}</p></section>
@@ -2033,7 +2037,7 @@ function week({through,selected,ok,end,start,following,filter,records}){
     <h3><a href="${eventURL(i,p.id)}">${esc(title)}</a></h3>
     ${other?`<p class="p-original">${esc(other)}</p>`:''}
     ${p.author?`<p class="authors">${esc(p.author)}${p.count>1?t(' 等 · 共 '+p.count+' 人',' et al. · '+p.count+' authors'):''}</p>`:''}
-    ${note?`<p class="week-note">${p.model?.startsWith('Qwen')?'<span>AI</span> ':''}${esc(note)}</p>`:''}
+    ${note?`<p class="week-note">${isMachineNote(p)?'<span>AI</span> ':''}${esc(note)}</p>`:''}
     ${more.length?`<div class="week-also">${t('同时关联','Also indexed under')} ${more.length>8?t('另有 '+more.length+' 个震例，详见文献页',more.length+' more events in the article view'):more.map(v=>`<a href="${eventURL(v.i)}">${esc(label(v))} · ${v.d.slice(0,4)}</a>`).join(' / ')}</div>`:''}
     <div class="p-foot">${metaLink(p)}<a class="more" href="${eventURL(i,p.id)}">${t('作者与导读','Details')} ${ic('arrow',14)}</a></div>
    </article>`
@@ -2083,7 +2087,7 @@ function originHistory(){
  const caption=last?beijing(last.at).slice(5):t('仅在内容变化时发布','Publishes on change');
  return `<details class="check-log recent-runs origin-changes"><summary>${ic('waves',16)}${t('独立服务器更新','Server updates')}<span>${caption}</span>${ic('chevron',12)}</summary>
  <div class="check-detail">
- <p>${t('约每 3 分钟查看 USGS 和中国地震台网速报，约每 30 分钟检查科研资料。近期已完成检索时跳过重复工作。','USGS and Chinese bulletins are checked about every 3 minutes and literature about every 30 minutes. Recent completed searches suppress duplicate work.')}</p>
+ <p>${t('每 3 分钟检查 USGS 和中国地震台网，每 5 分钟查看 GRL、EPSL、PNAS、EarthArXiv 与 DataCite 的更新线索。常规增量检索约每 30 分钟一次，有新线索时提前查。只展示实际改变公开数据的批次。','Bulletins are checked every 3 minutes, priority journal, preprint and repository feeds every 5 minutes. New leads can advance the usual 30-minute sweep. Recent completed searches suppress duplicate work.')}</p>
  ${last?`<div class="history-line"><b>${t('北京时间','UTC+8')}</b><b>${t('查新内容','Type')}</b><b>${t('新增震例','Events')}</b><b>${t('新增题录','Records')}</b></div>
  ${changes.map(r=>`<div class="history-line"><time>${beijing(r.at).slice(5)}</time><span>${trigger(r)}</span><span>${fmt(r.events)}</span><span>${fmt(r.entries)}</span></div>`).join('')}` : ''}
  <p>${t('这里只列出有内容变化并已提交的批次。没有变化的检查不写入 GitHub。下方另列 GitHub 定时检索记录，均不代表地震预警。','Only batches with published changes appear here. Unchanged checks stay on the server. GitHub checks are listed separately. This is not an earthquake warning service.')}</p>
@@ -2092,13 +2096,26 @@ function originHistory(){
 function historyChecks(){
  const h=meta.historyCheck;
  if(!h)return '';
- const years=Object.entries(h.usgsM65);
- const count=years.reduce((n,[,k])=>n+k,0);
+ const years=Object.entries(h.usgsM65),later=Object.entries(h.controlM65||{});
+ const sum=entries=>entries.reduce((n,[,k])=>n+k,0);
+ const count=sum(years),byYear=new Map();
+ for(const e of atlas){
+  if(Math.max(...e.alt)<6.5)continue;
+  for(const y of new Set([e.d.slice(0,4),e.u.slice(0,4)]))byYear.set(y,(byYear.get(y)||0)+1);
+ }
+ const period=entries=>'<div class="checked-years">'+entries.map(([year,n])=>{
+  const total=byYear.get(year)||0;
+  const label=year+t(' 年，本库 '+total+' 场，USGS 核对 '+n+' 场',', '+total+' in the index, '+n+' verified USGS events');
+  const url=base('?scope=all&year='+year+'&min=6.5'+(english?'&lang=en':'')+'#catalog');
+  return '<a href="'+esc(url)+'" title="'+label+'" aria-label="'+label+'"><small>'+year+'</small><b>'+fmt(total)+'</b><small>'+fmt(n)+'</small></a>';
+ }).join('')+'</div>';
  return `<details class="check-log recent-runs historic-inventory"><summary>${ic('calendar',16)}${t('历史震例核对','Historical coverage')}<span>2000–2009 · ${fmt(h.events)} ${t('场','events')}</span>${ic('chevron',12)}</summary>
  <div class="check-detail">
  <p>${t('USGS 全球 M ≥ 6.5 的地震共 '+fmt(count)+' 场，逐年核对目录计数。合并多机构记录后，任一目录达到 6.5 级的有 '+fmt(h.large)+' 场，另有 '+fmt(h.events-h.large)+' 场较小地震可追溯到论文或预印本。','USGS reported '+fmt(count)+' M ≥ 6.5 earthquakes across the ten yearly checks. The combined catalogues include '+fmt(h.large)+' events reaching M6.5 and '+fmt(h.events-h.large)+' smaller events with published studies or preprints.')}</p>
- <div class="checked-years">${years.map(([y,n])=>`<a href="${base('?year='+y+'&min=6.5'+(english?'&lang=en':'')+'#catalog')}" title="${t('查找当年震例','Browse this year')}"><small>${y}</small><b>${fmt(n)}</b></a>`).join('')}</div>
- <p>${t('上表采用 USGS 的 UTC 年份和震级。搜索结果按北京时间和首选目录显示，数量可能有差异。论文、台站和其他机构资料的覆盖期分别核对。','These are USGS counts by UTC year and magnitude. Search uses local dates and preferred solutions. Papers, stations and other agencies have separate coverage periods.')} ${linkOut(repo+'/blob/main/data/history-check.json',t('查看核对记录','Verification record')+ic('upRight',12))}</p>
+ <p>${t('每年上方粗体数字是本库 M ≥ 6.5 的震例数，包含尚无论文的地震。下方为 USGS 核对数。点年份查看全部结果。','Bold numbers include all M ≥ 6.5 events in the index, even without papers. USGS counts appear below. Select a year to browse.')}</p>
+ ${period(years)}
+ ${later.length?'<p><b>2010–'+later.at(-1)[0]+'</b> · '+t('另按 USGS 事件编号逐条核对 '+fmt(sum(later))+' 场。',fmt(sum(later))+' additional earthquakes checked by USGS event ID.')+'</p>'+period(later):''}
+ <p>${t('USGS 按 UTC 年份及本机构震级统计。本库保留各台网震级，按其中最大值筛选，年份匹配北京时间或 UTC。论文和台站资料另行核对。','USGS uses UTC and its own magnitudes. The index matches the largest agency magnitude and either UTC or UTC+8 for the year. Papers and stations are verified separately.')} ${linkOut(repo+'/blob/main/data/history-check.json',t('查看核对记录','Verification record')+ic('upRight',12))}</p>
  </div></details>`
 }
 function regionalChecks(){
@@ -2133,9 +2150,9 @@ function readingChecks(){
  if(!queued&&(!Number.isInteger(a.completed)||!Number.isInteger(a.attempted)))return '';
  const summary=queued?t('等待处理','Queued'):t('采用 ','Used ')+fmt(a.completed)+' / '+fmt(a.attempted);
  return `<details class="check-log reading-check"><summary>${ic('book',16)}${t('译题与导读校验','Title & note checks')}<span>${summary}</span>${ic('chevron',12)}</summary>
- <div class="check-detail"><p>${beijing(a.at)} UTC+8 · ${queued?t('已排队 '+fmt(a.queued)+' 条。',fmt(a.queued)+' records queued.'):
+ <div class="check-detail"><p>${beijing(a.at)} UTC+8 · ${a.engine==='DeepSeek Flash'?'DeepSeek Flash':'Qwen3-4B'} · ${queued?t('已排队 '+fmt(a.queued)+' 条。',fmt(a.queued)+' records queued.'):
     t('本次核验 '+fmt(a.attempted)+' 条，采用了其中 '+fmt(a.completed)+' 条的译题或双语导读。','Of '+fmt(a.attempted)+' records checked, '+fmt(a.completed)+' received a translated title or bilingual note.')}</p>
- <p>${t('云端使用 Qwen3-4B。仅有题名时只尝试翻译，有公开摘要时才生成导读。系统核对地名、时间、震级标度、数字、单位及部分方法术语，截断内容不发布。','Qwen3-4B translates titles and drafts notes only when an abstract is available. Automated checks cover place names, dates, magnitude scales, numbers, units and selected method terms. Truncated output is discarded.')}</p>
+ <p>${t('服务器使用 DeepSeek Flash，GitHub 任务可用 Qwen3-4B 补充。先发布题录，有公开摘要才生成导读。系统核对地名、时间、震级标度、数字、单位及部分方法术语，截断内容不发布。','The server uses DeepSeek Flash. GitHub can also run Qwen3-4B. Citations can appear before notes. Summaries require public abstracts. Automated checks cover place names, dates, magnitude scales, numbers, units and selected method terms. Truncated output is discarded.')}</p>
  <p>${t('自动核验可能遗漏错误。引用数据和研究结论前请核对原文。','Checks can miss errors. Verify values and conclusions against the paper.')} ${linkOut(repo+'/blob/main/tools/notes.py',t('核验规则','Check rules')+ic('upRight',12),'more')}</p></div></details>`
 }
 function checkSummary(sourceNames){
@@ -2178,7 +2195,7 @@ function about(){
  t('首页“最新发表”按发表日期列出最多 24 篇已关联震例的论文和预印本，聚焦震源、海啸、大地测量、地震波和余震。只有登记或发现日期的条目不进入这个列表。文献检索可按最近收录排序，包含早期发表、近期补录的论文及新版本。','The homepage shows up to 24 event-linked papers and preprints by publication date on sources, tsunamis, geodesy, waveforms and aftershocks. Records with only a registration or discovery date are excluded. Sort by recently added to find backfilled older works and new versions.'),
  t('公开数据库对中文期刊、在线优先文章和预印本的收录时间不一。未命中可能源于索引滞后、摘要缺失、地名差异或证据不足。知网、万方等受限库未做全库抓取。','Coverage varies by index, especially for Chinese journals, early access and preprints. Missing abstracts, naming differences, index delays and uncertain matches can leave gaps. Subscription databases such as CNKI and Wanfang are not comprehensively indexed.')],
  [t('如何阅读双语导读？','Reading bilingual notes'),
- t('带有 AI 标识的导读由 Qwen3 根据公开摘要生成，尽量区分实际观测、反演结果、模拟和作者推断。缺少摘要时可以有译题，但不会仅凭题名生成研究结论。模型可能误译或遗漏条件，正式引用、使用震源参数和数值前请阅读原文。','AI notes use Qwen3 with available abstracts, distinguishing observations, inversions, simulations and interpretations. Titles may be translated without an abstract. Research conclusions require source evidence. Check all details against the source before citation or reuse.')],
+ t('带有 AI 标识的导读由 DeepSeek Flash 或 Qwen3 根据公开摘要生成，尽量区分实际观测、反演结果、模拟和作者推断。缺少摘要时可以有译题，但不会仅凭题名生成研究结论。模型可能误译或遗漏条件，正式引用、使用震源参数和数值前请阅读原文。','AI notes use DeepSeek Flash or Qwen3 with available abstracts, distinguishing observations, inversions, simulations and interpretations. Titles may be translated without an abstract. Research conclusions require source evidence. Check all details against the source before citation or reuse.')],
  [t('还没有收录的地震怎么办？','Suggest an event'),
  t('先切换到「全部」再用日期或不同地名检索。仍然找不到时，可从上方的「补充文献与纠错」提交机构震例页和地名，或附一篇相关论文的 DOI。','Search All events by date and local names. Use Suggest a correction to send a catalogue link, location or related DOI if a case is missing.'),
  t('维护者可在 GitHub 的运行记录中选择 Run workflow，填写震例编号或 USGS 事件页。核实后会加入重点回查，和浏览器里的个人关注分开。','Maintainers can enter a catalogue ID or USGS event link in Run workflow. Verified requests join priority searches. Browser bookmarks stay on your device.')],

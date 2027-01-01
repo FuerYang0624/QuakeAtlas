@@ -335,7 +335,7 @@ def translated_title(t,title):
 
 def audit_public_note(p):
     # Recheck old notes even on update rounds that did not retrieve their abstracts.
-    if not p.get('model','').startswith('Qwen'):return
+    if not p.get('model','').startswith(('Qwen', 'DeepSeek')):return
     title=p['title']
     if not p.get('publisherTitle') and p.get('translation'):
         t=reviewed_candidate(p['translation'],title)
