@@ -379,6 +379,10 @@ class Index:
         ty=set(map(int,YEAR.findall(title)))|era_years(title);tm=mags(title)
         exact=explicit_dates(title)
         ty.update(int(d[:4]) for d in exact)
+        # A multi-year swarm is a region and interval, not evidence for a
+        # main shock that happens to have a matching catalogue alias.
+        regional_swarm=bool(len(ty)>1 and re.search(r'\bswarms?\b|震群|群震',title,re.I)
+            and not re.search(r'\b(?:preceding|triggered by|aftershocks?|main ?shocks?|(?:large|great|major) earthquakes?)\b|主震|余震|大地震',title,re.I))
         # A magnitude range can denote two shocks even when only the first
         # value carries a scale, e.g. Mw 7.5–7.8.
         if tm:
@@ -441,6 +445,9 @@ class Index:
                 title_day=fixed or bool(exact.intersection(days)) or dayMatch(title,days)
                 day=title_day or dayMatch(ab[:340],days)
                 mag=parent or matchesmag(event,tm)
+                if regional_swarm and not (title_day or mag or
+                        (day and matchesmag(event,mags(ab[:340])))):
+                    continue
                 # "Baqing Aftershock and Focal Mechanism Catalog" denotes
                 # a sequence, not independent evidence about one large aftershock.
                 if (p.get('kind')=='data' and not mag and not day and

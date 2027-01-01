@@ -19,7 +19,7 @@
 - 独立 Linux 用户服务使用仓库级可写部署密钥。服务器专用目录权限 0700，私钥 0600。GitHub 主机公钥应先与官方公布的指纹核对。私钥、检查缓存、未筛选的检索结果均不入库。撤销权限可在仓库 Settings → Deploy keys 操作。
 - 工作目录为 `~/.local/share/quakeatlas`，含 `repo`（本仓库 SSH 克隆）、`venv`（按 requirements.txt 安装）、`repo_key`、`known_hosts` 和受审查的 `engine/tools` 与 `engine/config`。使用 [用户服务定义](../deploy/quakeatlas-origin.service)。需要退出会话后常驻时由服务器管理员为该用户启用 linger。
 - 每次取最新 main，在一次性工作树内运行。只接受已核准的 tools 和 requirements.txt 的 Git 对象 ID，拒绝不规则文件、意外产物和非快进覆盖。脚本或依赖变更时，先在服务器核对差异，再停服务，按已审核版本重新安装依赖、部署 tools、config 并同步本机 release.json。例行数据变化不需要重新核准。
-- 每轮开始前读取 main。若写入前主分支发生变化，废弃旧结果，重新核查。增量结果在推送前执行构建和数据校验。速报先单独核对新增记录，全部提交均由 Pages 工作流复验。
+- 每轮开始前读取 main。若写入前主分支发生变化，废弃旧结果，重新核查。文献入库在推送前构建和校验全站。速报单独核对新增记录。仅含导读的批次逐行对照原提交，只允许补入缺失的字段和匹配的处理回执。Pages 对每次发布都执行完整构建和复验。
 - `systemctl --user status quakeatlas-origin` 和 `journalctl --user -u quakeatlas-origin` 查看进程与检查记录。私有的 events.json 和 literature.json 记录最近检查。停用可执行 `systemctl --user disable --now quakeatlas-origin`，不影响 GitHub 原有检索任务。
 
 停止用户服务后，可以在上述工作目录内核对一次，下面的操作不写入远端。
@@ -50,6 +50,14 @@ venv/bin/python -E -B engine/tools/origin.py --home "$PWD" --once literature --d
 - 使用服务器私有目录内的 `deepseek.key` 和 `reading.json`，均由运行用户所有，权限 0600。不要把它们放在克隆目录或构建文件中。移走密钥或将 `enabled` 设为 false 即可关闭后续 API 批次。配置文件中 `daily_fen` 是人民币分，`batch` 是单轮上限，`backfill` 控制是否可以补充更早的资料。默认没有配置时不调用。
 - 每次请求前先按输入字节数和最大输出量预留预算，收到用量后按[官方计价表](https://api-docs.deepseek.com/zh-cn/quick_start/pricing)的高峰、未命中价估算，按北京时间分日。超时或缺少用量回执时保留预留额。仅计算本服务，实际扣费以供应商账单为准。费率改变时需复核程序内的 INPUT_RATE 与 OUTPUT_RATE。
 - `reading-usage.json` 存本机用量估计，`reading-check.json` 存处理批次。题录和导读提交分开。主分支并发更新时，只有标识、题名、版次和摘要校验值仍相符的已核验结果可以复用。
+
+### 自动复查和增量提交
+
+[地名与文本规则](../tools/reading_guard.py)在生成、复用缓存和网页构建时执行。新译题与原题核对，导读用原题和摘要复核。旧记录没有保留原始摘要时，只筛查明确冲突，保留正常的背景地名、对照震例和台站。期刊译题优先。已校订译题必须匹配原题和版本。跨年震群不能单靠地名和年份认定为某一次主震。
+
+不合格的机器译题或双语导读分别隐藏。下次处理会在限额内尝试补齐，失败后延时重试。网页「数据核查」分别展示最近一批的采用数和本次构建筛查的原始记录数，后者包含同一文献的多个版本。规则筛查不能判定科学结论是否正确。
+
+[增量检查](../tools/note_delta.py)只允许新增译题、成对的中英文导读和模型标记。服务端还会从 Git 取回原始文件，逐行比较变动，检查记录数量、原题、日期、作者、震例和处理回执。发现意外变化就丢弃该批次。只有 GitHub 完整复验通过后网站才会展示新版本。
 
 ### 导读的先后次序
 

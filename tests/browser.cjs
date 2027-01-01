@@ -159,6 +159,25 @@ async function smoke(){
    assert.equal(await count(),catalog.meta.priority.pnas.papers-catalog.meta.priority.pnas.linked);
    await checkAll('.paper .venue',s=>s===catalog.meta.priority.pnas.journal);
    await goto('?tab=about#checks','.serial-audit');
+   if(catalog.meta.readingQuality&&catalog.meta.ai?.at){
+     await click('.reading-check summary');
+     const qa=await get('.reading-audit');
+     assert(qa.replaceAll(',','').includes(String(catalog.meta.readingQuality.checked)));
+     await click('.reading-check summary');
+     const doi='10.1093/gji/ggag547';
+     await goto('e/3418/?paper='+encodeURIComponent(doi),'dialog[open]');
+     assert.equal(query('tab'),'library');assert.equal(query('q'),doi);assert.equal(query('paper'),doi);
+     const note=await get('dialog[open]');
+     assert(note.includes('北海道北部')&&note.includes('Northern Hokkaido')&&!note.includes('千岛群岛'));
+     await close();
+     assert.equal(query('paper'),null);
+     await page.reload({waitUntil:'domcontentloaded'});
+     await one('.paper').waitFor();assert.equal(query('q'),doi);assert.equal(query('paper'),null);
+     assert.equal(await page.locator('dialog[open]').count(),0);
+     await page.goBack({waitUntil:'domcontentloaded'});await one('.serial-audit').waitFor();
+     assert.equal(query('tab'),'about');
+     await goto('?tab=about#checks','.serial-audit');
+   }
    if(catalog.meta.historyCheck){
      await click('.historic-inventory summary');
      const audit=catalog.meta.historyCheck;

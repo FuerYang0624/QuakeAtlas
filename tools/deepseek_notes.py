@@ -107,6 +107,7 @@ def prepare(p, glossary=''):
         system += '严格返回这些字段，格式为 ' + pack({f: '…' for f in fields})
     else:
         system = NOTES_ONLY
+    system += '严格区分研究区、对照区和观测站。地名、方向、时间范围只按原文，勿从地名表补充原文中没有的地点。'
     body = {'model': MODEL, 'thinking': {'type': 'disabled'}, 'stream': False,
             'response_format': {'type': 'json_object'}, 'temperature': 0.1,
             'max_tokens': 650 if ab else 220,
@@ -277,6 +278,11 @@ def apply_one(target, source, result):
     notes.audit_public_note(candidate)
     if any(candidate.get(k) != v for k, v in changes.items()):
         return False
+    from note_delta import check_row
+    try:
+        check_row(target, candidate)
+    except ValueError:
+        return False
     target.update(changes)
     return True
 
@@ -326,6 +332,7 @@ def process(home, cache_only=False, seconds=190):
     focus = set(place) | {e['id'] for e in events if e.get('m', 0) >= 7.5}
     packet = read(home / SOURCE_FILE, {})
     sources = packet.get('texts', {}) if packet.get('until', '') >= at else {}
+    changed = {}
     got = hits = checks = calls = 0
     for target in queue(works, cfg, sources, today, focus):
         if got >= cfg['batch'] or calls >= cfg['batch'] or time.monotonic() - started >= seconds:
@@ -341,6 +348,7 @@ def process(home, cache_only=False, seconds=190):
         # a previously validated note only against unchanged public evidence.
         if prior.get('result') and prior.get('hash') == digest:
             if apply_one(target, p, prior['result']):
+                changed[target['id']] = target
                 hits += 1
                 got += 1
                 continue
@@ -361,6 +369,7 @@ def process(home, cache_only=False, seconds=190):
                 sources[key] = text
                 write(home / SOURCE_FILE, dict(until=retry_after(at, 48), texts=sources))
                 if prior.get('result') and prior.get('hash') == digest and apply_one(target, p, prior['result']):
+                    changed[target['id']] = target
                     hits += 1
                     got += 1
                     continue
@@ -383,6 +392,7 @@ def process(home, cache_only=False, seconds=190):
         result = validated(p, fields, answer)
         updated = apply_one(target, p, result)
         if updated:
+            changed[target['id']] = target
             got += 1
         complete = target.get('zh') and (target.get('translation') or target.get('publisherTitle'))
         count = prior.get('attempts', 0) + 1
@@ -396,8 +406,8 @@ def process(home, cache_only=False, seconds=190):
     if got:
         status['ai'] = dict(at=iso(now()), state='ok', engine=LABEL,
                             completed=got, attempted=calls+hits)
-        library.commit_works(pub)
-        serials.commit(subs)
+        import note_delta
+        note_delta.commit(changed, pub)
         write(DATA / 'status.json', json.dumps(status, ensure_ascii=False, indent=2))
 
 

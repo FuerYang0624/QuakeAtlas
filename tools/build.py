@@ -6,6 +6,7 @@ from associate import pinyin
 from update import SOURCES
 import serials
 import audit_serials
+import reading_guard
 import catalogue_audit, deposits, warehouse_archive, publisher_issues
 import dzyj
 import observatories,source_products,geonet,myanmar
@@ -196,8 +197,9 @@ def build():
     events=list(jsonlines(DATA/'events.jsonl'))
     ix=Index(events)
     works=files()
-    papers=grouped(works)
     subjects=serials.load()
+    quality=reading_guard.audit_snapshot((works,subjects),read(CONFIG/'titles.json',{}))
+    papers=grouped(works)
     if set(subjects)&set(works):raise ValueError('A linked study remains in the subject index')
     by_subject=grouped(subjects)
     library=papers+by_subject
@@ -236,7 +238,7 @@ def build():
             assets.update(asset.read_bytes())
     version=assets.hexdigest()[:10]
     source_info={k:dict(name=v[0],url=v[1],**state.get('checks',{}).get(k,{}))for k,v in SOURCES.items()}
-    meta=dict(version=version,events=len(events),counts=dict(totals),records=len(library),identifiers=len(works)+len(subjects),
+    meta=dict(version=version,readingQuality=quality,events=len(events),counts=dict(totals),records=len(library),identifiers=len(works)+len(subjects),
         subjects=len(by_subject),linked=len(papers),addedSubjects=state.get('addedSubjects',0),
         translations=sum(bool(p.get('translation'))for p in library),notes=sum(bool(p.get('zh'))for p in library),
         wave=sum(1 for e in events if e.get('wave')),covered=len(by.keys()&{i for i in by if len(by[i])}),

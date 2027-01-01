@@ -201,9 +201,10 @@ def publish_readings(home,*,cache_only=False):
         helper(cwd,'deepseek_notes.py','--home',str(home),*flags,limit=300)
         names=changes(cwd,'readings')
         if not substantive(names):return True
-        helper(cwd,'build.py',limit=300)
-        helper(cwd,'validate.py',limit=300)
-        if not send(cwd,base,'readings',changes(cwd,'readings')):return False
+        import note_delta
+        note_delta.verify(cwd,base,names)
+        if names != changes(cwd,'readings'):raise ValueError('Reading set changed')
+        if not send(cwd,base,'readings',names):return False
         # A note-only commit preserves all source cursors and event IDs.
         # Do not reset a quiet reader to the same journal window every round.
         checkpoint=read(home/'checkpoint.json',{})

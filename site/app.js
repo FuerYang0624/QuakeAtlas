@@ -1723,6 +1723,14 @@ function showDialog(content,cls=''){
  }
  if(!d.open)d.showModal();d.scrollTop=0;document.documentElement.classList.add('locked');
 }
+function clearPaperQuery(){
+ const url=new URL(location.href);
+ if(url.searchParams.has('paper')){
+   url.searchParams.delete('paper');
+   history.replaceState({atlasEntry:entry},'',url);
+   query=url.searchParams
+ }
+}
 function finishDialog(){
  if(modal.open)return;
  disposeMap();
@@ -1731,7 +1739,8 @@ function finishDialog(){
  activePaper=null;
  if(modal.classList.contains('pair-modal'))recordPair(null);
  if(modal.classList.contains('map-modal'))clearMapQuery();
- const url=new URL(location.href);if(url.searchParams.has('paper')){url.searchParams.delete('paper');history.replaceState({atlasEntry:entry},'',url)}
+ clearPaperQuery();
+ const url=new URL(location.href);
  if((url.hash==='#overview'&&modal.classList.contains('study-modal'))||(url.hash==='#journals'&&modal.classList.contains('journal-picker'))){url.hash='';history.replaceState({atlasEntry:entry},'',url)}
  if(focusBefore?.isConnected&&document.activeElement===document.body)focusBefore.focus({preventScroll:true});
  focusBefore=null;
@@ -2159,7 +2168,7 @@ function runHistory(){
  </div></details>`
 }
 function readingChecks(){
- const a=meta.ai;
+ const a=meta.ai,qa=meta.readingQuality;
  if(!a?.at||!Number.isFinite(Date.parse(a.at)))return '';
  const queued=a.state==='queued';
  if(!queued&&(!Number.isInteger(a.completed)||!Number.isInteger(a.attempted)))return '';
@@ -2168,6 +2177,7 @@ function readingChecks(){
  <div class="check-detail"><p>${beijing(a.at)} UTC+8 · ${a.engine==='DeepSeek Flash'?'DeepSeek Flash':'Qwen3-4B'} · ${queued?t('已排队 '+fmt(a.queued)+' 条。',fmt(a.queued)+' records queued.'):
     t('本次核验 '+fmt(a.attempted)+' 条，采用了其中 '+fmt(a.completed)+' 条的译题或双语导读。','Of '+fmt(a.attempted)+' records checked, '+fmt(a.completed)+' received a translated title or bilingual note.')}</p>
  <p>${t('服务器使用 DeepSeek Flash，GitHub 任务可用 Qwen3-4B 补充。先发布题录，有公开摘要才生成导读。系统核对地名、时间、震级标度、数字、单位及部分方法术语，截断内容不发布。','The server uses DeepSeek Flash. GitHub can also run Qwen3-4B. Citations can appear before notes. Summaries require public abstracts. Automated checks cover place names, dates, magnitude scales, numbers, units and selected method terms. Truncated output is discarded.')}</p>
+ ${qa?.checked?`<p class="reading-audit">${t('本版复查了 '+fmt(qa.checked)+' 条机器处理的题录。因地名冲突、重复或双语缺失，暂时隐藏 '+fmt(qa.hiddenTitles)+' 个译题、'+fmt(qa.hiddenGuides)+' 组导读。原题和 DOI 保留。','This release screened '+fmt(qa.checked)+' machine-processed records. Place conflicts, repetition or missing translations withheld '+fmt(qa.hiddenTitles)+' translated titles and '+fmt(qa.hiddenGuides)+' note pairs. Original titles and DOIs remain available.')} ${linkOut(repo+'/blob/main/tools/reading_guard.py',t('复查规则','Screening rules')+ic('upRight',12),'more')}</p>`:''}
  <p>${t('自动核验可能遗漏错误。引用数据和研究结论前请核对原文。','Checks can miss errors. Verify values and conclusions against the paper.')} ${linkOut(repo+'/blob/main/tools/notes.py',t('核验规则','Check rules')+ic('upRight',12),'more')}</p></div></details>`
 }
 function checkSummary(sourceNames){
@@ -2338,7 +2348,13 @@ function bib(p){
 let tick;
 function closeDialog(){
  if(history.state?.paper||history.state?.comparison&&modal.classList.contains('pair-modal'))history.back();
- else $('#modal').close();
+ else{
+    // The native close event can be dispatched on the next animation frame.
+    // A reload or copy immediately after dismissing a shared link must keep
+    // the search context without reopening the paper.
+    if(modal.classList.contains('reading'))clearPaperQuery();
+    modal.close()
+ }
 }
 function runSearch(submit=false){
  clearTimeout(tick);
@@ -2726,6 +2742,14 @@ async function navigate(href,{initial=false,pop=false,replace=false,lang='',stat
  }
  if(key&&new URL(location.href).searchParams.get('paper')===key){
    if(correctedId(key)!==key){const u=new URL(location.href);u.searchParams.set('paper',correctedId(key));history.replaceState(history.state,'',u);query=u.searchParams}
+   // A corrected earthquake match may have moved the citation into the
+   // subject library. Resolve an old shared link without suggesting that
+   // the paper still belongs to the original event.
+   if(active&&!findWork(evPapers,correctedId(key))&&key.length<=300&&/^(10\.\d{4,9}\/|[a-z]+-)/i.test(key)){
+     const target=new URL(eventURL(null,correctedId(key)));
+     if(english)target.searchParams.set('lang','en');
+     return navigate(target,{replace:true})
+   }
    if(!active&&!paperMap.has(key)&&(!ready||limitedTo!==null)){
       limitedTo=null;ready=false;await fullLibrary();
       if(mine!==view)return;

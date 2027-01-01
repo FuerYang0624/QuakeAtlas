@@ -48,6 +48,10 @@ def check():
     works=files()
     reviewed=read(CONFIG/'titles.json',{})
     subjects=serials.load()
+    import reading_guard
+    # Build and validation audit the same stored fields independently. Keep
+    # checking source metadata, including rows whose translation was hidden.
+    quality=reading_guard.audit_snapshot((works,subjects),reviewed)
     assert set(subjects).isdisjoint(works)
     from metadata import RETIRED_OPENALEX
     assert RETIRED_OPENALEX.isdisjoint(works) and RETIRED_OPENALEX.isdisjoint(subjects)
@@ -69,7 +73,9 @@ def check():
         if p.get('model','').startswith(('Qwen', 'DeepSeek')):
             from notes import consistent_subject,translated_title
             assert consistent_subject(p['title'],p.get('zh','')+' '+p.get('en','')),k
-            if p.get('translation') and not p.get('publisherTitle') and k not in reviewed:assert translated_title(p['translation'],p['title']),k
+            if p.get('translation') and not p.get('publisherTitle'):
+                if approved_title(p,reviewed.get(k)):assert p['translation']==reviewed[k]['translation'],k
+                else:assert translated_title(p['translation'],p['title']),k
     scope_filter.verify(works.values())
     for family in Families(works).groups():
         actual=set(direct_events(family))
@@ -94,6 +100,7 @@ def check():
         for p in jsonlines(fn):
             count+=1
             assert p==public(p) and fn.stem==hashlib.sha256(p['id'].encode()).hexdigest()[:1]
+            p=works[p['id']]
             assert p['events'] and len(p['events'])==len(p['proof'])
             assert all(i in keys for i in p['events']),p['id']
             assert p['tags'] and set(p['tags'])<=set(RULES.keys())
@@ -116,6 +123,7 @@ def check():
     assert count==len(works)
     index=read(OUT/'catalog.json')
     meta=index['meta']; entries=index['events']
+    assert meta.get('readingQuality')==quality
     history=read(DATA/'history-check.json')
     assert meta.get('historyCheck')==history
     if history:

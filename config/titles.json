@@ -1,4 +1,544 @@
 {
+  "10.1002/2014gc005603": {
+    "translation": "日本北部北海道下方中源板内地震的应力降及俯冲洋壳与地幔内地震的差异",
+    "sourceTitle": "Stress drops for intermediate‐depth intraslab earthquakes beneath H okkaido, northern J apan: Differences between the subducting oceanic crust and mantle events",
+    "sourceRevision": 0
+  },
+  "10.1002/2015jb012510": {
+    "translation": "盖瑟斯、索尔顿海和科索地热田地震活动长期变化对比",
+    "sourceTitle": "A comparison of long‐term changes in seismicity at The Geysers, Salton Sea, and Coso geothermal fields",
+    "sourceRevision": 0
+  },
+  "10.1002/2016gl069546": {
+    "translation": "盖瑟斯地热田季节性诱发地震活动的深度迁移",
+    "sourceTitle": "Depth migration of seasonally induced seismicity at The Geysers geothermal field",
+    "sourceRevision": 0
+  },
+  "10.1002/2017jb014473": {
+    "translation": "瑞士圣加仑深部地热项目诱发地震序列及微震活动揭示的断层再活化与流体相互作用",
+    "sourceTitle": "The induced earthquake sequence related to the St. Gallen deep geothermal project (Switzerland): Fault reactivation and fluid interactions imaged by microseismicity",
+    "sourceRevision": 0
+  },
+  "10.1002/2017tc004691": {
+    "translation": "俄罗斯贝加尔裂谷系西部通卡断层和萨彦断层在接力带内的现今活动特征",
+    "sourceTitle": "Characterizing the Present‐Day Activity of the Tunka and Sayan Faults Within Their Relay Zone (Western Baikal Rift System, Russia)",
+    "sourceRevision": 0
+  },
+  "10.1007/s00024-010-0219-5": {
+    "translation": "利用海啸波形估算 1963 年千岛群岛大地震的滑动分布",
+    "sourceTitle": "Slip Distribution of the 1963 Great Kurile Earthquake Estimated from Tsunami Waveforms",
+    "sourceRevision": 0
+  },
+  "10.1007/s00024-011-0284-4": {
+    "translation": "色丹岛各海湾的海啸观测",
+    "sourceTitle": "Tsunami Measurements in Bays of Shikotan Island",
+    "sourceRevision": 0
+  },
+  "10.1007/s00024-014-0798-7": {
+    "translation": "盖瑟斯地热储层诱发地震的震源模型",
+    "sourceTitle": "A Source Model for Induced Earthquakes at the Geysers Geothermal Reservoir",
+    "sourceRevision": 0
+  },
+  "10.1007/s00024-020-02498-w": {
+    "translation": "地震平静成像新方法及其在 2006 年 11 月 15 日千岛群岛 Mw 8.3 地震中的应用",
+    "sourceTitle": "A New Method for Imaging Seismic Quiescence and Its Application to the Mw = 8.3 Kurile Islands Earthquake on 15 November 2006",
+    "sourceRevision": 0
+  },
+  "10.1007/s10346-022-01959-8": {
+    "translation": "2018 年 9 月日本厚幌水库滑坡涌浪现场调查及台风与地震同时发生的复合灾害",
+    "sourceTitle": "Field surveys of September 2018 landslide-generated waves in the Apporo dam reservoir, Japan: combined hazard from the concurrent occurrences of a typhoon and an earthquake",
+    "sourceRevision": 0
+  },
+  "10.1007/s10950-018-9762-9": {
+    "translation": "北极—亚洲地震带拉普捷夫海地区地震震源机制新资料",
+    "sourceTitle": "New data on earthquake focal mechanisms in the Laptev Sea region of the Arctic-Asian seismic belt",
+    "sourceRevision": 0
+  },
+  "10.1016/j.epsl.2024.118904": {
+    "translation": "荷载引起的活动断层应力变化及其对千岛群岛—日本地区地震活动的调制",
+    "sourceTitle": "Loading-induced stress variation on active faults and seismicity modulation in the Kuril Islands-Japan region",
+    "sourceRevision": 0
+  },
+  "10.1016/j.epsl.2026.120546": {
+    "translation": "土耳其西部 2020 年盖伦贝和 2025 年森德尔格—西马夫震群期间的地震序列运动学与地壳速度结构",
+    "sourceTitle": "Kinematics of earthquake sequences and crustal velocity structure in western Türkiye during the 2020 Gelenbe and 2025 Sındırgı-Simav swarms",
+    "sourceRevision": 0
+  },
+  "10.1016/j.eqs.2025.03.001": {
+    "translation": "堪察加俯冲带下方地幔过渡带增厚的地震学证据",
+    "sourceTitle": "Seismic evidence for a thickened mantle transition zone beneath the Kamchatka subduction zone",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jseaes.2024.106426": {
+    "translation": "直接面波层析成像揭示的五大连池火山带地壳与最上地幔 S 波速度结构",
+    "sourceTitle": "Crust and uppermost mantle S-wave velocity structure of the Wudalianchi volcanic belt from direct surface-wave tomography",
+    "sourceRevision": 0
+  },
+  "10.1016/j.jvolgeores.2024.108070": {
+    "translation": "环境噪声层析成像揭示的堪察加中部地壳结构",
+    "sourceTitle": "Crustal structure beneath Central Kamchatka inferred from ambient noise tomography",
+    "sourceRevision": 0
+  },
+  "10.1016/j.pepi.2014.12.003": {
+    "translation": "加州盖瑟斯增强型地热系统建设期间岩体力学性质劣化的地震层析成像与地质力学模拟",
+    "sourceTitle": "Degradation of the mechanical properties imaged by seismic tomography during an EGS creation at The Geysers (California) and geomechanical modeling",
+    "sourceRevision": 0
+  },
+  "10.1016/j.rgg.2012.02.007": {
+    "translation": "人为活动对库兹涅茨克盆地及贝加尔湖地区地震活动的影响",
+    "sourceTitle": "The impact of technogenic factors on the seismicity of the Kuznetsk Basin region and Lake Baikal",
+    "sourceRevision": 0
+  },
+  "10.1016/j.rgg.2012.08.010": {
+    "translation": "2006 年 1 月 6 日巴列伊地震（Mw 4.5）及外贝加尔东部少见的地震活动",
+    "sourceTitle": "The Balei earthquake of 6 January 2006 (M w = 4.5): a rare case of seismic activity in eastern Transbaikalia",
+    "sourceRevision": 0
+  },
+  "10.1016/j.rgg.2014.11.008": {
+    "translation": "阿尔泰—萨彦山地西部、准噶尔盆地和中国天山的现代构造与地震活动",
+    "sourceTitle": "Recent tectonics and seismicity of the western Altai–Sayan mountainous region, Junggar basin, and Chinese Tien Shan",
+    "sourceRevision": 0
+  },
+  "10.1016/j.tecto.2011.09.003": {
+    "translation": "青藏高原西北部 2008 年于田正断层型地震（Mw 7.1）的非平面断层建模及其对喀拉喀什断裂的启示",
+    "sourceTitle": "The 2008 Yutian normal faulting earthquake (Mw 7.1), NW Tibet: Non-planar fault modeling and implications for the Karakax Fault",
+    "sourceRevision": 0
+  },
+  "10.1016/j.tecto.2020.228320": {
+    "translation": "鄂霍次克海岩石圈的地球动力学性质及地震学约束综述",
+    "sourceTitle": "Geodynamic nature of the Okhotsk Sea lithosphere. An overview of seismic constraints",
+    "sourceRevision": 0
+  },
+  "10.1029/2010jb007409": {
+    "translation": "俄罗斯东北部鄂霍次克板块西北缘的地震复发、震级与地震形变",
+    "sourceTitle": "Earthquake recurrence and magnitude and seismic deformation of the northwestern Okhotsk plate, northeast Russia",
+    "sourceRevision": 0
+  },
+  "10.1029/2011gl046855": {
+    "translation": "2006—2007 年千岛群岛大地震引发震后形变的机制",
+    "sourceTitle": "The mechanism of postseismic deformation triggered by the 2006-2007 great Kuril earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1029/2011gl047083": {
+    "translation": "以夏威夷檀香山记录的 2006 年千岛群岛地震海啸为例评估非线性浅水方程中与速度有关的近似",
+    "sourceTitle": "Evaluation of velocity-related approximations in the nonlinear shallow water equations for the Kuril Islands, 2006 tsunami event at Honolulu, Hawaii",
+    "sourceRevision": 0
+  },
+  "10.1029/2011gl049921": {
+    "translation": "青藏高原西部喀喇昆仑断裂系北端的高滑动速率",
+    "sourceTitle": "Fast slip-rate along the northern end of the Karakorum fault system, western Tibet",
+    "sourceRevision": 0
+  },
+  "10.1029/2012gc004180": {
+    "translation": "远震接收函数揭示日本下方地幔楔的多层地震各向异性和低速区",
+    "sourceTitle": "Multiple layers of seismic anisotropy and a low‐velocity region in the mantle wedge beneath Japan: Evidence from teleseismic receiver functions",
+    "sourceRevision": 0
+  },
+  "10.1029/2017tc004843": {
+    "translation": "劳伦古陆西部前寒武纪构造不连续面及斯诺伯德和大瀑布构造带的宽频带地震学研究",
+    "sourceTitle": "Precambrian Tectonic Discontinuities in Western Laurentia: Broadband Seismological Perspectives on the Snowbird and Great Falls Tectonic Zones",
+    "sourceRevision": 0
+  },
+  "10.1029/2018jb016251": {
+    "translation": "宽频带地震记录揭示的盖瑟斯地热储层诱发微震矩张量及其对断层活动方式、应力张量和流体压力的启示",
+    "sourceTitle": "Moment Tensors of Induced Microearthquakes in The Geysers Geothermal Reservoir From Broadband Seismic Recordings: Implications for Faulting Regime, Stress Tensor, and Fluid Pressure",
+    "sourceRevision": 0
+  },
+  "10.1029/2018jb016885": {
+    "translation": "超声波探测法向应力扰动下摩擦状态的演化",
+    "sourceTitle": "Frictional State Evolution During Normal Stress Perturbations Probed With Ultrasonic Waves",
+    "sourceRevision": 0
+  },
+  "10.1029/2020gc009553": {
+    "translation": "鄂尔多斯块体西部的地壳各向异性及其地球动力学意义",
+    "sourceTitle": "The Crustal Anisotropy of West Ordos Block and Its Geodynamic Implications",
+    "sourceRevision": 0
+  },
+  "10.1029/2025gl120857": {
+    "translation": "超高速 X 射线成像揭示高瞬态同震应变率下花岗岩中剪切断层的形成",
+    "sourceTitle": "Shear Fault Formation in Granite Under High and Transient Co‐Seismic Strain Rates Unveiled by Ultra‐Fast X‐Ray Imaging",
+    "sourceRevision": 0
+  },
+  "10.1038/s41467-026-80254-9": {
+    "translation": "地球核幔边界的微弱长波长起伏",
+    "sourceTitle": "Subtle long-wavelength topography of the Earth’s core-mantle boundary",
+    "sourceRevision": 0
+  },
+  "10.1038/s41561-021-00760-x": {
+    "translation": "与高压摩擦熔体有关的下地壳地震",
+    "sourceTitle": "Lower crustal earthquake associated with highly pressurized frictional melts",
+    "sourceRevision": 0
+  },
+  "10.1038/s43247-026-03297-2": {
+    "translation": "千岛海沟西南段附近滑动亏损的海底大地测量证据",
+    "sourceTitle": "Seafloor geodetic evidence of slip deficit near the southwestern Kuril Trench",
+    "sourceRevision": 0
+  },
+  "10.1038/s43247-026-04200-9": {
+    "translation": "地热系统注入诱发地震活动的多时段时空概率预测",
+    "sourceTitle": "Probabilistic multi-horizon spatiotemporal forecasting of injection-induced seismicity in geothermal systems",
+    "sourceRevision": 0
+  },
+  "10.1080/19475705.2014.888100": {
+    "translation": "电离层下甚低频信号记录的 2011 年日本东北地震海啸引发的电离层扰动",
+    "sourceTitle": "Tsunami-driven ionospheric perturbations associated with the 2011 Tohoku earthquake as detected by subionospheric VLF signals",
+    "sourceRevision": 0
+  },
+  "10.1080/19475705.2026.2785873": {
+    "translation": "地震滑坡易发性的概率分析，以青藏高原东南缘 2022 年泸定 Ms 6.8 地震为例",
+    "sourceTitle": "Probabilistic seismic landslide susceptibility analysis: a case study of the 2022 Ms6.8 luding earthquake in the southeastern Qinghai-Tibet plateau",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggac233": {
+    "translation": "环境噪声层析成像揭示的 KTB 钻探区上地壳结构",
+    "sourceTitle": "Upper crustal structure at the KTB drilling site from ambient noise tomography",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggag547": {
+    "translation": "日本北海道北部 2025—2026 年震群同期的瞬态地壳形变",
+    "sourceTitle": "Transient crustal deformation synchronised with the 2025-2026 seismic swarm in Northern Hokkaido, Japan",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggv059": {
+    "translation": "瑞士圣加仑和巴塞尔深部地热项目的地震监测与分析",
+    "sourceTitle": "Seismic monitoring and analysis of deep geothermal projects in St Gallen and Basel, Switzerland",
+    "sourceRevision": 0
+  },
+  "10.1093/gji/ggz457": {
+    "translation": "面向地热勘探的大日内瓦盆地环境噪声层析成像",
+    "sourceTitle": "Ambient-noise tomography of the Greater Geneva Basin in a geothermal exploration context",
+    "sourceRevision": 0
+  },
+  "10.1109/tgrs.2024.3361169": {
+    "translation": "无监督机器学习揭示的加州盖瑟斯地热开发诱发地震活动空间格局",
+    "sourceTitle": "Spatial Pattern of the Seismicity Induced by Geothermal Operations at the Geysers (California) Inferred by Unsupervised Machine Learning",
+    "sourceRevision": 0
+  },
+  "10.1111/j.1365-246x.2012.05466.x": {
+    "translation": "2006 年与 2007 年千岛群岛地震海啸衰减特征对比",
+    "sourceTitle": "Comparison of decay features of the 2006 and 2007 Kuril Island earthquake tsunamis",
+    "sourceRevision": 0
+  },
+  "10.1134/s0001433816080077": {
+    "translation": "阿尔泰下方岩石圈的 S 波高衰减异常与环状发震构造及其作为大震前兆的可能性",
+    "sourceTitle": "High S-wave attenuation anomalies and ringlike seismogenic structures in the lithosphere beneath Altai: Possible precursors of large earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1134/s0001433820080058": {
+    "translation": "塞米巴拉金斯克试验场的历史与现代地震活动",
+    "sourceTitle": "Historical and Modern Seismicity of the Semipalatinsk Test Site",
+    "sourceRevision": 0
+  },
+  "10.1134/s0742046314050078": {
+    "translation": "1864 年 10 月 9 日外贝加尔西部地震",
+    "sourceTitle": "The earthquake of October 9, 1864 in western Transbaikalia",
+    "sourceRevision": 0
+  },
+  "10.1134/s074204631506007x": {
+    "translation": "2012—2013 年乌鲁普岛地震序列",
+    "sourceTitle": "The Urup earthquake sequence of 2012–2013",
+    "sourceRevision": 0
+  },
+  "10.1134/s0742046317030058": {
+    "translation": "萨哈林岛地震的矩张量、震源机制与应力",
+    "sourceTitle": "The moment tensors, focal mechanisms, and stresses on Sakhalin Island",
+    "sourceRevision": 0
+  },
+  "10.1134/s0742046318040048": {
+    "translation": "彼得罗巴甫洛夫斯克地球动力学试验场地下水观测出水点的水化学组成、分类与大震影响",
+    "sourceTitle": "The Chemical Composition of Ground Water in Observational Water Vents in the Petropavlovsk Geodynamic Test Site: The Classification and Effects of Large Earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1134/s0742046318050020": {
+    "translation": "2016 年 1 月 30 日 7.2 级深源地震前后彼得罗巴甫洛夫斯克—堪察加试验场土壤气体动态异常",
+    "sourceTitle": "Anomalies in the Dynamics of Subsoil Gases at the Petropavlovsk-Kamchatskii Test Site within the Vicinity of the Time of the Magnitude 7.2 January 30, 2016 Deep-Focus Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1134/s0742046319060022": {
+    "translation": "千岛—堪察加岛弧 2019 年 6 月至 2024 年 5 月长期地震预测、2017 年 1 月至 2019 年 5 月前期地震活动特征及长期地震预测方法的开发与应用",
+    "sourceTitle": "Long-Term Earthquake Prediction (LTEP) for the Kuril–Kamchatka island arc, June 2019 to May 2024; Properties of Preceding Seismicity from January 2017 to May 2019. The Development and Practical Application of the LTEP Method",
+    "sourceRevision": 0
+  },
+  "10.1134/s0742046323700082": {
+    "translation": "沿 1-SB 地质—地球物理基准剖面的外贝加尔地区深部速度结构与地震活动",
+    "sourceTitle": "The Velocity Structure at Depth and Seismicity in the Transbaikalia Region (along the 1-SB Geological-Geophysical Reference Traverse)",
+    "sourceRevision": 0
+  },
+  "10.1134/s0742046324700805": {
+    "translation": "2017 年 10 月 18 日和 25 日外贝加尔西部地震对当地断层现今活动性的验证",
+    "sourceTitle": "The October 18 and 25, 2017 Earthquakes in Western Transbaikalia: Confirming the Present-Day Activity of Local Faults",
+    "sourceRevision": 0
+  },
+  "10.1134/s0742046325700241": {
+    "translation": "南萨哈林斯克泥火山 2011 年喷发对日本东北地震的响应",
+    "sourceTitle": "The 2011 Eruption of the Yuzhno-Sakhalinsky Mud Volcano As a Response to the Tohoku Earthquake",
+    "sourceRevision": 0
+  },
+  "10.1134/s1028334x13070064": {
+    "translation": "面波资料确定的贝加尔湖沿岸地区地震矩张量",
+    "sourceTitle": "The seismic moment tensor of earthquakes in the Pribaikalye Region based on surface waves",
+    "sourceRevision": 0
+  },
+  "10.1134/s1028334x14080145": {
+    "translation": "卡累利阿地峡坚硬岩石中的古地震变形",
+    "sourceTitle": "Paleoseismodeformations of hard rocks in the Karelian isthmus",
+    "sourceRevision": 0
+  },
+  "10.1134/s1028334x18080160": {
+    "translation": "地震引起的贝加尔湖西侧南部地区地下水溶解氦与氡变化",
+    "sourceTitle": "Variations of Dissolved Helium and Radon Caused by Earthquakes in Groundwater of the Southern Cis-Baikal Region",
+    "sourceRevision": 0
+  },
+  "10.1134/s1028334x26601458": {
+    "translation": "乌拉尔前陆盆地礁体中海底沉积岩脉不同世代碳酸盐的锶同位素组成及其对古地震活动时间的约束",
+    "sourceTitle": "Strontium Isotope Composition of Carbonate Generations from Neptunian Dykes in the Reef Complexes of the Uralian Foreland Basin: Towards Constraining the Timing of Paleoseismic Activity",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351310010064": {
+    "translation": "伊尔库茨克一次中期地震前兆的观测",
+    "sourceTitle": "Observation of a medium-term earthquake precursor in Irkutsk",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351310050095": {
+    "translation": "GPS 资料揭示的千岛—堪察加俯冲带动力学",
+    "sourceTitle": "Dynamics of the Kuril-Kamchatka subduction zone from GPS data",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351312010090": {
+    "translation": "堪察加岩石圈电场和电导率异常与地震的相关性",
+    "sourceTitle": "Correlation of the anomalies in the electric field and electric conductivity of the lithosphere to earthquakes in Kamchatka",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351316010067": {
+    "translation": "科里亚克高地奥柳托尔强震震源区岩石圈电导率变化",
+    "sourceTitle": "The changes in the electric conductivity of the lithosphere in the source region of the strongest Olyutora earthquake in the Koryak highlands",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351316050050": {
+    "translation": "雅库特东北部伊林塔斯 Ms 6.9 地震极震区的地震构造研究",
+    "sourceTitle": "Seismotectonic studies of the pleistoseist area of the M s = 6.9 Ilin-Tass earthquake in northeast Yakutia",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351318060058": {
+    "translation": "接收函数揭示的伏尔加—乌拉尔地区西部速度模型",
+    "sourceTitle": "Velocity Model of Western Volgo-Uralia from Receiver Functions",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351324700927": {
+    "translation": "面波资料揭示的 2023 年 7 月 13 日拉普捷夫海东部陆架地震震源的构造位置",
+    "sourceTitle": "Seismotectonic Position of the Source of the July 13, 2023, Earthquake in the Eastern Laptev Sea Shelf from Surface Wave Data",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351325700533": {
+    "translation": "2006 年 11 月 15 日和 2007 年 1 月 13 日新知岛地震区地震过程的地球动力学表现",
+    "sourceTitle": "Geodynamic Manifestations of Seismic Process in the Region of the November 15, 2006 and January 13, 2007 Simushir Earthquakes",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351326700084": {
+    "translation": "基于季克西地震台记录测定拉普捷夫海和雅库特北部岩石圈品质因子",
+    "sourceTitle": "Determination of the Quality Factor of the Lithosphere of the Laptev Sea and Northern Yakutia Based on Earthquake Records at Tiksi Seismic Station",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351326700424": {
+    "translation": "驱动堪察加和日本地震活动的动力系统特征",
+    "sourceTitle": "Properties of Dynamical Systems Driving Seismicity in Kamchatka and Japan",
+    "sourceRevision": 0
+  },
+  "10.1134/s1069351326700540": {
+    "translation": "接收函数与面波资料揭示的维尔霍扬斯克褶皱带哈拉乌拉赫段东部地壳和上地幔速度结构",
+    "sourceTitle": "Velocity Structure of the Earth’s Crust and Upper Mantle Beneath the Eastern Part of the Verkhoyansk Fold Belt Kharaulakh Segment from Receiver Functions and Surface Wave Data",
+    "sourceRevision": 0
+  },
+  "10.1785/0220210061": {
+    "translation": "2021 年 1 月 11 日蒙古国库苏古尔 Mw 6.7 地震的破裂运动学及其对贝加尔裂谷带西部的启示",
+    "sourceTitle": "Rupture Kinematics of the 11 January 2021 Mw 6.7 Hovsgol, Mongolia, Earthquake and Implications in the Western Baikal Rift Zone",
+    "sourceRevision": 0
+  },
+  "10.1785/0220240157": {
+    "translation": "地热系统诱发地震活动的随机模型及其在盖瑟斯的应用",
+    "sourceTitle": "A Stochastic Model for Induced Seismicity at the Geothermal Systems: A Case of the Geysers",
+    "sourceRevision": 0
+  },
+  "10.1785/0320240019": {
+    "translation": "用于认识和监测地热系统的节点式地震台阵",
+    "sourceTitle": "Seismic Node Arrays for Enhanced Understanding and Monitoring of Geothermal Systems",
+    "sourceRevision": 0
+  },
+  "10.2205/2023es000858": {
+    "translation": "基于 KOLBA 单台记录的泰梅尔半岛西部局地地震活动分析",
+    "sourceTitle": "Local Seismicity Analysis of the Western Part of the Taimyr Peninsula According to the Data of the Single Seismic Station “KOLBA”",
+    "sourceRevision": 0
+  },
+  "10.2205/2024es000927": {
+    "translation": "北极欧亚地区陆洋过渡带的小震活动",
+    "sourceTitle": "Low-Magnitude Seismicity of the Continent-Ocean Transition Zone in the Eurasian Arctic",
+    "sourceRevision": 0
+  },
+  "10.2205/2025es001032": {
+    "translation": "俄罗斯北极地区西段北方海航道沿线地震活动分析",
+    "sourceTitle": "Analysis of Seismicity Along the Northern Sea Route in the Western Sector of the Russian Arctic",
+    "sourceRevision": 0
+  },
+  "10.2208/jscejseee.73.i_243": {
+    "translation": "3 月 11 日日本东北地方太平洋近海地震中东京湾西岸液化区的地面沉降图",
+    "sourceTitle": "SOIL SUBSIDENCE MAP FOR THE WEST PART OF TOKYO BAY AREA LIQUEFIED IN THE MARCH 11th, OFF THE PACIFIC COAST OF TOHOKU EARTHQUAKE",
+    "sourceRevision": 0
+  },
+  "10.22201/igeof.2954436xe.2027.66.1.1987": {
+    "translation": "2026 年 1 月 2 日墨西哥格雷罗州圣马科斯地震（Mw 6.4）研究",
+    "sourceTitle": "A study of the San Marcos, Guerrero, Mexico Earthquake of 2 January 2026 (Mw 6.4)",
+    "sourceRevision": 0
+  },
+  "10.26907/1562-5419-2022-25-4-360-375": {
+    "translation": "GNSS 观测揭示的锡霍特山脉中央断层南端现今地壳运动",
+    "sourceTitle": "Contemporary Crustal Movement at the Southern Edge of Central Sikhote-Alin Fault According to GNSS-Observations",
+    "sourceRevision": 0
+  },
+  "10.3103/s0747923910020040": {
+    "translation": "贝加尔湖沿岸地区的古地震活动",
+    "sourceTitle": "Paleoseismicity of the Pribaikalie",
+    "sourceRevision": 0
+  },
+  "10.3103/s0747923910020064": {
+    "translation": "贝加尔湖沿岸地区强震的宏观地震资料",
+    "sourceTitle": "Strong earthquakes in the Pribaikalie: Macroseismic data",
+    "sourceRevision": 0
+  },
+  "10.3103/s0747923922070118": {
+    "translation": "1841—1914 年叶尼塞省米努辛斯克地区地震的宏观资料",
+    "sourceTitle": "Macroseismic Data on Earthquakes of Minusinsk Okrug, Yenisei Province, in 1841–1914",
+    "sourceRevision": 0
+  },
+  "10.31223/x55r8k": {
+    "translation": "GPS、地震学与地质资料联合反演贝加尔裂谷系南部主要活动断层的滑动速率和地震矩亏损",
+    "sourceTitle": "Slip rates and seismic moment deficits on major active faults in the southern Baikal Rift System from joint inversion of GPS, seismological, and geological data",
+    "sourceRevision": 1
+  },
+  "10.35540/1818-6254.2021.24.12": {
+    "translation": "2015 年贝加尔与外贝加尔地区的地震活动",
+    "sourceTitle": "SEISMICITY of BAIKAL and TRANSBAIKALIA in 2015",
+    "sourceRevision": 0
+  },
+  "10.35540/1818-6254.2022.25.12": {
+    "translation": "2016—2017 年贝加尔与外贝加尔地区的地震活动",
+    "sourceTitle": "SEISMICITY of the BAIKAL REGION and TRANSBAIKALIA in 2016–2017",
+    "sourceRevision": 0
+  },
+  "10.35540/1818-6254.2023.26.12": {
+    "translation": "2018—2019 年贝加尔与外贝加尔地区的地震活动",
+    "sourceTitle": "SEISMICITY of the BAIKAL REGION and TRANSBAIKALIA in 2018–2019",
+    "sourceRevision": 0
+  },
+  "10.35540/1818-6254.2023.26.30": {
+    "translation": "2018 年 10—11 月知床 Mw 5.7 和 Mw 6.0 地震（北海道岛，国后海峡）",
+    "sourceTitle": "SIRETOKO EARTHQUAKES in OCTOBER–NOVEMBER 2018 with Mw=5.7 and 6.0 (KUNASHIR STRAIT, HOKKAIDO ISLAND)",
+    "sourceRevision": 0
+  },
+  "10.35540/1818-6254.2024.27.12": {
+    "translation": "2020 年贝加尔与外贝加尔地区的地震活动",
+    "sourceTitle": "SEISMICITY of the BAIKAL REGION and TRANSBAIKALIA in 2020",
+    "sourceRevision": 0
+  },
+  "10.35540/1818-6254.2024.27.25": {
+    "translation": "2020 年 2 月 13 日千岛群岛弗里兹海峡 Mw 6.9 地震",
+    "sourceTitle": "EARTHQUAKE on FEBRUARY 13, 2020, Mw=6.9 (FRIEZE STRAIT, KURIL ISLANDS)",
+    "sourceRevision": 0
+  },
+  "10.35540/1818-6254.2025.28.12": {
+    "translation": "2021 年贝加尔与外贝加尔地区的地震活动",
+    "sourceTitle": "SEISMICITY of the BAIKAL REGION and TRANSBAIKALIA in 2021",
+    "sourceRevision": 0
+  },
+  "10.35540/1818-6254.2026.29.12": {
+    "translation": "2022 年贝加尔与外贝加尔地区的地震活动",
+    "sourceTitle": "SEISMICITY of the BAIKAL REGION and TRANSBAIKALIA in 2022",
+    "sourceRevision": 0
+  },
+  "10.35540/2686-7907.2020.3.02": {
+    "translation": "外贝加尔地区上地幔 P 波和 S 波高速特征的论证",
+    "sourceTitle": "To substantiate the high velocities of P- and S-waves in the upper mantle of Transbaikalia",
+    "sourceRevision": 0
+  },
+  "10.35540/2686-7907.2025.2.01": {
+    "translation": "2020—2022 年贝加尔与外贝加尔地区地震活动水平评估",
+    "sourceTitle": "Assessment of the seismicity level of the Baikal and Transbaikal regions in 2020-2022",
+    "sourceRevision": 0
+  },
+  "10.35540/2686-7907.2026.4.03": {
+    "translation": "2018 年 9 月 4 日乌拉尔地区卡塔夫—伊万诺夫斯克地震（ML 5.4）的余震序列研究",
+    "sourceTitle": "Study of the aftershock series of the Katav-Ivanovsk earthquake of September 4, 2018, ML=5.4 (Urals)",
+    "sourceRevision": 0
+  },
+  "10.35540/https://doi.org/10.35540/2686-7907.2025.2.01": {
+    "translation": "2020—2022 年贝加尔与外贝加尔地区地震活动水平评估",
+    "sourceTitle": "Assessment of the seismicity level of the Baikal and Transbaikal regions in 2020-2022",
+    "sourceRevision": 0
+  },
+  "10.4401/ag-5288": {
+    "translation": "南千岛群岛地震活动的详细研究结果",
+    "sourceTitle": "Some Results of the Detailed Study of the South Kuril Islands Seismicity",
+    "sourceRevision": 0
+  },
+  "10.48550/arxiv.1712.08627": {
+    "translation": "用波形互相关恢复 2016 年 8 月 14 日萨哈林岛地震的余震序列",
+    "sourceTitle": "The use of waveform cross correlation to recover the aftershock sequence of the August 14, 2016 earthquake within Sakhalin Island",
+    "sourceRevision": 1
+  },
+  "10.5281/zenodo.25573501": {
+    "translation": "天山西南部柯坪塔格褶皱冲断带西段的地震重定位目录和震源机制解（2021—2024 年）",
+    "sourceTitle": "Relocated earthquake catalog and focal mechanism solutions for the western Kepingtage fold-and-thrust belt, southwestern Tian Shan (2021–2024)",
+    "sourceRevision": 0
+  },
+  "10.5800/gt-2010-1-1-0006": {
+    "translation": "贝加尔湖沿岸地区古地震的定年方法与结果",
+    "sourceTitle": "Paleoearthquakes in the Pribaikalie: methods and results of dating",
+    "sourceRevision": 0
+  },
+  "10.5800/gt-2012-3-2-0066": {
+    "translation": "2006 年 11 月 15 日新知岛特大地震前千岛—鄂霍次克地区地震按震源位移分布的规律",
+    "sourceTitle": "Analysis of regularities in distribution of earthquakes by focal displacement in the Kuril-Okhotsk region before the catastrophic Simushir earthquake of 15 November 2006",
+    "sourceRevision": 0
+  },
+  "10.5800/gt-2015-6-4-0192": {
+    "translation": "库尔图克地震预测试验场建设及贝加尔湖西岸活动断层地下水的 234U/238U 和 87Sr/86Sr 比值变化",
+    "sourceTitle": "Creating the Kultuk polygon for earthquake prediction: variations of (234U/238U) and 87Sr/86Sr in groundwater from active faults at the western shore of Lake Baikal",
+    "sourceRevision": 0
+  },
+  "10.5800/gt-2018-9-3-0375": {
+    "translation": "外贝加尔西部大型断裂带中的裂隙共生组合",
+    "sourceTitle": "Parageneses of fractures in large fault zones of West Transbaikalia",
+    "sourceRevision": 0
+  },
+  "10.5800/gt-2018-9-3-0377": {
+    "translation": "太阳活动与地球动力学相互作用及贝加尔湖沿岸地区地震活动",
+    "sourceTitle": "Heliogeodynamics and seismicity in Pribaikalie",
+    "sourceRevision": 0
+  },
+  "10.5800/gt-2019-10-2-0425": {
+    "translation": "锡霍特山脉造山带及邻区地震活动与断层网络的自相似特征",
+    "sourceTitle": "CHARACTERISTICS OF SELF‐SIMILARITY OF SEISMICITY AND THE FAULT NETWORK OF THE SIKHOTE ALIN OROGENIC BELT AND THE ADJACENT AREAS",
+    "sourceRevision": 0
+  },
+  "10.5800/gt-2025-16-1-0811": {
+    "translation": "千岛—堪察加地区不同深度地震典型前兆异常性质的厘定",
+    "sourceTitle": "CLARIFICATION OF THE NATURE OF TYPICAL PRECURSOR ANOMALIES FOR DIFFERENT-DEPTH EARTHQUAKES IN THE KURIL-KAMCHATKA REGION",
+    "sourceRevision": 0
+  },
+  "10.5800/gt-2026-17-2-0890": {
+    "translation": "克拉斯诺亚尔斯克东南部的潜在震源区",
+    "sourceTitle": "PROBABLE EARTHQUAKE FOCAL ZONES SOUTHEAST OF KRASNOYARSK",
+    "sourceRevision": 0
+  },
+  "10.5800/gt-2026-17-5-0913": {
+    "translation": "形态构造、古地震与原位宇宙成因 10Be 测年揭示外贝加尔西南部希洛克断层的位移速率与发震潜力",
+    "sourceTitle": "DISPLACEMENT RATES AND SEISMIC POTENTIAL OF THE KHILOK FAULT, SOUTHWESTERN TRANSBAIKALIA: INSIGHTS FROM MORPHOTECTONICS, PALEOSEISMOLOGY, AND IN SITU 10Be COSMOGENIC DATING",
+    "sourceRevision": 0
+  },
+  "oa-w4399271025": {
+    "translation": "千岛海盆滑坡海啸的数值模拟",
+    "sourceTitle": "NUMERICAL MODELING OF A TSUNAMI OF LANDSLIDE ORIGIN IN THE KURIL BASIN",
+    "sourceRevision": 0
+  },
   "10.1002/grl.50639": {
     "translation": "2011 年日本东北大地震激发的挪威水域静振",
     "sourceTitle": "Norwegian seiches from the giant 2011 Tohoku earthquake",
