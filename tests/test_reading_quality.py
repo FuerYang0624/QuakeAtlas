@@ -27,6 +27,13 @@ EN = 'Surface displacement measurements constrain possible fault slip during the
 
 
 class Screening(unittest.TestCase):
+    def test_another_sweep_preserves_place_names_before_swarm(self):
+        title='Stress distribution and seismicity patterns of the 2011 seismic swarm in the Messinia basin'
+        for raw,expected in [('盆地地震群','盆地震群'),('盆地震群','盆地震群'),('本地震群','本地震群'),('希腊地震群','希腊震群')]:
+            normal=notes.typeset(raw,title)
+            self.assertEqual(normal,expected)
+            self.assertEqual(notes.typeset(normal,title),expected)
+
     def test_places_sources_and_comparisons(self):
         self.assertTrue(guard.title_problem(HOKKAIDO, WRONG))
         self.assertFalse(guard.title_problem(HOKKAIDO, TITLE))

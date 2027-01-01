@@ -144,7 +144,10 @@ def physical_terms(v,source):
     if re.search(r'\bgeothermal|地热',source,re.I):v=v.replace('地质热能','地热')
     if re.search(r'\bcore.mantle boundary|核幔边界',source,re.I):
         v=re.sub(r'地球核心[与和—\-–]地幔(?:边界|界面)','核幔边界',v)
-    if re.search(r'\bswarms?\b',source,re.I):v=v.replace('地震群','震群')
+    # "盆地震群" is already "basin + swarm". Never erode the place
+    # name during the next automatic sweep over a previously edited note.
+    if re.search(r'\bswarms?\b',source,re.I):
+        v=re.sub(r'(?<![盆谷洼台高低山陆极本当该此各场])地震群','震群',v)
     v=v.replace('阶梯式幕式滑动','呈阶梯状的间歇滑动').replace('呈呈阶梯状','呈阶梯状')
     if chengduo(source):v=re.sub('成都市?|称多县县','称多',v)
     if (re.search(r'\bco[-‐‑−– ]?seismic\w*\b|同震',source,re.I) and
