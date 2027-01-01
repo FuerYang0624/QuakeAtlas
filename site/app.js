@@ -2112,6 +2112,8 @@ function historyChecks(){
  const years=Object.entries(h.usgsM65),later=Object.entries(h.controlM65||{});
  const sum=entries=>entries.reduce((n,[,k])=>n+k,0);
  const count=sum(years),byYear=new Map();
+ const early=atlas.filter(e=>e.u.slice(0,4)>='2000'&&e.u.slice(0,4)<'2010');
+ const total=early.length,large=early.filter(e=>Math.max(...e.alt)>=6.5).length;
  for(const e of atlas){
   if(Math.max(...e.alt)<6.5)continue;
   for(const y of new Set([e.d.slice(0,4),e.u.slice(0,4)]))byYear.set(y,(byYear.get(y)||0)+1);
@@ -2122,9 +2124,9 @@ function historyChecks(){
   const url=base('?scope=all&year='+year+'&min=6.5'+(english?'&lang=en':'')+'#catalog');
   return '<a href="'+esc(url)+'" title="'+label+'" aria-label="'+label+'"><small>'+year+'</small><b>'+fmt(total)+'</b><small>'+fmt(n)+'</small></a>';
  }).join('')+'</div>';
- return `<details class="check-log recent-runs historic-inventory"><summary>${ic('calendar',16)}${t('历史震例核对','Historical coverage')}<span>2000–2009 · ${fmt(h.events)} ${t('场','events')}</span>${ic('chevron',12)}</summary>
+ return `<details class="check-log recent-runs historic-inventory"><summary>${ic('calendar',16)}${t('历史震例核对','Historical coverage')}<span>2000–2009 · ${fmt(total)} ${t('场','events')}</span>${ic('chevron',12)}</summary>
  <div class="check-detail">
- <p>${t('USGS 全球 M ≥ 6.5 的地震共 '+fmt(count)+' 场，逐年核对目录计数。合并多机构记录后，任一目录达到 6.5 级的有 '+fmt(h.large)+' 场，另有 '+fmt(h.events-h.large)+' 场较小地震可追溯到论文或预印本。','USGS reported '+fmt(count)+' M ≥ 6.5 earthquakes across the ten yearly checks. The combined catalogues include '+fmt(h.large)+' events reaching M6.5 and '+fmt(h.events-h.large)+' smaller events with published studies or preprints.')}</p>
+ <p>${t('USGS 全球 M ≥ 6.5 的地震共 '+fmt(count)+' 场，逐年核对目录计数。合并多机构记录后，任一目录达到 6.5 级的有 '+fmt(large)+' 场，另有 '+fmt(total-large)+' 场较小地震可追溯到论文或预印本。','USGS reported '+fmt(count)+' M ≥ 6.5 earthquakes across the ten yearly checks. The combined catalogues include '+fmt(large)+' events reaching M6.5 and '+fmt(total-large)+' smaller events with published studies or preprints.')}</p>
  <p>${t('每年上方粗体数字是本库 M ≥ 6.5 的震例数，包含尚无论文的地震。下方为 USGS 核对数。点年份查看全部结果。','Bold numbers include all M ≥ 6.5 events in the index, even without papers. USGS counts appear below. Select a year to browse.')}</p>
  ${period(years)}
  ${later.length?'<p><b>2010–'+later.at(-1)[0]+'</b> · '+t('另按 USGS 事件编号逐条核对 '+fmt(sum(later))+' 场。',fmt(sum(later))+' additional earthquakes checked by USGS event ID.')+'</p>'+period(later):''}

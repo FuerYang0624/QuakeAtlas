@@ -108,3 +108,70 @@ def historical(active,raw,bulletins=()):
         e.update(present(e['solutions']))
         if eligible(e):result.append(e)
     return result
+
+def complete_sequences(pool, events, waiting, works, origins):
+    """Promote a smaller shock only with independent, complete dated evidence.
+
+    One earthquake must already be linked to this article. Require the same DOI
+    in each ISC entry, unambiguous agency pairs and a one-to-one UTC date list.
+    Never use the article's date, a date span, or an undated shared region.
+    """
+    import directories, isc_links, scope_filter
+    from catalogue import distance
+    origins = list(origins)
+    rows = [r for r in origins if any(k in works for k in r.get('dois', ()))]
+    if not rows:
+        return 0
+    pending = {id(e) for e in waiting if not e.get('id')}
+    blocked = set(read(CONFIG/'associations.json', {})) | set(read(CONFIG/'subject-only.json', {}))
+    counts = defaultdict(int)
+    for r in rows:
+        for k in set(r.get('dois', ())):
+            counts[k] += 1
+    paired = defaultdict(list)
+    for e, r in directories.pairs(pool, origins):
+        if not directories.valid('isc', r) or r['t'][:10] != e['t'][:10]:
+            continue
+        if e.get('isc') and e['isc']['id'] != r['id']:
+            continue
+        for k in set(r.get('dois', ())):
+            if k in works and k not in blocked and 2 <= counts[k] <= 4:
+                paired[k].append((e, r))
+    linked = {e['id'] for e in events}
+    occupied = {e['isc']['id']:e for e in events if e.get('isc')}
+    current = max(linked, default=0)
+    added = 0
+    for k in sorted(paired):
+        p = works[k]
+        group = sorted(paired[k], key=lambda pair:pair[0]['t'])
+        new = [(e,r) for e,r in group if not e.get('id')]
+        if (not new or len(group) != counts[k] or p.get('kind') != 'article' or
+                not doi(k) or isc_links.NEWS.search(k) or p.get('model') == '整理' or not p.get('events') or
+                'ISC 书目 · 日期' not in p.get('proof', ()) or scope_filter.reason(p)):
+            continue
+        title = p['title']
+        if (not SEQUENCE.search(title) or EXCLUDE.search(title) or
+                isc_links.NOT_STUDY.search(fold(title)) or mags(title) or
+                re.search(r'\b(?:from|between|through|review|catalogue|catalog|comparison with)\b|综述|目录|期间', title, re.I)):
+            continue
+        dates = explicit_dates(title)
+        previous = {e['id'] for e,r in group if e.get('id')}
+        if (len(dates) != len(group) or {e['t'][:10] for e,r in group} != dates or
+                previous != set(p['events']) or not previous <= linked or
+                len({r['id'] for e,r in group}) != len(group) or
+                any(occupied.get(r['id'], e) is not e for e,r in group) or
+                any(id(e) not in pending or not eligible(e) for e,r in new) or
+                any(distance(e,a)>250 for e,r in group for a,_ in group) or
+                p['date'] < max(dates)[:len(p['date'])]):
+            continue
+        for e,r in new:
+            current += 1
+            e.update(id=current, discovered=k,
+                     isc={s:r[s] for s in ('id','t','lat','lon','m','z','type') if r.get(s) is not None})
+            events.append(e)
+            occupied[r['id']] = e
+            linked.add(current)
+            added += 1
+        works[k] = dict(p, events=[e['id'] for e,r in group],
+                        proof=['ISC 书目 · 日期']*len(group), sources=sorted(set(p['sources']) | {'ISC'}))
+    return added

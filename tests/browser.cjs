@@ -162,6 +162,8 @@ async function smoke(){
    if(catalog.meta.historyCheck){
      await click('.historic-inventory summary');
      const audit=catalog.meta.historyCheck;
+     const early=catalog.events.filter(e=>e.u.slice(0,4)>='2000'&&e.u.slice(0,4)<'2010');
+     assert((await one('.historic-inventory summary').innerText()).replaceAll(',','').includes(String(early.length)));
      const controls={...audit.usgsM65,...audit.controlM65};
      const years=await page.locator('.checked-years a').evaluateAll(rows=>rows.map(a=>[a.href,a.querySelector('b').textContent,a.lastElementChild.textContent]));
      assert.equal(years.length,Object.keys(controls).length);

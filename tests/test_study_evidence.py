@@ -46,6 +46,43 @@ class EvidenceTests(unittest.TestCase):
         self.assertNotIn(usgs[4304]['id'],coda)
         self.assertEqual(links['10.1038/nature01903'],[usgs[i]['id'] for i in (3830,3831)])
 
+    def test_isc_multi_event_dates_need_a_complete_named_study(self):
+        import copy
+        from catalogue import Pool
+        import discover
+        key = '10.1234/example-cape'
+        all_events = {e['id']:e for e in jsonlines(DATA/'events.jsonl')}
+        sample = [all_events[i] for i in (4324,4100,4325)]
+        self.assertEqual([e['t'][:10]for e in sample], ['2003-07-29','2007-02-12','2009-12-17'])
+        records = [dict(e['isc'],dois=[key]) for e in sample]
+        p = dict(id=key, journal='Tectonophysics', sources=['ISC'], kind='article', date='2013-01',
+                 events=[4100], proof=['ISC 书目 · 日期'],
+                 title='The earthquakes of 29 July 2003, 12 February 2007, and 17 December 2009 in the region of Cape Saint Vincent')
+        def run(paper=p,rows=records):
+            events = copy.deepcopy(sample)
+            kept = [events[1]]
+            waiting = [events[0],events[2]]
+            for e in waiting:
+                for field in ['id','discovered','isc']:
+                    e.pop(field,None)
+            out={key:copy.deepcopy(paper)}
+            pool=Pool(events)
+            count=discover.complete_sequences(pool, kept, waiting, out, rows)
+            self.assertEqual(len(kept),1+count)
+            self.assertEqual(len(discover.persist(waiting)),2-count)
+            self.assertEqual(discover.complete_sequences(pool, kept, waiting, out, rows),0)
+            return count,out[key]
+        n,full=run()
+        self.assertEqual(n,2)
+        self.assertEqual(full['events'],[4101,4100,4102])
+        self.assertEqual(run(rows=records[:2])[0],0)
+        self.assertEqual(run(rows=records+[records[0]])[0],0)
+        self.assertEqual(run(rows=[dict(records[0],lat=-45),*records[1:]])[0],0)
+        self.assertEqual(run(dict(p,title=p['title'].replace('29 July','28 July')))[0],0)
+        self.assertEqual(run(dict(p,kind='data'))[0],0)
+        self.assertEqual(run(dict(p,proof=['标题地名']))[0],0)
+        self.assertEqual(run(dict(p,title='A review of '+p['title']))[0],0)
+
     def test_topics_outside_regular_list_do_not_allow_entire_journal(self):
         doi = '10.21924/cst.11.2.2026.2013'
         row = serials.REVIEWED[doi]

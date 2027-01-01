@@ -981,7 +981,7 @@ def run_jobs(events,known,old,deep,track='',place='',citation='',archive=False):
     rows.extend(previous_subjects[k] for k in refs if k in previous_subjects)
     waiting=discover.candidates(pool)
     promoted=discover.promote(updated,waiting,rows,known)
-    reserve=discover.persist(waiting)
+    rejected_promotions=[]
     fresh=Index(updated)
     held={}
     works=pinned(collect(rows,fresh,known,held,references=refs),fresh)
@@ -1044,7 +1044,9 @@ def run_jobs(events,known,old,deep,track='',place='',citation='',archive=False):
         else:
             event=fresh.e[i]
             updated.remove(event)
-            reserve.append({'solutions':event['solutions']})
+            rejected_promotions.append({'solutions':event['solutions']})
+    discover.complete_sequences(pool,updated,waiting,works,tasks['isc'].rows)
+    reserve=discover.persist(waiting)+rejected_promotions
     stamp=iso(now())
     serials.transfer(previous_subjects,works)
     subjects=serials.refresh(previous_subjects,rows,works,withdrawn,stamp)
