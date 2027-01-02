@@ -772,10 +772,10 @@
   "addedEvents": 0,
   "deep": "2027-01-02T01:49:48Z",
   "ai": {
-    "at": "2027-01-02T14:58:52Z",
+    "at": "2027-01-02T15:30:42Z",
     "state": "ok",
     "engine": "DeepSeek Flash",
-    "completed": 3,
+    "completed": 4,
     "attempted": 5
   },
   "backfill": 16,
