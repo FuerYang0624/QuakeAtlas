@@ -1,26 +1,26 @@
 {
-  "at": "2027-01-02T05:53:37Z",
+  "at": "2027-01-02T06:23:11Z",
   "checks": {
     "usgs": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 62,
       "calls": 2,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "emsc": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 62,
       "calls": 2,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "cenc": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 1226,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "waves": {
       "checked": "2027-01-02T01:48:15Z",
@@ -37,11 +37,11 @@
       "success": "2027-01-02T01:48:15Z"
     },
     "cr": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 172,
       "calls": 10,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "queries": [
         "earthquake",
         "earthquakes",
@@ -56,93 +56,93 @@
       ]
     },
     "earth": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 80,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "queries": [
         "10.31223"
       ]
     },
     "oa": {
-      "checked": "2027-01-02T05:53:36Z",
+      "checked": "2027-01-02T06:23:10Z",
       "status": "ok",
       "received": 315,
       "calls": 4,
-      "success": "2027-01-02T05:53:36Z"
+      "success": "2027-01-02T06:23:10Z"
     },
     "arxiv": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 34,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "dc": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
-      "received": 52,
+      "received": 53,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "queries": [
         "created 2026-12-30 – 2027-01-02"
       ]
     },
     "whu": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 138,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "dd": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 19,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "dz": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 12,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "ief": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 11,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "rotate": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 960,
       "calls": 8,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "queries": [
-        "Dingri 2025 earthquake",
-        "Chiapas 2026 earthquake",
-        "Xinghai 2026 earthquake",
-        "Kumamoto 2026 earthquake",
+        "Catia La Mar 2026 earthquake",
+        "San Jose del Palmar 2026 earthquake",
+        "Flores 2026 earthquake",
+        "Longchang 2026 earthquake",
         "Luxian 2026 earthquake",
         "Kuril Islands 2026 earthquake",
-        "hualien city 2026 earthquake",
-        "eryuan 2016 earthquake"
+        "tuokexun 2026 earthquake",
+        "dongbeibu 2016 earthquake"
       ]
     },
     "domestic": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 238,
       "calls": 2,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "regional": {
         "recent": {
-          "checked": "2027-01-02T05:50:25Z",
+          "checked": "2027-01-02T06:20:23Z",
           "since": "2026-10-09",
           "through": "2027-01-02",
           "journals": {
@@ -248,82 +248,82 @@
       }
     },
     "pku": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 37,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "nedc": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 24,
       "calls": 2,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "core": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 517,
       "calls": 3,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "nextMonth": 24311
     },
     "zg": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 21,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "iem": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 4,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "thematic": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 252,
       "calls": 2,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "geoatom": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 0,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "igp": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 5,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "gec": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 1,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "eadirect": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 0,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "venues": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 79,
       "calls": 7,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "queries": [
         "GRL · EPSL · PNAS",
         "ISSN 1–20",
@@ -335,12 +335,12 @@
       ],
       "periods": {
         "debedabde3e1cc44-c": {
-          "attempted": "2027-01-02T05:52:01Z",
+          "attempted": "2027-01-02T06:21:32Z",
           "since": "2027-01-02",
           "until": "2027-01-02",
           "failed": false,
           "through": "2027-01-02",
-          "checked": "2027-01-02T05:52:04Z",
+          "checked": "2027-01-02T06:21:36Z",
           "received": 0
         },
         "debedabde3e1cc44-u": {
@@ -353,12 +353,12 @@
           "received": 0
         },
         "e7c345766edc0a57-c": {
-          "attempted": "2027-01-02T05:52:04Z",
+          "attempted": "2027-01-02T06:21:36Z",
           "since": "2027-01-02",
           "until": "2027-01-02",
           "failed": false,
           "through": "2027-01-02",
-          "checked": "2027-01-02T05:52:09Z",
+          "checked": "2027-01-02T06:21:40Z",
           "received": 1
         },
         "e7c345766edc0a57-u": {
@@ -371,12 +371,12 @@
           "received": 0
         },
         "cc000a88118db4a7-c": {
-          "attempted": "2027-01-02T05:52:09Z",
+          "attempted": "2027-01-02T06:21:40Z",
           "since": "2027-01-02",
           "until": "2027-01-02",
           "failed": false,
           "through": "2027-01-02",
-          "checked": "2027-01-02T05:52:12Z",
+          "checked": "2027-01-02T06:21:44Z",
           "received": 0
         },
         "cc000a88118db4a7-u": {
@@ -389,12 +389,12 @@
           "received": 0
         },
         "a72d70d7b0cc6e34-c": {
-          "attempted": "2027-01-02T05:52:12Z",
+          "attempted": "2027-01-02T06:21:44Z",
           "since": "2027-01-02",
           "until": "2027-01-02",
           "failed": false,
           "through": "2027-01-02",
-          "checked": "2027-01-02T05:52:16Z",
+          "checked": "2027-01-02T06:21:48Z",
           "received": 0
         },
         "a72d70d7b0cc6e34-u": {
@@ -407,12 +407,12 @@
           "received": 0
         },
         "42bb46ce8a239370-c": {
-          "attempted": "2027-01-02T05:52:16Z",
+          "attempted": "2027-01-02T06:21:48Z",
           "since": "2027-01-02",
           "until": "2027-01-02",
           "failed": false,
           "through": "2027-01-02",
-          "checked": "2027-01-02T05:52:20Z",
+          "checked": "2027-01-02T06:21:51Z",
           "received": 0
         },
         "42bb46ce8a239370-u": {
@@ -425,12 +425,12 @@
           "received": 0
         },
         "04832170230517ac-c": {
-          "attempted": "2027-01-02T05:52:20Z",
+          "attempted": "2027-01-02T06:21:51Z",
           "since": "2027-01-02",
           "until": "2027-01-02",
           "failed": false,
           "through": "2027-01-02",
-          "checked": "2027-01-02T05:52:23Z",
+          "checked": "2027-01-02T06:21:57Z",
           "received": 0
         },
         "04832170230517ac-u": {
@@ -444,9 +444,9 @@
         }
       },
       "priority": {
-        "attempted": "2027-01-02T05:49:55Z",
+        "attempted": "2027-01-02T06:19:55Z",
         "status": "ok",
-        "checked": "2027-01-02T05:50:04Z",
+        "checked": "2027-01-02T06:20:01Z",
         "since": "2026-12-29",
         "through": "2027-01-02",
         "received": 78,
@@ -471,52 +471,49 @@
       }
     },
     "egujournals": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 390,
       "calls": 5,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "nldz": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 13,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "warehouse": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 242,
       "calls": 3,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "hep": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 23,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "wee": {
-      "checked": "2027-01-02T05:52:29Z",
-      "status": "failed",
-      "received": 0,
-      "calls": 0,
-      "success": "2027-01-02T05:22:08Z",
-      "errors": [
-        "ValueError"
-      ]
+      "checked": "2027-01-02T06:22:04Z",
+      "status": "ok",
+      "received": 15,
+      "calls": 1,
+      "success": "2027-01-02T06:22:04Z"
     },
     "openaire": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 0,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "gfz": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "failed",
       "received": 0,
       "calls": 0,
@@ -533,36 +530,36 @@
       "success": "2027-01-02T01:48:15Z"
     },
     "isc": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
-      "received": 216,
+      "received": 303,
       "calls": 2,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "queries": [
-        "2019-01-01 – 2019-03-31"
+        "2019-04-01 – 2019-06-30"
       ],
-      "nextQuarter": 77
+      "nextQuarter": 78
     },
     "iscdoi": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
-      "received": 37,
+      "received": 35,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "isccn": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 0,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "europe": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 4,
       "calls": 9,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "ngl": {
       "checked": "2027-01-02T01:48:15Z",
@@ -582,7 +579,7 @@
       ]
     },
     "geoscope": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "partial",
       "received": 230,
       "calls": 3,
@@ -592,37 +589,37 @@
       ],
       "queries": [
         "2026",
-        "us7000dy3b",
-        "us6000e2mv"
+        "us6000e2k3",
+        "us6000e0iy"
       ]
     },
     "dzyj": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 18,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "castpg": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 39,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "castch": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 23,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "finite": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 249,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "priority": {
         "history": "us6000kd0n",
         "pending": 0
@@ -636,11 +633,11 @@
       "success": "2027-01-02T01:48:15Z"
     },
     "repositories": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
-      "received": 56,
+      "received": 57,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "queries": [
         "created 2026-12-30 – 2027-01-02"
       ]
@@ -683,25 +680,25 @@
       }
     },
     "jggs": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 6,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "castdd": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 30,
       "calls": 2,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "nied": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 21,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "nzslip": {
       "checked": "2027-01-02T01:48:15Z",
@@ -711,11 +708,11 @@
       "success": "2026-12-31T15:53:09Z"
     },
     "esm": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 0,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z",
+      "success": "2027-01-02T06:22:04Z",
       "priority": {
         "recent": 0,
         "year": 2022,
@@ -723,36 +720,36 @@
       }
     },
     "coseis": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 1207,
       "calls": 1,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "gsi": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 19,
       "calls": 3,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "aria": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 45,
       "calls": 3,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     },
     "nglOffsets": {
-      "checked": "2027-01-02T05:52:29Z",
+      "checked": "2027-01-02T06:22:04Z",
       "status": "ok",
       "received": 43,
       "calls": 3,
-      "success": "2027-01-02T05:52:29Z"
+      "success": "2027-01-02T06:22:04Z"
     }
   },
-  "offset": 282,
-  "added": 3,
+  "offset": 285,
+  "added": 1,
   "addedEvents": 0,
   "deep": "2027-01-02T01:49:48Z",
   "ai": {
@@ -762,7 +759,7 @@
     "completed": 2,
     "attempted": 5
   },
-  "backfill": 23,
+  "backfill": 39,
   "pending": {
     "10.1002/jgo2.70092": 1,
     "10.1029/2026jb034887": 1,
@@ -792,14 +789,14 @@
     "10.5281/zenodo.25835014": "2027-01-31",
     "10.1007/s10518-026-02752-x": "2027-01-31"
   },
-  "readingAfter": "10.1080/13632469.2026.2778468",
+  "readingAfter": "10.1029/2026tc009590",
   "versionAfter": "10.1002/essoar.10508482.1",
   "openNext": "oa",
   "domesticPosition": 19,
   "withdrawn": {},
-  "addedSubjects": 2,
+  "addedSubjects": 1,
   "leadReview": {
-    "pending": 120,
+    "pending": 121,
     "queried": 20,
     "included": 0
   },
@@ -924,122 +921,6 @@
     "pending": {}
   },
   "iscQueue": {
-    "10.1007/s13753-013-0004-z": [
-      "14223208"
-    ],
-    "10.18118/g6x593": [
-      "14223208"
-    ],
-    "10.1007/s10950-018-9803-4": [
-      "14791433"
-    ],
-    "10.1785/0120240139": [
-      "14782739"
-    ],
-    "10.1785/0220220144": [
-      "14782739"
-    ],
-    "10.5539/esr.v9n2p85": [
-      "14782739"
-    ],
-    "10.3389/feart.2021.770445": [
-      "600257057",
-      "14771060"
-    ],
-    "10.3390/rs11010061": [
-      "600257057",
-      "14771060"
-    ],
-    "10.1785/0120120349": [
-      "14710743"
-    ],
-    "10.1007/978-3-030-73026-0_28": [
-      "14703080"
-    ],
-    "10.1785/0120120304": [
-      "14629245"
-    ],
-    "10.1007/978-3-319-92297-3_14": [
-      "14573075"
-    ],
-    "10.1007/s11069-010-9583-9": [
-      "14573075"
-    ],
-    "10.1007/s11434-010-4078-3": [
-      "14573075"
-    ],
-    "10.1007/s11589-011-0808-0": [
-      "14573075"
-    ],
-    "10.1007/s11803-018-0439-8": [
-      "14573075"
-    ],
-    "10.1016/j.asr.2017.12.012": [
-      "14573075"
-    ],
-    "10.1080/19475705.2011.553968": [
-      "14573075"
-    ],
-    "10.1080/19475705.2024.2314578": [
-      "14573075"
-    ],
-    "10.1109/lgrs.2011.2178392": [
-      "14573075"
-    ],
-    "10.1186/s40623-016-0469-2": [
-      "14573075"
-    ],
-    "10.11939/j.issn.0253-3782.2013.03.010": [
-      "14573075"
-    ],
-    "10.1515/geo-2016-0051": [
-      "14573075"
-    ],
-    "10.31035/cg2022009": [
-      "14573075"
-    ],
-    "10.3390/rs8090759": [
-      "14573075"
-    ],
-    "10.4236/ns.2013.58a1006": [
-      "14573075"
-    ],
-    "10.6038/cjg0131121": [
-      "14573075"
-    ],
-    "10.1093/gji/ggy476": [
-      "600257778"
-    ],
-    "10.1007/s11004-023-10047-z": [
-      "600257057"
-    ],
-    "10.1007/s11069-024-06899-1": [
-      "600257057"
-    ],
-    "10.1016/j.chaos.2024.115290": [
-      "600257057"
-    ],
-    "10.1016/j.ecoleng.2012.09.004": [
-      "600257057"
-    ],
-    "10.1016/j.ecoleng.2012.12.095": [
-      "600257057"
-    ],
-    "10.1016/j.geogeo.2022.100066": [
-      "600257057"
-    ],
-    "10.1016/j.geothermics.2017.11.012": [
-      "600257057"
-    ],
-    "10.1016/j.jsames.2023.104291": [
-      "600257057"
-    ],
-    "10.1016/j.pepi.2024.107182": [
-      "600257057"
-    ],
-    "10.1061/(asce)gt.1943-5606.0001654": [
-      "600257057"
-    ],
     "10.1093/gji/ggaf156": [
       "600257057"
     ],
@@ -6051,6 +5932,52 @@
     ],
     "10.1785/0220240042": [
       "614617830"
+    ],
+    "10.26464/epp2019052": [
+      "615956027",
+      "615956034",
+      "615957621",
+      "615957631",
+      "615967971",
+      "615967995"
+    ],
+    "10.1007/s10518-021-01207-9": [
+      "615956027",
+      "615956034",
+      "615957631",
+      "615967971"
+    ],
+    "10.3390/atmos14101555": [
+      "615868781",
+      "615958611"
+    ],
+    "10.5610/jaee.20.6_65": [
+      "615958611"
+    ],
+    "10.1016/j.engfailanal.2024.109201": [
+      "615956027"
+    ],
+    "10.1016/j.jhydrol.2021.126316": [
+      "615956027"
+    ],
+    "10.1016/j.nhres.2021.03.001": [
+      "615956027"
+    ],
+    "10.3389/fspas.2023.1127738": [
+      "615414244",
+      "615956027"
+    ],
+    "10.70712/njg.v105.14256": [
+      "615741217"
+    ],
+    "10.1177/87552930251353814": [
+      "615412757"
+    ],
+    "10.1007/s12524-021-01377-8": [
+      "615410465"
+    ],
+    "10.1785/0220190329": [
+      "615410465"
     ]
   },
   "candidateEvents": 51310,
@@ -6076,14 +6003,14 @@
       "round": 2
     },
     "3420": {
-      "checked": "2027-01-02T05:51:59Z",
+      "checked": "2027-01-02T06:21:31Z",
       "query": "Luxian 2026 earthquake",
-      "round": 90
+      "round": 91
     },
     "3418": {
-      "checked": "2027-01-02T05:51:59Z",
+      "checked": "2027-01-02T06:21:31Z",
       "query": "Kuril Islands 2026 earthquake",
-      "round": 89
+      "round": 90
     },
     "3406": {
       "checked": "2026-12-29T05:53:17Z",
@@ -6261,9 +6188,9 @@
       "round": 1
     },
     "3310": {
-      "checked": "2027-01-02T05:21:37Z",
+      "checked": "2027-01-02T06:21:31Z",
       "query": "Catia La Mar 2026 earthquake",
-      "round": 8
+      "round": 9
     },
     "491": {
       "checked": "2026-12-29T12:21:03Z",
@@ -8384,12 +8311,35 @@
       "checked": "2027-01-02T05:51:59Z",
       "query": "eryuan 2016 earthquake",
       "round": 1
+    },
+    "3343": {
+      "checked": "2027-01-02T06:21:31Z",
+      "query": "San Jose del Palmar 2026 earthquake",
+      "round": 1
+    },
+    "3344": {
+      "checked": "2027-01-02T06:21:31Z",
+      "query": "Flores 2026 earthquake",
+      "round": 1
+    },
+    "3355": {
+      "checked": "2027-01-02T06:21:31Z",
+      "query": "Longchang 2026 earthquake",
+      "round": 1
+    },
+    "3264": {
+      "checked": "2027-01-02T06:21:31Z",
+      "query": "tuokexun 2026 earthquake",
+      "round": 1
+    },
+    "1221": {
+      "checked": "2027-01-02T06:21:31Z",
+      "query": "dongbeibu 2016 earthquake",
+      "round": 1
     }
   },
   "rotations": {
     "gsi": [
-      "eadb4131a99bd3c0f78b",
-      "ba133c10eae1d1c6a4fe",
       "5ac56aada66e51f6fcf4",
       "186ac1a219ca74320227",
       "2a71d2767eefe8894b2e",
@@ -8406,11 +8356,11 @@
       "190db2cd01ae7c0b2ca1",
       "6c04d9a30a4fee4566c7",
       "c66f6762dcae99e4b0d8",
-      "bb7d262a368a43ccd239"
+      "bb7d262a368a43ccd239",
+      "eadb4131a99bd3c0f78b",
+      "ba133c10eae1d1c6a4fe"
     ],
     "aria": [
-      "a6c5e790ae4cb071f42d",
-      "43d7d2bc8bffbc67254f",
       "2dcb59b885cf4ba7fb81",
       "52620b9a7a24db93a804",
       "14549173f56e29565117",
@@ -8453,11 +8403,11 @@
       "caddf57dc10f6b85e2fe",
       "ecccd32a1fa2d2644838",
       "720548d33c7476d81593",
-      "5180c5b7f20f52d48363"
+      "5180c5b7f20f52d48363",
+      "a6c5e790ae4cb071f42d",
+      "43d7d2bc8bffbc67254f"
     ],
     "geoscope": [
-      "4925be5e252adf8d8167",
-      "d4cb1cdc7ca463e1a7db",
       "9f118234e3414b7c7732",
       "9bad9b33ccb6d98add0d",
       "fee169ac1c9aa8961c79",
@@ -10034,11 +9984,11 @@
       "b9f61204fdf83238ac2b",
       "77800818635f51bc0800",
       "a7ee9e38dec7a5d1926f",
-      "ae24cc0f109531a25dbd"
+      "ae24cc0f109531a25dbd",
+      "4925be5e252adf8d8167",
+      "d4cb1cdc7ca463e1a7db"
     ],
     "nglOffsets": [
-      "a23bf06b03d051466ade",
-      "26a016df485fc2b77170",
       "c9fc23cf5cd9a08c2afd",
       "201b478babe8b7b766a3",
       "84992785308156d2a99f",
@@ -10055,7 +10005,9 @@
       "7cdf130d4feeb1527d49",
       "d9a1902d78620bf69ad7",
       "c315eac8882c214c5950",
-      "84d5872b779439025a90"
+      "84d5872b779439025a90",
+      "a23bf06b03d051466ade",
+      "26a016df485fc2b77170"
     ],
     "jggs": [
       "8e5bb833e863474a87de",
@@ -10172,13 +10124,13 @@
       "23ab68906c13f7ab76da"
     ],
     "nldz": [
+      "1f52a59552ae1dd73149",
+      "8f7e8c5784c7a60a1ab1",
       "9f28d1cc396081dc048f",
       "e26dfe0d4d7f084e6b1f",
       "7d6ec2f3a1480c764409",
       "9b07aa33a6e32b46426d",
-      "99e191d020ceb12f1a84",
-      "1f52a59552ae1dd73149",
-      "8f7e8c5784c7a60a1ab1"
+      "99e191d020ceb12f1a84"
     ]
   },
   "runs": [
@@ -10407,5 +10359,5 @@
       "events": 0
     }
   ],
-  "originCheck": "2027-01-02T05:53:37Z"
+  "originCheck": "2027-01-02T06:23:11Z"
 }
